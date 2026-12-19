@@ -510,7 +510,7 @@
                     </FadeImage>
                 </Grid>
             </Grid>
-            <!-- Selene 1.7.162 Home (classic): shade2 = UNI_SCRIMS (noise, color left, color bottom) at opacity .55 with the defaults overlayLevel 60 / homeShade 55, then shade3 = its black gradient at opacity 1. -->
+            <!-- Selene scrim in the palette colors (Background = g0, Surface = g1): shade .5 under, color left 94/80/28 % and bottom 95/55 %, then the faint noise. -->
             <Grid Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False">
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -524,7 +524,8 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <Grid Opacity="0.55">
+                <Grid>
+                    <Border Background="#80000000" />
                 <Border>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
@@ -535,8 +536,8 @@
                     </Border.Background>
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="#91000000" Offset="0" />
-                            <GradientStop Color="#54000000" Offset="0.34" />
+                            <GradientStop Color="#F2000000" Offset="0" />
+                            <GradientStop Color="#8C000000" Offset="0.34" />
                             <GradientStop Color="#00000000" Offset="0.62" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
@@ -551,41 +552,15 @@
                     </Border.Background>
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#90000000" Offset="0" />
-                            <GradientStop Color="#7A000000" Offset="0.34" />
-                            <GradientStop Color="#2B000000" Offset="0.62" />
+                            <GradientStop Color="#F0000000" Offset="0" />
+                            <GradientStop Color="#CC000000" Offset="0.34" />
+                            <GradientStop Color="#47000000" Offset="0.62" />
                             <GradientStop Color="#00000000" Offset="0.85" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
                 </Border>
                     <Border Background="{DynamicResource NagiGradNoiseBrush}" />
                 </Grid>
-                <Border Background="Black">
-                    <Border.OpacityMask>
-                        <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="#B8000000" Offset="0" />
-                            <GradientStop Color="#80000000" Offset="0.12" />
-                            <GradientStop Color="#47000000" Offset="0.26" />
-                            <GradientStop Color="#1F000000" Offset="0.4" />
-                            <GradientStop Color="#0A000000" Offset="0.52" />
-                            <GradientStop Color="#00000000" Offset="0.62" />
-                        </LinearGradientBrush>
-                    </Border.OpacityMask>
-                </Border>
-                <Border Background="Black">
-                    <Border.OpacityMask>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#B2000000" Offset="0" />
-                            <GradientStop Color="#99000000" Offset="0.14" />
-                            <GradientStop Color="#75000000" Offset="0.28" />
-                            <GradientStop Color="#4C000000" Offset="0.42" />
-                            <GradientStop Color="#29000000" Offset="0.56" />
-                            <GradientStop Color="#12000000" Offset="0.68" />
-                            <GradientStop Color="#05000000" Offset="0.78" />
-                            <GradientStop Color="#00000000" Offset="0.88" />
-                        </LinearGradientBrush>
-                    </Border.OpacityMask>
-                </Border>
             </Grid>
         </Grid>
     </DataTemplate>
@@ -1035,13 +1010,7 @@
                         <Trigger Property="IsFocused" Value="True">
                             <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
                         </Trigger>
-                        <MultiDataTrigger>
-                            <MultiDataTrigger.Conditions>
-                                <Condition Binding="{Binding IsInstalled}" Value="False" />
-                                <Condition Binding="{Binding IsFocused, RelativeSource={RelativeSource Self}}" Value="False" />
-                            </MultiDataTrigger.Conditions>
-                            <Setter TargetName="Face" Property="Opacity" Value="0.5" />
-                        </MultiDataTrigger>
+
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
