@@ -57,11 +57,11 @@ jobs:
           Write-Host "Toolbox: $tb"
           function Pack($src, $name, $ext) {
             $o = "stage/out-$name"; New-Item -ItemType Directory -Force $o | Out-Null
-            & $tb pack $src $o
+            & $tb pack $src $o | Out-Host
             if ($LASTEXITCODE) { throw "Toolbox failed for $name" }
             $f = Get-ChildItem $o -Filter "*.$ext" | Select-Object -First 1
             if (-not $f) { throw "No .$ext produced for $name" }
-            $t = "$($name)_$v.$ext"; Move-Item $f.FullName $t -Force; return $t
+            $t = "$($name)_$v.$ext"; Move-Item $f.FullName $t -Force; return "$t"
           }
           $pext = Pack $ext 'NagiCore' 'pext'
           $pthm = Pack $thm 'Nagi' 'pthm'
