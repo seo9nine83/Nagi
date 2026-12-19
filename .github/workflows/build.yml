@@ -34,12 +34,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $out = "pkg"
-          New-Item -ItemType Directory -Force "$out/Extension", "$out/Theme/Views", "$out/Theme/Palettes" | Out-Null
-          Copy-Item -Recurse NagiCore/bin/* "$out/Extension"
-          Get-ChildItem "$out/Extension" -Filter *.pdb -Recurse | Remove-Item
-          Copy-Item theme/Views/Main.xaml "$out/Theme/Views/"
-          Copy-Item theme/Palettes/*.json "$out/Theme/Palettes/"
-          Compress-Archive -Path "$out/*" -DestinationPath nagi-selene.zip -Force
-          $tag = "build-$env:GITHUB_RUN_NUMBER"
-          gh release create $tag nagi-selene.zip --title "Nagi Selene $tag" --notes "NagiCore.dll build + theme files (Main.xaml, Palettes)"
+          $v = "1.1.$env:GITHUB_RUN_NUMBER"
+          # Same id, higher version: Playnite installs it over the old one.
+          (Get-Content theme/theme.yaml) -replace '^Version:.*', "Version: $v" | Set-Content theme/theme.yaml
+          $ext = "stage/ext"; $thm = "stage/theme"
+          New-Item -ItemType Directory -Force $ext, $thm | Out-Null
+          Copy-Item -Recurse NagiCore/bin/* $ext
+          Get-ChildItem $ext -Filter *.pdb -Recurse | Remove-Item
+          (Get-Content "$ext/extension.yaml") -replace '^Version:.*', "Version: $v" | Set-Content "$ext/extension.yaml"
+          Copy-Item -Recurse theme/* $thm
+          foreach ($junk in 'Theme.csproj','Theme.sln','bin','obj','.vs') { Remove-Item "$thm/$junk" -Recurse -Force -ErrorAction SilentlyContinue }
+          Copy-Item LICENSE, NOTICE.md $ext
+          Copy-Item LICENSE, NOTICE.md $thm
+          Compress-Archive -Path "$ext/*" -DestinationPath "NagiCore_$v.zip" -Force
+          Compress-Archive -Path "$thm/*" -DestinationPath "Nagi_$v.zip" -Force
+          Rename-Item "NagiCore_$v.zip" "NagiCore_$v.pext"
+          Rename-Item "Nagi_$v.zip" "Nagi_$v.pthm"
+          gh release create "v$v" "NagiCore_$v.pext" "Nagi_$v.pthm" --title "Nagi Selene $v" --notes "Drag both files into Playnite (Desktop mode), confirm, restart."
