@@ -1,5 +1,5 @@
 {
-  "Name": "Osaka Jade",
+  "Name": "Obsidian",
   "Light": false,
   "Wallpapers": [
     "https://w.wallhaven.cc/full/1k/wallhaven-1k6ljv.jpg",
@@ -7,18 +7,18 @@
     "https://w.wallhaven.cc/full/2e/wallhaven-2e2xyx.jpg"
   ],
   "Colors": {
-    "Background": "#FF111C18",
-    "Surface": "#FF23372B",
-    "Ink": "#FFC1C497",
-    "MutedInk": "#FF9A9F7B",
-    "Accent": "#FF509475",
-    "Focus": "#FFC1C497",
-    "OnFocus": "#FF111C18",
-    "Scrim": "#F5111C18",
-    "ScrimSoft": "#8C111C18",
-    "Glass": "#850C1512",
+    "Background": "#FF010102",
+    "Surface": "#FF0D1427",
+    "Ink": "#FFF4F6FA",
+    "MutedInk": "#A6F4F6FA",
+    "Accent": "#FF8FA6D8",
+    "Focus": "#FFF4F6FA",
+    "OnFocus": "#FF010102",
+    "Scrim": "#F5010102",
+    "ScrimSoft": "#8C010102",
+    "Glass": "#85010102",
     "GlassBorder": "#17FFFFFF",
-    "Success": "#FF549E6A",
-    "Warning": "#FF459451"
+    "Success": "#FF3DDC84",
+    "Warning": "#FFF2B134"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "Name": "Retro 82",
+  "Name": "Steam Slate",
   "Light": false,
   "Wallpapers": [
     "https://w.wallhaven.cc/full/dg/wallhaven-dgww2g.png",
@@ -7,18 +7,18 @@
     "https://w.wallhaven.cc/full/2e/wallhaven-2epvqx.png"
   ],
   "Colors": {
-    "Background": "#FF05182E",
-    "Surface": "#FF0A2540",
-    "Ink": "#FFF6DCAC",
-    "MutedInk": "#FFAEA186",
-    "Accent": "#FFFAA968",
-    "Focus": "#FFF6DCAC",
-    "OnFocus": "#FF05182E",
-    "Scrim": "#F505182E",
-    "ScrimSoft": "#8C05182E",
-    "Glass": "#85031222",
+    "Background": "#FF0E141B",
+    "Surface": "#FF2A475E",
+    "Ink": "#FFF4F6FA",
+    "MutedInk": "#A6F4F6FA",
+    "Accent": "#FF66C0F4",
+    "Focus": "#FFF4F6FA",
+    "OnFocus": "#FF0E141B",
+    "Scrim": "#F50E141B",
+    "ScrimSoft": "#8C0E141B",
+    "Glass": "#850E141B",
     "GlassBorder": "#17FFFFFF",
-    "Success": "#FF028391",
-    "Warning": "#FFE97B3C"
+    "Success": "#FF3DDC84",
+    "Warning": "#FFF2B134"
   }
 }

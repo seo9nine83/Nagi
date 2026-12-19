@@ -1,0 +1,31 @@
+name: Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["NagiCore/**", "theme/**", ".github/workflows/build.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Nagi Core
+        shell: pwsh
+        run: |
+          dotnet build NagiCore/NagiCore.csproj -c Release -nologo -v q
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NagiCore
+          path: |
+            NagiCore/bin/**
+            !NagiCore/bin/**/*.pdb
+          
+      - uses: actions/upload-artifact@v4
+        with:
+          name: theme
+          path: |
+            theme/Views/Main.xaml
+            theme/Palettes/*.json

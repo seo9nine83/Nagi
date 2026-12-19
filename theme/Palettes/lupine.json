@@ -1,24 +1,24 @@
 {
-  "Name": "Lupine",
-  "Light": true,
+  "Name": "Deep Navy",
+  "Light": false,
   "Wallpapers": [
     "https://w.wallhaven.cc/full/3q/wallhaven-3q9qky.png",
     "https://w.wallhaven.cc/full/m3/wallhaven-m3dqj8.jpg",
     "https://w.wallhaven.cc/full/x1/wallhaven-x1kpl3.jpg"
   ],
   "Colors": {
-    "Background": "#FFFAFAFA",
-    "Surface": "#FFECECEC",
-    "Ink": "#FF212121",
-    "MutedInk": "#FF626262",
-    "Accent": "#FF3264EB",
-    "Focus": "#FF212121",
-    "OnFocus": "#FFFAFAFA",
-    "Scrim": "#F5FAFAFA",
-    "ScrimSoft": "#8CFAFAFA",
-    "Glass": "#B3FCFCFC",
-    "GlassBorder": "#1A000000",
-    "Success": "#FF4A2FD0",
-    "Warning": "#FF026FDE"
+    "Background": "#FF010206",
+    "Surface": "#FF294489",
+    "Ink": "#FFF4F6FA",
+    "MutedInk": "#A6F4F6FA",
+    "Accent": "#FF8AABFF",
+    "Focus": "#FFF4F6FA",
+    "OnFocus": "#FF010206",
+    "Scrim": "#F5010206",
+    "ScrimSoft": "#8C010206",
+    "Glass": "#85010206",
+    "GlassBorder": "#17FFFFFF",
+    "Success": "#FF3DDC84",
+    "Warning": "#FFF2B134"
   }
 }

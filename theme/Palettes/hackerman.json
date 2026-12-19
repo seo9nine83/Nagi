@@ -1,5 +1,5 @@
 {
-  "Name": "Hackerman",
+  "Name": "Steam Blue",
   "Light": false,
   "Wallpapers": [
     "https://w.wallhaven.cc/full/dg/wallhaven-dgryeg.png",
@@ -7,18 +7,18 @@
     "https://w.wallhaven.cc/full/2e/wallhaven-2e3ymx.jpg"
   ],
   "Colors": {
-    "Background": "#FF0B0C16",
-    "Surface": "#FF151828",
-    "Ink": "#FFDDF7FF",
-    "MutedInk": "#FF9EB0B9",
-    "Accent": "#FF82FB9C",
-    "Focus": "#FFDDF7FF",
-    "OnFocus": "#FF0B0C16",
-    "Scrim": "#F50B0C16",
-    "ScrimSoft": "#8C0B0C16",
-    "Glass": "#85080910",
+    "Background": "#FF0A1018",
+    "Surface": "#FF1B2838",
+    "Ink": "#FFF4F6FA",
+    "MutedInk": "#A6F4F6FA",
+    "Accent": "#FF66C0F4",
+    "Focus": "#FFF4F6FA",
+    "OnFocus": "#FF0A1018",
+    "Scrim": "#F50A1018",
+    "ScrimSoft": "#8C0A1018",
+    "Glass": "#850A1018",
     "GlassBorder": "#17FFFFFF",
-    "Success": "#FF4FE88F",
-    "Warning": "#FF50F7D4"
+    "Success": "#FF3DDC84",
+    "Warning": "#FFF2B134"
   }
 }

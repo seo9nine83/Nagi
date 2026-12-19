@@ -344,12 +344,12 @@ namespace Nagi.Core
         private static readonly HomeAction[] WithTrailer = { HomeAction.Main, HomeAction.Details, HomeAction.Trailer, HomeAction.GameMenu };
         private static readonly HomeAction[] WithAchievements = { HomeAction.Main, HomeAction.Details, HomeAction.Achievements, HomeAction.GameMenu };
         private static readonly HomeAction[] WithTrailerAndAchievements = { HomeAction.Main, HomeAction.Details, HomeAction.Trailer, HomeAction.Achievements, HomeAction.GameMenu };
+        private static readonly HomeAction[] OnlyMain = { HomeAction.Main };
         private static readonly HomeAction[] Basic = { HomeAction.Main, HomeAction.Details, HomeAction.GameMenu };
 
         public static HomeAction[] For(bool hasTrailer, bool hasAchievements)
         {
-            if (hasTrailer) return hasAchievements ? WithTrailerAndAchievements : WithTrailer;
-            return hasAchievements ? WithAchievements : Basic;
+            return OnlyMain;
         }
 
         public static string NameOf(HomeAction action)
@@ -373,7 +373,7 @@ namespace Nagi.Core
             if (input.Kind != InputKind.Press) return null;
             switch (input.Action)
             {
-                case NagiAction.Confirm: return HomeAction.Main;
+                case NagiAction.Confirm: return HomeAction.Details;
                 case NagiAction.GameMenu: return HomeAction.Details;
                 case NagiAction.Search: return HomeAction.GameMenu;
                 default: return null;

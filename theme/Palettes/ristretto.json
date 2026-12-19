@@ -1,5 +1,5 @@
 {
-  "Name": "Ristretto",
+  "Name": "Night Steel",
   "Light": false,
   "Wallpapers": [
     "https://w.wallhaven.cc/full/l3/wallhaven-l3oeyp.jpg",
@@ -7,18 +7,18 @@
     "https://w.wallhaven.cc/full/r2/wallhaven-r2e391.png"
   ],
   "Colors": {
-    "Background": "#FF2C2525",
-    "Surface": "#FF3D2F2A",
-    "Ink": "#FFE6D9DB",
-    "MutedInk": "#FFAEA3A4",
-    "Accent": "#FFF38D70",
-    "Focus": "#FFE6D9DB",
-    "OnFocus": "#FF2C2525",
-    "Scrim": "#F52C2525",
-    "ScrimSoft": "#8C2C2525",
-    "Glass": "#85211B1B",
+    "Background": "#FF05080C",
+    "Surface": "#FF223648",
+    "Ink": "#FFF4F6FA",
+    "MutedInk": "#A6F4F6FA",
+    "Accent": "#FF8FB8D8",
+    "Focus": "#FFF4F6FA",
+    "OnFocus": "#FF05080C",
+    "Scrim": "#F505080C",
+    "ScrimSoft": "#8C05080C",
+    "Glass": "#8505080C",
     "GlassBorder": "#17FFFFFF",
-    "Success": "#FFADDA78",
-    "Warning": "#FFF9CC6C"
+    "Success": "#FF3DDC84",
+    "Warning": "#FFF2B134"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "Name": "Nagi",
+  "Name": "Ink Navy",
   "Light": false,
   "Wallpapers": [
     "https://w.wallhaven.cc/full/jx/wallhaven-jxrrmp.jpg",
@@ -7,16 +7,16 @@
     "https://w.wallhaven.cc/full/p9/wallhaven-p9mx23.png"
   ],
   "Colors": {
-    "Background": "#FF0B0D12",
-    "Surface": "#FF1A1F2B",
-    "Ink": "#FFF4F5F7",
-    "MutedInk": "#9EF4F5F7",
-    "Accent": "#FF9CCBFF",
-    "Focus": "#FFF4F5F7",
-    "OnFocus": "#FF0B0D12",
-    "Scrim": "#F50B0D12",
-    "ScrimSoft": "#8C0B0D12",
-    "Glass": "#85141820",
+    "Background": "#FF02040A",
+    "Surface": "#FF16274F",
+    "Ink": "#FFF4F6FA",
+    "MutedInk": "#A6F4F6FA",
+    "Accent": "#FF7FA7FF",
+    "Focus": "#FFF4F6FA",
+    "OnFocus": "#FF02040A",
+    "Scrim": "#F502040A",
+    "ScrimSoft": "#8C02040A",
+    "Glass": "#8502040A",
     "GlassBorder": "#17FFFFFF",
     "Success": "#FF3DDC84",
     "Warning": "#FFF2B134"

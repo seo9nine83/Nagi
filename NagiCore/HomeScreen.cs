@@ -38,8 +38,8 @@ namespace Nagi.Core
         public const string SquareLayerName = "NagiTileSquare";
 
         private const double CoverGap = 24;
-        private const double CoverWidth = 184;
-        private const double SquareSide = 276;
+        private const double CoverWidth = 192;
+        private const double SquareSide = 288;
         private const double ShelfInset = 96;
         private const int CoverDecodeWidth = 400;
         private const int SquareDecodeWidth = 560;
@@ -124,7 +124,7 @@ namespace Nagi.Core
 
         public bool OnActions => onActions;
 
-        public string ShelfActionLabel => model.Selected?.MainActionKey;
+        public string ShelfActionLabel => model.Selected == null ? null : "NagiCoreTextDetails";
 
         // Up from here leaves Home's content for the top bar: from the actions, or from an empty tab.
         public bool AtTop => onActions || model.Games.Count == 0;
@@ -159,7 +159,7 @@ namespace Nagi.Core
             ResourceWriter.Set(resources, "NagiHomeTileWidth", TileWidth);
             if (squares != null) squares.Arrived += id => host.Dispatcher.BeginInvoke(new Action(() => SquareArrived(id)));
             BuildTabs(settings().TabSource);
-            var initial = tabs.FirstOrDefault(t => t.Key == settings().DefaultShelf) ?? tabs[0];
+            var initial = tabs[0];
             var games = initial.Games(api.Database.Games);
             if (games.Count == 0 && initial != tabs[0])
             {
@@ -203,11 +203,8 @@ namespace Nagi.Core
         // Home takes every button while it shows, so nothing reaches Playnite's hidden list behind it.
         public bool Handle(NagiInput input)
         {
-            if (input.Action == NagiAction.PreviousTab || input.Action == NagiAction.NextTab)
-            {
-                if (input.Kind == InputKind.Press) StepTab(input.Action == NagiAction.NextTab ? 1 : -1);
-                return true;
-            }
+            // Selene: the shelf is always the recent games; LB and RB no longer change it.
+            if (input.Action == NagiAction.PreviousTab || input.Action == NagiAction.NextTab) return true;
 
             if (input.Action == NagiAction.JumpToFirst)
             {
