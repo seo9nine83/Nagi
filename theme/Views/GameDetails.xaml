@@ -963,9 +963,6 @@
                             </MultiDataTrigger.Conditions>
                             <Setter TargetName="GamePageBase" Property="Tag" Value="{x:Null}" />
                         </MultiDataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.Info.Badge, ElementName=NagiGamePage}" Value="{x:Null}">
-                            <Setter TargetName="Badge" Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
                         <DataTrigger Binding="{Binding DataContext.Info.HasLogo, ElementName=NagiGamePage}" Value="True">
                             <Setter TargetName="Name" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Logo" Property="Visibility" Value="Visible" />
