@@ -49,10 +49,10 @@ jobs:
           # Playnite's own packer, as the author's tools/package.ps1 does.
           $assets = gh release view -R JosefNemec/Playnite --json assets --jq '.assets[].name'
           Write-Host "Playnite assets: $assets"
-          $zipName = $assets | Where-Object { $_ -like '*.zip' -and $_ -notlike '*ymbols*' } | Select-Object -First 1
+          $zipName = $assets | Where-Object { $_ -like '*.7z' } | Select-Object -First 1
           gh release download -R JosefNemec/Playnite -p $zipName -D playnite --clobber
           if ($LASTEXITCODE) { throw 'Playnite download failed' }
-          Expand-Archive (Get-ChildItem playnite -Filter *.zip | Select-Object -First 1).FullName playnite/app -Force
+          & 7z x (Get-ChildItem playnite -Filter *.7z | Select-Object -First 1).FullName -oplaynite/app -y | Out-Null
           $tb = (Get-ChildItem playnite/app -Recurse -Filter Toolbox.exe | Select-Object -First 1).FullName
           Write-Host "Toolbox: $tb"
           function Pack($src, $name, $ext) {
