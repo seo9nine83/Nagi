@@ -197,8 +197,8 @@ namespace Nagi.Core
     {
         public static IReadOnlyList<GamePageTab> For(bool timeline) =>
             timeline
-                ? new[] { GamePageTab.Overview, GamePageTab.About, GamePageTab.Trophies, GamePageTab.Captures, GamePageTab.Timeline }
-                : new[] { GamePageTab.Overview, GamePageTab.About, GamePageTab.Trophies, GamePageTab.Captures };
+                ? new[] { GamePageTab.Overview, GamePageTab.About, GamePageTab.Trophies, GamePageTab.Timeline }
+                : new[] { GamePageTab.Overview, GamePageTab.About, GamePageTab.Trophies };
 
         public static string Label(GamePageTab tab)
         {

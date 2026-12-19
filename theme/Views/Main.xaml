@@ -1088,42 +1088,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="NagiHomePlayStyle" TargetType="Button">
-        <Setter Property="Focusable" Value="True" />
-        <Setter Property="Height" Value="52" />
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Border CornerRadius="26" Background="{DynamicResource NagiSurfaceBrush}" />
-                        <Border CornerRadius="26" BorderThickness="1" BorderBrush="{DynamicResource NagiAccentBrush}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#5C7FA7FF" Offset="0" />
-                                    <GradientStop Color="#387FA7FF" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.Effect><DropShadowEffect Opacity="0" /></Border.Effect>
-                        </Border>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="26,0">
-                            <Path Data="M 0,0 L 0,14 L 11,7 Z" Fill="White" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <TextBlock Text="{TemplateBinding Content}" FontFamily="{DynamicResource NagiFont}" FontSize="19" Foreground="White" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <Border x:Name="Ring" Margin="-7" CornerRadius="33" Visibility="Collapsed" BorderBrush="#F2FFFFFF" BorderThickness="2" />
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                            <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+
 
     <Style x:Key="NagiGlassButtonStyle" TargetType="Button">
         <Setter Property="Focusable" Value="True" />
@@ -3052,52 +3017,10 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <DataTemplate x:Key="NagiHomePlatformIconTemplate">
-        <Grid Width="18" Height="18" VerticalAlignment="Center">
-            <Path x:Name="Logo" Data="{Binding Badge}" Stretch="Uniform" Fill="#E6FFFFFF" />
-            <Viewbox x:Name="Outline" Visibility="Collapsed">
-                <Path Data="{Binding Badge}" Style="{DynamicResource NagiIconStyle}" Stroke="#E6FFFFFF" Fill="{x:Null}" />
-            </Viewbox>
-        </Grid>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding BadgeIsOutline}" Value="True">
-                <Setter TargetName="Logo" Property="Visibility" Value="Collapsed" />
-                <Setter TargetName="Outline" Property="Visibility" Value="Visible" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
+
 
     <!-- The players now as a stat like the others: small label above, the number below. -->
-    <DataTemplate x:Key="NagiHomePlayersTemplate">
-        <StackPanel x:Name="Item" Opacity="0">
-            <TextBlock Text="{Binding DataContext.PlayersLabel, RelativeSource={RelativeSource AncestorType=ContentControl}}" FontSize="11" Foreground="#99FFFFFF" />
-            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                <Path Data="{DynamicResource NagiIconUsers}" Style="{StaticResource NagiIconStyle}" Stroke="{DynamicResource NagiInkBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <Grid VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Sizing}" Visibility="Hidden" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Text}" TextAlignment="Left" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource NagiInkBrush}" />
-                </Grid>
-            </StackPanel>
-        </StackPanel>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding HasCount}" Value="True">
-                <DataTrigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Item" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.35" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Item" Storyboard.TargetProperty="Opacity" To="0" Duration="0" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.ExitActions>
-            </DataTrigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
+
 
     <DataTemplate x:Key="NagiHomeInfoTemplate">
         <StackPanel>

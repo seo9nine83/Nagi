@@ -107,7 +107,14 @@ namespace Nagi.Core
             return Color.FromArgb((byte)alpha, glass.R, glass.G, glass.B);
         }
 
-        internal static Color CardGlass(Palette palette) => palette.Colors["Glass"];
+        // Cards read as a grey frosted glass over the blurred art: the palette's glass pulled toward a neutral grey.
+        internal static Color CardGlass(Palette palette)
+        {
+            var glass = palette.Colors["Glass"];
+            if (palette.IsLight) return glass;
+            var grey = Color.FromRgb(74, 80, 92);
+            return Color.FromArgb(0x99, (byte)((glass.R + grey.R * 2) / 3), (byte)((glass.G + grey.G * 2) / 3), (byte)((glass.B + grey.B * 2) / 3));
+        }
 
         internal static Color GameArtVeil(Palette palette)
         {

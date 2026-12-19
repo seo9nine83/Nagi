@@ -139,6 +139,31 @@ namespace Nagi.Core
             }
         }
 
+        // First two genres and the score (Playnite's critic score, else the community's), as " \u2022 " entries after the platform.
+        public string GenresText
+        {
+            get
+            {
+                var names = Game.Genres == null ? new List<string>() : Game.Genres.Take(2).Select(g => g.Name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
+                return names.Count == 0 ? "" : "  \u2022  " + string.Join("  \u2022  ", names);
+            }
+        }
+
+        public string RatingText
+        {
+            get
+            {
+                var score = Game.CriticScore ?? Game.CommunityScore ?? Game.UserScore;
+                return score > 0 ? "  \u2022  \u2605 " + score : "";
+            }
+        }
+
+        public bool HasLastPlayed => Game.LastActivity != null;
+
+        public string LastPlayedLabel => Spanish ? "\u00daltima sesi\u00f3n" : "Last played";
+
+        public string LastPlayedText => Game.LastActivity == null ? "" : MetaText.Ago(Local(Game.LastActivity).Value, DateTime.Now);
+
         public string PlayersLabel => Spanish ? "Jugadores en l\u00ednea" : "Players online";
 
         // Selene's button: Jugar, or Reanudar once the game has time played; Install stays for a game that is not installed.
