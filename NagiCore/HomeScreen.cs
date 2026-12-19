@@ -553,7 +553,7 @@ namespace Nagi.Core
 
         public ThemePreview ThemePreview()
         {
-            var visibleCovers = (int)Math.Ceiling((1920 - 2 * ShelfInset + CoverGap) / Stride);
+            var visibleCovers = VisibleCovers;
             var firstCover = Math.Max(0, Math.Min(index - 1, model.Games.Count - visibleCovers));
             var path = wantedArt ?? model.Art;
             var showArt = model.Selected != null && path != null && (!wantedArtIsCover || string.IsNullOrEmpty(settings()?.Wallpaper));
