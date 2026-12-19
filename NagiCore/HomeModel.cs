@@ -124,15 +124,32 @@ namespace Nagi.Core
 
         private static bool Spanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
-        // Platform, first two genres and the developer, as one plain line.
-        public string FactsLine
+        public string PlatformText => string.IsNullOrWhiteSpace(BadgeName) ? "PC" : BadgeName.ToUpperInvariant();
+
+        // The first two genres and the developer, after the platform.
+        public string FactsRest
         {
             get
             {
-                var parts = new List<string> { string.IsNullOrWhiteSpace(BadgeName) ? "PC" : BadgeName };
+                var parts = new List<string>();
                 if (Game.Genres != null) parts.AddRange(Game.Genres.Take(2).Select(g => g.Name));
                 if (Game.Developers != null) parts.AddRange(Game.Developers.Take(1).Select(d => d.Name));
-                return string.Join("  \u2022  ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+                parts = parts.Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+                return parts.Count == 0 ? "" : "  \u2022  " + string.Join("  \u2022  ", parts);
+            }
+        }
+
+        public string PlayersLabel => Spanish ? "Jugadores en l\u00ednea" : "Players online";
+
+        // Selene's button: Jugar, or Reanudar once the game has time played; Install stays for a game that is not installed.
+        public string PlayLabel
+        {
+            get
+            {
+                if (Game.IsRunning || Game.IsLaunching) return Spanish ? "Reanudar" : "Resume";
+                if (!Game.IsInstalled) return Spanish ? "Instalar" : MainAction;
+                var played = Game.Playtime > 0;
+                return Spanish ? (played ? "Reanudar" : "Jugar") : (played ? "Resume" : "Play");
             }
         }
 
@@ -256,7 +273,11 @@ namespace Nagi.Core
         public string MainAction
         {
             get => mainAction;
-            private set => Set(ref mainAction, value);
+            private set
+            {
+                Set(ref mainAction, value);
+                Notify(nameof(PlayLabel));
+            }
         }
 
         // Extra Metadata Loader's trailer, looked up when the selection settles; null hides the Trailer button.

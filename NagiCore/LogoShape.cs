@@ -40,6 +40,14 @@ namespace Nagi.Core
         public static Size Fit(double width, double height, LogoBox box)
         {
             if (width <= 0 || height <= 0) return new Size();
+            if (box == LogoBox.Home)
+            {
+                // Selene's homeLogoFit: a 600 x 240 box, ~120000 px of area, up to 240 px tall.
+                var ratio = width / height;
+                var h = Math.Max(Math.Min(600, 240 * ratio) / ratio, Math.Min(240, Math.Sqrt(120000 / ratio)));
+                return new Size(Math.Min(600, h * ratio) , h);
+            }
+
             var area = box == LogoBox.Band ? 26000 : 57000;
             var maxWidth = box == LogoBox.Band ? 420 : 560;
             var maxHeight = box == LogoBox.Band ? 112 : 200;
