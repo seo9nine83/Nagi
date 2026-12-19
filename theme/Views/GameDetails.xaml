@@ -966,25 +966,6 @@
                         <DataTrigger Binding="{Binding DataContext.Info.Badge, ElementName=NagiGamePage}" Value="{x:Null}">
                             <Setter TargetName="Badge" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.Info.IsInstalled, ElementName=NagiGamePage}" Value="True">
-                            <Setter TargetName="InstallIcon" Property="Data" Value="{DynamicResource NagiIconCircleCheck}" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.Info.PlayingNow.HasCount, ElementName=NagiGamePage}" Value="True">
-                            <Setter TargetName="PlayingNow" Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.Info.HasAchievements, ElementName=NagiGamePage}" Value="False">
-                            <Setter TargetName="TrophyPill" Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.Info.Trophies.IsComplete, ElementName=NagiGamePage}" Value="True">
-                            <Setter TargetName="TrophyPillCup" Property="Stroke" Value="{DynamicResource NagiGradePlatinumBrush}" />
-                            <Setter TargetName="TrophyPillProgress" Property="Background" Value="{DynamicResource NagiGradePlatinumBrush}" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.Info.FriendsGlance, ElementName=NagiGamePage}" Value="{x:Null}">
-                            <Setter TargetName="FriendsPill" Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.Info.FriendsGlance.MoreCount, ElementName=NagiGamePage}" Value="0">
-                            <Setter TargetName="FriendsPillMore" Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
                         <DataTrigger Binding="{Binding DataContext.Info.HasLogo, ElementName=NagiGamePage}" Value="True">
                             <Setter TargetName="Name" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Logo" Property="Visibility" Value="Visible" />
