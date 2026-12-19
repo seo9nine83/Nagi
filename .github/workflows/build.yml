@@ -46,16 +46,30 @@ jobs:
           foreach ($junk in 'Theme.csproj','Theme.sln','bin','obj','.vs') { Remove-Item "$thm/$junk" -Recurse -Force -ErrorAction SilentlyContinue }
           Copy-Item LICENSE, NOTICE.md $ext
           Copy-Item LICENSE, NOTICE.md $thm
-          # Forward-slash entries with extension.yaml / theme.yaml at the archive root, as Playnite's Toolbox writes them.
-          Push-Location $ext
-          cmake -E tar cf "$env:GITHUB_WORKSPACE/NagiCore_$v.pext" --format=zip (Get-ChildItem -Name)
-          Pop-Location
-          Push-Location $thm
-          cmake -E tar cf "$env:GITHUB_WORKSPACE/Nagi_$v.pthm" --format=zip (Get-ChildItem -Name)
-          Pop-Location
-          foreach ($f in "NagiCore_$v.pext", "Nagi_$v.pthm") {
-            Write-Host "== $f"; cmake -E tar tf $f | Select-Object -First 12
+          # Playnite's own packer, as the author's tools/package.ps1 does.
+          gh release download -R JosefNemec/Playnite -p 'Playnite[0-9]*.zip' -D playnite --clobber
+          Expand-Archive (Get-ChildItem playnite -Filter *.zip | Select-Object -First 1).FullName playnite/app -Force
+          $tb = (Get-ChildItem playnite/app -Recurse -Filter Toolbox.exe | Select-Object -First 1).FullName
+          Write-Host "Toolbox: $tb"
+          function Pack($src, $name, $ext) {
+            $o = "stage/out-$name"; New-Item -ItemType Directory -Force $o | Out-Null
+            & $tb pack $src $o
+            if ($LASTEXITCODE) { throw "Toolbox failed for $name" }
+            $f = Get-ChildItem $o -Filter "*.$ext" | Select-Object -First 1
+            if (-not $f) { throw "No .$ext produced for $name" }
+            $t = "$($name)_$v.$ext"; Move-Item $f.FullName $t -Force; return $t
           }
-          if (-not ((cmake -E tar tf "NagiCore_$v.pext") -contains 'extension.yaml')) { throw 'extension.yaml not at the root' }
-          if (-not ((cmake -E tar tf "Nagi_$v.pthm") -contains 'theme.yaml')) { throw 'theme.yaml not at the root' }
-          gh release create "v$v" "NagiCore_$v.pext" "Nagi_$v.pthm" --title "Nagi Selene $v" --notes "Drag both files into Playnite (Desktop mode), confirm, restart."
+          $pext = Pack $ext 'NagiCore' 'pext'
+          $pthm = Pack $thm 'Nagi' 'pthm'
+          # Toolbox leaves a theme's Fonts folder out.
+          Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::Open((Resolve-Path $pthm).Path, 'Update')
+          $present = @($zip.Entries | ForEach-Object { $_.FullName })
+          $root = (Resolve-Path $thm).Path
+          foreach ($file in Get-ChildItem "$root/Fonts" -File -Recurse -ErrorAction SilentlyContinue) {
+            $n = $file.FullName.Substring($root.Length + 1).Replace('\', '/')
+            if ($present -notcontains $n) { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $n) | Out-Null }
+          }
+          $zip.Dispose()
+          foreach ($f in $pext, $pthm) { Write-Host "== $f"; cmake -E tar tf $f | Select-Object -First 8 }
+          gh release create "v$v" $pext $pthm --title "Nagi Selene $v" --notes "Drag both files into Playnite (Desktop mode), confirm, restart."
