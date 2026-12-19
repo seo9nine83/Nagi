@@ -510,7 +510,7 @@
                     </FadeImage>
                 </Grid>
             </Grid>
-            <!-- Selene's details-page scrim (color mode, full strength): left 94/80/28 % to clear at 85 %, bottom 95/55 % to clear at 62 %. -->
+            <!-- Selene 1.7.162 Home (classic): shade2 = UNI_SCRIMS (noise, color left, color bottom) at opacity .55 with the defaults overlayLevel 60 / homeShade 55, then shade3 = its black gradient at opacity 1. -->
             <Grid Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False">
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -524,7 +524,7 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <Border Background="#80000000" />
+                <Grid Opacity="0.55">
                 <Border>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
@@ -535,8 +535,8 @@
                     </Border.Background>
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="#F2000000" Offset="0" />
-                            <GradientStop Color="#8C000000" Offset="0.34" />
+                            <GradientStop Color="#91000000" Offset="0" />
+                            <GradientStop Color="#54000000" Offset="0.34" />
                             <GradientStop Color="#00000000" Offset="0.62" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
@@ -551,14 +551,41 @@
                     </Border.Background>
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#F0000000" Offset="0" />
-                            <GradientStop Color="#CC000000" Offset="0.34" />
-                            <GradientStop Color="#47000000" Offset="0.62" />
+                            <GradientStop Color="#90000000" Offset="0" />
+                            <GradientStop Color="#7A000000" Offset="0.34" />
+                            <GradientStop Color="#2B000000" Offset="0.62" />
                             <GradientStop Color="#00000000" Offset="0.85" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
                 </Border>
-                <Border Background="{DynamicResource NagiGradNoiseBrush}" />
+                    <Border Background="{DynamicResource NagiGradNoiseBrush}" />
+                </Grid>
+                <Border Background="Black">
+                    <Border.OpacityMask>
+                        <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                            <GradientStop Color="#B8000000" Offset="0" />
+                            <GradientStop Color="#80000000" Offset="0.12" />
+                            <GradientStop Color="#47000000" Offset="0.26" />
+                            <GradientStop Color="#1F000000" Offset="0.4" />
+                            <GradientStop Color="#0A000000" Offset="0.52" />
+                            <GradientStop Color="#00000000" Offset="0.62" />
+                        </LinearGradientBrush>
+                    </Border.OpacityMask>
+                </Border>
+                <Border Background="Black">
+                    <Border.OpacityMask>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#B2000000" Offset="0" />
+                            <GradientStop Color="#99000000" Offset="0.14" />
+                            <GradientStop Color="#75000000" Offset="0.28" />
+                            <GradientStop Color="#4C000000" Offset="0.42" />
+                            <GradientStop Color="#29000000" Offset="0.56" />
+                            <GradientStop Color="#12000000" Offset="0.68" />
+                            <GradientStop Color="#05000000" Offset="0.78" />
+                            <GradientStop Color="#00000000" Offset="0.88" />
+                        </LinearGradientBrush>
+                    </Border.OpacityMask>
+                </Border>
             </Grid>
         </Grid>
     </DataTemplate>
@@ -967,13 +994,13 @@
 
     <Style x:Key="NagiHomeCoverStyle" TargetType="Button">
         <Setter Property="Width" Value="{DynamicResource NagiHomeTileWidth}" />
-        <Setter Property="Height" Value="316" />
+        <Setter Property="Height" Value="340" />
         <Setter Property="Focusable" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid x:Name="NagiFocusLift" RenderTransformOrigin="0.5,1">
+                    <Grid x:Name="NagiFocusLift" RenderTransformOrigin="0.5,0.5">
                         <Grid.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
                         </Grid.RenderTransform>
@@ -981,7 +1008,7 @@
                             <Grid.OpacityMask>
                                 <VisualBrush>
                                     <VisualBrush.Visual>
-                                        <Border Width="{DynamicResource NagiHomeTileWidth}" Height="316" Background="Black" CornerRadius="10" />
+                                        <Border Width="{DynamicResource NagiHomeTileWidth}" Height="340" Background="Black" CornerRadius="10" />
                                     </VisualBrush.Visual>
                                 </VisualBrush>
                             </Grid.OpacityMask>
@@ -1001,7 +1028,7 @@
                                 </Border.Background>
                             </Border>
                         </Grid>
-                        <Border x:Name="Ring" Margin="-7" CornerRadius="12" Visibility="Collapsed"
+                        <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed"
                                 BorderBrush="#F2AFD0FF" BorderThickness="2" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -3079,17 +3106,17 @@
     <DataTemplate x:Key="NagiHomeInfoTemplate">
         <StackPanel>
             <!-- Nagi Core plays the selected game's entrance on these two parts: the title first, the facts just after. -->
-            <Grid x:Name="NagiInfoTitle" MaxWidth="960" Height="240" Margin="0,0,0,-60" HorizontalAlignment="Left">
+            <Grid x:Name="NagiInfoTitle" MaxWidth="960" Height="240" HorizontalAlignment="Left">
                 <TextBlock x:Name="NagiHomeTitle" Text="{Binding Name}"
                            Style="{DynamicResource NagiDisplayText}" Foreground="{DynamicResource NagiGameArtInkBrush}"
                            TextWrapping="Wrap" TextTrimming="WordEllipsis" LineHeight="90" ToolTip="{Binding Name}"
-                           LineStackingStrategy="BlockLineHeight" MaxHeight="180" VerticalAlignment="Bottom" Margin="0,0,0,60">
+                           LineStackingStrategy="BlockLineHeight" MaxHeight="180" VerticalAlignment="Bottom">
                     <TextBlock.Effect>
                         <DropShadowEffect Color="{DynamicResource NagiBackgroundColor}" BlurRadius="32" ShadowDepth="0" Opacity="0.7" />
                     </TextBlock.Effect>
                 </TextBlock>
                 <Image x:Name="NagiHomeLogo" Style="{DynamicResource NagiGameLogoStyle}" Source="{Binding Logo}" Visibility="Collapsed" HorizontalAlignment="Left"
-                       Width="{Binding LogoWidth}" Height="{Binding LogoHeight}" VerticalAlignment="Bottom" Margin="0,0,0,60" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                       Width="{Binding LogoWidth}" Height="{Binding LogoHeight}" VerticalAlignment="Bottom" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
             </Grid>
             <StackPanel x:Name="NagiInfoFacts">
                 <!-- Plain text, no pills: platform, first two genres, developer, then the players now. -->
@@ -3186,7 +3213,7 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="{DynamicResource NagiFooterRowHeight}" />
             </Grid.RowDefinitions>
-            <StackPanel Grid.ColumnSpan="2" HorizontalAlignment="Center" Width="1591" VerticalAlignment="Bottom" Margin="{DynamicResource NagiSectionSpacing}">
+            <StackPanel Grid.ColumnSpan="2" HorizontalAlignment="Center" Width="1708.8" VerticalAlignment="Bottom" Margin="{DynamicResource NagiSectionSpacing}">
                 <ContentControl x:Name="NagiHomeInfo" Content="{Binding Info}" ContentTemplate="{StaticResource NagiHomeInfoTemplate}"
                                 Focusable="False" IsTabStop="False" HorizontalAlignment="Left" Margin="0,0,0,40" />
                 <ItemsControl x:Name="NagiHomeChips" ItemsSource="{Binding Tabs}" Visibility="Collapsed" Focusable="False" HorizontalAlignment="Left" Margin="{DynamicResource NagiSectionSpacing}">
@@ -3202,18 +3229,18 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Grid x:Name="NagiHomeResults" Margin="-14,0,-14,0">
+                <Grid x:Name="NagiHomeResults" Margin="-18.8,0,-18.8,0">
                     <Border x:Name="NagiHomeEmpty" Focusable="True" FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" VerticalAlignment="Center">
                         <TextBlock Text="{Binding EmptyMessage}" Style="{DynamicResource NagiBodyText}"
                                    Foreground="{DynamicResource NagiMutedInkBrush}" />
                     </Border>
                     <!-- In a Canvas the row is measured at its full length; laid out at screen width, WPF would clip it
                          before the slide and the covers past the first screen would never show. -->
-                    <Canvas Width="1619" Height="380" HorizontalAlignment="Left">
+                    <Canvas Width="1746.4" Height="391" HorizontalAlignment="Left">
                         <Canvas.Clip>
-                            <RectangleGeometry Rect="0,0,1619,380" />
+                            <RectangleGeometry Rect="0,0,1746.4,391" />
                         </Canvas.Clip>
-                        <ItemsControl x:Name="NagiHomeShelf" ItemsSource="{Binding Games}" Height="316" Canvas.Left="14" Canvas.Top="31" Focusable="False">
+                        <ItemsControl x:Name="NagiHomeShelf" ItemsSource="{Binding Games}" Height="340" Canvas.Left="18.8" Canvas.Top="25.6" Focusable="False">
                             <ItemsControl.RenderTransform>
                                 <TranslateTransform />
                             </ItemsControl.RenderTransform>
@@ -3224,7 +3251,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Button Style="{StaticResource NagiHomeCoverStyle}" Margin="0,0,19,0" />
+                                    <Button Style="{StaticResource NagiHomeCoverStyle}" Margin="0,0,20.5,0" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

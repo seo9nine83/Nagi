@@ -37,9 +37,9 @@ namespace Nagi.Core
 
         public const string SquareLayerName = "NagiTileSquare";
 
-        private const double CoverGap = 19;
-        private const double CoverWidth = 211;
-        private const double SquareSide = 316;
+        private const double CoverGap = 20.5;
+        private const double CoverWidth = 226.5;
+        private const double SquareSide = 340;
         private const double ShelfInset = 96;
         private const int CoverDecodeWidth = 400;
         private const int SquareDecodeWidth = 560;
