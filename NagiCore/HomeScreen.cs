@@ -37,9 +37,9 @@ namespace Nagi.Core
 
         public const string SquareLayerName = "NagiTileSquare";
 
-        private const double CoverGap = 20;
-        private const double CoverWidth = 229;
-        private const double SquareSide = 344;
+        private const double CoverGap = 19;
+        private const double CoverWidth = 212;
+        private const double SquareSide = 318;
         private const double ShelfInset = 96;
         private const int CoverDecodeWidth = 400;
         private const int SquareDecodeWidth = 560;
@@ -111,6 +111,9 @@ namespace Nagi.Core
 
         // A square tile is as tall as a cover, so the shelf's height and the info block's place stay.
         private double TileWidth => squareTiles ? SquareSide : CoverWidth;
+
+        private const int VisibleCovers = 7;
+        private int firstVisible;
 
         private double Stride => TileWidth + CoverGap;
 
@@ -735,7 +738,12 @@ namespace Nagi.Core
                 shelf.RenderTransform = slide;
             }
 
-            var target = -Math.Min(Math.Max(0, index - 1) * Stride, LastSlide());
+            // Seven covers in view, as Selene's: the row moves only when the selection leaves the window.
+            var last = Math.Max(0, model.Games.Count - VisibleCovers);
+            if (index < firstVisible) firstVisible = index;
+            else if (index > firstVisible + VisibleCovers - 1) firstVisible = index - (VisibleCovers - 1);
+            firstVisible = Math.Max(0, Math.Min(firstVisible, last));
+            var target = -firstVisible * Stride;
             if (!motion.Profile.Slide || snapShelf)
             {
                 slide.BeginAnimation(TranslateTransform.XProperty, null);

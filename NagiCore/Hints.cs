@@ -176,10 +176,8 @@ namespace Nagi.Core
                     if (action != null)
                     {
                         hints.Add(On(PadButton.A, action));
-                        hints.Add(On(PadButton.X, "NagiCoreTextDetails"));
                         hints.Add(On(PadButton.Y, GameSettings));
                     }
-                    hints.Add(Tabs("NagiCoreTextShelves"));
                     hints.Add(On(PadButton.View, "NagiCoreTextLibrary"));
                     return hints;
                 case HintPlace.Library:
