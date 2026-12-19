@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["NagiCore/**", "theme/**", ".github/workflows/build.yml"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: windows-2025
@@ -29,3 +29,17 @@ jobs:
           path: |
             theme/Views/Main.xaml
             theme/Palettes/*.json
+      - name: Package and publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $out = "pkg"
+          New-Item -ItemType Directory -Force "$out/Extension", "$out/Theme/Views", "$out/Theme/Palettes" | Out-Null
+          Copy-Item -Recurse NagiCore/bin/* "$out/Extension"
+          Get-ChildItem "$out/Extension" -Filter *.pdb -Recurse | Remove-Item
+          Copy-Item theme/Views/Main.xaml "$out/Theme/Views/"
+          Copy-Item theme/Palettes/*.json "$out/Theme/Palettes/"
+          Compress-Archive -Path "$out/*" -DestinationPath nagi-selene.zip -Force
+          $tag = "build-$env:GITHUB_RUN_NUMBER"
+          gh release create $tag nagi-selene.zip --title "Nagi Selene $tag" --notes "NagiCore.dll build + theme files (Main.xaml, Palettes)"
