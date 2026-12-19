@@ -122,6 +122,35 @@ namespace Nagi.Core
 
         public bool HasLogo => logo != null;
 
+        private static bool Spanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+
+        // Platform, first two genres and the developer, as one plain line.
+        public string FactsLine
+        {
+            get
+            {
+                var parts = new List<string> { string.IsNullOrWhiteSpace(BadgeName) ? "PC" : BadgeName };
+                if (Game.Genres != null) parts.AddRange(Game.Genres.Take(2).Select(g => g.Name));
+                if (Game.Developers != null) parts.AddRange(Game.Developers.Take(1).Select(d => d.Name));
+                return string.Join("  \u2022  ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+            }
+        }
+
+        public string PlaytimeLabel => Spanish ? "Tiempo de juego" : "Playtime";
+
+        public string TrophiesLabel => Spanish ? "Trofeos" : "Trophies";
+
+        public string PlaytimeText
+        {
+            get
+            {
+                var seconds = Game.Playtime;
+                var hours = seconds / 3600;
+                var minutes = seconds % 3600 / 60;
+                return hours > 0 ? hours + " h " + minutes + " min" : minutes + " min";
+            }
+        }
+
         // Read in the background after the shelf loads; null while unread or when Playnite Achievements has nothing.
         public TrophyCount Trophies
         {
