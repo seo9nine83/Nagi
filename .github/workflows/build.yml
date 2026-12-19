@@ -46,8 +46,16 @@ jobs:
           foreach ($junk in 'Theme.csproj','Theme.sln','bin','obj','.vs') { Remove-Item "$thm/$junk" -Recurse -Force -ErrorAction SilentlyContinue }
           Copy-Item LICENSE, NOTICE.md $ext
           Copy-Item LICENSE, NOTICE.md $thm
-          Compress-Archive -Path "$ext/*" -DestinationPath "NagiCore_$v.zip" -Force
-          Compress-Archive -Path "$thm/*" -DestinationPath "Nagi_$v.zip" -Force
-          Rename-Item "NagiCore_$v.zip" "NagiCore_$v.pext"
-          Rename-Item "Nagi_$v.zip" "Nagi_$v.pthm"
+          # Forward-slash entries with extension.yaml / theme.yaml at the archive root, as Playnite's Toolbox writes them.
+          Push-Location $ext
+          cmake -E tar cf "$env:GITHUB_WORKSPACE/NagiCore_$v.pext" --format=zip (Get-ChildItem -Name)
+          Pop-Location
+          Push-Location $thm
+          cmake -E tar cf "$env:GITHUB_WORKSPACE/Nagi_$v.pthm" --format=zip (Get-ChildItem -Name)
+          Pop-Location
+          foreach ($f in "NagiCore_$v.pext", "Nagi_$v.pthm") {
+            Write-Host "== $f"; cmake -E tar tf $f | Select-Object -First 12
+          }
+          if (-not ((cmake -E tar tf "NagiCore_$v.pext") -contains 'extension.yaml')) { throw 'extension.yaml not at the root' }
+          if (-not ((cmake -E tar tf "Nagi_$v.pthm") -contains 'theme.yaml')) { throw 'theme.yaml not at the root' }
           gh release create "v$v" "NagiCore_$v.pext" "Nagi_$v.pthm" --title "Nagi Selene $v" --notes "Drag both files into Playnite (Desktop mode), confirm, restart."
