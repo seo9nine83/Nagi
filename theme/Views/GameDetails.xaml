@@ -320,7 +320,7 @@
                                         <TextBlock Text="{Binding PlatformText}" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding GenresText}" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding RatingText}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding DataContext.InstallText, ElementName=NagiGamePage, StringFormat='  \u2022  {0}'}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding DataContext.InstallText, ElementName=NagiGamePage, StringFormat='  &#x2022;  {0}'}" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <!-- Time played, last session and the players now. -->
                                     <StackPanel x:Name="PlayStats" Orientation="Horizontal" Margin="0,22,0,0" DataContext="{Binding Info}">
