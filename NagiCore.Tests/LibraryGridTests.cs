@@ -31,8 +31,9 @@ namespace Nagi.Core.Tests
             var aboveRowBottom = firstTop - 2 * shape.CoverMargin.Top;
             var belowRowTop = lastBottom + 2 * shape.CoverMargin.Top;
 
-            Assert.True(shape.TopCut > aboveRowBottom && shape.TopCut < firstTop);
-            Assert.True(shape.BottomCut > lastBottom && shape.BottomCut < belowRowTop);
+            // Clear pixels between each cut and the row beyond it, so no edge of the hidden row shows.
+            Assert.True(shape.TopCut >= aboveRowBottom + 6 && shape.TopCut < firstTop);
+            Assert.True(shape.BottomCut <= belowRowTop - 6 && shape.BottomCut > lastBottom);
         }
 
         [Theory]
@@ -58,7 +59,7 @@ namespace Nagi.Core.Tests
             Assert.Equal(square ? 1 : 1.5, coverHeight / coverWidth, 2);
             Assert.Equal(square ? 1 : 1.5, shape.CoverHeight / shape.CoverWidth, 5);
             Assert.True(shape.CoverMargin.Left >= LibraryGrid.Gap / 2 - 0.01);
-            Assert.Equal(LibraryGrid.Gap / 2, shape.CoverMargin.Top, 2);
+            Assert.True(shape.CoverMargin.Top >= LibraryGrid.RowGap / 2 - 0.01);
         }
 
         [Theory]
@@ -117,7 +118,7 @@ namespace Nagi.Core.Tests
 
                 Assert.InRange(shape.TopInset + slotHeight / 4 + shape.CoverMargin.Top, 79, 81);
                 Assert.True(shape.BottomInset >= 0);
-                Assert.Equal(LibraryGrid.Gap, slotHeight - shape.CoverHeight, 2);
+                Assert.True(slotHeight - shape.CoverHeight >= LibraryGrid.RowGap - 0.01);
                 Assert.True(shape.CoverMargin.Bottom >= LibraryGrid.RingGap);
             }
         }

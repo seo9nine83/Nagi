@@ -30,6 +30,19 @@ namespace Nagi.Core
 
     public enum ArtKind { Background, Cover, None }
 
+    public sealed class LibraryFact
+    {
+        public LibraryFact(string label, string value)
+        {
+            Label = label;
+            Value = value;
+        }
+
+        public string Label { get; }
+
+        public string Value { get; }
+    }
+
     public sealed class HomeGame : Observable
     {
         private ImageSource cover;
@@ -164,6 +177,63 @@ namespace Nagi.Core
 
         public string LastPlayedText => Game.LastActivity == null ? "" : MetaText.Ago(Local(Game.LastActivity).Value, DateTime.Now);
 
+        // The Library band's single row of facts, in the order the theme shows them (the platform comes before and the players online after).
+        public IList<LibraryFact> LibraryFacts
+        {
+            get
+            {
+                var facts = new List<LibraryFact>();
+                Fact(facts, Spanish ? "Lanzamiento" : "Released", ReleasedText());
+                var developer = Game.Developers == null ? null : Game.Developers.Select(d => d.Name).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n));
+                Fact(facts, Spanish ? "Desarrollador" : "Developer", developer == null ? null : developer.Trim());
+                var genres = Game.Genres == null ? new List<string>() : Game.Genres.Take(2).Select(g => g.Name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
+                Fact(facts, Spanish ? "G\u00e9neros" : "Genres", genres.Count == 0 ? null : string.Join(" / ", genres));
+                var seconds = Game.Playtime;
+                Fact(facts, Spanish ? "Tiempo jugado" : "Time played", (seconds / 3600) + "H " + (seconds % 3600 / 60) + "M");
+                if (HasAchievements) Fact(facts, Spanish ? "Trofeos" : "Trophies", trophies.Text + " (" + trophies.Percent + "%)");
+                if (Game.LastActivity != null)
+                {
+                    var then = Local(Game.LastActivity).Value;
+                    Fact(facts, Spanish ? "\u00daltima partida" : "Last played", Spanish ? SpanishAgo(then, DateTime.Now) : MetaText.Ago(then, DateTime.Now));
+                }
+
+                return facts;
+            }
+        }
+
+        private static void Fact(List<LibraryFact> facts, string label, string value)
+        {
+            if (!string.IsNullOrWhiteSpace(value)) facts.Add(new LibraryFact(label, value));
+        }
+
+        private string ReleasedText()
+        {
+            var date = Game.ReleaseDate;
+            if (!(date is ReleaseDate known) || known.Year <= 0) return null;
+            var culture = System.Globalization.CultureInfo.CurrentUICulture;
+            if (known.Month is int month && month >= 1 && month <= 12)
+            {
+                if (known.Day is int day && day >= 1 && day <= DateTime.DaysInMonth(known.Year, month))
+                    return new DateTime(known.Year, month, day).ToString("dd MMM yyyy", culture).Replace(".", "").ToUpper(culture);
+                return new DateTime(known.Year, month, 1).ToString("MMM yyyy", culture).Replace(".", "").ToUpper(culture);
+            }
+
+            return known.Year.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static string SpanishAgo(DateTime then, DateTime now)
+        {
+            var elapsed = now - then;
+            if (elapsed < TimeSpan.FromMinutes(1)) return "Ahora";
+            if (elapsed < TimeSpan.FromHours(1)) return "Hace " + (int)elapsed.TotalMinutes + " min";
+            var days = (now.Date - then.Date).Days;
+            if (days <= 0) return "Hace " + (int)elapsed.TotalHours + " h";
+            if (days == 1) return "Ayer";
+            return "Hace " + days.ToString("N0", System.Globalization.CultureInfo.CurrentUICulture) + " d\u00edas";
+        }
+
+        public string PlatformLabel => Spanish ? "Plataforma" : "Platform";
+
         public string PlayersLabel => Spanish ? "Jugadores en l\u00ednea" : "Players online";
 
         // Selene's button: Jugar, or Reanudar once the game has time played; Install stays for a game that is not installed.
@@ -201,6 +271,7 @@ namespace Nagi.Core
             {
                 Set(ref trophies, value);
                 Notify(nameof(HasAchievements));
+                Notify(nameof(LibraryFacts));
             }
         }
 
@@ -273,6 +344,7 @@ namespace Nagi.Core
             private set
             {
                 Set(ref meta, value);
+                Notify(nameof(LibraryFacts));
                 Notify(nameof(History));
                 Notify(nameof(HistoryWithAgeRating));
                 Notify(nameof(MetaWithAgeRating));

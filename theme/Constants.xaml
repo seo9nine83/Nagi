@@ -139,11 +139,6 @@
     <SolidColorBrush x:Key="NagiGradeBronzeBrush" Color="#FFD08A6C" />
     <!-- Home's and the details' colour layer: the palette's Surface with a little of the accent (Nagi Core publishes the palette's own). -->
     <Color x:Key="NagiScrimTintColor">#FF2A3A5A</Color>
-    <!-- SteamOs Selene's page gradient (News, Deals, Activity, Trophies): from the Surface tint at the top left to the Background, radial 120% x 100% at 18% 12%. -->
-    <RadialGradientBrush x:Key="NagiPageGradientBrush" Center="0.18,0.12" GradientOrigin="0.18,0.12" RadiusX="1.2" RadiusY="1.0">
-        <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0" />
-        <GradientStop Color="{DynamicResource NagiBackgroundColor}" Offset="0.74" />
-    </RadialGradientBrush>
     <SolidColorBrush x:Key="NagiGradeCommonBrush" Color="#FF7F8896" />
     <SolidColorBrush x:Key="NagiGoodPriceBrush" Color="#FF94E9AF" />
     <SolidColorBrush x:Key="NagiPriceElsewhereBrush" Color="#FFB794F6" />
@@ -802,13 +797,13 @@
     <DataTemplate x:Key="NagiSeleneScrimTemplate">
             <Grid IsHitTestVisible="False">
                 <Grid>
-                    <Border Background="#4D000000" />
+                    <Border Background="#80000000" />
                 <Border>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
                             <GradientStop Color="{DynamicResource NagiBackgroundColor}" Offset="0" />
-                            <GradientStop Color="{DynamicResource NagiScrimTintColor}" Offset="0.34" />
-                            <GradientStop Color="{DynamicResource NagiScrimTintColor}" Offset="1" />
+                            <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0.34" />
+                            <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.OpacityMask>
@@ -823,8 +818,8 @@
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                             <GradientStop Color="{DynamicResource NagiBackgroundColor}" Offset="0" />
-                            <GradientStop Color="{DynamicResource NagiScrimTintColor}" Offset="0.34" />
-                            <GradientStop Color="{DynamicResource NagiScrimTintColor}" Offset="1" />
+                            <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0.34" />
+                            <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.OpacityMask>
@@ -836,17 +831,16 @@
                         </LinearGradientBrush>
                     </Border.OpacityMask>
                 </Border>
-                    <Border Background="{DynamicResource NagiGradNoiseBrush}" />
                 </Grid>
-                <!-- shade3 of Selene 1.7.162: its black left and bottom gradient at 72% so the colour layer above shows (it barely did at 100%), over the colored scrim (bottom first, left on top). -->
+                <!-- shade3 of Selene 1.7.162: its black left and bottom gradient at opacity 1, over the colored scrim (bottom first, left on top). -->
                 <Border Background="Black">
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="#84000000" Offset="0" />
-                            <GradientStop Color="#5C000000" Offset="0.12" />
-                            <GradientStop Color="#33000000" Offset="0.26" />
-                            <GradientStop Color="#16000000" Offset="0.4" />
-                            <GradientStop Color="#07000000" Offset="0.52" />
+                            <GradientStop Color="#B8000000" Offset="0" />
+                            <GradientStop Color="#80000000" Offset="0.12" />
+                            <GradientStop Color="#47000000" Offset="0.26" />
+                            <GradientStop Color="#1F000000" Offset="0.4" />
+                            <GradientStop Color="#0A000000" Offset="0.52" />
                             <GradientStop Color="#00000000" Offset="0.62" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
@@ -854,24 +848,33 @@
                 <Border Background="Black">
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#80000000" Offset="0" />
-                            <GradientStop Color="#6E000000" Offset="0.14" />
-                            <GradientStop Color="#54000000" Offset="0.28" />
-                            <GradientStop Color="#37000000" Offset="0.42" />
-                            <GradientStop Color="#1E000000" Offset="0.56" />
-                            <GradientStop Color="#0D000000" Offset="0.68" />
-                            <GradientStop Color="#04000000" Offset="0.78" />
+                            <GradientStop Color="#B2000000" Offset="0" />
+                            <GradientStop Color="#99000000" Offset="0.14" />
+                            <GradientStop Color="#75000000" Offset="0.28" />
+                            <GradientStop Color="#4C000000" Offset="0.42" />
+                            <GradientStop Color="#29000000" Offset="0.56" />
+                            <GradientStop Color="#12000000" Offset="0.68" />
+                            <GradientStop Color="#05000000" Offset="0.78" />
                             <GradientStop Color="#00000000" Offset="0.88" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
                 </Border>
+                <Border Background="{DynamicResource NagiGradNoiseBrush}" />
             </Grid>
     </DataTemplate>
 
     <!-- The page gradient of SteamOs Selene (News, Deals, Activity, Trophies): every new page of the theme sits on it. -->
     <DataTemplate x:Key="NagiPageGradientTemplate">
         <Grid IsHitTestVisible="False">
-            <Border Background="{DynamicResource NagiPageGradientBrush}" />
+            <!-- Inline, not a resource: a brush defined in a dictionary resolved the palette colours to the defaults (grey). -->
+            <Border>
+                <Border.Background>
+                    <RadialGradientBrush Center="0.18,0.12" GradientOrigin="0.18,0.12" RadiusX="1.2" RadiusY="1.0">
+                        <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0" />
+                        <GradientStop Color="{DynamicResource NagiBackgroundColor}" Offset="0.74" />
+                    </RadialGradientBrush>
+                </Border.Background>
+            </Border>
             <Border Background="{DynamicResource NagiGradNoiseBrush}" />
         </Grid>
     </DataTemplate>

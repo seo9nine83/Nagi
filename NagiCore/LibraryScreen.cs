@@ -116,6 +116,10 @@ namespace Nagi.Core
     public static class LibraryGrid
     {
         public const double Gap = 24;
+
+        // The space between rows. Wider than the column gap so the cut above the first row falls between the row scrolled past and the
+        // lifted cover's ring, with clear pixels on both sides: with 24 a sliver of the hidden row showed.
+        public const double RowGap = 44;
         public const double LiftScale = 1.05;
         public const double RingGap = 6;
         public const double RingThickness = 4;
@@ -145,8 +149,8 @@ namespace Nagi.Core
         {
             var heightOverWidth = square ? 1.0 : 1.5;
             var rows = Rows(size);
-            var slotHeight = Math.Min((height - FirstCoverGutter + Gap / 2) / (rows + 0.5 - QuarterRow), height / (rows + 0.5));
-            var coverWidth = Math.Max(1, (slotHeight - Gap) / heightOverWidth);
+            var slotHeight = Math.Min((height - FirstCoverGutter + RowGap / 2) / (rows + 0.5 - QuarterRow), height / (rows + 0.5));
+            var coverWidth = Math.Max(1, (slotHeight - RowGap) / heightOverWidth);
             var columns = Math.Max(1, (int)Math.Floor(width / (coverWidth + Gap)));
             var fewer = Shape(width, height, columns, rows, square);
             var spacing = columns > 1 ? fewer.Outset * 2 + Gap : Gap;
@@ -163,16 +167,16 @@ namespace Nagi.Core
         {
             var heightOverWidth = square ? 1.0 : 1.5;
             var widest = width / columns - Gap;
-            var widestSlotHeight = widest * heightOverWidth + Gap;
-            var areaBelowGutter = height - FirstCoverGutter + Gap / 2;
+            var widestSlotHeight = widest * heightOverWidth + RowGap;
+            var areaBelowGutter = height - FirstCoverGutter + RowGap / 2;
             var viewportRows = rows + 0.5;
 
             // Leave room for the gutter after accounting for Playnite's quarter-row offset and our half-gap.
             var alignedHeight = areaBelowGutter / (1 - QuarterRow / viewportRows);
-            var minimumHeight = (Gap + heightOverWidth) * viewportRows;
+            var minimumHeight = (RowGap + heightOverWidth) * viewportRows;
             var viewportHeight = Math.Min(height, Math.Min(widestSlotHeight * viewportRows, Math.Max(minimumHeight, alignedHeight)));
             var slotHeight = viewportHeight / viewportRows;
-            var coverWidth = Math.Max(1, Math.Min(widest, (slotHeight - Gap) / heightOverWidth));
+            var coverWidth = Math.Max(1, Math.Min(widest, (slotHeight - RowGap) / heightOverWidth));
             var coverHeight = coverWidth * heightOverWidth;
             var verticalMargin = (slotHeight - coverHeight) / 2;
             var spacing = columns > 1 ? (width - Gap - columns * coverWidth) / (columns - 1) : Gap;
@@ -187,8 +191,10 @@ namespace Nagi.Core
             var lastBottom = slotHeight * (QuarterRow + rows) - margin.Top;
             var ring = past + RingThickness / 2;
             var between = margin.Top * 2;
-            var topCut = Math.Max(0, firstTop - (between + coverHeight * (LiftScale - 1) + ring) / 2);
-            var bottomCut = lastBottom + (between + ring) / 2;
+            // The cut sits just clear of the lifted cover's ring, well inside the row gap, so neither neighbouring row's edge shows.
+            var reach = Math.Min(coverHeight * (LiftScale - 1) + ring + 4, between - 8);
+            var topCut = Math.Max(0, firstTop - reach);
+            var bottomCut = lastBottom + reach;
             return new GridShape(columns, rows, (int)Math.Floor(slotWidth * 1000) - 2, (int)Math.Round(slotHeight * 1000), margin, coverWidth,
                 coverHeight, Math.Max(0, (spacing - Gap) / 2), side, Math.Max(0, Math.Floor(liftedTop) - 2), topInset, spareHeight - topInset, topCut, bottomCut);
         }
