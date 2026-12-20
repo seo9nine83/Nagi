@@ -56,9 +56,9 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="AboutFactLabel" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Label}" Style="{DynamicResource NagiLabelText}" Foreground="{DynamicResource NagiGameArtMutedInkBrush}"
+            <TextBlock Text="{Binding Label}" Style="{DynamicResource NagiLabelText}" FontWeight="Medium" Foreground="{DynamicResource NagiGameArtMutedInkBrush}"
                        VerticalAlignment="Top" Margin="0,4,16,0" MaxWidth="192" TextWrapping="Wrap" />
-            <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{DynamicResource NagiBodyText}" Foreground="{DynamicResource NagiGameArtInkBrush}" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{DynamicResource NagiBodyText}" FontWeight="Regular" Foreground="{DynamicResource NagiGameArtInkBrush}" TextWrapping="Wrap" />
         </Grid>
     </DataTemplate>
 
@@ -383,8 +383,8 @@
                                                 <DockPanel Grid.Row="1" VerticalAlignment="Center">
                                                     <Viewbox DockPanel.Dock="Left" Width="92" Height="92" Margin="0,0,22,0">
                                                         <Grid Width="112" Height="112">
-                                                            <Ellipse Stroke="{DynamicResource NagiInkBrush}" StrokeThickness="8" Opacity="0.14" />
-                                                            <Ellipse Stroke="{DynamicResource NagiAccentBrush}" StrokeThickness="8" StrokeDashCap="Flat"
+                                                            <Ellipse Stroke="{DynamicResource NagiInkBrush}" StrokeThickness="10" Opacity="0.14" />
+                                                            <Ellipse Stroke="{DynamicResource NagiAccentBrush}" StrokeThickness="10" StrokeDashCap="Flat"
                                                                      StrokeDashArray="{Binding TrophyRingDash}" RenderTransformOrigin="0.5,0.5">
                                                                 <Ellipse.RenderTransform>
                                                                     <RotateTransform Angle="-90" />
