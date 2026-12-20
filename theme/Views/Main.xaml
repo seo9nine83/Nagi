@@ -3620,8 +3620,8 @@
 
     <DataTemplate x:Key="NagiAchievementLargeTemplate">
         <Grid>
-            <Border Background="{DynamicResource NagiScrimBrush}" Opacity="0.8" />
-            <Border Style="{DynamicResource NagiGlassStyle}" CornerRadius="{DynamicResource NagiCornerRadius}" Width="760" Padding="48,44" HorizontalAlignment="Center"
+            <Border Background="#A6000000" />
+            <Border Style="{DynamicResource NagiCardGlassStyle}" CornerRadius="16" BorderBrush="#1FFFFFFF" Width="760" Padding="48,44" HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                 <StackPanel>
                     <Grid Width="176" Height="176" HorizontalAlignment="Center">
@@ -3793,7 +3793,7 @@
             </DockPanel>
             <ItemsControl Grid.Row="1" ItemsSource="{DynamicResource NagiHints}" Focusable="False" Visibility="{DynamicResource NagiFooterHintsVisibility}" VerticalAlignment="Bottom" HorizontalAlignment="Right"
                           Margin="{DynamicResource NagiHintsMargin}" ItemsPanel="{StaticResource NagiHintsPanel}" ItemTemplate="{StaticResource NagiHintTemplate}" />
-            <ContentPresenter Grid.RowSpan="2" x:Name="Large" Content="{Binding Tab.Detail}" Margin="0,104,0,104"
+            <ContentPresenter Grid.RowSpan="2" x:Name="Large" Content="{Binding Tab.Detail}"
                               ContentTemplate="{DynamicResource NagiAchievementLargeTemplate}" Visibility="Collapsed" />
         </Grid>
         <DataTemplate.Triggers>
@@ -4264,6 +4264,69 @@
         <Setter Property="Margin" Value="16,0,0,-8" />
         <Setter Property="Visibility" Value="{DynamicResource NagiFooterHintsVisibility}" />
     </Style>
+
+    <!-- The details page's media row: the same lift and ring as Home's covers. -->
+    <Style x:Key="NagiMediaTrailerStyle" TargetType="Button">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="AutomationProperties.Name" Value="{DynamicResource NagiSayTrailer}" />
+        <Setter Property="Width" Value="320" />
+        <Setter Property="Height" Value="180" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Tile" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1" /></Grid.RenderTransform>
+                        <Border Style="{DynamicResource NagiGlassStyle}" CornerRadius="10.3" />
+                        <Border CornerRadius="10.3">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding TrailerPicture}" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                        <Border Width="56" Height="56" CornerRadius="28" Background="#CC000000"
+                                BorderBrush="#BFFFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="{DynamicResource NagiIconPlay}" Fill="White" Stretch="Uniform"
+                                  Width="21" Height="21" Margin="3,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="TrailerRing" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="#F2AFD0FF" BorderThickness="2" IsHitTestVisible="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding TrailerFocused}" Value="True">
+                            <Setter TargetName="TrailerRing" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Tile" Property="RenderTransform">
+                                <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05" /></Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <DataTemplate x:Key="NagiMediaShotTemplate">
+        <Grid x:Name="Tile" Width="320" Height="180" Margin="0,0,24,0" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1" /></Grid.RenderTransform>
+            <Border CornerRadius="10.3">
+                <Border.Background>
+                    <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.08" />
+                </Border.Background>
+            </Border>
+            <Border CornerRadius="10.3">
+                <Border.Background>
+                    <ImageBrush ImageSource="{Binding Picture}" Stretch="UniformToFill" />
+                </Border.Background>
+            </Border>
+            <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="#F2AFD0FF" BorderThickness="2" IsHitTestVisible="False" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsFocused}" Value="True">
+                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Tile" Property="RenderTransform">
+                    <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05" /></Setter.Value>
+                </Setter>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
 
     <DataTemplate x:Key="NagiScreenshotViewerTemplate">
         <Grid Background="Black">

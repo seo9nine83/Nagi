@@ -409,12 +409,11 @@
                                     <StackPanel x:Name="ShotsRow" DataContext="{Binding Screenshots}"
                                                 Visibility="{Binding HasMedia, Converter={StaticResource NagiGamePageShown}, FallbackValue=Collapsed}">
                                         <TextBlock Text="{Binding Title}" Style="{DynamicResource NagiSectionHeadingText}" Margin="{DynamicResource NagiHeadingToContentSpacing}" />
-                                        <ScrollViewer x:Name="NagiGamePageShots" Focusable="True" FocusVisualStyle="{x:Null}" MinHeight="196" Width="1740" HorizontalAlignment="Left"
-                                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="-8,-8,0,0">
-                                            <StackPanel Orientation="Horizontal" Margin="8">
-                                                <Button x:Name="NagiGamePageTrailer" Style="{DynamicResource NagiTrailerTileStyle}" Margin="0,0,27.2,0"
+                                        <ScrollViewer x:Name="NagiGamePageShots" Focusable="True" FocusVisualStyle="{x:Null}" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="-22,-22,-22,-22">
+                                            <StackPanel Orientation="Horizontal" Margin="22">
+                                                <Button x:Name="NagiGamePageTrailer" Style="{DynamicResource NagiMediaTrailerStyle}" Margin="0,0,27.2,0"
                                                         Visibility="{Binding HasTrailer, Converter={StaticResource NagiGamePageShown}}" />
-                                                <ItemsControl ItemsSource="{Binding Shots}" ItemTemplate="{DynamicResource NagiScreenshotTemplate}" Focusable="False">
+                                                <ItemsControl ItemsSource="{Binding Shots}" ItemTemplate="{DynamicResource NagiMediaShotTemplate}" Focusable="False">
                                                     <ItemsControl.ItemContainerStyle>
                                                         <Style TargetType="ContentPresenter">
                                                             <Setter Property="Margin" Value="0,0,3.2,0" />
@@ -814,7 +813,7 @@
                             </Grid>
 
                             <!-- One trophy large over the page (LargeTrophy, from the Trophies or the Timeline tab); B closes it. -->
-                            <ContentPresenter x:Name="TrophyDetail" Grid.ColumnSpan="3" Grid.RowSpan="4" Panel.ZIndex="1" Content="{Binding LargeTrophy}" ContentTemplate="{DynamicResource NagiAchievementLargeTemplate}" />
+                            <ContentPresenter x:Name="TrophyDetail" Grid.ColumnSpan="3" Grid.RowSpan="5" Panel.ZIndex="1" Content="{Binding LargeTrophy}" ContentTemplate="{DynamicResource NagiAchievementLargeTemplate}" />
 
                             <!-- Above the large trophy, whose shade would dim them; under the screenshot and capture viewers. -->
                             <ItemsControl Grid.Row="3" Grid.ColumnSpan="3" Panel.ZIndex="1" ItemsSource="{DynamicResource NagiHints}" Visibility="{DynamicResource NagiFooterHintsVisibility}" Focusable="False" HorizontalAlignment="Right"
