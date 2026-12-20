@@ -142,8 +142,8 @@ namespace Nagi.Core
         public const string ListName = "NagiGamePageTrophyList";
         private const int PageSize = 24;
         private const double RowRoom = 8;
-        private const int VisibleRows = 5;
 
+        private int VisibleRows => Standalone ? 7 : 5;
         private readonly TrophyPictures icons;
         private readonly HashSet<string> revealed = new HashSet<string>();
         private FrameworkElement details;
@@ -498,7 +498,7 @@ namespace Nagi.Core
                 var list = VisualTree.Named<ItemsControl>(details, listName);
                 var first = list?.ItemContainerGenerator.ContainerFromIndex(0) as FrameworkElement;
                 if (!(list?.ItemContainerGenerator.ContainerFromIndex(index) is FrameworkElement item) || first == null) return;
-                if (Standalone || !(list.Parent is ScrollViewer scroller))
+                if (!(list.Parent is ScrollViewer scroller))
                 {
                     item.BringIntoView(new Rect(-RowRoom, -RowRoom, item.ActualWidth + 2 * RowRoom, item.ActualHeight + 2 * RowRoom));
                     return;

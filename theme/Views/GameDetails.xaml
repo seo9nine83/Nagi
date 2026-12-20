@@ -8,75 +8,6 @@
 
 
     <!-- Playnite's own buttons, shown when Nagi Core is not there to put Nagi's in their place. -->
-    <DataTemplate x:Key="NagiSeleneScrimTemplate">
-            <Grid IsHitTestVisible="False">
-                <Grid>
-                    <Border Background="#80000000" />
-                <Border>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="{DynamicResource NagiBackgroundColor}" Offset="0" />
-                            <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0.34" />
-                            <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="1" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.OpacityMask>
-                        <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="#F2000000" Offset="0" />
-                            <GradientStop Color="#8C000000" Offset="0.34" />
-                            <GradientStop Color="#00000000" Offset="0.62" />
-                        </LinearGradientBrush>
-                    </Border.OpacityMask>
-                </Border>
-                <Border>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="{DynamicResource NagiBackgroundColor}" Offset="0" />
-                            <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0.34" />
-                            <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="1" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.OpacityMask>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#F0000000" Offset="0" />
-                            <GradientStop Color="#CC000000" Offset="0.34" />
-                            <GradientStop Color="#47000000" Offset="0.62" />
-                            <GradientStop Color="#00000000" Offset="0.85" />
-                        </LinearGradientBrush>
-                    </Border.OpacityMask>
-                </Border>
-                    <Border Background="{DynamicResource NagiGradNoiseBrush}" />
-                </Grid>
-                <!-- shade3 of Selene 1.7.162: its black left and bottom gradient at opacity 1, over the colored scrim (bottom first, left on top). -->
-                <Border Background="Black">
-                    <Border.OpacityMask>
-                        <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="#B8000000" Offset="0" />
-                            <GradientStop Color="#80000000" Offset="0.12" />
-                            <GradientStop Color="#47000000" Offset="0.26" />
-                            <GradientStop Color="#1F000000" Offset="0.4" />
-                            <GradientStop Color="#0A000000" Offset="0.52" />
-                            <GradientStop Color="#00000000" Offset="0.62" />
-                        </LinearGradientBrush>
-                    </Border.OpacityMask>
-                </Border>
-                <Border Background="Black">
-                    <Border.OpacityMask>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#B2000000" Offset="0" />
-                            <GradientStop Color="#99000000" Offset="0.14" />
-                            <GradientStop Color="#75000000" Offset="0.28" />
-                            <GradientStop Color="#4C000000" Offset="0.42" />
-                            <GradientStop Color="#29000000" Offset="0.56" />
-                            <GradientStop Color="#12000000" Offset="0.68" />
-                            <GradientStop Color="#05000000" Offset="0.78" />
-                            <GradientStop Color="#00000000" Offset="0.88" />
-                        </LinearGradientBrush>
-                    </Border.OpacityMask>
-                </Border>
-            </Grid>
-    </DataTemplate>
-
     <Style x:Key="NagiGamePagePlayniteButtonStyle" TargetType="ButtonEx">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Margin" Value="0,0,8,0" />
@@ -478,7 +409,7 @@
                                     <StackPanel x:Name="ShotsRow" DataContext="{Binding Screenshots}"
                                                 Visibility="{Binding HasMedia, Converter={StaticResource NagiGamePageShown}, FallbackValue=Collapsed}">
                                         <TextBlock Text="{Binding Title}" Style="{DynamicResource NagiSectionHeadingText}" Margin="{DynamicResource NagiHeadingToContentSpacing}" />
-                                        <ScrollViewer x:Name="NagiGamePageShots" Focusable="True" FocusVisualStyle="{x:Null}" MinHeight="196" Width="1724.8" HorizontalAlignment="Left"
+                                        <ScrollViewer x:Name="NagiGamePageShots" Focusable="True" FocusVisualStyle="{x:Null}" MinHeight="196" Width="1740" HorizontalAlignment="Left"
                                                       HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="-8,-8,0,0">
                                             <StackPanel Orientation="Horizontal" Margin="8">
                                                 <Button x:Name="NagiGamePageTrailer" Style="{DynamicResource NagiTrailerTileStyle}" Margin="0,0,27.2,0"

@@ -3750,6 +3750,7 @@
                     </Rectangle>
                 </Grid>
             </Grid>
+            <ContentControl Grid.RowSpan="2" Content="." ContentTemplate="{DynamicResource NagiSeleneScrimTemplate}" Focusable="False" IsHitTestVisible="False" />
             <DockPanel Margin="{DynamicResource NagiOverviewMargin}">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,32">
                     <Grid x:Name="Progress" Width="112" Height="112" Margin="0,0,32,0" VerticalAlignment="Center">
@@ -3784,7 +3785,7 @@
                 </Grid>
                 <Grid>
                     <TextBlock Text="{Binding Tab.Note}" VerticalAlignment="Top" Style="{DynamicResource NagiLabelText}" Foreground="{DynamicResource NagiMutedInkBrush}" />
-                    <ScrollViewer Tag="NagiGlassCards" Focusable="False" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="-8,-8,-8,0">
+                    <ScrollViewer Tag="NagiGlassCards" Focusable="False" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="-8,-8,-8,0" Height="620" VerticalAlignment="Top">
                         <ItemsControl x:Name="NagiAchievementsPageList" ItemsSource="{Binding Tab.Rows}" Focusable="False" Margin="{DynamicResource NagiScrollFocusPadding}"
                                       ItemTemplate="{DynamicResource NagiAchievementRowTemplate}" />
                     </ScrollViewer>
