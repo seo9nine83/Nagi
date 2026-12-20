@@ -104,8 +104,10 @@ namespace Nagi.Core.Tests
         {
             Assert.Equal(TrophyGrade.Gold, new Trophy { Rarity = 3.2 }.Grade);
             Assert.Equal(TrophyGrade.Silver, new Trophy { Rarity = 5 }.Grade);
-            Assert.Equal(TrophyGrade.Silver, new Trophy { Rarity = 24.9 }.Grade);
-            Assert.Equal(TrophyGrade.Bronze, new Trophy { Rarity = 25 }.Grade);
+            Assert.Equal(TrophyGrade.Silver, new Trophy { Rarity = 14.9 }.Grade);
+            Assert.Equal(TrophyGrade.Bronze, new Trophy { Rarity = 15 }.Grade);
+            Assert.Equal(TrophyGrade.Bronze, new Trophy { Rarity = 39.9 }.Grade);
+            Assert.Equal(TrophyGrade.Common, new Trophy { Rarity = 40 }.Grade);
         }
 
         [Fact]
@@ -113,9 +115,9 @@ namespace Nagi.Core.Tests
         {
             Assert.Equal(TrophyGrade.Gold, new Trophy { Tier = "UltraRare" }.Grade);
             Assert.Equal(TrophyGrade.Silver, new Trophy { Tier = "Rare" }.Grade);
-            Assert.Equal(TrophyGrade.Silver, new Trophy { Tier = "Uncommon" }.Grade);
-            Assert.Equal(TrophyGrade.Bronze, new Trophy { Tier = "Common" }.Grade);
-            Assert.Equal(TrophyGrade.Bronze, new Trophy().Grade);
+            Assert.Equal(TrophyGrade.Bronze, new Trophy { Tier = "Uncommon" }.Grade);
+            Assert.Equal(TrophyGrade.Common, new Trophy { Tier = "Common" }.Grade);
+            Assert.Equal(TrophyGrade.Common, new Trophy().Grade);
         }
 
         [Fact]

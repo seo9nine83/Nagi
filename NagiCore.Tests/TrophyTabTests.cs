@@ -10,7 +10,7 @@ namespace Nagi.Core.Tests
 
         private static Trophy[] Trophies() => new[]
         {
-            new Trophy { Name = "First", Order = 0, Unlocked = true, Rarity = 60, UnlockedAt = new DateTime(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc) },
+            new Trophy { Name = "First", Order = 0, Unlocked = true, Rarity = 30, UnlockedAt = new DateTime(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc) },
             new Trophy { Name = "Second", Order = 1, Rarity = 2.5 },
             new Trophy { Name = "Third", Order = 2, Unlocked = true, Rarity = 10, UnlockedAt = new DateTime(2026, 5, 1, 12, 0, 0, DateTimeKind.Utc) },
             new Trophy { Name = "Fourth", Order = 3 },

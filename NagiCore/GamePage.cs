@@ -110,7 +110,8 @@ namespace Nagi.Core
         public bool HasDescription { get; }
         public ImageSource Artwork { get; internal set; }
         public bool UsesNativeArtwork { get; internal set; }
-        public string Description { get => description; internal set => Set(ref description, value); }
+        public string Description { get => description; internal set { Set(ref description, value); Notify(nameof(DescriptionText)); } }
+        public string DescriptionText => PlainDescription.From(description);
         public IList<PageTabItem> Tabs { get; }
         public TrophyTabModel Trophies { get; }
         public TimelineTabModel Timeline { get; }
@@ -181,10 +182,11 @@ namespace Nagi.Core
                 new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Gold), GradeColor("NagiGradeGoldBrush", 0xE3, 0xB5, 0x3E)),
                 new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Silver), GradeColor("NagiGradeSilverBrush", 0xB9, 0xBD, 0xC2)),
                 new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Bronze), GradeColor("NagiGradeBronzeBrush", 0xD0, 0x8A, 0x6C)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Common), GradeColor("NagiGradeCommonBrush", 0x7F, 0x88, 0x96)),
                 new KeyValuePair<int, Color>(pending.Count, Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)),
             };
-            var other = set.Unlocked - segments.Take(4).Sum(x => x.Key);
-            if (other > 0) segments.Insert(4, new KeyValuePair<int, Color>(other, Color.FromRgb(0x9F, 0xB4, 0xD0)));
+            var other = set.Unlocked - segments.Take(5).Sum(x => x.Key);
+            if (other > 0) segments.Insert(5, new KeyValuePair<int, Color>(other, Color.FromRgb(0x9F, 0xB4, 0xD0)));
             var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
             double at = 0;
             foreach (var seg in segments)
@@ -783,14 +785,13 @@ namespace Nagi.Core
             var textOnly = DescriptionImages.WithoutImages(markup);
             var previous = model;
             model = new GamePageModel(info, previous?.BackLabel ?? backLabel(), GameFacts.Card(source), GameFacts.About(source),
-                !string.IsNullOrWhiteSpace(markup), ShowTab, trophyTab.Model, tabs, timelineTab.Model, previous?.Screenshots, capturesTab.Model, captureViewer.Model)
+                PlainDescription.From(markup).Length > 0, ShowTab, trophyTab.Model, tabs, timelineTab.Model, previous?.Screenshots, capturesTab.Model, captureViewer.Model)
             {
                 Tab = tab,
                 Artwork = picture,
                 UsesNativeArtwork = nativeArt,
                 Description = textOnly,
-                DescriptionWithImages = textOnly == markup ? null
-                    : new Lazy<Task<string>>(() => Task.Run(() => descriptionImages.WithLoadedImages(markup))),
+                DescriptionWithImages = null, // the About text is plain, so the pictures aren't downloaded
                 Highlight = previous?.Highlight
             };
             RefreshAgeRating();

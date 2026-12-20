@@ -52,7 +52,7 @@ namespace Nagi.Core
         }
     }
 
-    public enum TrophyGrade { Bronze, Silver, Gold, Platinum }
+    public enum TrophyGrade { Common, Bronze, Silver, Gold, Platinum }
 
     public enum TrophyAvailability { Missing, Unsupported, Ready }
 
@@ -122,13 +122,19 @@ namespace Nagi.Core
                 case "bronze": return TrophyGrade.Bronze;
             }
 
-            if (trophy.Rarity.HasValue) return trophy.Rarity.Value < 5 ? TrophyGrade.Gold : trophy.Rarity.Value < 25 ? TrophyGrade.Silver : TrophyGrade.Bronze;
+            // Four levels by share of players, like the Selene plugin: ultra rare under 5%, rare under 15%, uncommon under 40%.
+            if (trophy.Rarity.HasValue)
+            {
+                var share = trophy.Rarity.Value;
+                return share < 5 ? TrophyGrade.Gold : share < 15 ? TrophyGrade.Silver : share < 40 ? TrophyGrade.Bronze : TrophyGrade.Common;
+            }
+
             switch (trophy.Tier)
             {
                 case "UltraRare": return TrophyGrade.Gold;
-                case "Rare":
-                case "Uncommon": return TrophyGrade.Silver;
-                default: return TrophyGrade.Bronze;
+                case "Rare": return TrophyGrade.Silver;
+                case "Uncommon": return TrophyGrade.Bronze;
+                default: return TrophyGrade.Common;
             }
         }
 
@@ -142,6 +148,7 @@ namespace Nagi.Core
             {
                 case TrophyGrade.Gold: return TierWord("UltraRare");
                 case TrophyGrade.Silver: return TierWord("Rare");
+                case TrophyGrade.Bronze: return TierWord("Uncommon");
                 default: return TierWord("Common");
             }
         }
@@ -160,8 +167,9 @@ namespace Nagi.Core
 
         public static string RarityLine(Trophy trophy)
         {
-            // The word follows the cup shown beside it (the grade), so the two never disagree.
-            var tier = string.IsNullOrWhiteSpace(trophy.SourceGrade) ? GradeWord(trophy.Grade) : TierWord(trophy.Tier);
+            // The word follows the cup shown beside it (the grade), so the two never disagree. With nothing known, no word.
+            var known = !string.IsNullOrWhiteSpace(trophy.SourceGrade) || trophy.Rarity.HasValue || !string.IsNullOrEmpty(trophy.Tier);
+            var tier = !known ? "" : string.IsNullOrWhiteSpace(trophy.SourceGrade) ? GradeWord(trophy.Grade) : TierWord(trophy.Tier);
             if (!trophy.Rarity.HasValue) return tier;
             var value = trophy.Rarity.Value;
             var percent = Words.Say("NagiCoreTextPercent", value < 10 ? value.ToString("0.0", Words.Culture) : Math.Round(value).ToString("0", Words.Culture));

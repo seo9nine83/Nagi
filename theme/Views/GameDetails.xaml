@@ -449,9 +449,10 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock x:Name="NoDescription" Text="{DynamicResource NagiSayNoDescription}" Style="{DynamicResource NagiBodyText}" FontWeight="Regular"
                                                    Foreground="{DynamicResource NagiGameArtMutedInkBrush}" Visibility="Collapsed" />
-                                        <HtmlTextView x:Name="AboutDescription" Style="{StaticResource NagiDescriptionText}" Tag="{DynamicResource NagiFullScreenGameArt}"
-                                                      PartialLoadEnabled="False" VerticalAlignment="Top" TemplatePath="{ThemeFile 'DescriptionView.html'}"
-                                                      HtmlText="{Binding Description}" Visibility="{Binding HasDescription, Converter={StaticResource NagiGamePageShown}}" />
+                                        <!-- Native text: the same Manrope as the rest of the page, not the HTML renderer's. -->
+                                        <TextBlock x:Name="AboutDescription" Text="{Binding DescriptionText}" Style="{DynamicResource NagiBodyText}" FontWeight="Regular"
+                                                   Foreground="{DynamicResource NagiGameArtInkBrush}" TextWrapping="Wrap" LineHeight="30" LineStackingStrategy="BlockLineHeight"
+                                                   VerticalAlignment="Top" Visibility="{Binding HasDescription, Converter={StaticResource NagiGamePageShown}}" />
                                         <ItemsControl Grid.Column="2" Grid.IsSharedSizeScope="True" ItemsSource="{Binding AllFacts}" Focusable="False"
                                                       ItemTemplate="{StaticResource NagiGamePageFactTemplate}" />
                                     </Grid>
@@ -878,10 +879,6 @@
                         </DataTrigger>
                         <DataTrigger Binding="{Binding DataContext.Info.Trophies, ElementName=NagiGamePage}" Value="{x:Null}">
                             <Setter TargetName="TrophyCard" Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Tag, ElementName=AboutDescription}" Value="True">
-                            <Setter TargetName="AboutDescription" Property="HtmlForeground" Value="{DynamicResource NagiGameArtInkColor}" />
-                            <Setter TargetName="AboutDescription" Property="LinkForeground" Value="{DynamicResource NagiGameArtInkColor}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding DataContext.IsAbout, ElementName=NagiGamePage}" Value="True">
                             <Setter TargetName="Overview" Property="Visibility" Value="Collapsed" />

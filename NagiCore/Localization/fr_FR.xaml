@@ -94,6 +94,7 @@
     <sys:String x:Key="NagiCoreTextBrazilianReal">Réal brésilien</sys:String>
     <sys:String x:Key="NagiCoreTextBrb">Je reviens</sys:String>
     <sys:String x:Key="NagiCoreTextBritishPound">Livre sterling</sys:String>
+    <sys:String x:Key="NagiCoreTextBasic">Basique</sys:String>
     <sys:String x:Key="NagiCoreTextBronze">Bronze</sys:String>
     <sys:String x:Key="NagiCoreTextBrowse">Parcourir</sys:String>
     <sys:String x:Key="NagiCoreTextBusy">Occupé</sys:String>

@@ -18,7 +18,7 @@ namespace Nagi.Core
     {
         public static readonly string[] Shows = { "NagiCoreTextAll", "NagiCoreTextUnlocked", "NagiCoreTextLocked" };
         public static readonly string[] Orders = { "NagiCoreTextDefaultOrder", "NagiCoreTextNewestUnlocked", "NagiCoreTextRarestFirst" };
-        public static readonly string[] GradeNames = { "NagiCoreTextBronze", "NagiCoreTextSilver", "NagiCoreTextGold", "NagiCoreTextPlatinum" };
+        public static readonly string[] GradeNames = { "NagiCoreTextBasic", "NagiCoreTextBronze", "NagiCoreTextSilver", "NagiCoreTextGold", "NagiCoreTextPlatinum" };
 
         public static IReadOnlyList<Trophy> Of(IEnumerable<Trophy> trophies, TrophyShow show, TrophyListOrder order)
         {

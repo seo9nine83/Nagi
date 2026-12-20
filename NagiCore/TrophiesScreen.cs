@@ -222,6 +222,7 @@ namespace Nagi.Core
                 new TrophyGradeCount(TrophyGrade.Gold, list.Sum(s => s.Earned(TrophyGrade.Gold))),
                 new TrophyGradeCount(TrophyGrade.Silver, list.Sum(s => s.Earned(TrophyGrade.Silver))),
                 new TrophyGradeCount(TrophyGrade.Bronze, list.Sum(s => s.Earned(TrophyGrade.Bronze))),
+                new TrophyGradeCount(TrophyGrade.Common, list.Sum(s => s.Earned(TrophyGrade.Common))),
             }.Where(grade => grade.Count > 0).ToList();
         }
 

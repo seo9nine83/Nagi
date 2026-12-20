@@ -137,6 +137,7 @@
     <SolidColorBrush x:Key="NagiGradeGoldBrush" Color="#FFE3B53E" />
     <SolidColorBrush x:Key="NagiGradeSilverBrush" Color="#FFB9BDC2" />
     <SolidColorBrush x:Key="NagiGradeBronzeBrush" Color="#FFD08A6C" />
+    <SolidColorBrush x:Key="NagiGradeCommonBrush" Color="#FF7F8896" />
     <SolidColorBrush x:Key="NagiGoodPriceBrush" Color="#FF94E9AF" />
     <SolidColorBrush x:Key="NagiPriceElsewhereBrush" Color="#FFB794F6" />
     <SolidColorBrush x:Key="NagiPriceElsewhereFillBrush" Color="#FF3C2955" />
