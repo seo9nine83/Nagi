@@ -60,6 +60,10 @@ namespace Nagi.Core
         private GameHighlight highlight;
         private string trophyGrades;
         private string trophyLastUnlock;
+        private string trophySummary;
+        private string nextName;
+        private string nextProgress;
+        private Brush trophyBar;
         private string description;
         internal Lazy<Task<string>> DescriptionWithImages { get; set; }
 
@@ -128,6 +132,61 @@ namespace Nagi.Core
         public bool HasHighlight => highlight != null;
         public string TrophyGrades { get => trophyGrades; internal set => Set(ref trophyGrades, value); }
         public string TrophyLastUnlock { get => trophyLastUnlock; internal set => Set(ref trophyLastUnlock, value); }
+        public string TrophySummary { get => trophySummary; private set => Set(ref trophySummary, value); }
+        public string NextName { get => nextName; private set { Set(ref nextName, value); Notify(nameof(HasNext)); } }
+        public string NextProgress { get => nextProgress; private set => Set(ref nextProgress, value); }
+        public Brush TrophyBar { get => trophyBar; private set => Set(ref trophyBar, value); }
+        public bool HasNext => !string.IsNullOrEmpty(nextName);
+        public string NextLabel => IsSpanish ? "Pr\u00f3ximo desaf\u00edo:" : "Next challenge:";
+        public string TrophiesTitle => IsSpanish ? "LOGROS Y TROFEOS" : "ACHIEVEMENTS & TROPHIES";
+        private static bool IsSpanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+
+        // The summary line, the segmented bar and the next trophy to chase, read from the game's trophy set.
+        internal void ReadTrophyExtras(TrophySet set)
+        {
+            if (set == null || set.Total == 0)
+            {
+                TrophySummary = null; NextName = null; NextProgress = null; TrophyBar = null;
+                return;
+            }
+
+            var pending = set.Trophies.Where(t => !t.Unlocked).ToList();
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(TrophyGrades)) parts.Add(TrophyGrades.Replace(" \u00b7 ", " \u2022 "));
+            if (pending.Count > 0) parts.Add(pending.Count + (IsSpanish ? " pendientes" : " pending"));
+            TrophySummary = string.Join(" \u2022 ", parts);
+
+            double Fraction(Trophy t) => t.ProgressOf > 0 ? Math.Min(1.0, (double)(t.Progress ?? 0) / t.ProgressOf.Value) : 0;
+            var next = pending.Where(t => !t.Hidden).OrderByDescending(Fraction).ThenBy(t => t.Order).FirstOrDefault();
+            NextName = next?.Name;
+            if (next == null) NextProgress = null;
+            else if (next.ProgressOf > 0) NextProgress = "(" + (int)Math.Round(Fraction(next) * 100) + (IsSpanish ? "% de progreso)" : "% progress)");
+            else if (next.Rarity.HasValue) NextProgress = "(" + Math.Round(next.Rarity.Value, 1).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + (IsSpanish ? "% de jugadores)" : "% of players)");
+            else NextProgress = null;
+
+            var segments = new List<(int count, Color color)>
+            {
+                (set.Earned(TrophyGrade.Platinum), Color.FromRgb(0xC4, 0xD7, 0xF2)),
+                (set.Earned(TrophyGrade.Gold), Color.FromRgb(0xE6, 0xBE, 0x55)),
+                (set.Earned(TrophyGrade.Silver), Color.FromRgb(0xB5, 0xBC, 0xC8)),
+                (set.Earned(TrophyGrade.Bronze), Color.FromRgb(0xD9, 0x7A, 0x3E)),
+                (pending.Count, Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)),
+            };
+            var other = set.Unlocked - segments.Take(4).Sum(x => x.count);
+            if (other > 0) segments.Insert(4, (other, Color.FromRgb(0x9F, 0xB4, 0xD0)));
+            var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            double at = 0;
+            foreach (var seg in segments)
+            {
+                if (seg.count <= 0) continue;
+                var end = at + (double)seg.count / set.Total;
+                brush.GradientStops.Add(new GradientStop(seg.color, at));
+                brush.GradientStops.Add(new GradientStop(seg.color, end));
+                at = end;
+            }
+            brush.Freeze();
+            TrophyBar = brush;
+        }
 
         // One trophy large over the page, from the Trophies or the Timeline tab.
         public TrophyRow LargeTrophy { get => largeTrophy; set => Set(ref largeTrophy, value); }
@@ -152,7 +211,7 @@ namespace Nagi.Core
             Info.Trophies == null ? null : Words.Say("NagiCoreTextPercent", Info.Trophies.Percent);
 
         public bool HasCards => beat != null || HasFacts || Info.Trophies != null || Info.HasFriendRows;
-        public bool HasOverviewCards => HasHighlight || beat != null || Info.Trophies != null || Info.HasFriendRows;
+        public bool HasOverviewCards => HasHighlight || Info.Trophies != null;
 
         public GamePageTab Tab
         {
@@ -814,6 +873,7 @@ namespace Nagi.Core
                     shown.Info.Trophies = trophies;
                     shown.TrophyGrades = GameTrophyText.Grades(set);
                     shown.TrophyLastUnlock = TrophyText.LastUnlock(set?.LastUnlock, DateTime.Now);
+                    shown.ReadTrophyExtras(set);
                     trophyTab.Use(set);
                     ReadHighlight(shown, set);
                     shown.Beat = BeatCard.For(times, settings().HltbTimes, game.Playtime);

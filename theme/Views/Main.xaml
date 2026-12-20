@@ -3122,6 +3122,13 @@
         <Setter Property="Content" Value="{Binding Label}" />
     </Style>
 
+    <Style x:Key="NagiDetailsTabStyle" TargetType="Button" BasedOn="{StaticResource NagiShelfChipStyle}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+    </Style>
+
     <DataTemplate x:Key="NagiHomeTemplate">
         <Grid>
             <Grid.ColumnDefinitions>

@@ -113,7 +113,7 @@ namespace Nagi.Core
             var glass = palette.Colors["Glass"];
             if (palette.IsLight) return glass;
             var grey = Color.FromRgb(74, 80, 92);
-            return Color.FromArgb(0x99, (byte)((glass.R + grey.R * 2) / 3), (byte)((glass.G + grey.G * 2) / 3), (byte)((glass.B + grey.B * 2) / 3));
+            return Color.FromArgb(0x6E, (byte)((glass.R + grey.R * 2) / 3), (byte)((glass.G + grey.G * 2) / 3), (byte)((glass.B + grey.B * 2) / 3));
         }
 
         internal static Color GameArtVeil(Palette palette)

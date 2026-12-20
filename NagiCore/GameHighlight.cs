@@ -20,7 +20,8 @@ namespace Nagi.Core
 
     public sealed class GameHighlight
     {
-        public string Title => Words.Say("NagiCoreTextLATESTHIGHLIGHT");
+        public string Title => Unlock == null ? Words.Say("NagiCoreTextLATESTHIGHLIGHT")
+            : System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "\u00daLTIMO LOGRO CONSEGUIDO" : "LATEST ACHIEVEMENT";
         public string Headline { get; private set; }
         public string Detail { get; private set; }
         public string Date { get; private set; }
