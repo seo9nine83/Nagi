@@ -133,15 +133,10 @@
     <SolidColorBrush x:Key="NagiOnlineBrush" Color="#FF4EA8F5" />
 
     <!-- Trophy grades keep their metal in every palette. -->
-    <LinearGradientBrush x:Key="NagiGradePlatinumBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FFFFFFFF" Offset="0" />
-        <GradientStop Color="#FFD8EAFF" Offset="0.35" />
-        <GradientStop Color="#FFC4B8F4" Offset="0.62" />
-        <GradientStop Color="#FF8CA8E0" Offset="1" />
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="NagiGradeGoldBrush" Color="#FFE8C46A" />
-    <SolidColorBrush x:Key="NagiGradeSilverBrush" Color="#FFB8BBC0" />
-    <SolidColorBrush x:Key="NagiGradeBronzeBrush" Color="#FFCD8E5E" />
+    <SolidColorBrush x:Key="NagiGradePlatinumBrush" Color="#FF5BB8F5" />
+    <SolidColorBrush x:Key="NagiGradeGoldBrush" Color="#FFE3B53E" />
+    <SolidColorBrush x:Key="NagiGradeSilverBrush" Color="#FFB9BDC2" />
+    <SolidColorBrush x:Key="NagiGradeBronzeBrush" Color="#FFD08A6C" />
     <SolidColorBrush x:Key="NagiGoodPriceBrush" Color="#FF94E9AF" />
     <SolidColorBrush x:Key="NagiPriceElsewhereBrush" Color="#FFB794F6" />
     <SolidColorBrush x:Key="NagiPriceElsewhereFillBrush" Color="#FF3C2955" />

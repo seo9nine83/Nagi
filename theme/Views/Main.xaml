@@ -3493,20 +3493,18 @@
     </DataTemplate>
 
     <!-- A trophy grade (TrophyGrade) as the trophy icon in its metal. -->
+    <!-- A grade's trophy: the four PNG trophies (bronze, silver, gold and the platinum for a game finished). -->
     <DataTemplate x:Key="NagiTrophyGradeTemplate">
-        <Viewbox Stretch="Uniform">
-            <Path x:Name="Cup" Data="{DynamicResource NagiIconTrophy}" Width="24" Height="24" Stretch="None" StrokeThickness="2"
-                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stroke="{DynamicResource NagiGradeBronzeBrush}" />
-        </Viewbox>
+        <Rectangle x:Name="Cup" Fill="{DynamicResource NagiTrophyBronzeBrush}" />
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding}" Value="Platinum">
-                <Setter TargetName="Cup" Property="Stroke" Value="{DynamicResource NagiGradePlatinumBrush}" />
+                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiTrophyPlatinumBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Gold">
-                <Setter TargetName="Cup" Property="Stroke" Value="{DynamicResource NagiGradeGoldBrush}" />
+                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiTrophyGoldBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Silver">
-                <Setter TargetName="Cup" Property="Stroke" Value="{DynamicResource NagiGradeSilverBrush}" />
+                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiTrophySilverBrush}" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>

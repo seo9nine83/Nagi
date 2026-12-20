@@ -61,6 +61,7 @@ namespace Nagi.Core
         private string trophyGrades;
         private string trophyLastUnlock;
         private string trophySummary;
+        private bool isPlatinum;
         private string nextName;
         private string nextProgress;
         private Brush trophyBar;
@@ -133,7 +134,7 @@ namespace Nagi.Core
         public string TrophyGrades { get => trophyGrades; internal set => Set(ref trophyGrades, value); }
         public string TrophyLastUnlock { get => trophyLastUnlock; internal set => Set(ref trophyLastUnlock, value); }
         public string TrophySummary { get => trophySummary; private set => Set(ref trophySummary, value); }
-        public string NextName { get => nextName; private set { Set(ref nextName, value); Notify(nameof(HasNext)); } }
+        public string NextName { get => nextName; private set { Set(ref nextName, value); Notify(nameof(HasNext)); Notify(nameof(ShowNext)); } }
         public string NextProgress { get => nextProgress; private set => Set(ref nextProgress, value); }
         public Brush TrophyBar { get => trophyBar; private set => Set(ref trophyBar, value); }
         public bool HasNext => !string.IsNullOrEmpty(nextName);
@@ -141,14 +142,24 @@ namespace Nagi.Core
         public string TrophiesTitle => IsSpanish ? "LOGROS Y TROFEOS" : "ACHIEVEMENTS & TROPHIES";
         private static bool IsSpanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
+        // The grade colors live in the theme, so the bar follows them.
+        private static Color GradeColor(string key, byte r, byte g, byte b) =>
+            (System.Windows.Application.Current?.TryFindResource(key) as SolidColorBrush)?.Color ?? Color.FromRgb(r, g, b);
+
+        public bool IsPlatinum { get => isPlatinum; private set { Set(ref isPlatinum, value); Notify(nameof(ShowNext)); } }
+        public bool ShowNext => HasNext && !isPlatinum;
+        public string PlatinumLabel => IsSpanish ? "Platino" : "Platinum";
+
         // The summary line, the segmented bar and the next trophy to chase, read from the game's trophy set.
         internal void ReadTrophyExtras(TrophySet set)
         {
             if (set == null || set.Total == 0)
             {
-                TrophySummary = null; NextName = null; NextProgress = null; TrophyBar = null;
+                TrophySummary = null; NextName = null; NextProgress = null; TrophyBar = null; IsPlatinum = false;
                 return;
             }
+
+            IsPlatinum = set.Platinum;
 
             var pending = set.Trophies.Where(t => !t.Unlocked).ToList();
             var parts = new List<string>();
@@ -166,10 +177,10 @@ namespace Nagi.Core
 
             var segments = new List<KeyValuePair<int, Color>>
             {
-                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Platinum), Color.FromRgb(0xC4, 0xD7, 0xF2)),
-                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Gold), Color.FromRgb(0xE6, 0xBE, 0x55)),
-                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Silver), Color.FromRgb(0xB5, 0xBC, 0xC8)),
-                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Bronze), Color.FromRgb(0xD9, 0x7A, 0x3E)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Platinum), GradeColor("NagiGradePlatinumBrush", 0x5B, 0xB8, 0xF5)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Gold), GradeColor("NagiGradeGoldBrush", 0xE3, 0xB5, 0x3E)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Silver), GradeColor("NagiGradeSilverBrush", 0xB9, 0xBD, 0xC2)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Bronze), GradeColor("NagiGradeBronzeBrush", 0xD0, 0x8A, 0x6C)),
                 new KeyValuePair<int, Color>(pending.Count, Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)),
             };
             var other = set.Unlocked - segments.Take(4).Sum(x => x.Key);
