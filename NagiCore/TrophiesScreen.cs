@@ -277,7 +277,9 @@ namespace Nagi.Core
         public const int LatestMost = 12;
         private const int IconDecodeWidth = 128;
         private const int CoverDecodeWidth = 160;
-        private const double RowRoom = 8;
+        public const int VisibleGames = 7;
+        private const double RowGap = 8;
+        private int gamesTop;
 
         // Kept until Playnite closes.
         private static TrophyGameOrder order;
@@ -683,25 +685,15 @@ namespace Nagi.Core
             {
                 if (!IsShown) return;
                 var list = VisualTree.Named<ItemsControl>(host, GamesName);
-                if (list == null) return;
-                if (!(list.ItemContainerGenerator.ContainerFromIndex(index) is FrameworkElement row))
-                {
-                    ScrollNear(list, index);
-                    row = list.ItemContainerGenerator.ContainerFromIndex(index) as FrameworkElement;
-                }
-
-                row?.BringIntoView(new Rect(-RowRoom, -RowRoom, row.ActualWidth + 2 * RowRoom, row.ActualHeight + 2 * RowRoom));
+                var scroll = list == null ? null : VisualTree.Descendants(list).OfType<ScrollViewer>().FirstOrDefault();
+                if (scroll == null) return;
+                // Seven whole rows show, never a cut one: the list moves by whole rows, the focused game always inside.
+                if (index < gamesTop) gamesTop = index;
+                else if (index > gamesTop + VisibleGames - 1) gamesTop = index - VisibleGames + 1;
+                gamesTop = Math.Max(0, Math.Min(gamesTop, model.Games.Count - VisibleGames));
+                var rowHeight = host.TryFindResource("NagiDenseRowHeight") is double dense ? dense : 64;
+                scroll.ScrollToVerticalOffset(gamesTop * (rowHeight + RowGap));
             }), DispatcherPriority.Loaded);
-        }
-
-        // The list is virtualized: a row far from the screen has no element until the list scrolls near it.
-        private static void ScrollNear(ItemsControl list, int index)
-        {
-            var scroll = VisualTree.Descendants(list).OfType<ScrollViewer>().FirstOrDefault();
-            if (scroll == null || list.Items.Count == 0) return;
-            var stride = scroll.ExtentHeight / list.Items.Count;
-            scroll.ScrollToVerticalOffset(Math.Max(0, index * stride - scroll.ViewportHeight / 2));
-            list.UpdateLayout();
         }
     }
 }

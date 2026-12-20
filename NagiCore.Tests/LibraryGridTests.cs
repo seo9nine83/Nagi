@@ -7,13 +7,32 @@ namespace Nagi.Core.Tests
     public class LibraryGridTests
     {
         [Theory]
-        [InlineData(CoverSize.Small, 3)]
-        [InlineData(CoverSize.Medium, 2)]
-        [InlineData(CoverSize.Large, 1)]
-        public void CoverSizeSetsTheRows(CoverSize size, int rows)
+        [InlineData(CoverSize.Small)]
+        [InlineData(CoverSize.Medium)]
+        [InlineData(CoverSize.Large)]
+        public void LibraryAlwaysShowsTwoRowsOfNine(CoverSize size)
         {
-            Assert.Equal(rows, LibraryGrid.Rows(size));
-            Assert.Equal(rows, LibraryGrid.Fit(1750, 674, size).Rows);
+            Assert.Equal(2, LibraryGrid.Rows(size));
+            var shape = LibraryGrid.Fit(1750, 754, size);
+            Assert.Equal(2, shape.Rows);
+            Assert.Equal(9, shape.Columns);
+        }
+
+        [Theory]
+        [InlineData(1750, 754)]
+        [InlineData(1750, 674)]
+        [InlineData(1120, 790)]
+        public void OnlyTheTwoWholeRowsShowBetweenTheCuts(double width, double height)
+        {
+            var shape = LibraryGrid.Fit(width, height, CoverSize.Medium);
+            var slotHeight = (height - shape.TopInset - shape.BottomInset) / (shape.Rows + 0.5);
+            var firstTop = slotHeight / 4 + shape.CoverMargin.Top;
+            var lastBottom = slotHeight * 2.25 - shape.CoverMargin.Top;
+            var aboveRowBottom = firstTop - 2 * shape.CoverMargin.Top;
+            var belowRowTop = lastBottom + 2 * shape.CoverMargin.Top;
+
+            Assert.True(shape.TopCut > aboveRowBottom && shape.TopCut < firstTop);
+            Assert.True(shape.BottomCut > lastBottom && shape.BottomCut < belowRowTop);
         }
 
         [Theory]
@@ -52,7 +71,7 @@ namespace Nagi.Core.Tests
         [InlineData(1748, 500, CoverSize.Large, true)]
         public void TheFocusedCoverAndItsRingNeverPassTheSidePaddingOrTheTopFade(double width, double height, CoverSize size, bool square)
         {
-            var shape = LibraryGrid.Fit(width, height, size, square);
+            var shape = LibraryGrid.FitFlexible(width, height, size, square);
             var grown = shape.CoverWidth * (LibraryGrid.LiftScale - 1) / 2 + LibraryGrid.RingGap * LibraryGrid.LiftScale;
 
             Assert.True(shape.SidePadding + shape.CoverMargin.Left >= grown);
@@ -70,7 +89,7 @@ namespace Nagi.Core.Tests
         [InlineData(1746, 500, CoverSize.Medium)]
         public void TheOuterCoversLineUpWithTheBandWhateverLimitsTheirSize(double width, double height, CoverSize size)
         {
-            var shape = LibraryGrid.Fit(width, height, size);
+            var shape = LibraryGrid.FitFlexible(width, height, size);
             var slotHeight = (height - shape.TopInset - shape.BottomInset) / (shape.Rows + 0.5);
             var slotWidth = slotHeight * shape.RatioWidth / shape.RatioHeight;
 
@@ -93,7 +112,7 @@ namespace Nagi.Core.Tests
         {
             foreach (CoverSize size in Enum.GetValues(typeof(CoverSize)))
             {
-                var shape = LibraryGrid.Fit(width, height, size, square);
+                var shape = LibraryGrid.FitFlexible(width, height, size, square);
                 var slotHeight = (height - shape.TopInset - shape.BottomInset) / (shape.Rows + 0.5);
 
                 Assert.InRange(shape.TopInset + slotHeight / 4 + shape.CoverMargin.Top, 79, 81);
@@ -114,7 +133,7 @@ namespace Nagi.Core.Tests
         {
             foreach (CoverSize size in Enum.GetValues(typeof(CoverSize)))
             {
-                var shape = LibraryGrid.Fit(width, height, size, square);
+                var shape = LibraryGrid.FitFlexible(width, height, size, square);
                 var gap = shape.CoverMargin.Left + shape.CoverMargin.Right;
 
                 var oneMore = LibraryGrid.Shape(width, height, shape.Columns + 1, shape.Rows, square);
@@ -131,7 +150,7 @@ namespace Nagi.Core.Tests
         [InlineData(CoverSize.Medium, 9)]
         public void AGapJustPastTheLimitBeatsALargeEmptyStrip(CoverSize size, int columns)
         {
-            var shape = LibraryGrid.Fit(1750, 754, size);
+            var shape = LibraryGrid.FitFlexible(1750, 754, size);
 
             Assert.Equal(columns, shape.Columns);
             Assert.InRange(shape.CoverMargin.Left + shape.CoverMargin.Right, LibraryGrid.Gap - 0.01, LibraryGrid.MostGap + 2);
@@ -144,7 +163,7 @@ namespace Nagi.Core.Tests
         public void BiggerCoverSizesShowFewerBiggerCovers(double height, int small, int medium, int large)
         {
             var sizes = new[] { CoverSize.Small, CoverSize.Medium, CoverSize.Large };
-            var shapes = Array.ConvertAll(sizes, size => LibraryGrid.Fit(1750, height, size));
+            var shapes = Array.ConvertAll(sizes, size => LibraryGrid.FitFlexible(1750, height, size));
 
             Assert.Equal(new[] { small, medium, large }, Array.ConvertAll(shapes, shape => shape.Columns));
             Assert.True(shapes[0].CoverWidth < shapes[1].CoverWidth && shapes[1].CoverWidth < shapes[2].CoverWidth);

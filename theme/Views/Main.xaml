@@ -3256,9 +3256,9 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
-                        <Border x:Name="Pill" CornerRadius="{DynamicResource NagiPillRadius}" Padding="8,4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock x:Name="Label" Text="{Binding Letter}" Style="{DynamicResource NagiLabelText}"
-                                       Foreground="{DynamicResource NagiMutedInkBrush}" />
+                        <Border x:Name="Pill" Width="20" Height="20" CornerRadius="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock x:Name="Label" Text="{Binding Letter}" Style="{DynamicResource NagiLabelText}" FontSize="12" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource NagiMutedInkBrush}" />
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -3379,7 +3379,7 @@
                        VerticalAlignment="Center" Style="{DynamicResource NagiBodyText}"
                        Foreground="{DynamicResource NagiMutedInkBrush}" />
             <ItemsControl Grid.Column="2" x:Name="NagiLibraryRail" ItemsSource="{Binding Letters}" Focusable="False" HorizontalAlignment="Right" Width="44"
-                          Margin="0,352,24,32">
+                          Margin="0,348,24,6">
                 <ItemsControl.Template>
                     <ControlTemplate TargetType="ItemsControl">
                         <DockPanel x:Name="Rail">
@@ -3725,43 +3725,7 @@
                 <RowDefinition Height="{DynamicResource NagiFooterRowHeight}" />
             </Grid.RowDefinitions>
             <Grid x:Name="PageBody" Grid.RowSpan="2">
-            <Grid Grid.RowSpan="2" x:Name="NagiCardBackdrop" IsHitTestVisible="False">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="35*" />
-                    <ColumnDefinition Width="65*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="65*" />
-                    <RowDefinition Height="35*" />
-                </Grid.RowDefinitions>
-                <Control Grid.RowSpan="2" Grid.ColumnSpan="2" Template="{DynamicResource NagiBackdropTemplate}" Focusable="False">
-                    <Control.Style>
-                        <Style TargetType="Control">
-                            <Setter Property="Tag" Value="Palette" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding UseWallpaper}" Value="True">
-                                    <Setter Property="Tag" Value="{x:Null}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Control.Style>
-                </Control>
-                <Grid Style="{DynamicResource NagiColumnGameArtFrameStyle}">
-                    <Image Source="{Binding Art}" Stretch="UniformToFill" />
-                    <Rectangle Fill="{DynamicResource NagiBackgroundBrush}" Opacity="0.6">
-                        <Rectangle.Style>
-                            <Style TargetType="Rectangle">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Art}" Value="{x:Null}">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Rectangle.Style>
-                    </Rectangle>
-                </Grid>
-            </Grid>
-            <ContentControl Grid.RowSpan="2" Content="." ContentTemplate="{DynamicResource NagiSeleneScrimTemplate}" Focusable="False" IsHitTestVisible="False" />
+            <Grid Grid.RowSpan="2" x:Name="NagiCardBackdrop" IsHitTestVisible="False"><ContentControl Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" IsHitTestVisible="False" /></Grid>
             <DockPanel Margin="{DynamicResource NagiOverviewMargin}">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,32">
                     <Grid x:Name="Progress" Width="112" Height="112" Margin="0,0,32,0" VerticalAlignment="Center">
@@ -3837,8 +3801,9 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="{DynamicResource NagiFooterRowHeight}" />
                 </Grid.RowDefinitions>
+                <Grid Grid.RowSpan="2" x:Name="NagiCardBackdrop" IsHitTestVisible="False"><ContentControl Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" IsHitTestVisible="False" /></Grid>
                 <DockPanel x:Name="Section" Margin="{DynamicResource NagiOverviewMargin}" Visibility="Collapsed">
-                    <Grid x:Name="Header" DockPanel.Dock="Top" Margin="{DynamicResource NagiHeaderSpacing}">
+                    <Grid x:Name="Header" DockPanel.Dock="Top" Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -3871,7 +3836,7 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <StackPanel x:Name="Latest" Margin="{DynamicResource NagiSectionSpacing}" Visibility="Collapsed">
+                            <StackPanel x:Name="Latest" Margin="0,0,0,24" Visibility="Collapsed">
                                 <TextBlock Text="{Binding LatestTitle}" Style="{DynamicResource NagiSectionHeadingText}" Margin="{DynamicResource NagiHeadingToContentSpacing}" />
                                 <ItemsControl ItemsSource="{Binding Latest}" Focusable="False">
                                     <ItemsControl.ItemsPanel>
@@ -3948,7 +3913,8 @@
                             </DockPanel>
 
                             <!-- Virtualized: only the rows on screen are built, so a new list of 200+ games appears at once. -->
-                            <ItemsControl x:Name="NagiTrophiesGames" Grid.Row="2" ItemsSource="{Binding Games}" Focusable="False" Margin="-8,-8,-8,0" Panel.ZIndex="-1"
+                            <!-- Exactly seven rows (7 x 72 px, plus the 8 px of room the focus ring needs above and below). -->
+                            <ItemsControl x:Name="NagiTrophiesGames" Grid.Row="2" ItemsSource="{Binding Games}" Focusable="False" Margin="-8,-8,-8,0" Panel.ZIndex="-1" Height="512" VerticalAlignment="Top"
                                           VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
                                 <ItemsControl.Template>
                                     <ControlTemplate TargetType="ItemsControl">
@@ -5608,6 +5574,8 @@
                                                 Tag="{DynamicResource NagiLibraryFullScreenGameArt}"
                                                 DataContext="{Binding Source, ElementName=PART_ImageBackground}" />
                                     </Grid>
+                                    <!-- Library sits on the page gradient; the game's art stays loaded (Playnite needs it) but under it. -->
+                                    <ContentControl Grid.ColumnSpan="2" Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" IsHitTestVisible="False" />
                                 </Grid>
                                 <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiHomeArt" Focusable="False" IsTabStop="False"
                                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"

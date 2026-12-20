@@ -449,9 +449,9 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock x:Name="NoDescription" Text="{DynamicResource NagiSayNoDescription}" Style="{DynamicResource NagiBodyText}" FontWeight="Regular"
                                                    Foreground="{DynamicResource NagiGameArtMutedInkBrush}" Visibility="Collapsed" />
-                                        <!-- Native text: the same Manrope as the rest of the page, not the HTML renderer's. -->
-                                        <TextBlock x:Name="AboutDescription" Text="{Binding DescriptionText}" Style="{DynamicResource NagiBodyText}" FontWeight="Regular"
-                                                   Foreground="{DynamicResource NagiGameArtInkBrush}" TextWrapping="Wrap" LineHeight="30" LineStackingStrategy="BlockLineHeight"
+                                        <!-- Native text in PS5 Light (Titillium Web Light, the face of SteamOs Selene); the HTML renderer can't load the theme's fonts. -->
+                                        <TextBlock x:Name="AboutDescription" Text="{Binding DescriptionText}" Style="{DynamicResource NagiBodyText}" FontFamily="{DynamicResource NagiDescriptionFont}" FontWeight="Light" FontSize="22"
+                                                   Foreground="{DynamicResource NagiGameArtInkBrush}" TextWrapping="Wrap" LineHeight="31" LineStackingStrategy="BlockLineHeight"
                                                    VerticalAlignment="Top" Visibility="{Binding HasDescription, Converter={StaticResource NagiGamePageShown}}" />
                                         <ItemsControl Grid.Column="2" Grid.IsSharedSizeScope="True" ItemsSource="{Binding AllFacts}" Focusable="False"
                                                       ItemTemplate="{StaticResource NagiGamePageFactTemplate}" />

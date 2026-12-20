@@ -52,6 +52,9 @@ SOFTWARE.
 
 - `theme/Fonts/Manrope-*.ttf` · [Manrope](https://github.com/googlefonts/manrope) · Copyright 2018 The
   Manrope Project Authors · SIL Open Font License 1.1 (`Manrope-OFL.txt`).
+- `theme/Fonts/TitilliumWeb-Light.ttf` · Titillium Web Light (the "PS5 Light" face of SteamOs Selene) · Copyright (c) 2009-2011
+  Accademia di Belle Arti di Urbino and students of MA course of Visual design · SIL Open Font License 1.1
+  (http://scripts.sil.org/OFL).
 
 ## Icons
 

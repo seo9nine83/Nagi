@@ -69,8 +69,10 @@ namespace Nagi.Core
     public sealed class GridShape
     {
         public GridShape(int columns, int rows, int ratioWidth, int ratioHeight, Thickness coverMargin, double coverWidth, double coverHeight,
-            double outset, double sidePadding, double fadeEnd, double topInset, double bottomInset)
+            double outset, double sidePadding, double fadeEnd, double topInset, double bottomInset, double topCut = 0, double bottomCut = 0)
         {
+            TopCut = topCut;
+            BottomCut = bottomCut;
             Columns = columns;
             CoverWidth = coverWidth;
             CoverHeight = coverHeight;
@@ -104,6 +106,11 @@ namespace Nagi.Core
         public double FadeEnd { get; }
         public double TopInset { get; }
         public double BottomInset { get; }
+
+        // Where the list shows covers, from the list's top: halfway between the ring of the first row's focused cover and
+        // the bottom of the row above, and the same below the last row, so no row is ever cut in half.
+        public double TopCut { get; }
+        public double BottomCut { get; }
     }
 
     public static class LibraryGrid
@@ -121,12 +128,20 @@ namespace Nagi.Core
         // The tallest strip one more column may leave empty under the last row without being weighed against wider gaps.
         public const double MostBand = 70;
 
-        public static int Rows(CoverSize size) => size == CoverSize.Small ? 3 : size == CoverSize.Large ? 1 : 2;
+        // Library always shows two whole rows of nine covers; the cover size setting no longer changes it.
+        public const int FixedRows = 2;
+        public const int FixedColumns = 9;
+
+        public static int Rows(CoverSize size) => FixedRows;
 
         // Cover size sets how many rows fit, and so how tall the covers are; as many columns as fit go across. When the
         // spare width would open the gaps past MostGap, one more column of narrower covers keeps them at Gap but leaves
         // an empty strip under the last row. Library takes whichever overshoots its limit by the smaller share.
-        public static GridShape Fit(double width, double height, CoverSize size, bool square = false)
+        public static GridShape Fit(double width, double height, CoverSize size, bool square = false) =>
+            Shape(width, height, FixedColumns, FixedRows, square);
+
+        // The earlier fit, which chose rows from the cover size and as many columns as fit.
+        public static GridShape FitFlexible(double width, double height, CoverSize size, bool square = false)
         {
             var heightOverWidth = square ? 1.0 : 1.5;
             var rows = Rows(size);
@@ -168,8 +183,14 @@ namespace Nagi.Core
             var liftedTop = slotHeight * QuarterRow + margin.Top - coverHeight * (LiftScale - 1) - past;
             var spareHeight = height - viewportHeight;
             var topInset = Math.Min(spareHeight, FirstCoverGutter - (slotHeight * QuarterRow + margin.Top));
+            var firstTop = slotHeight * QuarterRow + margin.Top;
+            var lastBottom = slotHeight * (QuarterRow + rows) - margin.Top;
+            var ring = past + RingThickness / 2;
+            var between = margin.Top * 2;
+            var topCut = Math.Max(0, firstTop - (between + coverHeight * (LiftScale - 1) + ring) / 2);
+            var bottomCut = lastBottom + (between + ring) / 2;
             return new GridShape(columns, rows, (int)Math.Floor(slotWidth * 1000) - 2, (int)Math.Round(slotHeight * 1000), margin, coverWidth,
-                coverHeight, Math.Max(0, (spacing - Gap) / 2), side, Math.Max(0, Math.Floor(liftedTop) - 2), topInset, spareHeight - topInset);
+                coverHeight, Math.Max(0, (spacing - Gap) / 2), side, Math.Max(0, Math.Floor(liftedTop) - 2), topInset, spareHeight - topInset, topCut, bottomCut);
         }
 
         // The ring's path sits RingGap outside the cover on every side; its stroke is centred on the rectangle.
@@ -189,7 +210,7 @@ namespace Nagi.Core
         private const string TilePanelType = "FullscreenTilePanel";
         private const double Edge = 96;
         private const double FilterClearance = 44;
-        private const double FadeLength = 24;
+        private const double CutSoftness = 2;
         private static readonly TimeSpan SettleDelay = TimeSpan.FromMilliseconds(150);
 
         private readonly IPlayniteAPI api;
@@ -297,11 +318,12 @@ namespace Nagi.Core
             return new Thickness(side, topInset, side, bottomInset);
         }
 
-        // Rows scrolled up fade out under the chips, ending where the focused cover of the first row starts.
-        private static Brush ListMask(double fadeEnd, double topInset)
+        // Only the two whole rows show: a hard cut (a couple of pixels of softness) above the first row and below the last,
+        // between the rows' covers, so the rows scrolled past or still to come never peek in.
+        private static Brush ListMask(double topCut, double bottomCut)
         {
-            var end = Math.Max(FadeLength, fadeEnd);
-            var start = Math.Min(end - 1, Math.Max(end - FadeLength, FilterClearance - topInset));
+            var end = Math.Max(CutSoftness + 2, bottomCut);
+            var top = Math.Min(topCut, end - CutSoftness - 2);
             var mask = new LinearGradientBrush
             {
                 MappingMode = BrushMappingMode.Absolute,
@@ -309,8 +331,10 @@ namespace Nagi.Core
                 EndPoint = new Point(0, end)
             };
             mask.GradientStops.Add(new GradientStop(Colors.Transparent, 0));
-            mask.GradientStops.Add(new GradientStop(Colors.Transparent, start / end));
-            mask.GradientStops.Add(new GradientStop(Colors.Black, 1));
+            mask.GradientStops.Add(new GradientStop(Colors.Transparent, Math.Max(0, top - CutSoftness) / end));
+            mask.GradientStops.Add(new GradientStop(Colors.Black, top / end));
+            mask.GradientStops.Add(new GradientStop(Colors.Black, (end - CutSoftness) / end));
+            mask.GradientStops.Add(new GradientStop(Colors.Transparent, 1));
             mask.Freeze();
             return mask;
         }
@@ -821,7 +845,7 @@ namespace Nagi.Core
             ResourceWriter.Set(resources, "NagiLibraryListMargin", ListMargin(shape.SidePadding, shape.Outset, shape.TopInset, shape.BottomInset));
             if (VisualTree.Descendants(list).OfType<ItemsPresenter>().FirstOrDefault() is ItemsPresenter presenter)
                 presenter.Margin = new Thickness(shape.SidePadding, 0, shape.SidePadding, 0);
-            ResourceWriter.Set(resources, "NagiLibraryListMask", ListMask(shape.FadeEnd, shape.TopInset));
+            ResourceWriter.Set(resources, "NagiLibraryListMask", ListMask(shape.TopCut, shape.BottomCut));
             ResourceWriter.Set(resources, "NagiLibraryCoverMargin", shape.CoverMargin);
             ResourceWriter.Set(resources, "NagiLibraryCoverRect", new Rect(0, 0, shape.CoverWidth, shape.CoverHeight));
             ResourceWriter.Set(resources, "NagiLibraryCoverRingRect", LibraryGrid.RingRect(shape.CoverWidth, shape.CoverHeight));

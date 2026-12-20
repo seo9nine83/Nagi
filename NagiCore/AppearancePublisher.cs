@@ -56,6 +56,13 @@ namespace Nagi.Core
             if (Palette.TryParseColor(settings.Accent, out var accent)) SetColor(next, "Accent", accent);
             if (palette != null)
             {
+                // Home's and the details' colour layer: the Surface with a little of the accent, so it shows over the art.
+                var tint = Palette.TryParseColor(settings.Accent, out var chosen) ? chosen : palette.Colors["Accent"];
+                SetColor(next, "ScrimTint", Mix(palette.Colors["Surface"], tint, 0.18));
+            }
+
+            if (palette != null)
+            {
                 var ink = palette.Colors["Ink"];
                 var text = $"#{ink.R:X2}{ink.G:X2}{ink.B:X2}";
                 next["NagiReleaseNotesCss"] =
@@ -162,6 +169,11 @@ namespace Nagi.Core
 
             return Colors.Black;
         }
+
+        internal static Color Mix(Color from, Color to, double share) => Color.FromArgb(0xFF,
+            (byte)Math.Round(from.R + (to.R - from.R) * share),
+            (byte)Math.Round(from.G + (to.G - from.G) * share),
+            (byte)Math.Round(from.B + (to.B - from.B) * share));
 
         private static void SetColor(ResourceDictionary into, string role, Color color)
         {
