@@ -164,24 +164,24 @@ namespace Nagi.Core
             else if (next.Rarity.HasValue) NextProgress = "(" + Math.Round(next.Rarity.Value, 1).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + (IsSpanish ? "% de jugadores)" : "% of players)");
             else NextProgress = null;
 
-            var segments = new List<(int count, Color color)>
+            var segments = new List<KeyValuePair<int, Color>>
             {
-                (set.Earned(TrophyGrade.Platinum), Color.FromRgb(0xC4, 0xD7, 0xF2)),
-                (set.Earned(TrophyGrade.Gold), Color.FromRgb(0xE6, 0xBE, 0x55)),
-                (set.Earned(TrophyGrade.Silver), Color.FromRgb(0xB5, 0xBC, 0xC8)),
-                (set.Earned(TrophyGrade.Bronze), Color.FromRgb(0xD9, 0x7A, 0x3E)),
-                (pending.Count, Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Platinum), Color.FromRgb(0xC4, 0xD7, 0xF2)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Gold), Color.FromRgb(0xE6, 0xBE, 0x55)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Silver), Color.FromRgb(0xB5, 0xBC, 0xC8)),
+                new KeyValuePair<int, Color>(set.Earned(TrophyGrade.Bronze), Color.FromRgb(0xD9, 0x7A, 0x3E)),
+                new KeyValuePair<int, Color>(pending.Count, Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)),
             };
-            var other = set.Unlocked - segments.Take(4).Sum(x => x.count);
-            if (other > 0) segments.Insert(4, (other, Color.FromRgb(0x9F, 0xB4, 0xD0)));
+            var other = set.Unlocked - segments.Take(4).Sum(x => x.Key);
+            if (other > 0) segments.Insert(4, new KeyValuePair<int, Color>(other, Color.FromRgb(0x9F, 0xB4, 0xD0)));
             var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
             double at = 0;
             foreach (var seg in segments)
             {
-                if (seg.count <= 0) continue;
-                var end = at + (double)seg.count / set.Total;
-                brush.GradientStops.Add(new GradientStop(seg.color, at));
-                brush.GradientStops.Add(new GradientStop(seg.color, end));
+                if (seg.Key <= 0) continue;
+                var end = at + (double)seg.Key / set.Total;
+                brush.GradientStops.Add(new GradientStop(seg.Value, at));
+                brush.GradientStops.Add(new GradientStop(seg.Value, end));
                 at = end;
             }
             brush.Freeze();
