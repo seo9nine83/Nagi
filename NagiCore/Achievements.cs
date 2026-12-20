@@ -136,6 +136,16 @@ namespace Nagi.Core
         public static bool IsPlatinum(TrophySet set) =>
             set.Total > 0 && (set.Unlocked == set.Total || set.Trophies.Any(t => t.Unlocked && t.Grade == TrophyGrade.Platinum));
 
+        private static string GradeWord(TrophyGrade grade)
+        {
+            switch (grade)
+            {
+                case TrophyGrade.Gold: return TierWord("UltraRare");
+                case TrophyGrade.Silver: return TierWord("Rare");
+                default: return TierWord("Common");
+            }
+        }
+
         public static string TierWord(string tier)
         {
             switch (tier)
@@ -150,7 +160,8 @@ namespace Nagi.Core
 
         public static string RarityLine(Trophy trophy)
         {
-            var tier = TierWord(trophy.Tier);
+            // The word follows the cup shown beside it (the grade), so the two never disagree.
+            var tier = string.IsNullOrWhiteSpace(trophy.SourceGrade) ? GradeWord(trophy.Grade) : TierWord(trophy.Tier);
             if (!trophy.Rarity.HasValue) return tier;
             var value = trophy.Rarity.Value;
             var percent = Words.Say("NagiCoreTextPercent", value < 10 ? value.ToString("0.0", Words.Culture) : Math.Round(value).ToString("0", Words.Culture));
