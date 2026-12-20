@@ -916,6 +916,11 @@
                         <DataTrigger Binding="{Binding DataContext.LargeTrophy, ElementName=NagiGamePage, FallbackValue={x:Null}}" Value="{x:Null}">
                             <Setter TargetName="TrophyDetail" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
+                        <DataTrigger Binding="{Binding DataContext.HasLargeTrophy, ElementName=NagiGamePage, FallbackValue=False}" Value="True">
+                            <Setter TargetName="NagiCardBackdrop" Property="Effect">
+                                <Setter.Value><BlurEffect Radius="26" KernelType="Gaussian" RenderingBias="Performance" /></Setter.Value>
+                            </Setter>
+                        </DataTrigger>
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
                                 <Condition Binding="{Binding DataContext.IsAbout, ElementName=NagiGamePage}" Value="True" />

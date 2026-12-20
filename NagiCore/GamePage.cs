@@ -189,7 +189,8 @@ namespace Nagi.Core
         }
 
         // One trophy large over the page, from the Trophies or the Timeline tab.
-        public TrophyRow LargeTrophy { get => largeTrophy; set => Set(ref largeTrophy, value); }
+        public TrophyRow LargeTrophy { get => largeTrophy; set { Set(ref largeTrophy, value); Notify(nameof(HasLargeTrophy)); } }
+        public bool HasLargeTrophy => largeTrophy != null;
 
         public BeatCard Beat
         {
