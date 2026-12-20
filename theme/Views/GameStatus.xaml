@@ -17,7 +17,7 @@
                                               TextElement.FontWeight="ExtraBold" TextElement.Foreground="{DynamicResource NagiInkBrush}" />
                         </Border>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">

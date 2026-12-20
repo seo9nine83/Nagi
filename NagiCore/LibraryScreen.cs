@@ -121,8 +121,8 @@ namespace Nagi.Core
         // lifted cover's ring, with clear pixels on both sides: with 24 a sliver of the hidden row showed.
         public const double RowGap = 44;
         public const double LiftScale = 1.05;
-        public const double RingGap = 6;
-        public const double RingThickness = 4;
+        public const double RingGap = 8.5;
+        public const double RingThickness = 2;
         private const double QuarterRow = 0.25;
         private const double FirstCoverGutter = 80;
 

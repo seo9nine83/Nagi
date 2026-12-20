@@ -28,7 +28,7 @@
                                         <GeometryDrawing Brush="Black">
                                             <GeometryDrawing.Geometry>
                                                 <RectangleGeometry Rect="{DynamicResource NagiLibraryCoverRect}"
-                                                                   RadiusX="{DynamicResource NagiCornerSize}" RadiusY="{DynamicResource NagiCornerSize}" />
+                                                                   RadiusX="{DynamicResource NagiCoverCornerSize}" RadiusY="{DynamicResource NagiCoverCornerSize}" />
                                             </GeometryDrawing.Geometry>
                                         </GeometryDrawing>
                                     </DrawingBrush.Drawing>
@@ -39,11 +39,11 @@
                             <Border x:Name="NagiLibrarySquareArt" IsHitTestVisible="False" />
                         </Grid>
                         <!-- The margin gives the path room for the whole ring, so layout never clips its right and bottom. -->
-                        <Path x:Name="Ring" Margin="-6" Visibility="Collapsed" IsHitTestVisible="False"
-                              Stroke="{DynamicResource NagiFocusBrush}" StrokeThickness="{DynamicResource NagiFocusRingThickness}">
+                        <Path x:Name="Ring" Margin="-8.5" Visibility="Collapsed" IsHitTestVisible="False"
+                              Stroke="{DynamicResource NagiRingBrush}" StrokeThickness="{DynamicResource NagiFocusRingThickness}">
                             <Path.Data>
                                 <RectangleGeometry Rect="{DynamicResource NagiLibraryCoverRingRect}"
-                                                   RadiusX="{DynamicResource NagiCornerSize}" RadiusY="{DynamicResource NagiCornerSize}" />
+                                                   RadiusX="{DynamicResource NagiCoverRingCornerSize}" RadiusY="{DynamicResource NagiCoverRingCornerSize}" />
                             </Path.Data>
                         </Path>
                     </Grid>

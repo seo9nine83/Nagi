@@ -29,8 +29,8 @@
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         </Border>
-                        <Border x:Name="Ring" Margin="-4" BorderThickness="3" CornerRadius="{DynamicResource NagiCornerRadiusInner}"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" IsHitTestVisible="False" />
+                        <Border x:Name="Ring" Margin="-4" BorderThickness="2" CornerRadius="{DynamicResource NagiCornerRadiusInner}"
+                                BorderBrush="{DynamicResource NagiRingBrush}" Visibility="Collapsed" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -256,7 +256,7 @@
                                     <Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
                                     <ContentPresenter />
                                     <Border x:Name="Ring" VerticalAlignment="Top" Height="233" CornerRadius="{DynamicResource NagiCornerRadius}" Margin="-4,-4,-4,0"
-                                            BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}"
+                                            BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}"
                                             Visibility="Collapsed" IsHitTestVisible="False" />
                                 </Grid>
                                 <ControlTemplate.Triggers>
@@ -351,7 +351,7 @@
                                         </Grid>
                                     </Border>
                                     <Border x:Name="Ring" CornerRadius="{DynamicResource NagiCornerRadius}" Visibility="Collapsed" IsHitTestVisible="False"
-                                            BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                            BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                                 </Grid>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsKeyboardFocusWithin" Value="True">
@@ -610,7 +610,7 @@
                     <Grid>
                         <Border Style="{DynamicResource NagiGlassStyle}" CornerRadius="26" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="3" Stroke="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -631,7 +631,7 @@
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="3" Stroke="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -651,7 +651,7 @@
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
                         <ContentPresenter Margin="4,0" VerticalAlignment="Center" />
-                        <Border x:Name="Ring" Margin="-4" CornerRadius="26" BorderThickness="3" BorderBrush="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                        <Border x:Name="Ring" Margin="-4" CornerRadius="26" BorderThickness="2" BorderBrush="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -672,7 +672,7 @@
                     <Grid>
                         <Border Style="{DynamicResource NagiGlassStyle}" CornerRadius="26" />
                         <ContentPresenter Margin="20,0" VerticalAlignment="Center" />
-                        <Border x:Name="Ring" Margin="-4" CornerRadius="30" BorderThickness="3" BorderBrush="{DynamicResource NagiFocusBrush}"
+                        <Border x:Name="Ring" Margin="-4" CornerRadius="30" BorderThickness="2" BorderBrush="{DynamicResource NagiRingBrush}"
                                 Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -864,7 +864,7 @@
                 <ControlTemplate TargetType="Button">
                     <Grid>
                         <ContentControl Style="{StaticResource NagiHeaderAvatarStyle}" />
-                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="3" Stroke="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -912,7 +912,7 @@
                             </Border>
                         </Grid>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="{DynamicResource NagiCornerRadius}" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -968,7 +968,7 @@
                             </Border>
                         </Grid>
                         <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed"
-                                BorderBrush="#F2AFD0FF" BorderThickness="2" />
+                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="2" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -1006,7 +1006,7 @@
                             </StackPanel>
                         </Border>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Height" Value="{StaticResource NagiCompactActionHeight}">
@@ -1043,7 +1043,7 @@
                                               TextElement.FontWeight="SemiBold" TextElement.Foreground="{DynamicResource NagiInkBrush}" />
                         </Border>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Height" Value="{StaticResource NagiCompactActionHeight}">
@@ -1082,8 +1082,8 @@
                             <TextBlock x:Name="Label" Text="{Binding Name}" Style="{DynamicResource NagiBodyText}" FontWeight="ExtraBold" Foreground="{DynamicResource NagiInkBrush}"
                                        VerticalAlignment="Center" />
                         </Border>
-                        <Border x:Name="Ring" CornerRadius="{DynamicResource NagiCornerRadius}" Margin="-4" BorderThickness="3"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                        <Border x:Name="Ring" CornerRadius="{DynamicResource NagiCornerRadius}" Margin="-4" BorderThickness="2"
+                                BorderBrush="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsCurrent}" Value="True">
@@ -1196,8 +1196,8 @@
                                 </Grid>
                             </Grid>
                         </Border>
-                        <Border x:Name="Ring" CornerRadius="{DynamicResource NagiCornerRadius}" Margin="-4" BorderThickness="3"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                        <Border x:Name="Ring" CornerRadius="{DynamicResource NagiCornerRadius}" Margin="-4" BorderThickness="2"
+                                BorderBrush="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding ShowRestartNote}" Value="True">
@@ -1345,7 +1345,7 @@
     <Style x:Key="NagiThemeFocusRingStyle" TargetType="Border">
         <Setter Property="CornerRadius" Value="{DynamicResource NagiThemeFocusRingRadius}" />
         <Setter Property="Margin" Value="-6" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiFocusBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NagiRingBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource NagiFocusRingBorder}" />
         <Setter Property="Visibility" Value="Collapsed" />
         <Setter Property="IsHitTestVisible" Value="False" />
@@ -1678,7 +1678,7 @@
                                     <Grid Margin="0,0,24,0">
                                         <Button Style="{StaticResource NagiCoverStyle}" DataContext="{Binding Game}" Focusable="False" />
                                         <Border x:Name="SelectedCover" CornerRadius="{DynamicResource NagiCornerRadius}" Margin="-6"
-                                                BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}"
+                                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}"
                                                 Visibility="Collapsed" />
                                     </Grid>
                                     <DataTemplate.Triggers>
@@ -1916,7 +1916,7 @@
                                 TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontFamily="{TemplateBinding FontFamily}">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                         </Border>
-                        <Border x:Name="Ring" Margin="-5" CornerRadius="{DynamicResource NagiCornerRadiusInner}" BorderThickness="3" IsHitTestVisible="False"
+                        <Border x:Name="Ring" Margin="-5" CornerRadius="{DynamicResource NagiCornerRadiusInner}" BorderThickness="2" IsHitTestVisible="False"
                                 BorderBrush="{DynamicResource NagiAccentBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -2171,7 +2171,7 @@
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="36" BorderThickness="{DynamicResource NagiFocusRingBorder}"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                                BorderBrush="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Tag">
@@ -2243,7 +2243,7 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                                                        <Setter TargetName="SettingBorder" Property="BorderBrush" Value="{DynamicResource NagiFocusBrush}" />
+                                                        <Setter TargetName="SettingBorder" Property="BorderBrush" Value="{DynamicResource NagiRingBrush}" />
                                                     </DataTrigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -2402,7 +2402,7 @@
                            Foreground="{DynamicResource NagiInkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </Border>
             <Border x:Name="Ring" Margin="-6" CornerRadius="{DynamicResource NagiCornerRadiusInner}" BorderThickness="{DynamicResource NagiFocusRingBorder}"
-                    BorderBrush="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                    BorderBrush="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
@@ -2472,7 +2472,7 @@
                                             <Path Data="{DynamicResource NagiIconPlus}" Style="{DynamicResource NagiIconStyle}" />
                                         </Viewbox>
                                     </Grid>
-                                    <Ellipse x:Name="Ring" Margin="-10" StrokeThickness="4" Stroke="{DynamicResource NagiFocusBrush}" Visibility="Collapsed" />
+                                    <Ellipse x:Name="Ring" Margin="-10" StrokeThickness="2" Stroke="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
                                 </Grid>
                                 <TextBlock Text="{Binding Name}" Style="{DynamicResource NagiHeadingText}" TextAlignment="Center" Margin="0,32,0,0"
                                            LineHeight="44" LineStackingStrategy="BlockLineHeight" MaxHeight="88" TextWrapping="Wrap"
@@ -2565,7 +2565,7 @@
                                         <Grid Width="100" Height="100">
                                             <ContentControl Content="{Binding Avatar}" ContentTemplate="{StaticResource NagiAvatarTemplate}"
                                                             Focusable="False" Margin="5" />
-                                            <Ellipse x:Name="Ring" StrokeThickness="4" Stroke="{DynamicResource NagiFocusBrush}"
+                                            <Ellipse x:Name="Ring" StrokeThickness="2" Stroke="{DynamicResource NagiRingBrush}"
                                                      Visibility="Collapsed" IsHitTestVisible="False" />
                                         </Grid>
                                         <TextBlock Text="{Binding Label}" Style="{DynamicResource NagiLabelText}"
@@ -3039,7 +3039,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource NagiFocusBrush}" />
+                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource NagiRingBrush}" />
                         </Trigger>
                         <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                             <Setter TargetName="NagiChipTint" Property="Opacity" Value="0.34" />
@@ -3057,6 +3057,34 @@
 
     <Style x:Key="NagiShelfChipStyle" TargetType="Button" BasedOn="{StaticResource NagiFilterChipStyle}">
         <Setter Property="Content" Value="{Binding Label}" />
+    </Style>
+
+    <!-- Library's categories: text with a line under the current one, as the tabs of Overview and About; no pills. -->
+    <Style x:Key="NagiTabChipStyle" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Content" Value="{Binding Text}" />
+        <Setter Property="Margin" Value="0,0,26,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <TextBlock x:Name="Label" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource NagiFont}" FontSize="16"
+                                   FontWeight="Medium" Foreground="{DynamicResource NagiMutedInkBrush}" Margin="0,4,0,9" TextTrimming="CharacterEllipsis" />
+                        <Border x:Name="Line" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Background="{DynamicResource NagiInkBrush}" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+                            <Setter TargetName="Line" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="NagiDetailsTabStyle" TargetType="Button">
@@ -3300,7 +3328,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Style="{StaticResource NagiFilterChipStyle}" Command="{Binding Pick}" Focusable="False"
+                                <Button Style="{StaticResource NagiTabChipStyle}" Command="{Binding Pick}" Focusable="False"
                                         MaxWidth="320" ToolTip="{Binding Text}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -3392,7 +3420,7 @@
         <Setter Property="Margin" Value="-6" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
         <Setter Property="BorderThickness" Value="{DynamicResource NagiFocusRingBorder}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiFocusBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NagiRingBrush}" />
         <Setter Property="Visibility" Value="Collapsed" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
@@ -3983,7 +4011,7 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
                 <Setter TargetName="Key" Property="Background" Value="{DynamicResource NagiFocusBrush}" />
-                <Setter TargetName="Key" Property="BorderBrush" Value="{DynamicResource NagiFocusBrush}" />
+                <Setter TargetName="Key" Property="BorderBrush" Value="{DynamicResource NagiRingBrush}" />
                 <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource NagiOnFocusBrush}" />
             </DataTrigger>
         </DataTemplate.Triggers>
@@ -4185,7 +4213,7 @@
                             <Path Data="{DynamicResource NagiIconPlay}" Fill="White" Stretch="Uniform"
                                   Width="21" Height="21" Margin="3,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
-                        <Border x:Name="TrailerRing" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="#F2AFD0FF" BorderThickness="2" IsHitTestVisible="False" />
+                        <Border x:Name="TrailerRing" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="2" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding TrailerFocused}" Value="True">
@@ -4213,7 +4241,7 @@
                     <ImageBrush ImageSource="{Binding Picture}" Stretch="UniformToFill" />
                 </Border.Background>
             </Border>
-            <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="#F2AFD0FF" BorderThickness="2" IsHitTestVisible="False" />
+            <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="2" IsHitTestVisible="False" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
@@ -4543,7 +4571,7 @@
                                         </StackPanel>
                                     </Border>
                                     <Border x:Name="MainRing" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                            BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                            BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                                 </Grid>
                                 <Grid x:Name="WishlistButton" Margin="16,0,0,0">
                                     <Border Style="{DynamicResource NagiGlassStyle}" Tag="{Binding ElementName=NagiGlassBackdrop}" Height="64" CornerRadius="32" Padding="24,0,28,0">
@@ -4555,14 +4583,14 @@
                                         </StackPanel>
                                     </Border>
                                     <Border x:Name="WishlistRing" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                            BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                            BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                                 </Grid>
                                 <Grid x:Name="AllPricesButton" Margin="16,0,0,0">
                                     <Border Style="{DynamicResource NagiGlassStyle}" Tag="{Binding ElementName=NagiGlassBackdrop}" Height="64" CornerRadius="32" Padding="28,0">
                                         <TextBlock Text="{Binding AllPricesLabel}" Style="{DynamicResource NagiBodyText}" VerticalAlignment="Center" />
                                     </Border>
                                     <Border x:Name="AllPricesRing" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                            BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                            BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                                 </Grid>
                             </StackPanel>
                         </StackPanel>

@@ -17,7 +17,7 @@
                                 TextElement.FontSize="{DynamicResource NagiTextBody}" TextElement.FontWeight="SemiBold">
                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
                         </Border>
-                        <Border x:Name="Ring" Margin="-5" CornerRadius="{DynamicResource NagiCornerRadiusInner}" BorderThickness="3"
+                        <Border x:Name="Ring" Margin="-5" CornerRadius="{DynamicResource NagiCornerRadiusInner}" BorderThickness="2"
                                 BorderBrush="{DynamicResource NagiAccentBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -194,7 +194,7 @@
                                               VerticalAlignment="Center" />
                         </Border>
                         <Border x:Name="Ring" Margin="-3" CornerRadius="{DynamicResource NagiPillRadius}"
-                                BorderBrush="{DynamicResource NagiFocusBrush}" BorderThickness="3"
+                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="2"
                                 Visibility="Collapsed" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -272,7 +272,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource NagiFocusBrush}" />
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource NagiRingBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

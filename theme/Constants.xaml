@@ -121,6 +121,8 @@
     <SolidColorBrush x:Key="NagiGameArtInkBrush" Color="{DynamicResource NagiInkColor}" />
     <SolidColorBrush x:Key="NagiGameArtMutedInkBrush" Color="{DynamicResource NagiMutedInkColor}" />
     <SolidColorBrush x:Key="NagiAccentBrush" Color="{DynamicResource NagiAccentColor}" />
+    <!-- Home's selector, now every selector: a thin light ring (SteamOs Selene's rgba(175,208,255,.95)). -->
+    <SolidColorBrush x:Key="NagiRingBrush" Color="#F2AFD0FF" />
     <SolidColorBrush x:Key="NagiFocusBrush" Color="{DynamicResource NagiFocusColor}" />
     <SolidColorBrush x:Key="NagiOnFocusBrush" Color="{DynamicResource NagiOnFocusColor}" />
     <SolidColorBrush x:Key="NagiScrimBrush" Color="{DynamicResource NagiScrimColor}" />
@@ -545,11 +547,14 @@
     <CornerRadius x:Key="NagiThemeFocusRingRadius">24</CornerRadius>
     <CornerRadius x:Key="NagiCornerRadiusInner">10</CornerRadius>
     <sys:Double x:Key="NagiCornerSize">18</sys:Double>
+    <!-- The covers' corner radius (Home's) and the ring around them: the radius plus the ring gap. -->
+    <sys:Double x:Key="NagiCoverCornerSize">10</sys:Double>
+    <sys:Double x:Key="NagiCoverRingCornerSize">16.1</sys:Double>
     <!-- WPF turns a radius above half the height into an ellipse, so a pill's radius is half its own height. -->
     <sys:Double x:Key="NagiPillHeight">44</sys:Double>
     <CornerRadius x:Key="NagiPillRadius">22</CornerRadius>
-    <sys:Double x:Key="NagiFocusRingThickness">4</sys:Double>
-    <Thickness x:Key="NagiFocusRingBorder">4</Thickness>
+    <sys:Double x:Key="NagiFocusRingThickness">2</sys:Double>
+    <Thickness x:Key="NagiFocusRingBorder">2</Thickness>
     <sys:Double x:Key="NagiFocusScale">1.05</sys:Double>
     <sys:Double x:Key="NagiIconButtonSize">64</sys:Double>
     <CornerRadius x:Key="NagiIconButtonRadius">32</CornerRadius>
@@ -612,7 +617,7 @@
     <AlignmentY x:Key="NagiLibraryCoverAlignment">Center</AlignmentY>
     <Rect x:Key="NagiLibraryCoverRect">0,0,184,276</Rect>
     <sys:Double x:Key="NagiHomeTileWidth">184</sys:Double>
-    <Rect x:Key="NagiLibraryCoverRingRect">2,2,192,284</Rect>
+    <Rect x:Key="NagiLibraryCoverRingRect">1,1,199,291</Rect>
     <Visibility x:Key="NagiPlayniteFiltersVisibility">Visible</Visibility>
     <x:Null x:Key="NagiLibraryListMask" />
     <x:Array x:Key="NagiSections" Type="sys:Object" />
@@ -808,9 +813,31 @@
                     </Border.Background>
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="#F2000000" Offset="0" />
-                            <GradientStop Color="#8C000000" Offset="0.34" />
-                            <GradientStop Color="#00000000" Offset="0.62" />
+                            <GradientStop Color="#F2000000" Offset="0.0000" />
+                            <GradientStop Color="#ED000000" Offset="0.0258" />
+                            <GradientStop Color="#E7000000" Offset="0.0517" />
+                            <GradientStop Color="#E1000000" Offset="0.0775" />
+                            <GradientStop Color="#DA000000" Offset="0.1033" />
+                            <GradientStop Color="#D3000000" Offset="0.1292" />
+                            <GradientStop Color="#CC000000" Offset="0.1550" />
+                            <GradientStop Color="#C4000000" Offset="0.1808" />
+                            <GradientStop Color="#BB000000" Offset="0.2067" />
+                            <GradientStop Color="#B3000000" Offset="0.2325" />
+                            <GradientStop Color="#AA000000" Offset="0.2583" />
+                            <GradientStop Color="#A1000000" Offset="0.2842" />
+                            <GradientStop Color="#97000000" Offset="0.3100" />
+                            <GradientStop Color="#8E000000" Offset="0.3358" />
+                            <GradientStop Color="#84000000" Offset="0.3617" />
+                            <GradientStop Color="#79000000" Offset="0.3875" />
+                            <GradientStop Color="#6D000000" Offset="0.4133" />
+                            <GradientStop Color="#62000000" Offset="0.4392" />
+                            <GradientStop Color="#55000000" Offset="0.4650" />
+                            <GradientStop Color="#48000000" Offset="0.4908" />
+                            <GradientStop Color="#3A000000" Offset="0.5167" />
+                            <GradientStop Color="#2C000000" Offset="0.5425" />
+                            <GradientStop Color="#1E000000" Offset="0.5683" />
+                            <GradientStop Color="#0F000000" Offset="0.5942" />
+                            <GradientStop Color="#00000000" Offset="0.6200" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
                 </Border>
@@ -824,10 +851,31 @@
                     </Border.Background>
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#F0000000" Offset="0" />
-                            <GradientStop Color="#CC000000" Offset="0.34" />
-                            <GradientStop Color="#47000000" Offset="0.62" />
-                            <GradientStop Color="#00000000" Offset="0.85" />
+                            <GradientStop Color="#F0000000" Offset="0.0000" />
+                            <GradientStop Color="#EF000000" Offset="0.0354" />
+                            <GradientStop Color="#EE000000" Offset="0.0708" />
+                            <GradientStop Color="#EC000000" Offset="0.1062" />
+                            <GradientStop Color="#E9000000" Offset="0.1417" />
+                            <GradientStop Color="#E5000000" Offset="0.1771" />
+                            <GradientStop Color="#E0000000" Offset="0.2125" />
+                            <GradientStop Color="#DB000000" Offset="0.2479" />
+                            <GradientStop Color="#D6000000" Offset="0.2833" />
+                            <GradientStop Color="#D0000000" Offset="0.3187" />
+                            <GradientStop Color="#C9000000" Offset="0.3542" />
+                            <GradientStop Color="#BE000000" Offset="0.3896" />
+                            <GradientStop Color="#AE000000" Offset="0.4250" />
+                            <GradientStop Color="#9B000000" Offset="0.4604" />
+                            <GradientStop Color="#87000000" Offset="0.4958" />
+                            <GradientStop Color="#73000000" Offset="0.5312" />
+                            <GradientStop Color="#5F000000" Offset="0.5667" />
+                            <GradientStop Color="#4E000000" Offset="0.6021" />
+                            <GradientStop Color="#41000000" Offset="0.6375" />
+                            <GradientStop Color="#34000000" Offset="0.6729" />
+                            <GradientStop Color="#28000000" Offset="0.7083" />
+                            <GradientStop Color="#1D000000" Offset="0.7438" />
+                            <GradientStop Color="#12000000" Offset="0.7792" />
+                            <GradientStop Color="#09000000" Offset="0.8146" />
+                            <GradientStop Color="#00000000" Offset="0.8500" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
                 </Border>
@@ -836,30 +884,65 @@
                 <Border Background="Black">
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-                            <GradientStop Color="#B8000000" Offset="0" />
-                            <GradientStop Color="#80000000" Offset="0.12" />
-                            <GradientStop Color="#47000000" Offset="0.26" />
-                            <GradientStop Color="#1F000000" Offset="0.4" />
-                            <GradientStop Color="#0A000000" Offset="0.52" />
-                            <GradientStop Color="#00000000" Offset="0.62" />
+                            <GradientStop Color="#B8000000" Offset="0.0000" />
+                            <GradientStop Color="#AB000000" Offset="0.0258" />
+                            <GradientStop Color="#9F000000" Offset="0.0517" />
+                            <GradientStop Color="#93000000" Offset="0.0775" />
+                            <GradientStop Color="#87000000" Offset="0.1033" />
+                            <GradientStop Color="#7C000000" Offset="0.1292" />
+                            <GradientStop Color="#71000000" Offset="0.1550" />
+                            <GradientStop Color="#66000000" Offset="0.1808" />
+                            <GradientStop Color="#5B000000" Offset="0.2067" />
+                            <GradientStop Color="#51000000" Offset="0.2325" />
+                            <GradientStop Color="#48000000" Offset="0.2583" />
+                            <GradientStop Color="#3F000000" Offset="0.2842" />
+                            <GradientStop Color="#37000000" Offset="0.3100" />
+                            <GradientStop Color="#2F000000" Offset="0.3358" />
+                            <GradientStop Color="#28000000" Offset="0.3617" />
+                            <GradientStop Color="#22000000" Offset="0.3875" />
+                            <GradientStop Color="#1C000000" Offset="0.4133" />
+                            <GradientStop Color="#17000000" Offset="0.4392" />
+                            <GradientStop Color="#12000000" Offset="0.4650" />
+                            <GradientStop Color="#0E000000" Offset="0.4908" />
+                            <GradientStop Color="#0A000000" Offset="0.5167" />
+                            <GradientStop Color="#07000000" Offset="0.5425" />
+                            <GradientStop Color="#04000000" Offset="0.5683" />
+                            <GradientStop Color="#02000000" Offset="0.5942" />
+                            <GradientStop Color="#00000000" Offset="0.6200" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
                 </Border>
                 <Border Background="Black">
                     <Border.OpacityMask>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#B2000000" Offset="0" />
-                            <GradientStop Color="#99000000" Offset="0.14" />
-                            <GradientStop Color="#75000000" Offset="0.28" />
-                            <GradientStop Color="#4C000000" Offset="0.42" />
-                            <GradientStop Color="#29000000" Offset="0.56" />
-                            <GradientStop Color="#12000000" Offset="0.68" />
-                            <GradientStop Color="#05000000" Offset="0.78" />
-                            <GradientStop Color="#00000000" Offset="0.88" />
+                            <GradientStop Color="#B2000000" Offset="0.0000" />
+                            <GradientStop Color="#AC000000" Offset="0.0367" />
+                            <GradientStop Color="#A6000000" Offset="0.0733" />
+                            <GradientStop Color="#9F000000" Offset="0.1100" />
+                            <GradientStop Color="#98000000" Offset="0.1467" />
+                            <GradientStop Color="#8F000000" Offset="0.1833" />
+                            <GradientStop Color="#85000000" Offset="0.2200" />
+                            <GradientStop Color="#7B000000" Offset="0.2567" />
+                            <GradientStop Color="#71000000" Offset="0.2933" />
+                            <GradientStop Color="#66000000" Offset="0.3300" />
+                            <GradientStop Color="#5B000000" Offset="0.3667" />
+                            <GradientStop Color="#51000000" Offset="0.4033" />
+                            <GradientStop Color="#47000000" Offset="0.4400" />
+                            <GradientStop Color="#3D000000" Offset="0.4767" />
+                            <GradientStop Color="#34000000" Offset="0.5133" />
+                            <GradientStop Color="#2B000000" Offset="0.5500" />
+                            <GradientStop Color="#23000000" Offset="0.5867" />
+                            <GradientStop Color="#1C000000" Offset="0.6233" />
+                            <GradientStop Color="#15000000" Offset="0.6600" />
+                            <GradientStop Color="#0F000000" Offset="0.6967" />
+                            <GradientStop Color="#0A000000" Offset="0.7333" />
+                            <GradientStop Color="#06000000" Offset="0.7700" />
+                            <GradientStop Color="#03000000" Offset="0.8067" />
+                            <GradientStop Color="#01000000" Offset="0.8433" />
+                            <GradientStop Color="#00000000" Offset="0.8800" />
                         </LinearGradientBrush>
                     </Border.OpacityMask>
                 </Border>
-                <Border Background="{DynamicResource NagiGradNoiseBrush}" />
             </Grid>
     </DataTemplate>
 
@@ -867,15 +950,35 @@
     <DataTemplate x:Key="NagiPageGradientTemplate">
         <Grid IsHitTestVisible="False">
             <!-- Inline, not a resource: a brush defined in a dictionary resolved the palette colours to the defaults (grey). -->
-            <Border>
-                <Border.Background>
+            <Border Background="{DynamicResource NagiBackgroundBrush}" />
+            <Border Background="{DynamicResource NagiSurfaceBrush}">
+                <Border.OpacityMask>
                     <RadialGradientBrush Center="0.18,0.12" GradientOrigin="0.18,0.12" RadiusX="1.2" RadiusY="1.0">
-                        <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0" />
-                        <GradientStop Color="{DynamicResource NagiBackgroundColor}" Offset="0.74" />
+                            <GradientStop Color="#FF000000" Offset="0.0000" />
+                            <GradientStop Color="#FD000000" Offset="0.0370" />
+                            <GradientStop Color="#F8000000" Offset="0.0740" />
+                            <GradientStop Color="#F0000000" Offset="0.1110" />
+                            <GradientStop Color="#E4000000" Offset="0.1480" />
+                            <GradientStop Color="#D7000000" Offset="0.1850" />
+                            <GradientStop Color="#C8000000" Offset="0.2220" />
+                            <GradientStop Color="#B7000000" Offset="0.2590" />
+                            <GradientStop Color="#A5000000" Offset="0.2960" />
+                            <GradientStop Color="#93000000" Offset="0.3330" />
+                            <GradientStop Color="#80000000" Offset="0.3700" />
+                            <GradientStop Color="#6C000000" Offset="0.4070" />
+                            <GradientStop Color="#5A000000" Offset="0.4440" />
+                            <GradientStop Color="#48000000" Offset="0.4810" />
+                            <GradientStop Color="#37000000" Offset="0.5180" />
+                            <GradientStop Color="#28000000" Offset="0.5550" />
+                            <GradientStop Color="#1B000000" Offset="0.5920" />
+                            <GradientStop Color="#0F000000" Offset="0.6290" />
+                            <GradientStop Color="#07000000" Offset="0.6660" />
+                            <GradientStop Color="#02000000" Offset="0.7030" />
+                            <GradientStop Color="#00000000" Offset="0.7400" />
+                            <GradientStop Color="#00000000" Offset="1" />
                     </RadialGradientBrush>
-                </Border.Background>
+                </Border.OpacityMask>
             </Border>
-            <Border Background="{DynamicResource NagiGradNoiseBrush}" />
         </Grid>
     </DataTemplate>
 </ResourceDictionary>
