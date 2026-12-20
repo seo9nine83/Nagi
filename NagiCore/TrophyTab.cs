@@ -108,6 +108,7 @@ namespace Nagi.Core
         private bool choicesOpen;
         private TrophyRow detail;
         private bool inList;
+        private bool onSummary;
 
         public bool HasSet { get => hasSet; set => Set(ref hasSet, value); }
         public string Note { get => note; set => Set(ref note, value); }
@@ -129,7 +130,10 @@ namespace Nagi.Core
         public bool HasDetail => detail != null;
 
         // A trophy row has focus; the rows draw their ring only then.
-        public bool InList { get => inList; set => Set(ref inList, value); }
+        public bool InList { get => inList; set { Set(ref inList, value); if (!value) OnSummary = false; } }
+
+        // The ring card at the left has focus (Left from the list); A opens the game's page in Achievements.
+        public bool OnSummary { get => onSummary; set => Set(ref onSummary, value); }
     }
 
     public sealed class TrophyTab
@@ -138,6 +142,7 @@ namespace Nagi.Core
         public const string ListName = "NagiGamePageTrophyList";
         private const int PageSize = 24;
         private const double RowRoom = 8;
+        private const int VisibleRows = 5;
 
         private readonly TrophyPictures icons;
         private readonly HashSet<string> revealed = new HashSet<string>();
@@ -160,6 +165,9 @@ namespace Nagi.Core
         public TrophyTabModel Model { get; } = new TrophyTabModel();
 
         public event Action FocusMoved;
+
+        // The ring card was confirmed: open the game in Achievements.
+        public event Action SummaryActivated;
 
         // Asks the page to put focus back on its actions.
         public event Action LeftList;
@@ -283,23 +291,43 @@ namespace Nagi.Core
                         return true;
                     }
 
-                    if (acts) MoveTo(row + 1);
+                    if (acts && !Model.OnSummary) MoveTo(row + 1);
                     return true;
                 case NagiAction.MoveUp:
                     if (!Model.InList) return false;
                     if (acts)
                     {
-                        if (row == 0 && !Standalone) Leave();
+                        if ((row == 0 || Model.OnSummary) && !Standalone) Leave();
                         else MoveTo(row - 1);
                     }
 
                     return true;
                 case NagiAction.MoveLeft:
+                    if (Model.InList && !Standalone && !Model.OnSummary && press)
+                    {
+                        Model.OnSummary = true;
+                        ShowFocus();
+                    }
+
+                    return Model.InList;
                 case NagiAction.MoveRight:
+                    if (Model.InList && Model.OnSummary && press)
+                    {
+                        Model.OnSummary = false;
+                        ShowFocus();
+                    }
+
+                    return Model.InList;
                 case NagiAction.GameMenu:
                     return Model.InList;
                 case NagiAction.Confirm:
                     if (!Model.InList) return false;
+                    if (Model.OnSummary)
+                    {
+                        if (press) SummaryActivated?.Invoke();
+                        return true;
+                    }
+
                     if (press && FocusedRow != null) Model.Detail = FocusedRow;
                     FocusMoved?.Invoke();
                     return true;
@@ -456,7 +484,7 @@ namespace Nagi.Core
 
         private void ShowFocus()
         {
-            for (var i = 0; i < Model.Rows.Count; i++) Model.Rows[i].IsFocused = Model.InList && !Model.ChoicesOpen && i == row;
+            for (var i = 0; i < Model.Rows.Count; i++) Model.Rows[i].IsFocused = Model.InList && !Model.OnSummary && !Model.ChoicesOpen && i == row;
             BringIntoView();
             FocusMoved?.Invoke();
         }
@@ -468,8 +496,25 @@ namespace Nagi.Core
             details.Dispatcher.BeginInvoke(new Action(() =>
             {
                 var list = VisualTree.Named<ItemsControl>(details, listName);
-                if (list?.ItemContainerGenerator.ContainerFromIndex(index) is FrameworkElement item)
+                var first = list?.ItemContainerGenerator.ContainerFromIndex(0) as FrameworkElement;
+                if (!(list?.ItemContainerGenerator.ContainerFromIndex(index) is FrameworkElement item) || first == null) return;
+                if (Standalone || !(list.Parent is ScrollViewer scroller))
+                {
                     item.BringIntoView(new Rect(-RowRoom, -RowRoom, item.ActualWidth + 2 * RowRoom, item.ActualHeight + 2 * RowRoom));
+                    return;
+                }
+
+                // Always five whole rows: the window only moves by whole rows, so nothing is cut at either end.
+                var second = list.ItemContainerGenerator.ContainerFromIndex(1) as FrameworkElement;
+                var pitch = second != null
+                    ? second.TransformToAncestor(list).Transform(new Point(0, 0)).Y - first.TransformToAncestor(list).Transform(new Point(0, 0)).Y
+                    : first.ActualHeight;
+                if (pitch <= 0) return;
+                var top = (int)Math.Round(scroller.VerticalOffset / pitch);
+                if (index < top) top = index;
+                else if (index > top + VisibleRows - 1) top = index - VisibleRows + 1;
+                if (Model.Rows.Count == listed.Count) top = Math.Min(top, Math.Max(0, Model.Rows.Count - VisibleRows));
+                scroller.ScrollToVerticalOffset(Math.Max(0, top) * pitch);
             }), DispatcherPriority.Loaded);
         }
 

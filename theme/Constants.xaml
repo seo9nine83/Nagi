@@ -317,9 +317,9 @@
     <Style x:Key="NagiOverviewCardStyle" TargetType="Border" BasedOn="{StaticResource NagiGamePageCardStyle}">
         <Setter Property="Margin" Value="8,0" />
         <Setter Property="VerticalAlignment" Value="Stretch" />
-        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="CornerRadius" Value="16" />
         <Setter Property="Padding" Value="24,18" />
-        <Setter Property="BorderBrush" Value="#2EFFFFFF" />
+        <Setter Property="BorderBrush" Value="#1FFFFFFF" />
     </Style>
 
     <Style x:Key="NagiBadgePillStyle" TargetType="Border" BasedOn="{StaticResource NagiGlassStyle}">
@@ -522,7 +522,7 @@
     </Style>
 
     <Thickness x:Key="NagiScreenMargin">96</Thickness>
-    <sys:Double x:Key="NagiScreenEdge">96</sys:Double>
+    <sys:Double x:Key="NagiScreenEdge">105.6</sys:Double>
     <Thickness x:Key="NagiHintsMargin">0,0,96,32</Thickness>
     <GridLength x:Key="NagiFooterRowHeight">80</GridLength>
     <GridLength x:Key="NagiLibraryFooterRowHeight">80</GridLength>

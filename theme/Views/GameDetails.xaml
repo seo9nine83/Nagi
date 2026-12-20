@@ -377,7 +377,7 @@
 
                             <Grid x:Name="NagiInfoAside" Grid.Row="2" Grid.Column="1">
                                 <StackPanel x:Name="Overview">
-                                    <UniformGrid Rows="1" Columns="2" Height="180" Width="1728" HorizontalAlignment="Left" Margin="0,0,0,28"
+                                    <UniformGrid Rows="1" Columns="2" Height="180" Width="1708.8" HorizontalAlignment="Left" Margin="0,0,0,28"
                                                  Visibility="{Binding HasOverviewCards, Converter={StaticResource NagiGamePageShown}}">
                                         <!-- Latest achievement and the next one to chase. -->
                                         <Border Style="{DynamicResource NagiOverviewCardStyle}" Margin="0,0,16,0" Visibility="{Binding HasHighlight, Converter={StaticResource NagiGamePageShown}}">
@@ -478,15 +478,15 @@
                                     <StackPanel x:Name="ShotsRow" DataContext="{Binding Screenshots}"
                                                 Visibility="{Binding HasMedia, Converter={StaticResource NagiGamePageShown}, FallbackValue=Collapsed}">
                                         <TextBlock Text="{Binding Title}" Style="{DynamicResource NagiSectionHeadingText}" Margin="{DynamicResource NagiHeadingToContentSpacing}" />
-                                        <ScrollViewer x:Name="NagiGamePageShots" Focusable="True" FocusVisualStyle="{x:Null}" MinHeight="196" Width="1744" HorizontalAlignment="Left"
+                                        <ScrollViewer x:Name="NagiGamePageShots" Focusable="True" FocusVisualStyle="{x:Null}" MinHeight="196" Width="1724.8" HorizontalAlignment="Left"
                                                       HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="-8,-8,0,0">
                                             <StackPanel Orientation="Horizontal" Margin="8">
-                                                <Button x:Name="NagiGamePageTrailer" Style="{DynamicResource NagiTrailerTileStyle}" Margin="0,0,32,0"
+                                                <Button x:Name="NagiGamePageTrailer" Style="{DynamicResource NagiTrailerTileStyle}" Margin="0,0,27.2,0"
                                                         Visibility="{Binding HasTrailer, Converter={StaticResource NagiGamePageShown}}" />
                                                 <ItemsControl ItemsSource="{Binding Shots}" ItemTemplate="{DynamicResource NagiScreenshotTemplate}" Focusable="False">
                                                     <ItemsControl.ItemContainerStyle>
                                                         <Style TargetType="ContentPresenter">
-                                                            <Setter Property="Margin" Value="0,0,8,0" />
+                                                            <Setter Property="Margin" Value="0,0,3.2,0" />
                                                         </Style>
                                                     </ItemsControl.ItemContainerStyle>
                                                     <ItemsControl.ItemsPanel>
@@ -570,6 +570,10 @@
                                                        Foreground="{DynamicResource NagiMutedInkBrush}" Margin="0,16,0,0" />
                                         </StackPanel>
                                     </Border>
+                                    <!-- The summary is a button: it opens the game's page in Achievements. -->
+                                    <Border x:Name="TrophySummaryRing" Grid.Row="1" Width="300" HorizontalAlignment="Left" VerticalAlignment="Top" Height="{Binding ActualHeight, ElementName=TrophySummary}" IsHitTestVisible="False"
+                                            Style="{DynamicResource NagiFriendsRingStyle}" CornerRadius="{DynamicResource NagiCornerRadius}"
+                                            Visibility="{Binding Trophies.OnSummary, Converter={StaticResource NagiGamePageShown}}" />
 
                                     <!-- The label sits in its own row so the summary card and the list start level. -->
                                     <Grid Grid.Column="1" Margin="32,0,0,8" Panel.ZIndex="5" Visibility="{Binding Visibility, ElementName=TrophyList}">
@@ -584,7 +588,7 @@
                                     </Grid>
                                     <DockPanel x:Name="TrophyList" Grid.Row="1" Grid.Column="1" Margin="32,0,0,0" Visibility="Collapsed">
                                         <Border x:Name="NagiGamePageTrophiesFocus" Focusable="True" FocusVisualStyle="{x:Null}" Background="Transparent">
-                                            <ScrollViewer Tag="NagiGlassCards" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="-8,-8,-8,0">
+                                            <ScrollViewer Tag="NagiGlassCards" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="-8,-8,-8,0" Height="444" VerticalAlignment="Top">
                                             <ItemsControl x:Name="NagiGamePageTrophyList" ItemsSource="{Binding Trophies.Rows}" Focusable="False" Margin="{DynamicResource NagiScrollFocusPadding}" ItemTemplate="{DynamicResource NagiAchievementRowTemplate}" />
                                             </ScrollViewer>
                                         </Border>

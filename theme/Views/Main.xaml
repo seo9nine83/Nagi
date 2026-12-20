@@ -3122,11 +3122,31 @@
         <Setter Property="Content" Value="{Binding Label}" />
     </Style>
 
-    <Style x:Key="NagiDetailsTabStyle" TargetType="Button" BasedOn="{StaticResource NagiShelfChipStyle}">
-        <Setter Property="Height" Value="34" />
-        <Setter Property="Padding" Value="15,0" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="Margin" Value="0,0,4,0" />
+    <Style x:Key="NagiDetailsTabStyle" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Content" Value="{Binding Label}" />
+        <Setter Property="Margin" Value="0,0,26,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <TextBlock x:Name="Label" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource NagiFont}" FontSize="16"
+                                   FontWeight="Medium" Foreground="{DynamicResource NagiMutedInkBrush}" Margin="0,4,0,9" />
+                        <Border x:Name="Line" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Background="{DynamicResource NagiInkBrush}" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+                            <Setter TargetName="Line" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <DataTemplate x:Key="NagiHomeTemplate">

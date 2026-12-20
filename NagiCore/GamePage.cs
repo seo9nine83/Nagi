@@ -332,6 +332,12 @@ namespace Nagi.Core
             timelineTab.Model.PropertyChanged += (s, e) => ShowLargeTrophy(e.PropertyName);
             trophyTab.FocusMoved += () => FocusMoved?.Invoke();
             trophyTab.LeftList += () => FocusAction(actionIndex);
+            trophyTab.SummaryActivated += () =>
+            {
+                var gameId = model?.Info.Game.Id;
+                if (gameId == null || playnite?.OpenAchievements == null || playnite.CanOpenAchievements?.Invoke() != true) return;
+                playnite.OpenAchievements(gameId.Value, null);
+            };
             capturesTab = new CapturesTab(capturePictures);
             captureViewer = new CaptureViewer(capturePictures);
             capturesTab.FocusMoved += () => FocusMoved?.Invoke();
@@ -993,6 +999,9 @@ namespace Nagi.Core
             return true;
         }
 
+        private const double MediaPitch = 347.2;
+        private const int MediaVisible = 5;
+
         private void FocusShot()
         {
             var shots = model.Screenshots;
@@ -1008,9 +1017,15 @@ namespace Nagi.Core
                     scroller.ScrollToHorizontalOffset(0);
                     return;
                 }
-                var list = VisualTree.Descendants(scroller).OfType<ItemsControl>().FirstOrDefault();
-                if (list?.ItemContainerGenerator.ContainerFromIndex(shots.ShotIndex) is FrameworkElement shot)
-                    shot.BringIntoView(new Rect(-10, 0, shot.ActualWidth + 20, shot.ActualHeight));
+                // Always five whole tiles: the row only moves by whole tiles, so the first one is never cut and the
+                // last one ends where the cards above end.
+                var tiles = (shots.HasTrailer ? 1 : 0) + shots.Shots.Count;
+                var at = (shots.HasTrailer ? 1 : 0) + shots.ShotIndex;
+                var top = (int)Math.Round(scroller.HorizontalOffset / MediaPitch);
+                if (at < top) top = at;
+                else if (at > top + MediaVisible - 1) top = at - MediaVisible + 1;
+                top = Math.Max(0, Math.Min(top, tiles - MediaVisible));
+                scroller.ScrollToHorizontalOffset(top * MediaPitch);
             }), DispatcherPriority.Loaded);
         }
 
