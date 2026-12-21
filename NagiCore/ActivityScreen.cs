@@ -175,7 +175,7 @@ namespace Nagi.Core
         public IReadOnlyList<ActivityList> Lists { get; } = new[]
         {
             new ActivityList(Spanish() ? "LOS M\u00c1S JUGADOS (HIST\u00d3RICO)" : "MOST PLAYED (ALL TIME)"),
-            new ActivityList(Spanish() ? "HITOS Y LOGROS DESTACADOS" : "MILESTONES AND TOP ACHIEVEMENTS")
+            new ActivityList(Spanish() ? "LOGROS DESTACADOS" : "TOP ACHIEVEMENTS")
         };
 
         private static bool Spanish() => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
@@ -621,8 +621,10 @@ namespace Nagi.Core
                 var focused = row != null ? shelves.ItemContainerGenerator.ContainerFromItem(row) as FrameworkElement
                     : list?.View?.ItemContainerGenerator.ContainerFromIndex(index) as FrameworkElement;
                 if (focused == null) return;
-                var top = StartOf(focused);
-                var target = SnapOffset(StartsThrough(list, index), scrollOffset, top, top + focused.ActualHeight,
+                var start = StartOf(focused);
+                // The first shelf sits under the profile header, so reaching it shows the whole page from the top.
+                var top = row != null && row == model.AvailableRows.FirstOrDefault() ? 0 : start;
+                var target = SnapOffset(StartsThrough(list, index), scrollOffset, top, start + focused.ActualHeight,
                     viewport.ActualHeight, moveUp);
                 SlideTo(target, animate);
             }), DispatcherPriority.Loaded);
@@ -632,6 +634,7 @@ namespace Nagi.Core
 
         private IEnumerable<double> StartsThrough(ActivityList list, int index)
         {
+            yield return 0;
             foreach (var row in model.AvailableRows)
                 if (shelves.ItemContainerGenerator.ContainerFromItem(row) is FrameworkElement item)
                     yield return StartOf(item);

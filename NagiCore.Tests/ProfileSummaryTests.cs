@@ -48,13 +48,13 @@ namespace Nagi.Core.Tests
             Assert.Equal("75%", summary.Percent);
             Assert.Equal(new[] { "1", "1", "0", "1" }, new[] { summary.Ultra, summary.Rare, summary.Uncommon, summary.Common });
             Assert.Equal(new[] { "First", "Second" }, summary.Top.Select(line => line.Name));
-            Assert.Equal(new[] { "level", "ultra", "complete" }, summary.Milestones.Select(line => line.Key));
+            Assert.Equal(new[] { "complete", "ultra", "rare" }, summary.Milestones.Select(line => line.Key));
             Assert.Equal("Second", summary.Recent[0].Name);
             Assert.Equal("Second", summary.LastGame);
         }
 
         [Fact]
-        public void TheLevelMilestoneNeedsASteamLevelAndEmptyDataStillBuilds()
+        public void EmptyDataStillBuilds()
         {
             var empty = ProfileSummary.Build(null, null, 0, Now);
             Assert.Empty(empty.Milestones);

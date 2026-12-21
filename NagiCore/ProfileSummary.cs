@@ -120,7 +120,7 @@ namespace Nagi.Core
             summary.Recent = RecentCards(history, byGame, now);
             summary.LastGame = summary.Recent.FirstOrDefault()?.Name;
             summary.Top = TopLines(history, byGame);
-            summary.Milestones = MilestoneLines(sets, level);
+            summary.Milestones = MilestoneLines(sets);
             summary.Key = string.Join("|", summary.Hours, summary.Games, summary.Percent, summary.Ultra, summary.Rare, summary.Uncommon,
                 summary.Common, level, string.Join(",", summary.Recent.Select(t => t.GameId + t.Sub + t.Trophy)),
                 string.Join(",", summary.Top.Select(l => l.Key + l.Stat + l.Percent)),
@@ -212,41 +212,9 @@ namespace Nagi.Core
             return lines;
         }
 
-        private static IReadOnlyList<ActivityLine> MilestoneLines(IReadOnlyList<TrophySet> sets, int level)
+        private static IReadOnlyList<ActivityLine> MilestoneLines(IReadOnlyList<TrophySet> sets)
         {
             var lines = new List<ActivityLine>();
-            if (level > 0)
-                lines.Add(new ActivityLine
-                {
-                    Key = "level",
-                    Label = Spanish ? "Hito reciente" : "Recent milestone",
-                    Name = Spanish ? "Nivel " + level + " alcanzado" : "Level " + level + " reached",
-                    LevelText = level.ToString(CultureInfo.InvariantCulture)
-                });
-
-            TrophySet ultraSet = null;
-            Trophy ultra = null;
-            foreach (var set in sets)
-                foreach (var trophy in set.Trophies)
-                {
-                    if (!trophy.Unlocked || !trophy.UnlockedAt.HasValue || trophy.Grade != TrophyGrade.Gold) continue;
-                    if (ultra == null || trophy.UnlockedAt.Value > ultra.UnlockedAt.Value)
-                    {
-                        ultra = trophy;
-                        ultraSet = set;
-                    }
-                }
-
-            if (ultra != null)
-                lines.Add(new ActivityLine
-                {
-                    Key = "ultra",
-                    GameId = ultraSet.GameId,
-                    Label = Spanish ? "\u00daltimo logro ultra raro" : "Latest ultra rare achievement",
-                    Name = ultra.Name + " \u2022 " + ultraSet.Name + " \u2022 " + DateText(ultra.UnlockedAt.Value.ToLocalTime()),
-                    Grade = "Gold"
-                });
-
             var done = sets.Where(s => s.Total > 0 && s.Unlocked >= s.Total && s.LastUnlock.HasValue)
                 .OrderByDescending(s => s.LastUnlock.Value).FirstOrDefault();
             if (done != null)
@@ -260,7 +228,37 @@ namespace Nagi.Core
                     Platinum = true
                 });
 
+            AddLatest(lines, sets, TrophyGrade.Gold, "ultra", "Gold",
+                Spanish ? "\u00daltimo trofeo ultra raro" : "Latest ultra rare trophy");
+            AddLatest(lines, sets, TrophyGrade.Silver, "rare", "Silver",
+                Spanish ? "\u00daltimo trofeo raro" : "Latest rare trophy");
             return lines;
+        }
+
+        private static void AddLatest(List<ActivityLine> lines, IReadOnlyList<TrophySet> sets, TrophyGrade grade, string key, string cup, string label)
+        {
+            TrophySet found = null;
+            Trophy latest = null;
+            foreach (var set in sets)
+                foreach (var trophy in set.Trophies)
+                {
+                    if (!trophy.Unlocked || !trophy.UnlockedAt.HasValue || trophy.Grade != grade) continue;
+                    if (latest == null || trophy.UnlockedAt.Value > latest.UnlockedAt.Value)
+                    {
+                        latest = trophy;
+                        found = set;
+                    }
+                }
+
+            if (latest == null) return;
+            lines.Add(new ActivityLine
+            {
+                Key = key,
+                GameId = found.GameId,
+                Label = label,
+                Name = latest.Name + " \u2022 " + found.Name + " \u2022 " + DateText(latest.UnlockedAt.Value.ToLocalTime()),
+                Grade = cup
+            });
         }
     }
 }
