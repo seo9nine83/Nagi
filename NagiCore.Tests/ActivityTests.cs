@@ -167,9 +167,8 @@ namespace Nagi.Core.Tests
             Assert.Equal(7200UL, snapshot.AllTime[0].Seconds);
             Assert.Empty(snapshot.MostPlayed);
             var model = new ActivityModel();
-            model.Show(snapshot);
-            Assert.Equal(Visibility.Visible, model.SessionsVisibility);
-            Assert.Equal(Visibility.Collapsed, model.TotalsVisibility);
+            model.Show(snapshot, Today, ProfileSummary.Build(snapshot, null, 0, Today));
+            Assert.Equal(Visibility.Visible, model.ListsVisibility);
         }
 
         [Fact]

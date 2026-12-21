@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["NagiCore/**", "theme/**", ".github/workflows/build.yml"]
+    paths: ["NagiCore/**", "NagiCore.Tests/**", "theme/**", "tools/**", ".github/workflows/build.yml"]
 permissions:
   contents: write
 jobs:
@@ -29,6 +29,11 @@ jobs:
           path: |
             theme/Views/Main.xaml
             theme/Palettes/*.json
+      - name: Tests
+        id: tests
+        continue-on-error: true
+        shell: pwsh
+        run: dotnet test NagiCore.Tests/NagiCore.Tests.csproj -c Release -nologo -v q
       - name: Package and publish
         shell: pwsh
         env:
@@ -63,6 +68,9 @@ jobs:
             if (-not $f) { throw "No .$ext produced for $name" }
             $t = "$($name)_$v.$ext"; Move-Item $f.FullName $t -Force; return "$t"
           }
+          # A theme Playnite can't load must not be released.
+          powershell -STA -NoProfile -ExecutionPolicy Bypass -File tools/theme-smoke.ps1 -Theme theme -Playnite playnite/app
+          if ($LASTEXITCODE) { throw 'The theme does not load' }
           $pext = Pack $ext 'NagiCore' 'pext'
           $pthm = Pack $thm 'Nagi' 'pthm'
           # Toolbox leaves a theme's Fonts folder out.

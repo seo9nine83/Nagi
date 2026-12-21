@@ -62,12 +62,6 @@
         </Grid>
     </DataTemplate>
 
-    <Style x:Key="NagiPopupCardStyle" TargetType="Border" BasedOn="{StaticResource NagiOverviewCardStyle}">
-        <Setter Property="Tag" Value="{x:Null}" />
-        <Setter Property="Margin" Value="0" />
-        <Setter Property="CornerRadius" Value="14" />
-    </Style>
-
     <DataTemplate x:Key="NagiAboutPopupFactTemplate">
         <Grid Margin="0,0,0,8">
             <Grid.ColumnDefinitions>
