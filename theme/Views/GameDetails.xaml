@@ -528,7 +528,7 @@
                                     </Grid>
                                     <DockPanel x:Name="TrophyList" Grid.Row="1" Grid.Column="1" Margin="32,0,0,0" Visibility="Collapsed">
                                         <Border x:Name="NagiGamePageTrophiesFocus" Focusable="True" FocusVisualStyle="{x:Null}" Background="Transparent">
-                                            <ScrollViewer Tag="NagiGlassCards" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="-8,-8,-8,0" Height="444" VerticalAlignment="Top">
+                                            <ScrollViewer Tag="NagiGlassCards" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="-8,-8,-8,0" Height="447" VerticalAlignment="Top">
                                             <ItemsControl x:Name="NagiGamePageTrophyList" ItemsSource="{Binding Trophies.Rows}" Focusable="False" Margin="{DynamicResource NagiScrollFocusPadding}" ItemTemplate="{DynamicResource NagiAchievementRowTemplate}" />
                                             </ScrollViewer>
                                         </Border>

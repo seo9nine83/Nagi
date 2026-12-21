@@ -3707,7 +3707,7 @@
                 </Grid>
                 <Grid>
                     <TextBlock Text="{Binding Tab.Note}" VerticalAlignment="Top" Style="{DynamicResource NagiLabelText}" Foreground="{DynamicResource NagiMutedInkBrush}" />
-                    <ScrollViewer Tag="NagiGlassCards" Focusable="False" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="-8,-8,-8,0" Height="620" VerticalAlignment="Top">
+                    <ScrollViewer Tag="NagiGlassCards" Focusable="False" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="-8,-8,-8,0" Height="623" VerticalAlignment="Top">
                         <ItemsControl x:Name="NagiAchievementsPageList" ItemsSource="{Binding Tab.Rows}" Focusable="False" Margin="{DynamicResource NagiScrollFocusPadding}"
                                       ItemTemplate="{DynamicResource NagiAchievementRowTemplate}" />
                     </ScrollViewer>
@@ -3886,7 +3886,7 @@
                                                         <ColumnDefinition Width="170" />
                                                         <ColumnDefinition Width="260" />
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Height="48" CornerRadius="{DynamicResource NagiCornerRadiusInner}">
+                                                    <Border Height="48" CornerRadius="4">
                                                         <Border.Background>
                                                             <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.1" />
                                                         </Border.Background>

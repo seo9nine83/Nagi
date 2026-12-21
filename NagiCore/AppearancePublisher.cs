@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 
@@ -78,8 +79,34 @@ namespace Nagi.Core
             next["NagiLibraryFullScreenGameArt"] = settings.FullScreenGameArt || settings.HideLibraryGameHeader;
             next["NagiLibraryListTopSpace"] = settings.HideLibraryGameHeader ? 16d : 232d;
             Publish(next);
+            if (palette != null) PaintGradients(palette.Colors["Background"], palette.Colors["Surface"]);
             _ = Wallpaper?.Apply(settings, palette?.IsLight == true);
             return palette;
+        }
+
+        private const int PictureWidth = 1920;
+        private const int PictureHeight = 1080;
+        private string paintedGradients;
+
+        // The page gradient and the scrim are worked out as dithered pictures (GradientArt) once per palette, off the UI thread,
+        // and published as brushes; until they arrive, and without Nagi Core, the theme's own plain gradients show.
+        private void PaintGradients(Color background, Color surface)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            var key = background + "/" + surface;
+            if (dispatcher == null || key == paintedGradients) return;
+            paintedGradients = key;
+            Task.Run(() =>
+            {
+                var page = GradientArt.Brush(GradientArt.Page(surface, background, PictureWidth, PictureHeight));
+                var scrim = GradientArt.Brush(GradientArt.Scrim(background, surface, PictureWidth, PictureHeight));
+                dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (paintedGradients != key) return;
+                    resources["NagiPageGradientBrush"] = page;
+                    resources["NagiSeleneScrimBrush"] = scrim;
+                }));
+            });
         }
 
         // Every value written into the application's resources makes WPF walk every window's tree again, and a palette is
