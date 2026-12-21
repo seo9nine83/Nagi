@@ -268,7 +268,13 @@
         <Setter Property="ItemTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <Border Width="511" Height="130" Margin="0" Padding="0" CornerRadius="16" Style="{DynamicResource NagiOverviewCardStyle}">
+                    <Border Width="511" Height="130" CornerRadius="16" BorderThickness="1">
+                        <Border.Background>
+                            <SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.55" />
+                        </Border.Background>
+                        <Border.BorderBrush>
+                            <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.14" />
+                        </Border.BorderBrush>
                         <Grid Margin="16,0,16,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="76" />
@@ -380,7 +386,7 @@
                 <RowDefinition Height="{DynamicResource NagiFooterRowHeight}" />
             </Grid.RowDefinitions>
             <ContentControl Grid.RowSpan="2" Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" IsHitTestVisible="False" />
-            <DockPanel Margin="169,120,169,0">
+            <DockPanel Margin="169,202,169,0">
                 <Grid x:Name="NagiActivityViewport" Background="Transparent">
                     <Canvas ClipToBounds="True" Margin="-16,0,0,0">
                         <StackPanel x:Name="NagiActivityContent" Canvas.Left="16" Width="{Binding ActualWidth, ElementName=NagiActivityViewport}">
@@ -461,7 +467,7 @@
                                 </StackPanel>
                             </Grid>
                             <TextBlock Text="{Binding Header.RecentTitle}" Visibility="{Binding ShelfVisibility}" FontSize="19" FontWeight="SemiBold"
-                                       Margin="0,0,0,6" />
+                                       Margin="0,38,0,4" />
                             <ItemsControl x:Name="NagiActivityShelves" ItemsSource="{Binding Rows}" Focusable="False">
                                 <ItemsControl.ItemContainerStyle>
                                     <Style TargetType="ContentPresenter">
@@ -475,7 +481,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <TextBlock Text="{Binding Header.HistoryTitle}" Visibility="{Binding ListsVisibility}" FontSize="19" FontWeight="SemiBold"
-                                       Margin="0,22,0,10" />
+                                       Margin="0,42,0,10" />
                             <ItemsControl x:Name="NagiActivityLists" AlternationCount="2" ItemsSource="{Binding Lists}" Visibility="{Binding ListsVisibility}" Focusable="False">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -500,7 +506,13 @@
                                 </ItemsControl.ItemContainerStyle>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{DynamicResource NagiOverviewCardStyle}" Margin="0" CornerRadius="16" Padding="24,18,24,6" MinHeight="258" VerticalAlignment="Top">
+                                        <Border CornerRadius="16" BorderThickness="1" Padding="24,18,24,6" MinHeight="258" VerticalAlignment="Top">
+                        <Border.Background>
+                            <SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.55" />
+                        </Border.Background>
+                        <Border.BorderBrush>
+                            <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.14" />
+                        </Border.BorderBrush>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Title}" FontSize="15" Margin="0,0,0,14" Foreground="{DynamicResource NagiMutedInkBrush}" />
                                                 <ListBox x:Name="NagiActivityList" ItemsSource="{Binding Lines}" Style="{StaticResource NagiActivityListStyle}" />
