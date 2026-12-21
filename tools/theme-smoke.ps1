@@ -5,8 +5,12 @@ $Theme = (Resolve-Path $Theme).Path
 $Playnite = (Resolve-Path $Playnite).Path
 $exe = Join-Path $Playnite 'ThemeSmoke.exe'
 if (Test-Path $exe) { Remove-Item $exe }
-Add-Type -Path (Join-Path $PSScriptRoot 'ThemeSmoke.cs') -OutputAssembly $exe -OutputType ConsoleApplication `
-    -ReferencedAssemblies PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Xml, System.Core
+# Playnite is a 32-bit program, so its assemblies only load into an x86 one.
+$framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319'
+$refs = @('WPF\PresentationFramework.dll', 'WPF\PresentationCore.dll', 'WPF\WindowsBase.dll', 'System.Xaml.dll', 'System.Xml.dll', 'System.Core.dll') |
+    ForEach-Object { "/r:$(Join-Path $framework $_)" }
+& (Join-Path $framework 'csc.exe') /nologo /platform:x86 /target:exe "/out:$exe" $refs (Join-Path $PSScriptRoot 'ThemeSmoke.cs') | Out-Host
+if ($LASTEXITCODE) { throw 'ThemeSmoke did not compile' }
 Copy-Item (Join-Path $Playnite 'Playnite.FullscreenApp.exe.config') "$exe.config" -Force -ErrorAction SilentlyContinue
 & $exe $Theme | Out-Host
 exit $LASTEXITCODE
