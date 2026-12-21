@@ -149,9 +149,5 @@
 
     <ImageBrush x:Key="NagiBrushMarkMask" ImageSource="{ThemeFile 'Images/nagi-brush-mark.png'}" Stretch="Uniform" />
     <ImageBrush x:Key="NagiCursiveMask" ImageSource="{ThemeFile 'Images/nagi-wordmark.png'}" Stretch="Uniform" />
-    <ImageBrush x:Key="NagiTrophyCommonBrush" ImageSource="{ThemeFile 'Images/NagiTrophyCommon.png'}" Stretch="Uniform" />
-    <ImageBrush x:Key="NagiTrophyBronzeBrush" ImageSource="{ThemeFile 'Images/NagiTrophyBronze.png'}" Stretch="Uniform" />
-    <ImageBrush x:Key="NagiTrophySilverBrush" ImageSource="{ThemeFile 'Images/NagiTrophySilver.png'}" Stretch="Uniform" />
-    <ImageBrush x:Key="NagiTrophyGoldBrush" ImageSource="{ThemeFile 'Images/NagiTrophyGold.png'}" Stretch="Uniform" />
     <ImageBrush x:Key="NagiTrophyPlatinumBrush" ImageSource="{ThemeFile 'Images/NagiTrophyPlatinum.png'}" Stretch="Uniform" />
 </ResourceDictionary>

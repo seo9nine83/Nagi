@@ -136,9 +136,9 @@
 
     <!-- Trophy grades keep their metal in every palette. -->
     <SolidColorBrush x:Key="NagiGradePlatinumBrush" Color="#FF5BB8F5" />
-    <SolidColorBrush x:Key="NagiGradeGoldBrush" Color="#FFE3B53E" />
-    <SolidColorBrush x:Key="NagiGradeSilverBrush" Color="#FFB9BDC2" />
-    <SolidColorBrush x:Key="NagiGradeBronzeBrush" Color="#FFD08A6C" />
+    <SolidColorBrush x:Key="NagiGradeGoldBrush" Color="#FFE7B94B" />
+    <SolidColorBrush x:Key="NagiGradeSilverBrush" Color="#FFB58CF0" />
+    <SolidColorBrush x:Key="NagiGradeBronzeBrush" Color="#FF5AA9F2" />
     <!-- Home's and the details' colour layer: the palette's Surface with a little of the accent (Nagi Core publishes the palette's own). -->
     <Color x:Key="NagiScrimTintColor">#FF2A3A5A</Color>
     <LinearGradientBrush x:Key="NagiPageGradientBrush" StartPoint="0,0" EndPoint="1,1">
@@ -146,7 +146,7 @@
         <GradientStop Color="#FF0B0D12" Offset="0.74" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="NagiSeleneScrimBrush" Color="#99000000" />
-    <SolidColorBrush x:Key="NagiGradeCommonBrush" Color="#FF7F8896" />
+    <SolidColorBrush x:Key="NagiGradeCommonBrush" Color="#FFC9CED6" />
     <SolidColorBrush x:Key="NagiGoodPriceBrush" Color="#FF94E9AF" />
     <SolidColorBrush x:Key="NagiPriceElsewhereBrush" Color="#FFB794F6" />
     <SolidColorBrush x:Key="NagiPriceElsewhereFillBrush" Color="#FF3C2955" />

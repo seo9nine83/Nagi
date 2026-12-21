@@ -3440,20 +3440,27 @@
     </DataTemplate>
 
     <!-- A grade's trophy: the PNG trophies (black common, bronze, silver, gold and the platinum for a game finished). -->
+    <!-- SteamOs Selene's trophies: one flat cup, coloured by rarity (ultra rare gold, rare violet, uncommon blue, common grey), and its
+         platinum picture for a game finished at 100%. The grades keep their old names inside: Gold is ultra rare, Silver rare, Bronze uncommon. -->
     <DataTemplate x:Key="NagiTrophyGradeTemplate">
-        <Rectangle x:Name="Cup" Fill="{DynamicResource NagiTrophyCommonBrush}" />
+        <Grid>
+            <Path x:Name="Cup" Stretch="Uniform" Fill="{DynamicResource NagiGradeCommonBrush}"
+                  Data="F1 M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3z M6 7v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 8V7H6z M18 7h-1v1a5 5 0 0 1-.2 1.8A2 2 0 0 0 18 8V7z" />
+            <Rectangle x:Name="Platinum" Fill="{DynamicResource NagiTrophyPlatinumBrush}" Visibility="Collapsed" />
+        </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding}" Value="Bronze">
-                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiTrophyBronzeBrush}" />
+                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiGradeBronzeBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Platinum">
-                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiTrophyPlatinumBrush}" />
+                <Setter TargetName="Cup" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Platinum" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Gold">
-                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiTrophyGoldBrush}" />
+                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiGradeGoldBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Silver">
-                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiTrophySilverBrush}" />
+                <Setter TargetName="Cup" Property="Fill" Value="{DynamicResource NagiGradeSilverBrush}" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>

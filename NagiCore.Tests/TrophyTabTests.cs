@@ -151,7 +151,7 @@ namespace Nagi.Core.Tests
         [Fact]
         public void GradesHaveNames()
         {
-            Assert.Equal("Gold", TrophyListing.GradeName(TrophyGrade.Gold));
+            Assert.Equal("Ultra rare", TrophyListing.GradeName(TrophyGrade.Gold));
             Assert.Equal(Enum.GetValues(typeof(TrophyGrade)).Length, TrophyListing.GradeNames.Length);
         }
     }
