@@ -329,7 +329,7 @@
                                                     BorderBrush="{DynamicResource NagiAccentBrush}" BorderThickness="2">
                                                 <TextBlock Text="{Binding LevelText}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
-                                            <ContentControl Content="{Binding Grade}" ContentTemplate="{StaticResource NagiTrophyGradeTemplate}" Width="26" Height="26"
+                                            <ContentControl Content="{Binding Grade}" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="26" Height="26"
                                                             HorizontalAlignment="Left" Visibility="{Binding CupVisibility}" Focusable="False" />
                                             <Border Grid.Column="1" Width="32" Height="42" CornerRadius="4" Margin="0,0,14,0" Visibility="{Binding CoverVisibility}"
                                                     Background="{DynamicResource NagiGlassBrush}">
@@ -347,10 +347,10 @@
                                             <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                                                 <TextBlock Text="{Binding Stat}" Visibility="{Binding StatVisibility}" FontSize="16" VerticalAlignment="Center"
                                                            Foreground="{DynamicResource NagiMutedInkBrush}" />
-                                                <ContentControl Content="Gold" ContentTemplate="{StaticResource NagiTrophyGradeTemplate}" Width="16" Height="16"
+                                                <ContentControl Content="Gold" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="16" Height="16"
                                                                 Margin="14,0,6,0" Visibility="{Binding PercentVisibility}" Focusable="False" />
                                                 <TextBlock Text="{Binding Percent}" Visibility="{Binding PercentVisibility}" FontSize="16" VerticalAlignment="Center" />
-                                                <ContentControl Content="Platinum" ContentTemplate="{StaticResource NagiTrophyGradeTemplate}" Width="32" Height="42"
+                                                <ContentControl Content="Platinum" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="32" Height="42"
                                                                 Visibility="{Binding PlatinumVisibility}" Focusable="False" />
                                             </StackPanel>
                                         </Grid>
@@ -392,7 +392,7 @@
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Grid Width="150" Height="150" Margin="0,0,24,0">
                                         <Ellipse Stroke="{DynamicResource NagiAccentBrush}" StrokeThickness="4" Margin="2" />
-                                        <ContentControl Content="{Binding Avatar}" ContentTemplate="{StaticResource NagiAvatarTemplate}" Margin="12" Focusable="False" />
+                                        <ContentControl Content="{Binding Avatar}" ContentTemplate="{DynamicResource NagiAvatarTemplate}" Margin="12" Focusable="False" />
                                         <Border Width="40" Height="40" CornerRadius="12" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                 Margin="0,0,-8,-6" Visibility="{Binding LevelVisibility}" Background="{DynamicResource NagiAccentBrush}">
                                             <TextBlock Text="{Binding Level}" FontSize="20" FontWeight="SemiBold" Foreground="#FF0B0D12"
@@ -426,13 +426,13 @@
                                             <TextBlock Text="{Binding Completed}" FontSize="26" Margin="8,0,0,5" VerticalAlignment="Bottom" />
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                            <ContentControl Content="Gold" ContentTemplate="{StaticResource NagiTrophyGradeTemplate}" Width="18" Height="18" Focusable="False" />
+                                            <ContentControl Content="Gold" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="18" Height="18" Focusable="False" />
                                             <TextBlock Text="{Binding Ultra}" FontSize="17" Margin="8,0,24,0" />
-                                            <ContentControl Content="Silver" ContentTemplate="{StaticResource NagiTrophyGradeTemplate}" Width="18" Height="18" Focusable="False" />
+                                            <ContentControl Content="Silver" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="18" Height="18" Focusable="False" />
                                             <TextBlock Text="{Binding Rare}" FontSize="17" Margin="8,0,24,0" />
-                                            <ContentControl Content="Bronze" ContentTemplate="{StaticResource NagiTrophyGradeTemplate}" Width="18" Height="18" Focusable="False" />
+                                            <ContentControl Content="Bronze" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="18" Height="18" Focusable="False" />
                                             <TextBlock Text="{Binding Uncommon}" FontSize="17" Margin="8,0,24,0" />
-                                            <ContentControl Content="Common" ContentTemplate="{StaticResource NagiTrophyGradeTemplate}" Width="18" Height="18" Focusable="False" />
+                                            <ContentControl Content="Common" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="18" Height="18" Focusable="False" />
                                             <TextBlock Text="{Binding Common}" FontSize="17" Margin="8,0,0,0" />
                                         </StackPanel>
                                         <Grid Height="6" Margin="0,10,0,0">
