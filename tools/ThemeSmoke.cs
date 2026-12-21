@@ -38,9 +38,12 @@ public static class ThemeSmoke
         var home = AppDomain.CurrentDomain.BaseDirectory;
         foreach (var file in Directory.GetFiles(home).Where(f => f.EndsWith(".dll") || f.EndsWith("FullscreenApp.exe")))
         {
-            try { Assembly.Load(AssemblyName.GetAssemblyName(file)); } catch { }
+            try { Assembly.Load(AssemblyName.GetAssemblyName(file)); }
+            catch (Exception e) { if (Path.GetFileName(file).StartsWith("Playnite")) Console.WriteLine("assembly " + Path.GetFileName(file) + " : " + Why(e)); }
         }
 
+        Console.WriteLine("playnite files: " + string.Join(", ", Directory.GetFiles(home, "Playnite*").Select(Path.GetFileName)));
+        Console.WriteLine("playnite loaded: " + string.Join(", ", AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetName().Name).Where(n => n.StartsWith("Playnite"))));
         var app = new Application();
         var list = new XmlDocument();
         list.Load(Path.Combine(theme, "App.xaml"));
