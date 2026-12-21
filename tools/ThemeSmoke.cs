@@ -82,13 +82,18 @@ public static class ThemeSmoke
                 object value;
                 try { value = pair.Value[key]; }
                 catch (Exception e) { warned++; Console.WriteLine("RESOURCE " + where + " : " + Why(e)); continue; }
-                if (value is FrameworkTemplate template) Template(template, where);
-                else if (value is Style style)
+                var template = value as FrameworkTemplate;
+                var style = value as Style;
+                if (template != null) Template(template, where);
+                else if (style != null)
                 {
                     try { style.Seal(); }
                     catch (Exception e) { warned++; Console.WriteLine("STYLE " + where + " : " + Why(e)); }
                     foreach (var setter in style.Setters.OfType<Setter>())
-                        if (setter.Value is FrameworkTemplate inner) Template(inner, where + " template");
+                    {
+                        var inner = setter.Value as FrameworkTemplate;
+                        if (inner != null) Template(inner, where + " template");
+                    }
                 }
             }
         }
