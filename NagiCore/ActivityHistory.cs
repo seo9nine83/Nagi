@@ -18,12 +18,14 @@ namespace Nagi.Core
             Id = game.Id;
             Name = game.Name;
             Playtime = game.Playtime;
+            LastActivity = game.LastActivity;
             CoverPath = string.IsNullOrEmpty(game.CoverImage) ? null : resolve?.Invoke(game.CoverImage);
         }
 
         public Guid Id { get; }
         public string Name { get; }
         internal ulong Playtime { get; }
+        internal DateTime? LastActivity { get; }
         internal string CoverPath { get; }
 
         internal bool SameDisplay(ActivityGame other) =>
@@ -104,8 +106,23 @@ namespace Nagi.Core
             Kind = ActivityShelfKind.AllTime;
         }
 
+        internal ActivityTile(ActivityGame game, ulong seconds, string sub, string trophy)
+        {
+            this.game = game;
+            Seconds = seconds;
+            Kind = ActivityShelfKind.ThisWeek;
+            Sub = sub;
+            Trophy = trophy;
+        }
+
+        internal ActivityGame Game => game;
+        // The profile cards: "5.5 h en 2 semanas · Progreso: 45%" and the last trophy earned, when there is one.
+        public string Sub { get; }
+        public string Trophy { get; }
+        public Visibility TrophyVisibility => string.IsNullOrEmpty(Trophy) ? Visibility.Collapsed : Visibility.Visible;
         public Guid GameId => game.Id;
         public string Name => game.Name;
+        public string Title => game.Name?.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
         public BitmapSource Cover => ReadCover(game, 240);
         // A priority binding uses prepared art immediately and loads other realized tiles on demand.
         public object PreparedArtwork => (object)preparedArtwork ?? DependencyProperty.UnsetValue;
@@ -159,6 +176,7 @@ namespace Nagi.Core
         private ActivityHistory(ActivityHistoryState state, ActivitySession[] sessions, DateTime weekStart, IReadOnlyList<ActivityGame> games)
         {
             State = state;
+            Library = games;
             AllTime = games.Where(game => game.Playtime > 0).OrderByDescending(game => game.Playtime)
                 .ThenBy(game => game.Name, StringComparer.OrdinalIgnoreCase).ThenBy(game => game.Id)
                 .Select((game, index) => new ActivityTile(game, index + 1)).ToArray();
@@ -174,6 +192,7 @@ namespace Nagi.Core
         }
 
         public ActivityHistoryState State { get; }
+        internal IReadOnlyList<ActivityGame> Library { get; }
         public IReadOnlyList<ActivitySession> Sessions { get; }
         public IReadOnlyList<ActivityTile> AllTime { get; }
         public IReadOnlyList<ActivityTile> MostPlayed { get; }
@@ -183,14 +202,6 @@ namespace Nagi.Core
 
         internal ActivityHistory PrepareArtwork(int visibleCount, int[] firstVisible)
         {
-            var shelves = new[] { ThisWeek, MostPlayed, AllTime };
-            for (var row = 0; row < shelves.Length; row++)
-            {
-                var tiles = shelves[row];
-                var first = Math.Min(firstVisible[row], Math.Max(0, tiles.Count - visibleCount));
-                foreach (var tile in tiles.Skip(first).Take(visibleCount)) tile.PrepareArtwork();
-            }
-
             return this;
         }
         public int GamesPlayed { get; }

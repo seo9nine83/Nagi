@@ -94,21 +94,6 @@ namespace Nagi.Core
         }
     }
 
-    public sealed class ActivityLine
-    {
-        internal ActivityLine(ActivitySession session, DateTime now)
-        {
-            Session = session;
-            When = session.When(now);
-        }
-
-        public ActivitySession Session { get; }
-        public string Name => Session.Name;
-        public BitmapSource Cover => ActivityTile.ReadCover(Session.Game, 64);
-        public string When { get; }
-        public string Duration => Session.Duration;
-    }
-
     public sealed class ActivityList : Observable
     {
         private ActivityLine[] lines = Array.Empty<ActivityLine>();
@@ -123,50 +108,77 @@ namespace Nagi.Core
         internal int Index { get; set; }
         internal ActivityLine Selected => lines.ElementAtOrDefault(Index);
 
-        internal void Update(IReadOnlyList<ActivitySession> sessions, DateTime now)
+        internal void Update(IReadOnlyList<ActivityLine> contents)
         {
-            var previous = Selected?.Session;
-            lines = sessions?.Select(session => new ActivityLine(session, now)).ToArray() ?? Array.Empty<ActivityLine>();
-            var index = previous == null ? -1 : Array.FindIndex(lines, line => previous.SameSession(line.Session));
+            var previous = Selected;
+            lines = contents?.ToArray() ?? Array.Empty<ActivityLine>();
+            var index = previous == null ? -1 : Array.FindIndex(lines, line => line.SameLine(previous));
             Index = index >= 0 ? index : Math.Max(0, Math.Min(Index, lines.Length - 1));
             Notify(null);
         }
+    }
+
+    // The profile header: who it is, the three figures and the trophy bar.
+    public sealed class ActivityHeader : Observable
+    {
+        private ProfileIdentity identity = new ProfileIdentity();
+        private ProfileSummary summary = new ProfileSummary();
+
+        private static bool Spanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+
+        internal void Update(ProfileIdentity who, ProfileSummary what)
+        {
+            identity = who ?? new ProfileIdentity();
+            summary = what ?? new ProfileSummary();
+            Notify(null);
+        }
+
+        public AvatarView Avatar => identity.Avatar;
+        public string Name => identity.Name;
+        public Visibility LevelVisibility => identity.Level > 0 ? Visibility.Visible : Visibility.Collapsed;
+        public string Level => identity.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        public Visibility OnlineVisibility => identity.Online ? Visibility.Visible : Visibility.Collapsed;
+        public string OnlineText => Spanish ? "En l\u00ednea" : "Online";
+        public string LastGame => string.IsNullOrEmpty(summary.LastGame) ? null
+            : (Spanish ? "\u00daltimo juego: " : "Last game: ") + summary.LastGame;
+        public Visibility LastGameVisibility => string.IsNullOrEmpty(summary.LastGame) ? Visibility.Collapsed : Visibility.Visible;
+        public Visibility DotVisibility => identity.Online && !string.IsNullOrEmpty(summary.LastGame) ? Visibility.Visible : Visibility.Collapsed;
+        public string HoursLabel => Spanish ? "TOTAL HORAS JUGADAS" : "TOTAL HOURS PLAYED";
+        public string GamesLabel => Spanish ? "JUEGOS EN BIBLIOTECA" : "GAMES IN LIBRARY";
+        public string TrophyLabel => Spanish ? "PROGRESO GLOBAL DE TROFEOS" : "OVERALL TROPHY PROGRESS";
+        public string Completed => Spanish ? "Completado" : "Complete";
+        public string RecentTitle => Spanish ? "ACTIVIDAD RECIENTE" : "RECENT ACTIVITY";
+        public string HistoryTitle => Spanish ? "M\u00c1S JUGADOS Y ESTAD\u00cdSTICAS HIST\u00d3RICAS" : "MOST PLAYED AND ALL-TIME STATS";
+        public string Hours => summary.Hours;
+        public string Games => summary.Games;
+        public string Percent => summary.Percent;
+        public string Ultra => summary.Ultra;
+        public string Rare => summary.Rare;
+        public string Uncommon => summary.Uncommon;
+        public string Common => summary.Common;
+        public Visibility TrophiesVisibility => summary.HasTrophies ? Visibility.Visible : Visibility.Collapsed;
+        public GridLength BarDone => new GridLength(Math.Max(0.0001, summary.Fraction), GridUnitType.Star);
+        public GridLength BarRest => new GridLength(Math.Max(0.0001, 1 - summary.Fraction), GridUnitType.Star);
     }
 
     public sealed class ActivityModel : Observable
     {
         private ActivityHistory history;
         private DateTime historyDay;
-        private string note;
+        private string summaryKey;
         private string openError;
 
+        public ActivityHeader Header { get; } = new ActivityHeader();
         public string Title => Words.Say("NagiCoreTextActivity");
-        public string Summary
-        {
-            get
-            {
-                var count = history?.GamesPlayed ?? 0;
-                if (count == 0) return null;
-                if (count == 1) return Words.Say("NagiCoreText1GamePlayedInTheLast30Days");
-                var number = count.ToString("N0", Words.Culture);
-                return Words.Say("NagiCoreText0GamesPlayedInTheLast30Days", number);
-            }
-        }
-        public Visibility SummaryVisibility => history?.GamesPlayed > 0 ? Visibility.Visible : Visibility.Collapsed;
-        public string WeekLabel => Words.Say("NagiCoreTextLast7Days");
-        public string MonthLabel => Words.Say("NagiCoreTextLast30Days");
-        public IReadOnlyList<ActivityShelf> Shelves { get; } = new[]
-        {
-            new ActivityShelf(Words.Say("NagiCoreTextThisWeek")),
-            new ActivityShelf(Words.Say("NagiCoreTextMostPlayedLast30Days")),
-            new ActivityShelf(Words.Say("NagiCoreTextMostPlayedAllTime"))
-        };
+        public IReadOnlyList<ActivityShelf> Shelves { get; } = new[] { new ActivityShelf("") };
         public IReadOnlyList<ActivityShelf> Rows => Shelves;
         public IReadOnlyList<ActivityList> Lists { get; } = new[]
         {
-            new ActivityList(Words.Say("NagiCoreTextRecentSessions")),
-            new ActivityList(Words.Say("NagiCoreTextLongestSessions"))
+            new ActivityList(Spanish() ? "LOS M\u00c1S JUGADOS (HIST\u00d3RICO)" : "MOST PLAYED (ALL TIME)"),
+            new ActivityList(Spanish() ? "HITOS Y LOGROS DESTACADOS" : "MILESTONES AND TOP ACHIEVEMENTS")
         };
+
+        private static bool Spanish() => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
         internal ActivityShelf[] AvailableRows { get; private set; } = Array.Empty<ActivityShelf>();
         internal ActivityList[] AvailableLists { get; private set; } = Array.Empty<ActivityList>();
@@ -177,15 +189,10 @@ namespace Nagi.Core
         internal bool AtTop => !HasGames || (FocusedList == null && FocusedRow == AvailableRows.FirstOrDefault())
             || (AvailableRows.Length == 0 && FocusedIndex == 0);
         internal ListBox FocusedView => FocusedRow?.List ?? FocusedList?.View;
-        internal Guid? FocusedGame => FocusedRow?.Selected?.GameId ?? FocusedList?.Selected?.Session.GameId;
-        public string Week => Duration(history?.Week ?? 0);
-        public string Month => Duration(history?.Month ?? 0);
-        public IReadOnlyList<ActivitySession> Sessions => history?.Sessions ?? Array.Empty<ActivitySession>();
-        public Visibility TotalsVisibility => history?.State == ActivityHistoryState.Ready || history?.State == ActivityHistoryState.Incomplete
-            ? Visibility.Visible : Visibility.Collapsed;
+        internal Guid? FocusedGame => FocusedRow != null ? FocusedRow.Selected?.GameId : FocusedList?.Selected?.GameId;
+        public Visibility ShelfVisibility => AvailableRows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         public Visibility ListsVisibility => AvailableLists.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility SessionsVisibility => HasGames ? Visibility.Visible : Visibility.Collapsed;
-        public string Note => note == null ? openError : openError == null ? note : note + " " + openError;
+        public string Note => openError;
         public Visibility NoteVisibility => string.IsNullOrEmpty(Note) ? Visibility.Collapsed : Visibility.Visible;
 
         public void ShowFocus(ActivityShelf active)
@@ -198,22 +205,21 @@ namespace Nagi.Core
             }
         }
 
-        public void Show(ActivityHistory snapshot) => Show(snapshot, DateTime.Now);
+        internal bool AlreadyShowing(ActivityHistory snapshot, DateTime day, string key = "") =>
+            openError == null && historyDay == day && summaryKey == key && snapshot?.SameDisplay(history) == true;
 
-        internal bool AlreadyShowing(ActivityHistory snapshot, DateTime day) =>
-            openError == null && historyDay == day && snapshot?.SameDisplay(history) == true;
-
-        internal void Show(ActivityHistory snapshot, DateTime now)
+        internal void Show(ActivityHistory snapshot, DateTime now, ProfileSummary summary = null, ProfileIdentity who = null)
         {
             var previous = FocusedList != null ? AvailableRows.Length + Array.IndexOf(AvailableLists, FocusedList)
                 : Array.IndexOf(AvailableRows, FocusedRow);
             history = snapshot;
             historyDay = now.Date;
-            Rows[0].Update(snapshot?.ThisWeek);
-            Rows[1].Update(snapshot?.MostPlayed);
-            Rows[2].Update(snapshot?.AllTime);
-            Lists[0].Update(snapshot?.Recent, now);
-            Lists[1].Update(snapshot?.Longest, now);
+            summary = summary ?? new ProfileSummary();
+            summaryKey = summary.Key;
+            Header.Update(who, summary);
+            Rows[0].Update(summary.Recent);
+            Lists[0].Update(summary.Top);
+            Lists[1].Update(summary.Milestones);
             AvailableRows = Rows.Where(row => row.Tiles.Count > 0).ToArray();
             AvailableLists = Lists.Where(list => list.Lines.Count > 0).ToArray();
             foreach (var row in Rows)
@@ -225,16 +231,8 @@ namespace Nagi.Core
                 FocusedRow = AvailableRows.ElementAtOrDefault(at);
                 FocusedList = AvailableLists.ElementAtOrDefault(at - AvailableRows.Length);
             }
-            openError = null;
-            switch (snapshot?.State)
-            {
-                case ActivityHistoryState.MissingAddon: note = Words.Say("NagiCoreTextInstallGameActivityToSeeYourSessionHistory"); break;
-                case ActivityHistoryState.Unreadable: note = Words.Say("NagiCoreTextCouldNotReadYourSessionHistory"); break;
-                case ActivityHistoryState.Incomplete: note = Words.Say("NagiCoreTextSomeSessionHistoryCouldNotBeRead"); break;
-                case ActivityHistoryState.Ready: note = Sessions.Count == 0 ? Words.Say("NagiCoreTextNoSessionsInTheLast30Days") : null; break;
-                default: note = Words.Say("NagiCoreTextReadingSessionHistory"); break;
-            }
 
+            openError = null;
             Notify(null);
         }
 
@@ -330,8 +328,6 @@ namespace Nagi.Core
             Notify(nameof(Note));
             Notify(nameof(NoteVisibility));
         }
-
-        private static string Duration(ulong seconds) => seconds == 0 ? Words.Say("NagiCoreTextMinutes", 0) : MetaText.Duration(seconds);
     }
 
     public sealed class ActivityScreen : IDisposable
@@ -363,6 +359,8 @@ namespace Nagi.Core
         }
 
         public Func<Guid, bool> OpenGame { get; set; }
+        public Func<ProfileIdentity> Identity { get; set; }
+        public Func<IReadOnlyList<TrophySet>> Trophies { get; set; }
         public Func<bool> CanFocus { get; set; }
         public event Action FocusMoved;
         public event Action FocusEmpty;
@@ -425,11 +423,7 @@ namespace Nagi.Core
             var source = PlaySessions.Find(api);
             var games = ActivityGame.Capture(api.Database.Games, path => api.Database.GetFullFilePath(path));
             var today = DateTime.Today;
-            // Shelf cards occupy 174 DIPs including their margins. Prepare the visible band plus its edges.
-            var width = host.ActualWidth > 0 ? host.ActualWidth : Window.GetWindow(host)?.ActualWidth ?? 0;
-            var visibleCount = Math.Max(1, (int)Math.Ceiling(width / 174)) + 2;
-            var firstVisible = model.Rows.Select(row => row.Stride > 0 ? (int)(row.Scroll.HorizontalOffset / row.Stride) : 0).ToArray();
-            refresh.Request(() => ActivityHistory.Read(source, games, today).PrepareArtwork(visibleCount, firstVisible));
+            refresh.Request(() => ActivityHistory.Read(source, games, today));
         }
 
         public void Focus()
@@ -523,10 +517,12 @@ namespace Nagi.Core
         private void Publish(ActivityHistory history)
         {
             var now = DateTime.Now;
-            if (model.AlreadyShowing(history, now.Date)) return;
+            var who = Identity?.Invoke();
+            var summary = ProfileSummary.Build(history, Trophies?.Invoke(), who?.Level ?? 0, now);
+            if (model.AlreadyShowing(history, now.Date, summary.Key)) return;
             var focusContent = !HasGames || host.IsKeyboardFocusWithin;
             foreach (var row in model.AvailableRows) row.SaveScroll();
-            model.Show(history, now);
+            model.Show(history, now, summary, who);
             PositionPanel();
             UpdateFocus();
             if (shown && focusContent && CanFocus?.Invoke() == true) Focus();

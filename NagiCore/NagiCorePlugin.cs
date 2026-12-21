@@ -288,7 +288,28 @@ namespace Nagi.Core
                 StartFriends(api, app, live, settingsScreen);
                 shell.UseTrophies(new TrophiesScreen(api, live, trophies));
                 StartStore(api, app, live, storeClient, storePictures, counts);
-                shell.UseActivity(new ActivityScreen(api, live, motion, glass.Follow));
+                var activityScreen = new ActivityScreen(api, live, motion, glass.Follow);
+                activityScreen.Trophies = () => trophies.All;
+                activityScreen.Identity = () =>
+                {
+                    var linked = steam.SignedIn && steam.Connection.SteamId != 0;
+                    var level = 0;
+                    if (linked)
+                    {
+                        steam.Profiles.Load(steam.Connection.SteamId);
+                        level = steam.Profiles.For(steam.Connection.SteamId)?.Level ?? 0;
+                    }
+
+                    return new ProfileIdentity
+                    {
+                        Name = profiles.SignedIn?.Name ?? profiles.DisplayName,
+                        Avatar = live.ProfileAvatar,
+                        Level = level,
+                        Online = linked && steam.Connection.IsOnline
+                    };
+                };
+                trophies.Changed += activityScreen.Refresh;
+                shell.UseActivity(activityScreen);
                 shell.Running = running;
                 Input.Listen(shell.HandleGuide, shell.OwnsGuide);
                 sounds = new SoundBoard(new SoundPacks(themeFolder, DataDir), api.Paths.ConfigurationPath);
