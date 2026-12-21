@@ -20,8 +20,10 @@ public static class ThemeSmoke
     }
 
     // Both need a running Playnite (the current theme's folder, Playnite's own settings), and Playnite loads them fine.
-    private static bool NeedsPlaynite(string source, Exception e) =>
-        source == "Media.xaml" && Why(e).Contains("UriSource") || source == "Views\\FiltersView.xaml" && Why(e).Contains("'True'");
+    private static bool NeedsPlaynite(string source, Exception e)
+    {
+        return source == "Media.xaml" && Why(e).Contains("UriSource") || source == "Views\\FiltersView.xaml" && Why(e).Contains("'True'");
+    }
 
     private static object Read(string path)
     {
