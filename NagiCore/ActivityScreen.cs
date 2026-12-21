@@ -378,7 +378,7 @@ namespace Nagi.Core
         {
             host = VisualTree.Named<ContentControl>(window, HostName);
             if (host == null) return;
-            model.Show(null);
+            model.Show(null, DateTime.Now);
             host.Content = model;
             refresh = new ActivityRefresh(window.Dispatcher, Publish);
             window.Closed += (sender, args) => Dispose();
