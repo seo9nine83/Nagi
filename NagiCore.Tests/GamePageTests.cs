@@ -359,9 +359,9 @@ namespace Nagi.Core.Tests
         }
 
         [Fact]
-        public void AboutAddsScrolling()
+        public void TheAboutPopupOnlyScrollsAndCloses()
         {
-            Assert.Equal(new[] { "✕ Play", "△ Game settings", "↑↓ Scroll", "L1 R1 Tabs", "◯ Back" }, Read(HintPlace.GamePageAbout, ButtonStyle.PlayStation, "Play"));
+            Assert.Equal(new[] { "↑↓ Scroll", "◯ Close" }, Read(HintPlace.GamePageAbout, ButtonStyle.PlayStation, "Play"));
         }
 
         [Fact]
@@ -383,7 +383,7 @@ namespace Nagi.Core.Tests
             var hints = HintSets.For(HintPlace.GamePageAbout, ButtonStyle.Xbox, false, HintSets.GameSettings)
                 .Select(h => (h.Key + " " + h.SecondKey).Trim() + " " + h.Label);
 
-            Assert.Equal(new[] { "A Game settings", "↑↓ Scroll", "LB RB Tabs", "B Back" }, hints);
+            Assert.Equal(new[] { "↑↓ Scroll", "B Close" }, hints);
         }
     }
 }

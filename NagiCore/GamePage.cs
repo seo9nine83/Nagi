@@ -14,6 +14,8 @@ using Playnite.SDK.Models;
 
 namespace Nagi.Core
 {
+    public enum GamePagePopup { None, Overview, About }
+
     public sealed class BeatMark
     {
         public BeatMark(double at)
@@ -56,6 +58,7 @@ namespace Nagi.Core
 
         private BeatCard beat;
         private GamePageTab tab;
+        private GamePagePopup popup;
         private TrophyRow largeTrophy;
         private GameHighlight highlight;
         private string trophyGrades;
@@ -212,10 +215,13 @@ namespace Nagi.Core
             {
                 Set(ref beat, value);
                 Notify(nameof(BeatMarks));
+                Notify(nameof(HasBeat));
                 Notify(nameof(HasCards));
                 Notify(nameof(HasOverviewCards));
             }
         }
+
+        public bool HasBeat => beat != null;
 
         public IList<BeatMark> BeatMarks => beat?.Marks.Select(m => new BeatMark(m)).ToList() ?? new List<BeatMark>();
 
@@ -241,7 +247,23 @@ namespace Nagi.Core
             }
         }
 
-        public bool IsAbout => tab == GamePageTab.About;
+        // The Overview and About pop-ups open over the page; the tab underneath stays as it was.
+        public GamePagePopup Popup
+        {
+            get => popup;
+            internal set
+            {
+                Set(ref popup, value);
+                Notify(nameof(IsAbout));
+                Notify(nameof(IsOverviewPopup));
+                Notify(nameof(PopupOpen));
+            }
+        }
+
+        public bool IsAbout => popup == GamePagePopup.About;
+        public bool IsOverviewPopup => popup == GamePagePopup.Overview;
+        public bool PopupOpen => popup != GamePagePopup.None;
+        public bool HasTimeline => TabOrder.Contains(GamePageTab.Timeline);
         public bool IsTrophies => tab == GamePageTab.Trophies;
         public bool IsCaptures => tab == GamePageTab.Captures;
         public bool IsTimeline => tab == GamePageTab.Timeline;
@@ -262,7 +284,14 @@ namespace Nagi.Core
         private const string TrailerName = "NagiGamePageTrailer";
         private const string GameMenuName = "NagiGamePageGameMenu";
         private const double EntranceTravel = 12;
-        private static readonly string[] ActionNames = { MainName, GameMenuName };
+        private const string OverviewName = "NagiGamePageOverview";
+        private const string AboutName = "NagiGamePageAbout";
+        private const string TrophiesName = "NagiGamePageTrophies";
+        private const string TimelineName = "NagiGamePageTimeline";
+        private static readonly string[] AllActions = { MainName, GameMenuName, OverviewName, AboutName, TrophiesName, TimelineName };
+
+        // Play, the game menu and the round buttons; the timeline button only exists when the timeline does.
+        private string[] ActionNames => model != null && !model.HasTimeline ? AllActions.Take(AllActions.Length - 1).ToArray() : AllActions;
 
         private TrailerPlayer trailer;
 
@@ -372,7 +401,8 @@ namespace Nagi.Core
 
         public HintPlace HintPlace =>
             captureViewer.IsOpen ? captureViewer.HintPlace
-            : model?.Tab == GamePageTab.About ? HintPlace.GamePageAbout
+            : model?.Popup == GamePagePopup.About ? HintPlace.GamePageAbout
+            : model?.PopupOpen == true ? HintPlace.GamePagePopup
             : model?.Tab == GamePageTab.Trophies && trophyTab.HintPlace != HintPlace.None ? trophyTab.HintPlace
             : model?.Tab == GamePageTab.Captures && capturesTab.HintPlace != HintPlace.None ? capturesTab.HintPlace
             : model?.Tab == GamePageTab.Timeline && timelineTab.HintPlace != HintPlace.None ? timelineTab.HintPlace
@@ -381,7 +411,7 @@ namespace Nagi.Core
             : HintPlace.GamePage;
 
         public string ActionLabel => model?.Screenshots.TrailerFocused == true ? "NagiCoreTextTrailer"
-            : actionIndex == 0 ? model?.Info.MainAction : HintSets.GameSettings;
+            : actionIndex == 0 ? model?.Info.MainAction : actionIndex == 1 ? HintSets.GameSettings : null;
 
 
         public bool Attach(Window mainWindow, PlayniteMain playniteMain, AddonData addonData, Func<string> back,
@@ -464,7 +494,7 @@ namespace Nagi.Core
         private bool InFront => IsOpen && window.IsActive && !playnite.GameStatusOpen;
 
         public bool Owns(PadButton button) => InFront && button != PadButton.Guide
-            && (button != PadButton.B || model.Screenshots.ViewerOpen || captureViewer.IsOpen);
+            && (button != PadButton.B || model.Screenshots.ViewerOpen || captureViewer.IsOpen || model.PopupOpen);
 
         // Playnite handles B unless an overlay on the page takes it. Guide opens the Quick menu.
         public bool Handle(NagiInput input)
@@ -479,6 +509,7 @@ namespace Nagi.Core
                 return true;
             }
 
+            if (model.PopupOpen) return HandlePopup(input);
             if (model.Tab == GamePageTab.Captures && capturesTab.Handle(input)) return true;
             if (model.Tab == GamePageTab.Trophies && trophyTab.Handle(input.Action == NagiAction.SwitchScreen
                 ? new NagiInput(input.Button, NagiAction.SortFilter, input.Kind, input.Source) : input)) return true;
@@ -502,7 +533,6 @@ namespace Nagi.Core
                     break;
                 case NagiAction.MoveUp:
                 case NagiAction.MoveDown:
-                    if (acts && model.Tab == GamePageTab.About) glide?.Step(input.Action == NagiAction.MoveDown ? 1 : -1, !press);
                     break;
                 case NagiAction.Confirm:
                     if (press) Activate(ActionNames[Math.Min(actionIndex, ActionNames.Length - 1)]);
@@ -510,6 +540,46 @@ namespace Nagi.Core
             }
 
             return true;
+        }
+
+        private bool HandlePopup(NagiInput input)
+        {
+            var press = input.Kind == InputKind.Press;
+            switch (input.Action)
+            {
+                case NagiAction.QuickMenu:
+                    return false;
+                case NagiAction.Back:
+                case NagiAction.Confirm:
+                    if (press) ClosePopup();
+                    break;
+                case NagiAction.MoveUp:
+                case NagiAction.MoveDown:
+                    if ((press || input.Kind == InputKind.Repeat) && model.IsAbout)
+                        glide?.Step(input.Action == NagiAction.MoveDown ? 1 : -1, !press);
+                    break;
+            }
+
+            return true;
+        }
+
+        private void ShowPopup(GamePagePopup popup)
+        {
+            if (model == null) return;
+            if (model.Tab != GamePageTab.Overview) ShowTab(GamePageTab.Overview);
+            model.Popup = popup;
+            glide?.Reset();
+            if (popup == GamePagePopup.About) LoadDescription(model);
+            trailerPreview?.Refresh();
+            FocusMoved?.Invoke();
+        }
+
+        private void ClosePopup()
+        {
+            if (model == null || !model.PopupOpen) return;
+            model.Popup = GamePagePopup.None;
+            trailerPreview?.Refresh();
+            FocusAction(actionIndex);
         }
 
         public void Focus() => details?.Dispatcher.BeginInvoke(new Action(() =>
@@ -770,7 +840,8 @@ namespace Nagi.Core
                 return false;
             }
 
-            var tabs = PageTabs.For(settings().Timeline);
+            // About is a pop-up now, not a tab.
+            var tabs = PageTabs.For(settings().Timeline).Where(t => t != GamePageTab.About).ToList();
             var tab = model?.Tab ?? nextTab;
             if (!tabs.Contains(tab)) tab = GamePageTab.Overview;
             var info = new HomeGame(game, key => details.TryFindResource(key) as Geometry)
@@ -780,6 +851,8 @@ namespace Nagi.Core
             info.RefreshMeta(DateTime.Now);
             info.RefreshAction();
             info.LoadLogo();
+            var coverFile = string.IsNullOrEmpty(game.CoverImage) ? null : api.Database.GetFullFilePath(game.CoverImage);
+            if (ArtLoader.IsLocalFile(coverFile)) info.Cover = ArtLoader.Decode(coverFile, 420);
             var source = GameFactSource.From(game);
             var markup = game.Description;
             var textOnly = DescriptionImages.WithoutImages(markup);
@@ -792,7 +865,8 @@ namespace Nagi.Core
                 UsesNativeArtwork = nativeArt,
                 Description = textOnly,
                 DescriptionWithImages = null, // the About text is plain, so the pictures aren't downloaded
-                Highlight = previous?.Highlight
+                Highlight = previous?.Highlight,
+                Popup = previous?.Popup ?? GamePagePopup.None
             };
             RefreshAgeRating();
             ShowLargeTrophy(nameof(TrophyTabModel.Detail));
@@ -1093,6 +1167,7 @@ namespace Nagi.Core
         private void ShowTab(GamePageTab tab)
         {
             if (model == null || model.Tab == tab) return;
+            model.Popup = GamePagePopup.None;
             var previous = model.Tabs.FirstOrDefault(item => item.IsCurrent);
             if (model.Tab == GamePageTab.Trophies) trophyTab.TabLeft();
             var wasInShots = model.Screenshots.Zone != GamePageZone.Actions;
@@ -1122,6 +1197,18 @@ namespace Nagi.Core
         {
             var game = model?.Info.Game;
             if (game == null) return;
+            if (action == OverviewName || action == AboutName)
+            {
+                ShowPopup(action == OverviewName ? GamePagePopup.Overview : GamePagePopup.About);
+                return;
+            }
+
+            if (action == TrophiesName || action == TimelineName)
+            {
+                ShowTab(action == TrophiesName ? GamePageTab.Trophies : GamePageTab.Timeline);
+                return;
+            }
+
             if (action == GameMenuName)
             {
                 playnite.OpenGameMenu(game.Id, Focus);
