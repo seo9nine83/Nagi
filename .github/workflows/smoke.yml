@@ -1,0 +1,31 @@
+name: Smoke
+on:
+  push:
+    branches: [theme-smoke]
+jobs:
+  smoke:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Playnite
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zipName = gh release view -R JosefNemec/Playnite --json assets --jq '.assets[].name' | Where-Object { $_ -like '*.7z' } | Select-Object -First 1
+          gh release download -R JosefNemec/Playnite -p $zipName -D playnite --clobber
+          & 7z x (Get-ChildItem playnite -Filter *.7z | Select-Object -First 1).FullName -oplaynite/app -y | Out-Null
+          git worktree add old c523949
+      - name: v1.1.41 theme (known good)
+        shell: powershell
+        continue-on-error: true
+        run: powershell -STA -NoProfile -ExecutionPolicy Bypass -File tools/theme-smoke.ps1 -Theme old/theme -Playnite playnite/app
+      - name: current theme
+        shell: powershell
+        run: powershell -STA -NoProfile -ExecutionPolicy Bypass -File tools/theme-smoke.ps1 -Theme theme -Playnite playnite/app
+      - name: tests
+        if: always()
+        shell: pwsh
+        run: dotnet test NagiCore.Tests/NagiCore.Tests.csproj -c Release -nologo -v q
