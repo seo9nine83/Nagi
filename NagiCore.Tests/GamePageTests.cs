@@ -344,9 +344,9 @@ namespace Nagi.Core.Tests
         [Fact]
         public void TimelineHintsFollowTheFocusedDay()
         {
-            Assert.Equal(new[] { "A Details", "←→ Achievements", "↑↓ Days", "LB RB Tabs", "B Back" }, Read(HintPlace.GamePageTimelineTrophies, ButtonStyle.Xbox, null));
-            Assert.Equal(new[] { "A Details", "↑↓ Days", "LB RB Tabs", "B Back" }, Read(HintPlace.GamePageTimelineTrophy, ButtonStyle.Xbox, null));
-            Assert.Equal(new[] { "↑↓ Days", "LB RB Tabs", "B Back" }, Read(HintPlace.GamePageTimeline, ButtonStyle.Xbox, null));
+            Assert.Equal(new[] { "A Details", "←→ Achievements", "↑↓ Days", "B Back" }, Read(HintPlace.GamePageTimelineTrophies, ButtonStyle.Xbox, null));
+            Assert.Equal(new[] { "A Details", "↑↓ Days", "B Back" }, Read(HintPlace.GamePageTimelineTrophy, ButtonStyle.Xbox, null));
+            Assert.Equal(new[] { "↑↓ Days", "B Back" }, Read(HintPlace.GamePageTimeline, ButtonStyle.Xbox, null));
         }
 
         private static string[] Read(HintPlace place, ButtonStyle style, string action) =>
@@ -355,7 +355,7 @@ namespace Nagi.Core.Tests
         [Fact]
         public void PageHintsNameTheFocusedAction()
         {
-            Assert.Equal(new[] { "A Resume", "Y Game settings", "LB RB Tabs", "B Back" }, Read(HintPlace.GamePage, ButtonStyle.Xbox, "Resume"));
+            Assert.Equal(new[] { "A Resume", "Y Game settings", "B Back" }, Read(HintPlace.GamePage, ButtonStyle.Xbox, "Resume"));
         }
 
         [Fact]
@@ -367,8 +367,8 @@ namespace Nagi.Core.Tests
         [Fact]
         public void ScreenshotHintsOfferViewAndGameSettings()
         {
-            Assert.Equal(new[] { "A View", "Y Game settings", "LB RB Tabs", "B Back" }, Read(HintPlace.GamePageShot, ButtonStyle.Xbox, null));
-            Assert.Equal(new[] { "A Trailer", "Y Game settings", "LB RB Tabs", "B Back" }, Read(HintPlace.GamePageShot, ButtonStyle.Xbox, "Trailer"));
+            Assert.Equal(new[] { "A View", "Y Game settings", "B Back" }, Read(HintPlace.GamePageShot, ButtonStyle.Xbox, null));
+            Assert.Equal(new[] { "A Trailer", "Y Game settings", "B Back" }, Read(HintPlace.GamePageShot, ButtonStyle.Xbox, "Trailer"));
         }
     }
 }
