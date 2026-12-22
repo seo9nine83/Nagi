@@ -60,6 +60,8 @@ namespace Nagi.Core
         public string Uncommon { get; private set; } = "0";
         public string Common { get; private set; } = "0";
         public double Fraction { get; private set; }
+        // Unlocked trophies per tier: ultra rare, rare, uncommon, common.
+        public IReadOnlyList<int> Tiers { get; private set; } = new int[4];
         public bool HasTrophies { get; private set; }
         public string LastGame { get; private set; }
         public IReadOnlyList<ActivityTile> Recent { get; private set; } = Array.Empty<ActivityTile>();
@@ -108,6 +110,7 @@ namespace Nagi.Core
                     tiers[Tier(trophy.Grade)]++;
             }
 
+            summary.Tiers = tiers;
             summary.HasTrophies = total > 0;
             var percent = TrophyCount.CompletionPercent(unlocked, total);
             summary.Percent = percent + "%";

@@ -14,7 +14,7 @@ using Playnite.SDK.Models;
 
 namespace Nagi.Core
 {
-    public enum GamePagePopup { None, Overview, About, Latest, Beat }
+    public enum GamePagePopup { None, Overview, About, Latest }
 
     public sealed class BeatMark
     {
@@ -199,18 +199,7 @@ namespace Nagi.Core
             };
             var other = set.Unlocked - segments.Take(5).Sum(x => x.Key);
             if (other > 0) segments.Insert(5, new KeyValuePair<int, Color>(other, Color.FromRgb(0x9F, 0xB4, 0xD0)));
-            var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-            double at = 0;
-            foreach (var seg in segments)
-            {
-                if (seg.Key <= 0) continue;
-                var end = at + (double)seg.Key / set.Total;
-                brush.GradientStops.Add(new GradientStop(seg.Value, at));
-                brush.GradientStops.Add(new GradientStop(seg.Value, end));
-                at = end;
-            }
-            brush.Freeze();
-            TrophyBar = brush;
+            TrophyBar = SoftBar.Brush(segments.Select(x => new KeyValuePair<double, Color>(x.Key, x.Value)));
         }
 
         // One trophy large over the page, from the Trophies or the Timeline tab.
@@ -224,6 +213,8 @@ namespace Nagi.Core
             {
                 Set(ref beat, value);
                 Notify(nameof(BeatMarks));
+                Notify(nameof(BeatTrackBrush));
+                Notify(nameof(BeatFillBrush));
                 Notify(nameof(HasBeat));
                 Notify(nameof(HasCards));
                 Notify(nameof(HasOverviewCards));
@@ -232,6 +223,27 @@ namespace Nagi.Core
 
         public bool HasBeat => beat != null;
 
+        // How Long To Beat's sections (main story, extras, completionist) in three shades of the theme's accent.
+        private Brush BeatSections(double width)
+        {
+            if (beat == null) return null;
+            var accent = SoftBar.Theme("NagiAccentBrush", 0x7F, 0xA7, 0xFF);
+            var colors = new[] { SoftBar.Mix(accent, Colors.Black, 0.3), accent, SoftBar.Mix(accent, Colors.White, 0.55) };
+            var ends = beat.Marks.OrderBy(m => m).Take(colors.Length - 1).Concat(new[] { 1.0 }).ToList();
+            double from = 0;
+            var sections = new List<KeyValuePair<double, Color>>();
+            for (var i = 0; i < ends.Count; i++)
+            {
+                sections.Add(new KeyValuePair<double, Color>(Math.Max(0, ends[i] - from), colors[i]));
+                from = ends[i];
+            }
+
+            return SoftBar.Brush(sections, width);
+        }
+
+        public Brush BeatTrackBrush => BeatSections(1);
+        // The fill is the whole bar scaled down, so its brush reaches past it to stay in step with the track.
+        public Brush BeatFillBrush => BeatSections(1 / Math.Max(0.001, beat?.Fill ?? 1));
         public IList<BeatMark> BeatMarks => beat?.Marks.Select(m => new BeatMark(m)).ToList() ?? new List<BeatMark>();
 
         public DoubleCollection TrophyRingDash => Info.Trophies == null ? null : TrophyCount.DashFor(Info.Trophies.Fraction, RingSize, RingThickness);
@@ -264,17 +276,13 @@ namespace Nagi.Core
             {
                 Set(ref popup, value);
                 Notify(nameof(IsAbout));
-                Notify(nameof(IsOverviewPopup));
                 Notify(nameof(ShowsLatest));
-                Notify(nameof(ShowsBeat));
                 Notify(nameof(PopupOpen));
             }
         }
 
         public bool IsAbout => popup == GamePagePopup.About;
-        public bool IsOverviewPopup => popup == GamePagePopup.Beat;
         public bool ShowsLatest => popup == GamePagePopup.Latest;
-        public bool ShowsBeat => popup == GamePagePopup.Beat;
         public string LatestTitle => IsSpanish ? "\u00daLTIMO LOGRO" : "LATEST ACHIEVEMENT";
         public string LatestName => Highlight?.Unlock != null ? Highlight.Headline : (IsSpanish ? "Sin logros a\u00fan" : "None yet");
         public string TrophyCountText => Info.Trophies?.Text ?? (IsSpanish ? "Sin logros" : "No achievements");
@@ -421,7 +429,8 @@ namespace Nagi.Core
             : HintPlace.GamePage;
 
         public string ActionLabel => model?.Screenshots.TrailerFocused == true ? "NagiCoreTextTrailer"
-            : actionIndex == 0 ? model?.Info.MainAction : actionIndex == 1 ? HintSets.GameSettings : null;
+            : actionIndex == 0 ? model?.Info.MainAction : actionIndex == 1 ? HintSets.GameSettings
+            : ActionNames[actionIndex] == BeatName ? HintSets.Nothing : null;
 
 
         public bool Attach(Window mainWindow, PlayniteMain playniteMain, AddonData addonData, Func<string> back,
@@ -1257,11 +1266,13 @@ namespace Nagi.Core
         {
             var game = model?.Info.Game;
             if (game == null) return;
-            if (action == AboutName || action == BeatName || (action == LatestName && model.Highlight?.Unlock != null))
+            if (action == AboutName || (action == LatestName && model.Highlight?.Unlock != null))
             {
-                ShowPopup(action == AboutName ? GamePagePopup.About : action == BeatName ? GamePagePopup.Beat : GamePagePopup.Latest);
+                ShowPopup(action == AboutName ? GamePagePopup.About : GamePagePopup.Latest);
                 return;
             }
+
+            if (action == BeatName) return; // the card only informs
 
             if (action == TrophiesName || action == LatestName)
             {

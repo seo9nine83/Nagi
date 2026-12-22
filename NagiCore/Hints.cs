@@ -132,6 +132,8 @@ namespace Nagi.Core
     {
         public const string LeftRight = "←→";
         public const string UpDown = "↑↓";
+        // The focused item does nothing on A.
+        internal const string Nothing = "";
         public const string GameSettings = "NagiCoreTextGameSettings";
 
         // Home's shelf and the first level of each section offer no B: there is nothing to go back to.
@@ -214,7 +216,8 @@ namespace Nagi.Core
                     var confirmAction = action ?? "NagiCoreTextSelect";
                     if (place == HintPlace.GamePageShot)
                         confirmAction = action == "NagiCoreTextTrailer" || action == "Trailer" ? "NagiCoreTextTrailer" : "NagiCoreTextView";
-                    hints = new List<Hint> { On(PadButton.A, confirmAction) };
+                    hints = new List<Hint>();
+                    if (action != Nothing) hints.Add(On(PadButton.A, confirmAction));
                     if (action != GameSettings || place == HintPlace.GamePageShot) hints.Add(On(PadButton.Y, GameSettings));
                     hints.Add(On(PadButton.B, "NagiCoreTextBack"));
                     return WithTrailerAudio(hints);

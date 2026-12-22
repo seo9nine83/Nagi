@@ -452,14 +452,8 @@
                                                     <ColumnDefinition Width="{Binding BarDone}" />
                                                     <ColumnDefinition Width="{Binding BarRest}" />
                                                 </Grid.ColumnDefinitions>
-                                                <Border CornerRadius="3">
-                                                    <Border.Background>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                            <GradientStop Color="#FF4AA3FF" Offset="0" />
-                                                            <GradientStop Color="#FFB58CF0" Offset="0.5" />
-                                                            <GradientStop Color="#FFE7B94B" Offset="1" />
-                                                        </LinearGradientBrush>
-                                                    </Border.Background>
+                                                <Border CornerRadius="3" Background="{Binding BarBrush}">
+                                                    
                                                 </Border>
                                             </Grid>
                                         </Grid>
@@ -3649,7 +3643,7 @@
 
     <DataTemplate x:Key="NagiAchievementLargeTemplate">
         <Grid>
-            <Border Background="#8C000000" />
+            <Border Background="#B0000000" />
             <Border Style="{DynamicResource NagiCardGlassStyle}" CornerRadius="16" BorderBrush="#1FFFFFFF" Width="760" HorizontalAlignment="Center"
                     VerticalAlignment="Center" TextElement.Foreground="{DynamicResource NagiInkBrush}">
                 <Border.Effect>
@@ -3657,7 +3651,7 @@
                 </Border.Effect>
                 <Grid>
                 <!-- Glass over the blurred art, with a dark film so the picture behind never reads. -->
-                <Border CornerRadius="15"><Border.Background><SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.7" /></Border.Background></Border>
+                <Border CornerRadius="15"><Border.Background><SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.34" /></Border.Background></Border>
                 <StackPanel Margin="48,44">
                     <Grid Width="176" Height="176" HorizontalAlignment="Center">
                         <Border x:Name="DetailPlaceholder" CornerRadius="{DynamicResource NagiCornerRadiusInner}">

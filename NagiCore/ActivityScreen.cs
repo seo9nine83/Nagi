@@ -157,6 +157,15 @@ namespace Nagi.Core
         public string Uncommon => summary.Uncommon;
         public string Common => summary.Common;
         public Visibility TrophiesVisibility => summary.HasTrophies ? Visibility.Visible : Visibility.Collapsed;
+        public Brush BarBrush
+        {
+            get
+            {
+                var colors = new[] { SoftBar.Theme("NagiGradeGoldBrush", 0xE3, 0xB5, 0x3E), SoftBar.Theme("NagiGradeSilverBrush", 0xB9, 0xBD, 0xC2),
+                    SoftBar.Theme("NagiGradeBronzeBrush", 0xD0, 0x8A, 0x6C), SoftBar.Theme("NagiGradeCommonBrush", 0x7F, 0x88, 0x96) };
+                return SoftBar.Brush(summary.Tiers.Select((n, i) => new KeyValuePair<double, Color>(n, colors[i])));
+            }
+        }
         public GridLength BarDone => new GridLength(Math.Max(0.0001, summary.Fraction), GridUnitType.Star);
         public GridLength BarRest => new GridLength(Math.Max(0.0001, 1 - summary.Fraction), GridUnitType.Star);
     }
