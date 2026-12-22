@@ -32,20 +32,20 @@ namespace Nagi.Core
             {
                 if (!string.IsNullOrEmpty(value)) tiles.Add(new AboutTile { Icon = icon(key), Label = label, Value = value, Tint = Solid(color) });
             };
-            add("NagiIconGamepad", spanish ? "Plataforma" : "Platform", game.Platforms?.FirstOrDefault()?.Name ?? (store == null ? null : "PC (Windows)"), "#EC6FB1");
-            add("NagiIconUsers", spanish ? "Desarrollador" : "Developer", game.Developers?.FirstOrDefault()?.Name ?? store?.Developer, "#2EC4B6");
+            add("NagiIconGamepad", spanish ? "Plataforma" : "Platform", game.Platforms?.FirstOrDefault()?.Name ?? (store == null ? null : "PC (Windows)"), "#C667E0");
+            add("NagiIconUsers", spanish ? "Desarrollador" : "Developer", game.Developers?.FirstOrDefault()?.Name ?? store?.Developer, "#14D6B8");
             var date = game.ReleaseDate;
             add("NagiIconCalendar", spanish ? "Lanzamiento" : "Release", date == null ? store?.Released
                 : date.Value.Month != null && date.Value.Day != null
                     ? new DateTime(date.Value.Year, date.Value.Month.Value, date.Value.Day.Value).ToString("d MMM yyyy", CultureInfo.CurrentUICulture)
-                    : date.Value.Year.ToString(CultureInfo.InvariantCulture), "#E9C34A");
-            if (steamPercent != null) add("NagiIconThumb", spanish ? "Rese\u00f1as de Steam" : "Steam reviews", steamPercent + "%", "#5CC878");
-            else if (game.CommunityScore != null) add("NagiIconThumb", spanish ? "Comunidad" : "Community", game.CommunityScore + "%", "#5CC878");
-            add("NagiIconStar", "Metacritic", (game.CriticScore ?? store?.Metacritic)?.ToString(), "#F26D6D");
+                    : date.Value.Year.ToString(CultureInfo.InvariantCulture), "#FFAE3D");
+            if (steamPercent != null) add("NagiIconThumb", spanish ? "Rese\u00f1as de Steam" : "Steam reviews", steamPercent + "%", "#8B5CF6");
+            else if (game.CommunityScore != null) add("NagiIconThumb", spanish ? "Comunidad" : "Community", game.CommunityScore + "%", "#8B5CF6");
+            add("NagiIconStar", "Metacritic", (game.CriticScore ?? store?.Metacritic)?.ToString(), "#FF6F91");
 
             // Without one of the scores, the game's own features fill the row.
             var features = game.Features?.Select(f => f.Name) ?? Enumerable.Empty<string>();
-            var spare = new Queue<string>(new[] { "#A6CE5A", "#56C2F5", "#B9A4FF", "#D9A06B", "#9FB4C7" });
+            var spare = new Queue<string>(new[] { "#5CDB6A", "#56C2F5", "#B9A4FF", "#D9A06B", "#9FB4C7" });
             foreach (var feature in features.OrderByDescending(f => f.IndexOf("player", StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 if (tiles.Count >= 5) break;

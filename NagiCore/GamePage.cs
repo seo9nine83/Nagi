@@ -1140,8 +1140,8 @@ namespace Nagi.Core
             return true;
         }
 
-        private const double MediaPitch = 347.2;
-        private const int MediaVisible = 5;
+        private const double MediaPitch = 172;
+        private const int MediaVisible = 7;
 
         private void FocusShot()
         {
@@ -1149,6 +1149,12 @@ namespace Nagi.Core
             var scroller = VisualTree.Named<ScrollViewer>(details, ShotsName);
             scroller?.Focus();
             FocusMoved?.Invoke();
+            var picked = shots.FocusedShot;
+            if (picked != null)
+                LoadShotPicture(picked, StorePage.ViewerDecodeWidth, opened, shotRequest, picture =>
+                {
+                    if (shots.Zone == GamePageZone.Shots && shots.FocusedShot == picked) shots.Large = picture;
+                });
             if (scroller == null) return;
             details.Dispatcher.BeginInvoke(new Action(() =>
             {
