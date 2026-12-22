@@ -182,6 +182,7 @@ namespace Nagi.Core
                 UseStoreKeys(api, app, settingsScreen);
                 page = new GamePage(api, live, motion, running, () => Settings.Current, screenshotSources, storePictures,
                     Path.Combine(DataDir, "Cache", "DescriptionImages"), glass.Follow, () => hoverMusic?.Silence());
+                page.SteamSearch = name => new SteamSearchMemory(Path.Combine(DataDir, "steam-app-ids.json")).Find(name, new PlayerCountClient().Search, exact: true);
                 var defaultPalette = palettes.FirstOrDefault(p => p.Id == Palette.DefaultId);
                 profilesScreen = new ProfilesScreen(api, live, motion, profiles)
                 {

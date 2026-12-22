@@ -110,18 +110,13 @@ namespace Nagi.Core
         public string BackLabel { get; }
         public string InstallText { get; }
         public ImageSource Hero { get; internal set; }
+        private IList<AboutTile> aboutTiles;
+        public IList<AboutTile> AboutTiles { get => aboutTiles; internal set => Set(ref aboutTiles, value); }
         public string FirstParagraph => (DescriptionText ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Trim()).FirstOrDefault(line => line.Length > 80) ?? DescriptionText;
         public string AboutTitle => IsSpanish ? "Acerca de" : "About";
         public string GenresShort => string.Join(", ", (Info.Game.Genres ?? new List<Genre>()).Take(2).Select(g => g.Name));
         public bool HasGenres => GenresShort.Length > 0;
-        private bool FromSteam => Info.Game.PluginId == new Guid("cb91dfc9-b977-43bf-8e70-55f46e410fab");
-        public bool HasReviews => Info.Game.CommunityScore != null;
-        public string ReviewsLabel => FromSteam ? (IsSpanish ? "Rese\u00f1as de Steam" : "Steam reviews") : (IsSpanish ? "Comunidad" : "Community");
-        public string ReviewsText => Info.Game.CommunityScore + "%";
-        public bool HasCritic => Info.Game.CriticScore != null;
-        public string CriticLabel => FromSteam ? "Metacritic" : (IsSpanish ? "Cr\u00edtica" : "Critics");
-        public string CriticText => Info.Game.CriticScore?.ToString();
         public string MediaText => Screenshots.HasShots ? Screenshots.Shots.Count + (IsSpanish ? " capturas" : " screenshots")
             : Screenshots.HasTrailer ? "Trailer" : (IsSpanish ? "Sin capturas" : "No media");
         internal void RefreshMedia() => Notify(nameof(MediaText));
@@ -553,7 +548,7 @@ namespace Nagi.Core
                     return false;
                 case NagiAction.PreviousTab:
                 case NagiAction.NextTab:
-                    if (press) StepTab(input.Action == NagiAction.NextTab ? 1 : -1);
+                    if (press) StepSection(input.Action == NagiAction.NextTab ? 1 : -1);
                     break;
                 case NagiAction.Search:
                     if (press) Activate(GameMenuName);
@@ -912,6 +907,7 @@ namespace Nagi.Core
             if (glide == null && VisualTree.Named<ScrollViewer>(page, AboutScrollName) is ScrollViewer about)
                 glide = new ScrollGlide(about, motion);
             ReadAddons(model);
+            ShowAboutTiles(model);
             Friends?.Apply(info);
             Counts?.Show(PlayerCounts.Page, info);
             if (countRefresh == null)
@@ -1099,7 +1095,7 @@ namespace Nagi.Core
             var before = shots.Zone;
             if (before == GamePageZone.Actions) return false;
             var index = shots.ShotIndex;
-            if (!shots.Handle(input, StepTab, PlayTrailer)) return false;
+            if (!shots.Handle(input, LeaveMedia, PlayTrailer)) return false;
             if (before == shots.Zone && index == shots.ShotIndex) return true;
             trailerPreview?.Refresh();
 
@@ -1181,7 +1177,6 @@ namespace Nagi.Core
             return pageCaptures;
         }
 
-        private void StepTab(int step) => ShowTab(PageTabs.Step(model.TabOrder, model.Tab, step));
 
         private async void LoadDescription(GamePageModel shown)
         {
@@ -1195,6 +1190,55 @@ namespace Nagi.Core
             {
                 NagiLog.Error("Game page: description images failed", error);
             }
+        }
+
+        private Func<string, Task<int?>> FindAppId => name => SteamSearch?.Invoke(name) ?? Task.FromResult<int?>(null);
+
+        // Looks a game without a Steam link up by name, for its reviews.
+        internal Func<string, Task<int?>> SteamSearch { get; set; }
+
+        private async void ShowAboutTiles(GamePageModel shown)
+        {
+            var game = shown.Info.Game;
+            var spanish = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+            Func<string, Geometry> icon = key => details.TryFindResource(key) as Geometry;
+            shown.AboutTiles = AboutTile.For(game, null, spanish, icon);
+            try
+            {
+                var appId = SteamAppIds.Known(game);
+                if (appId == null && SteamAppIds.MaySearch(game)) appId = await FindAppId(game.Name);
+                if (appId == null) return;
+                var percent = await SteamReviews.Percent(appId.Value);
+                if (percent != null && model == shown) shown.AboutTiles = AboutTile.For(game, percent, spanish, icon);
+            }
+            catch (Exception error)
+            {
+                NagiLog.Error("Game page: reviews failed", error);
+            }
+        }
+
+        // LB and RB move among Media, the latest trophy and the achievements.
+        private void StepSection(int step)
+        {
+            if (model.Tab != GamePageTab.Overview)
+            {
+                ShowTab(GamePageTab.Overview);
+                FocusAction(Array.IndexOf(ActionNames, MediaName));
+                if (model.Screenshots.HasMedia) Activate(MediaName);
+                return;
+            }
+
+            var first = RowStarts[1];
+            var count = RowStarts[2] - first;
+            var next = RowOf(actionIndex) == 1 ? (actionIndex - first + step + count) % count : step > 0 ? 0 : count - 1;
+            FocusAction(first + next);
+        }
+
+        // From the media row, LB and RB go to the achievements.
+        private void LeaveMedia(int step)
+        {
+            ShowTab(GamePageTab.Trophies);
+            FocusAction(0);
         }
 
         private void ShowTab(GamePageTab tab)
