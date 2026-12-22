@@ -114,8 +114,33 @@ namespace Nagi.Core
         public IList<AboutTile> AboutTiles { get => aboutTiles; internal set => Set(ref aboutTiles, value); }
         public string FirstParagraph => (DescriptionText ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Trim()).FirstOrDefault(line => line.Length > 80) ?? DescriptionText;
+        private StoreDetails store;
+        public string DeveloperName => Info.Game.Developers?.FirstOrDefault()?.Name ?? store?.Developer;
+        public bool HasDeveloper => !string.IsNullOrEmpty(DeveloperName);
+        public string OnlineSuffix => IsSpanish ? "en l\u00ednea" : "online";
+
+        // What Playnite has nothing on (often a game never installed) is filled from its Steam page.
+        internal void ApplyStore(StoreDetails details)
+        {
+            store = details;
+            if (!HasDescription && !string.IsNullOrEmpty(details.Description))
+            {
+                Description = details.Description;
+                HasDescription = true;
+                Notify(nameof(HasDescription));
+            }
+
+            Notify(nameof(DeveloperName));
+            Notify(nameof(HasDeveloper));
+            Notify(nameof(GenresShort));
+            Notify(nameof(HasGenres));
+            Notify(nameof(FirstParagraph));
+        }
+
+        public string OptionsLabel => IsSpanish ? "OPCIONES" : "OPTIONS";
         public string AboutTitle => IsSpanish ? "Acerca de" : "About";
-        public string GenresShort => string.Join(", ", (Info.Game.Genres ?? new List<Genre>()).Take(2).Select(g => g.Name));
+        public string GenresShort => Info.Game.Genres?.Count > 0 ? string.Join(", ", Info.Game.Genres.Take(2).Select(g => g.Name))
+            : string.Join(", ", (store?.Genres ?? new string[0]).Take(2));
         public bool HasGenres => GenresShort.Length > 0;
         public string MediaText => Screenshots.HasShots ? Screenshots.Shots.Count + (IsSpanish ? " capturas" : " screenshots")
             : Screenshots.HasTrailer ? "Trailer" : (IsSpanish ? "Sin capturas" : "No media");
@@ -126,7 +151,7 @@ namespace Nagi.Core
         public IList<GameFact> Facts { get; }
         public IList<GameFact> AllFacts { get; }
         public bool HasFacts => Facts.Count > 0;
-        public bool HasDescription { get; }
+        public bool HasDescription { get; private set; }
         public ImageSource Artwork { get; internal set; }
         public bool UsesNativeArtwork { get; internal set; }
         public string Description { get => description; internal set { Set(ref description, value); Notify(nameof(DescriptionText)); } }
@@ -1197,6 +1222,8 @@ namespace Nagi.Core
         // Looks a game without a Steam link up by name, for its reviews.
         internal Func<string, Task<int?>> SteamSearch { get; set; }
 
+        internal Func<int, string, Task<StoreDetails>> StoreInfo { get; set; }
+
         private async void ShowAboutTiles(GamePageModel shown)
         {
             var game = shown.Info.Game;
@@ -1210,6 +1237,12 @@ namespace Nagi.Core
                 if (appId == null) return;
                 var percent = await SteamReviews.Percent(appId.Value);
                 if (percent != null && model == shown) shown.AboutTiles = AboutTile.For(game, percent, spanish, icon);
+                if (StoreInfo == null) return;
+                var country = StoreCurrencies.For(settings().StoreCountry, StoreCurrencies.WindowsRegion()).Country;
+                var found = await StoreInfo(appId.Value, country);
+                if (found == null || model != shown) return;
+                shown.ApplyStore(found);
+                shown.AboutTiles = AboutTile.For(game, percent, spanish, icon, found);
             }
             catch (Exception error)
             {

@@ -16,31 +16,40 @@ namespace Nagi.Core
         public Geometry Icon { get; set; }
         public string Label { get; set; }
         public string Value { get; set; }
+        public Brush Tint { get; set; }
 
-        public static IList<AboutTile> For(Game game, int? steamPercent, bool spanish, Func<string, Geometry> icon)
+        private static Brush Solid(string color)
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+            brush.Freeze();
+            return brush;
+        }
+
+        public static IList<AboutTile> For(Game game, int? steamPercent, bool spanish, Func<string, Geometry> icon, StoreDetails store = null)
         {
             var tiles = new List<AboutTile>();
-            Action<string, string, string> add = (key, label, value) =>
+            Action<string, string, string, string> add = (key, label, value, color) =>
             {
-                if (!string.IsNullOrEmpty(value)) tiles.Add(new AboutTile { Icon = icon(key), Label = label, Value = value });
+                if (!string.IsNullOrEmpty(value)) tiles.Add(new AboutTile { Icon = icon(key), Label = label, Value = value, Tint = Solid(color) });
             };
-            add("NagiIconGamepad", spanish ? "Plataforma" : "Platform", game.Platforms?.FirstOrDefault()?.Name);
-            add("NagiIconUsers", spanish ? "Desarrollador" : "Developer", game.Developers?.FirstOrDefault()?.Name);
+            add("NagiIconGamepad", spanish ? "Plataforma" : "Platform", game.Platforms?.FirstOrDefault()?.Name ?? (store == null ? null : "PC (Windows)"), "#EC6FB1");
+            add("NagiIconUsers", spanish ? "Desarrollador" : "Developer", game.Developers?.FirstOrDefault()?.Name ?? store?.Developer, "#2EC4B6");
             var date = game.ReleaseDate;
-            add("NagiIconCalendar", spanish ? "Lanzamiento" : "Release", date == null ? null
+            add("NagiIconCalendar", spanish ? "Lanzamiento" : "Release", date == null ? store?.Released
                 : date.Value.Month != null && date.Value.Day != null
                     ? new DateTime(date.Value.Year, date.Value.Month.Value, date.Value.Day.Value).ToString("d MMM yyyy", CultureInfo.CurrentUICulture)
-                    : date.Value.Year.ToString(CultureInfo.InvariantCulture));
-            if (steamPercent != null) add("NagiIconThumb", spanish ? "Rese\u00f1as de Steam" : "Steam reviews", steamPercent + "%");
-            else if (game.CommunityScore != null) add("NagiIconThumb", spanish ? "Comunidad" : "Community", game.CommunityScore + "%");
-            if (game.CriticScore != null) add("NagiIconStar", "Metacritic", game.CriticScore.ToString());
+                    : date.Value.Year.ToString(CultureInfo.InvariantCulture), "#E9C34A");
+            if (steamPercent != null) add("NagiIconThumb", spanish ? "Rese\u00f1as de Steam" : "Steam reviews", steamPercent + "%", "#5CC878");
+            else if (game.CommunityScore != null) add("NagiIconThumb", spanish ? "Comunidad" : "Community", game.CommunityScore + "%", "#5CC878");
+            add("NagiIconStar", "Metacritic", (game.CriticScore ?? store?.Metacritic)?.ToString(), "#F26D6D");
 
             // Without one of the scores, the game's own features fill the row.
             var features = game.Features?.Select(f => f.Name) ?? Enumerable.Empty<string>();
+            var spare = new Queue<string>(new[] { "#A6CE5A", "#56C2F5", "#B9A4FF", "#D9A06B", "#9FB4C7" });
             foreach (var feature in features.OrderByDescending(f => f.IndexOf("player", StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 if (tiles.Count >= 5) break;
-                add("NagiIconInfo", spanish ? "Caracter\u00edstica" : "Feature", feature);
+                add("NagiIconInfo", spanish ? "Caracter\u00edstica" : "Feature", feature, spare.Dequeue());
             }
 
             return tiles.Take(5).ToList();
