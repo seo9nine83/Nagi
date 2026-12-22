@@ -7,7 +7,6 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Playnite.SDK;
@@ -15,7 +14,7 @@ using Playnite.SDK.Models;
 
 namespace Nagi.Core
 {
-    public enum GamePagePopup { None, Overview, About }
+    public enum GamePagePopup { None, Overview, About, Latest, Beat }
 
     public sealed class BeatMark
     {
@@ -109,49 +108,17 @@ namespace Nagi.Core
         public HomeGame Info { get; }
         public string BackLabel { get; }
         public string InstallText { get; }
-        public ImageSource Hero { get; internal set; }
-        private IList<AboutTile> aboutTiles;
-        public IList<AboutTile> AboutTiles { get => aboutTiles; internal set => Set(ref aboutTiles, value); }
-        public string FirstParagraph => (DescriptionText ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => line.Trim()).FirstOrDefault(line => line.Length > 80) ?? DescriptionText;
-        private StoreDetails store;
-        public string DeveloperName => Info.Game.Developers?.FirstOrDefault()?.Name ?? store?.Developer;
-        public bool HasDeveloper => !string.IsNullOrEmpty(DeveloperName);
-        public string OnlineSuffix => IsSpanish ? "en l\u00ednea" : "online";
-
-        // What Playnite has nothing on (often a game never installed) is filled from its Steam page.
-        internal void ApplyStore(StoreDetails details)
-        {
-            store = details;
-            if (!HasDescription && !string.IsNullOrEmpty(details.Description))
-            {
-                Description = details.Description;
-                HasDescription = true;
-                Notify(nameof(HasDescription));
-            }
-
-            Notify(nameof(DeveloperName));
-            Notify(nameof(HasDeveloper));
-            Notify(nameof(GenresShort));
-            Notify(nameof(HasGenres));
-            Notify(nameof(FirstParagraph));
-        }
-
-        public string OptionsLabel => IsSpanish ? "OPCIONES" : "OPTIONS";
-        public string AboutTitle => IsSpanish ? "Acerca de" : "About";
-        public string GenresShort => Info.Game.Genres?.Count > 0 ? string.Join(", ", Info.Game.Genres.Take(2).Select(g => g.Name))
-            : string.Join(", ", (store?.Genres ?? new string[0]).Take(2));
-        public bool HasGenres => GenresShort.Length > 0;
-        public string MediaText => Screenshots.HasShots ? Screenshots.Shots.Count + (IsSpanish ? " capturas" : " screenshots")
-            : Screenshots.HasTrailer ? "Trailer" : (IsSpanish ? "Sin capturas" : "No media");
-        internal void RefreshMedia() => Notify(nameof(MediaText));
-        public string LatestTitle => IsSpanish ? "\u00daLTIMO TROFEO" : "LATEST TROPHY";
-        public string LatestName => Highlight?.Unlock != null ? Highlight.Headline : (IsSpanish ? "Sin trofeos a\u00fan" : "No trophies yet");
-        public string TrophyCountText => Info.Trophies?.Text ?? (IsSpanish ? "Sin logros" : "No achievements");
         public IList<GameFact> Facts { get; }
         public IList<GameFact> AllFacts { get; }
         public bool HasFacts => Facts.Count > 0;
         public bool HasDescription { get; private set; }
+
+        internal void Fill(string text)
+        {
+            Description = text;
+            HasDescription = true;
+            Notify(nameof(HasDescription));
+        }
         public ImageSource Artwork { get; internal set; }
         public bool UsesNativeArtwork { get; internal set; }
         public string Description { get => description; internal set { Set(ref description, value); Notify(nameof(DescriptionText)); } }
@@ -298,12 +265,19 @@ namespace Nagi.Core
                 Set(ref popup, value);
                 Notify(nameof(IsAbout));
                 Notify(nameof(IsOverviewPopup));
+                Notify(nameof(ShowsLatest));
+                Notify(nameof(ShowsBeat));
                 Notify(nameof(PopupOpen));
             }
         }
 
         public bool IsAbout => popup == GamePagePopup.About;
-        public bool IsOverviewPopup => popup == GamePagePopup.Overview;
+        public bool IsOverviewPopup => popup == GamePagePopup.Latest || popup == GamePagePopup.Beat;
+        public bool ShowsLatest => popup == GamePagePopup.Latest;
+        public bool ShowsBeat => popup == GamePagePopup.Beat;
+        public string LatestTitle => IsSpanish ? "\u00daLTIMO LOGRO" : "LATEST ACHIEVEMENT";
+        public string LatestName => Highlight?.Unlock != null ? Highlight.Headline : (IsSpanish ? "Sin logros a\u00fan" : "None yet");
+        public string TrophyCountText => Info.Trophies?.Text ?? (IsSpanish ? "Sin logros" : "No achievements");
         public bool PopupOpen => popup != GamePagePopup.None;
         public bool HasTimeline => TabOrder.Contains(GamePageTab.Timeline);
         public bool IsTrophies => tab == GamePageTab.Trophies;
@@ -326,13 +300,13 @@ namespace Nagi.Core
         private const string TrailerName = "NagiGamePageTrailer";
         private const string GameMenuName = "NagiGamePageGameMenu";
         private const double EntranceTravel = 12;
-        private const string MediaName = "NagiGamePageMedia";
         private const string LatestName = "NagiGamePageLatest";
+        private const string BeatName = "NagiGamePageBeat";
         private const string AboutName = "NagiGamePageAbout";
         private const string TrophiesName = "NagiGamePageTrophies";
-                private static readonly string[] ActionNames = { MainName, GameMenuName, MediaName, LatestName, TrophiesName, AboutName };
-        // The buttons row, the three cards, About.
-        private static readonly int[] RowStarts = { 0, 2, 5 };
+                private static readonly string[] ActionNames = { MainName, GameMenuName, AboutName, LatestName, TrophiesName, BeatName };
+        // The buttons, then the cards; the media row is under them.
+        private const int CardsStart = 3;
 
         // Play, the game menu and the round buttons; the timeline button only exists when the timeline does.
 
@@ -537,8 +511,7 @@ namespace Nagi.Core
         private bool InFront => IsOpen && window.IsActive && !playnite.GameStatusOpen;
 
         public bool Owns(PadButton button) => InFront && button != PadButton.Guide
-            && (button != PadButton.B || model.Screenshots.ViewerOpen || captureViewer.IsOpen || model.PopupOpen
-            || model.Tab != GamePageTab.Overview || model.Screenshots.Zone != GamePageZone.Actions);
+            && (button != PadButton.B || model.Screenshots.ViewerOpen || captureViewer.IsOpen || model.PopupOpen || model.Tab != GamePageTab.Overview);
 
         // Playnite handles B unless an overlay on the page takes it. Guide opens the Quick menu.
         public bool Handle(NagiInput input)
@@ -573,7 +546,7 @@ namespace Nagi.Core
                     return false;
                 case NagiAction.PreviousTab:
                 case NagiAction.NextTab:
-                    if (press) StepSection(input.Action == NagiAction.NextTab ? 1 : -1);
+                    if (press) StepTab(input.Action == NagiAction.NextTab ? 1 : -1);
                     break;
                 case NagiAction.Search:
                     if (press) Activate(GameMenuName);
@@ -584,7 +557,7 @@ namespace Nagi.Core
                     break;
                 case NagiAction.MoveUp:
                 case NagiAction.MoveDown:
-                    if (acts && model.Tab == GamePageTab.Overview) MoveRow(input.Action == NagiAction.MoveDown ? 1 : -1);
+                    if (acts && model.Tab == GamePageTab.Overview) MoveRow(input.Action == NagiAction.MoveDown);
                     break;
                 case NagiAction.Confirm:
                     if (press) Activate(ActionNames[Math.Min(actionIndex, ActionNames.Length - 1)]);
@@ -914,7 +887,6 @@ namespace Nagi.Core
             {
                 Tab = tab,
                 Artwork = picture,
-                Hero = picture ?? (nativeArt ? new BitmapImage(new Uri(game.BackgroundImage)) : null),
                 UsesNativeArtwork = nativeArt,
                 Description = textOnly,
                 DescriptionWithImages = null, // the About text is plain, so the pictures aren't downloaded
@@ -932,7 +904,7 @@ namespace Nagi.Core
             if (glide == null && VisualTree.Named<ScrollViewer>(page, AboutScrollName) is ScrollViewer about)
                 glide = new ScrollGlide(about, motion);
             ReadAddons(model);
-            ShowAboutTiles(model);
+            FillDescription(model);
             Friends?.Apply(info);
             Counts?.Show(PlayerCounts.Page, info);
             if (countRefresh == null)
@@ -1071,7 +1043,6 @@ namespace Nagi.Core
                     if (!IsShownScreenshotRequest(openedAs, request)) return;
                     var hadMedia = shots.HasMedia;
                     shots.Show(found);
-                    model.RefreshMedia();
                     if (!hadMedia && shots.HasMedia && model.Tab == GamePageTab.Overview)
                         motion.Reveal(VisualTree.Named<FrameworkElement>(page, MediaRowName), opacity: 0, duration: motion.Profile.Chip);
                     foreach (var shot in found)
@@ -1118,14 +1089,15 @@ namespace Nagi.Core
         {
             var shots = model.Screenshots;
             var before = shots.Zone;
-            if (before == GamePageZone.Actions) return false;
+            if (before == GamePageZone.Actions && (input.Action != NagiAction.MoveDown || !shots.HasMedia || actionIndex < CardsStart
+                || VisualTree.Named<ScrollViewer>(details, ShotsName) == null)) return false;
             var index = shots.ShotIndex;
-            if (!shots.Handle(input, LeaveMedia, PlayTrailer)) return false;
+            if (!shots.Handle(input, StepTab, PlayTrailer)) return false;
             if (before == shots.Zone && index == shots.ShotIndex) return true;
             trailerPreview?.Refresh();
 
             if (shots.Zone == GamePageZone.Actions)
-                FocusAction(input.Action == NagiAction.MoveUp || input.Action == NagiAction.Back ? actionIndex : 0);
+                FocusAction(input.Action == NagiAction.MoveUp ? actionIndex : 0);
             else if (shots.Zone == GamePageZone.Shots) FocusShot();
             else
             {
@@ -1140,8 +1112,8 @@ namespace Nagi.Core
             return true;
         }
 
-        private const double MediaPitch = 172;
-        private const int MediaVisible = 7;
+        private const double MediaPitch = 347.2;
+        private const int MediaVisible = 5;
 
         private void FocusShot()
         {
@@ -1149,12 +1121,6 @@ namespace Nagi.Core
             var scroller = VisualTree.Named<ScrollViewer>(details, ShotsName);
             scroller?.Focus();
             FocusMoved?.Invoke();
-            var picked = shots.FocusedShot;
-            if (picked != null)
-                LoadShotPicture(picked, StorePage.ViewerDecodeWidth, opened, shotRequest, picture =>
-                {
-                    if (shots.Zone == GamePageZone.Shots && shots.FocusedShot == picked) shots.Large = picture;
-                });
             if (scroller == null) return;
             details.Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -1208,6 +1174,7 @@ namespace Nagi.Core
             return pageCaptures;
         }
 
+        private void StepTab(int step) => ShowTab(PageTabs.Step(model.TabOrder, model.Tab, step));
 
         private async void LoadDescription(GamePageModel shown)
         {
@@ -1223,61 +1190,22 @@ namespace Nagi.Core
             }
         }
 
-        private Func<string, Task<int?>> FindAppId => name => SteamSearch?.Invoke(name) ?? Task.FromResult<int?>(null);
-
-        // Looks a game without a Steam link up by name, for its reviews.
-        internal Func<string, Task<int?>> SteamSearch { get; set; }
-
         internal Func<int, string, Task<StoreDetails>> StoreInfo { get; set; }
 
-        private async void ShowAboutTiles(GamePageModel shown)
+        private async void FillDescription(GamePageModel shown)
         {
-            var game = shown.Info.Game;
-            var spanish = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
-            Func<string, Geometry> icon = key => details.TryFindResource(key) as Geometry;
-            shown.AboutTiles = AboutTile.For(game, null, spanish, icon);
+            var appId = SteamAppIds.Known(shown.Info.Game);
+            if (shown.HasDescription || appId == null || StoreInfo == null) return;
             try
             {
-                var appId = SteamAppIds.Known(game);
-                if (appId == null && SteamAppIds.MaySearch(game)) appId = await FindAppId(game.Name);
-                if (appId == null) return;
-                var percent = await SteamReviews.Percent(appId.Value);
-                if (percent != null && model == shown) shown.AboutTiles = AboutTile.For(game, percent, spanish, icon);
-                if (StoreInfo == null) return;
                 var country = StoreCurrencies.For(settings().StoreCountry, StoreCurrencies.WindowsRegion()).Country;
                 var found = await StoreInfo(appId.Value, country);
-                if (found == null || model != shown) return;
-                shown.ApplyStore(found);
-                shown.AboutTiles = AboutTile.For(game, percent, spanish, icon, found);
+                if (model == shown && !string.IsNullOrEmpty(found?.Description)) shown.Fill(found.Description);
             }
             catch (Exception error)
             {
-                NagiLog.Error("Game page: reviews failed", error);
+                NagiLog.Error("Game page: store description failed", error);
             }
-        }
-
-        // LB and RB move among Media, the latest trophy and the achievements.
-        private void StepSection(int step)
-        {
-            if (model.Tab != GamePageTab.Overview)
-            {
-                ShowTab(GamePageTab.Overview);
-                FocusAction(Array.IndexOf(ActionNames, MediaName));
-                if (model.Screenshots.HasMedia) Activate(MediaName);
-                return;
-            }
-
-            var first = RowStarts[1];
-            var count = RowStarts[2] - first;
-            var next = RowOf(actionIndex) == 1 ? (actionIndex - first + step + count) % count : step > 0 ? 0 : count - 1;
-            FocusAction(first + next);
-        }
-
-        // From the media row, LB and RB go to the achievements.
-        private void LeaveMedia(int step)
-        {
-            ShowTab(GamePageTab.Trophies);
-            FocusAction(0);
         }
 
         private void ShowTab(GamePageTab tab)
@@ -1298,32 +1226,31 @@ namespace Nagi.Core
             else capturesTab.TabLeft();
             glide?.Reset();
             motion.Reveal(tabBody, opacity: 0.28, duration: motion.Profile.Chip);
-            if (wasInShots || (tab != GamePageTab.Overview && RowOf(actionIndex) > 0)) FocusAction(0);
+            if (wasInShots || (tab != GamePageTab.Overview && actionIndex >= CardsStart)) FocusAction(0);
             else FocusMoved?.Invoke();
         }
 
-        private static int RowOf(int at) => at >= RowStarts[2] ? 2 : at >= RowStarts[1] ? 1 : 0;
-
-        private static int RowEnd(int row) => row == RowStarts.Length - 1 ? ActionNames.Length - 1 : RowStarts[row + 1] - 1;
+        private int LastCard => model?.HasBeat == true ? ActionNames.Length - 1 : ActionNames.Length - 2;
 
         private void MoveAcross(int step)
         {
-            var row = RowOf(actionIndex);
-            FocusAction(Math.Max(RowStarts[row], Math.Min(RowEnd(row), actionIndex + step)));
+            var cards = actionIndex >= CardsStart;
+            var first = cards ? CardsStart : 0;
+            var last = cards ? LastCard : CardsStart - 1;
+            FocusAction(Math.Max(first, Math.Min(last, actionIndex + step)));
         }
 
-        private void MoveRow(int step)
+        private void MoveRow(bool down)
         {
-            var row = RowOf(actionIndex);
-            var next = Math.Max(0, Math.Min(RowStarts.Length - 1, row + step));
-            if (next != row) FocusAction(Math.Min(RowEnd(next), RowStarts[next] + actionIndex - RowStarts[row]));
+            if (down && actionIndex < CardsStart) FocusAction(Math.Min(LastCard, CardsStart + actionIndex));
+            else if (!down && actionIndex >= CardsStart) FocusAction(actionIndex - CardsStart);
         }
 
         private void FocusAction(int at)
         {
             actionIndex = Math.Max(0, Math.Min(ActionNames.Length - 1, at));
             // The cards only show on Overview.
-            if (model != null && model.Tab != GamePageTab.Overview && RowOf(actionIndex) > 0) actionIndex = 0;
+            if (model != null && model.Tab != GamePageTab.Overview && actionIndex >= CardsStart) actionIndex = 0;
             details.UpdateLayout();
             VisualTree.Named<Control>(details, ActionNames[actionIndex])?.Focus();
             FocusMoved?.Invoke();
@@ -1333,9 +1260,9 @@ namespace Nagi.Core
         {
             var game = model?.Info.Game;
             if (game == null) return;
-            if (action == AboutName)
+            if (action == AboutName || action == BeatName || (action == LatestName && model.HasHighlight))
             {
-                ShowPopup(GamePagePopup.About);
+                ShowPopup(action == AboutName ? GamePagePopup.About : action == BeatName ? GamePagePopup.Beat : GamePagePopup.Latest);
                 return;
             }
 
@@ -1343,17 +1270,6 @@ namespace Nagi.Core
             {
                 ShowTab(GamePageTab.Trophies);
                 FocusAction(0);
-                return;
-            }
-
-            // Until Media has its pop-up, its card opens the media row in place of the cards.
-            if (action == MediaName)
-            {
-                if (!model.Screenshots.HasMedia) return;
-                model.Screenshots.OpenRow();
-                trailerPreview?.Refresh();
-                details.UpdateLayout();
-                FocusShot();
                 return;
             }
 

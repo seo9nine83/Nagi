@@ -28,10 +28,6 @@ namespace Nagi.Core
         public GamePageZone Zone => zone;
         public bool ViewerOpen => Zone == GamePageZone.Viewer;
         public ImageSource Viewed { get => viewed; internal set => Set(ref viewed, value); }
-        private ImageSource large;
-        public ImageSource Large { get => large; internal set => Set(ref large, value); }
-        public string PositionText => Zone == GamePageZone.Actions ? null
-            : (shotIndex + 1 + (HasTrailer ? 1 : 0)) + " / " + (Shots.Count + (HasTrailer ? 1 : 0));
         public string ViewedCount => ViewerOpen ? (shotIndex + 1) + " / " + Shots.Count : null;
 
         internal int ShotIndex => shotIndex;
@@ -73,8 +69,6 @@ namespace Nagi.Core
 
         internal void FocusTrailer() => Select(GamePageZone.Shots, -1);
 
-        internal void OpenRow() => Select(GamePageZone.Shots, HasTrailer ? -1 : 0);
-
         internal bool Handle(NagiInput input, Action<int> stepTab, Action playTrailer = null)
         {
             var press = input.Kind == InputKind.Press;
@@ -84,8 +78,8 @@ namespace Nagi.Core
                 case NagiAction.MoveDown when Zone == GamePageZone.Actions && HasMedia && moves:
                     Select(GamePageZone.Shots, HasTrailer ? -1 : 0);
                     return true;
-                case NagiAction.MoveUp when Zone == GamePageZone.Shots:
-                case NagiAction.MoveDown when Zone == GamePageZone.Shots:
+                case NagiAction.MoveUp when Zone == GamePageZone.Shots && moves:
+                    ReturnToActions();
                     return true;
                 case NagiAction.MoveLeft when Zone != GamePageZone.Actions && moves:
                 case NagiAction.MoveRight when Zone != GamePageZone.Actions && moves:
@@ -100,19 +94,13 @@ namespace Nagi.Core
                         else Select(GamePageZone.Viewer, shotIndex);
                     }
                     return true;
-                case NagiAction.Back when Zone == GamePageZone.Shots:
-                    if (press) ReturnToActions();
-                    return true;
                 case NagiAction.Back when ViewerOpen:
                     if (press) Select(GamePageZone.Shots, shotIndex);
                     return true;
-                case NagiAction.PreviousTab when Zone != GamePageZone.Actions:
-                case NagiAction.NextTab when Zone != GamePageZone.Actions:
-                    if (moves)
-                    {
-                        var least = Zone == GamePageZone.Shots && HasTrailer ? -1 : 0;
-                        Select(Zone, Math.Max(least, Math.Min(Shots.Count - 1, shotIndex + (input.Action == NagiAction.NextTab ? 1 : -1))));
-                    }
+                case NagiAction.PreviousTab when Zone != GamePageZone.Actions && press:
+                case NagiAction.NextTab when Zone != GamePageZone.Actions && press:
+                    ReturnToActions();
+                    stepTab(input.Action == NagiAction.NextTab ? 1 : -1);
                     return true;
                 default:
                     return false;
@@ -129,8 +117,6 @@ namespace Nagi.Core
             var focused = FocusedShot;
             if (focused != null) focused.IsFocused = true;
             Viewed = ViewerOpen ? focused.Picture : null;
-            Large = Zone == GamePageZone.Actions ? null : TrailerFocused ? TrailerPicture : focused?.Picture;
-            Notify(nameof(PositionText));
             Notify(nameof(ViewerOpen));
             Notify(nameof(ViewedCount));
             Notify(nameof(TrailerFocused));
