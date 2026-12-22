@@ -69,6 +69,8 @@ namespace Nagi.Core
 
         internal void FocusTrailer() => Select(GamePageZone.Shots, -1);
 
+        internal void OpenRow() => Select(GamePageZone.Shots, HasTrailer ? -1 : 0);
+
         internal bool Handle(NagiInput input, Action<int> stepTab, Action playTrailer = null)
         {
             var press = input.Kind == InputKind.Press;
@@ -93,6 +95,9 @@ namespace Nagi.Core
                         if (TrailerFocused) playTrailer?.Invoke();
                         else Select(GamePageZone.Viewer, shotIndex);
                     }
+                    return true;
+                case NagiAction.Back when Zone == GamePageZone.Shots:
+                    if (press) ReturnToActions();
                     return true;
                 case NagiAction.Back when ViewerOpen:
                     if (press) Select(GamePageZone.Shots, shotIndex);
