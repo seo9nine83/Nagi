@@ -193,7 +193,7 @@
                         <Border CornerRadius="15" Margin="1">
                             <Border.Background><SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.55" /></Border.Background>
                         </Border>
-                        <ContentPresenter Margin="24,16" />
+                        <ContentPresenter Margin="22,12" />
                         <Border x:Name="Shine" CornerRadius="16" IsHitTestVisible="False" Opacity="0">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -442,8 +442,8 @@
                                 </StackPanel>
                             </Grid>
 
-                            <DockPanel Grid.Row="1" Grid.Column="1" MaxWidth="960" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,24">
-                                <Grid x:Name="NagiInfoTitle" DockPanel.Dock="Top" Height="200" HorizontalAlignment="Left">
+                            <DockPanel Grid.Row="1" Grid.Column="1" MaxWidth="960" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,12">
+                                <Grid x:Name="NagiInfoTitle" DockPanel.Dock="Top" Height="170" HorizontalAlignment="Left">
                                     <TextBlock x:Name="Name" Text="{Binding Info.Name}" Style="{DynamicResource NagiDisplayText}" Foreground="{DynamicResource NagiGameArtInkBrush}"
                                                TextWrapping="Wrap" TextTrimming="WordEllipsis" LineHeight="90" ToolTip="{Binding Info.Name}"
                                                LineStackingStrategy="BlockLineHeight" MaxHeight="180" VerticalAlignment="Bottom">
@@ -452,7 +452,7 @@
                                         </TextBlock.Effect>
                                     </TextBlock>
                                     <Image x:Name="Logo" Source="{Binding Info.Logo}" Style="{DynamicResource NagiGameLogoStyle}" Visibility="Collapsed" HorizontalAlignment="Left"
-                                           MaxWidth="460" MaxHeight="180" VerticalAlignment="Bottom" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                           MaxWidth="460" MaxHeight="160" VerticalAlignment="Bottom" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
                                 </Grid>
                                 <StackPanel x:Name="NagiInfoFacts" DockPanel.Dock="Top">
                                     <!-- Platform with its logo, first two genres, score and the disk space (or "not installed"). -->
@@ -519,10 +519,10 @@
                                 </ItemsControl>
                             </DockPanel>
 
-                            <Grid x:Name="NagiInfoAside" Grid.Row="2" Grid.Column="1" Height="446">
+                            <Grid x:Name="NagiInfoAside" Grid.Row="2" Grid.Column="1" Height="425" Margin="0,0,0,56">
                                 <StackPanel x:Name="Overview" VerticalAlignment="Bottom">
                                     
-                                    <UniformGrid x:Name="NagiPageCards" Rows="1" Height="180" Margin="-8,0,-8,20">
+                                    <UniformGrid x:Name="NagiPageCards" Rows="1" Height="170" Margin="-8,0,-8,20">
 <Button x:Name="NagiGamePageLatest" Style="{StaticResource NagiPageCardButtonStyle}" Margin="8,0" AutomationProperties.Name="Latest achievement">
 <Grid>
                                                 <Grid.RowDefinitions>
@@ -642,7 +642,7 @@
                                                        Foreground="{DynamicResource NagiAccentBrush}" />
                                             <TextBlock Text="{DynamicResource NagiSayHowLongToBeat}" Style="{StaticResource NagiGamePageCardTitleStyle}" FontSize="12" FontWeight="SemiBold" />
                                         </DockPanel>
-                                        <ItemsControl ItemsSource="{Binding Beat.Times}" Focusable="False" Margin="0,8,0,0">
+                                        <ItemsControl ItemsSource="{Binding Beat.Times}" Focusable="False" Margin="0,4,0,0">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
                                                     <UniformGrid Rows="1" />
@@ -651,13 +651,13 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <StackPanel>
-                                                        <TextBlock Text="{Binding Value}" Style="{DynamicResource NagiHeadingText}" />
+                                                        <TextBlock Text="{Binding Value}" FontSize="21" FontWeight="SemiBold" />
                                                         <TextBlock Text="{Binding Label}" Style="{DynamicResource NagiLabelText}" Foreground="{DynamicResource NagiMutedInkBrush}" />
                                                     </StackPanel>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
-                                        <Grid Height="10" Margin="0,16,0,0">
+                                        <Grid Height="8" Margin="0,8,0,0">
                                             <Border CornerRadius="5" Background="{DynamicResource NagiInkBrush}" Opacity="0.12" />
                                             <Border CornerRadius="5" Background="{DynamicResource NagiAccentBrush}" RenderTransformOrigin="0,0.5">
                                                 <Border.RenderTransform>
@@ -684,7 +684,7 @@
                                             </ItemsControl>
                                         </Grid>
                                         <TextBlock Text="{Binding Beat.Next}" Style="{DynamicResource NagiLabelText}"
-                                                   Foreground="{DynamicResource NagiMutedInkBrush}" Margin="0,12,0,0" />
+                                                   Foreground="{DynamicResource NagiMutedInkBrush}" Margin="0,6,0,0" />
                                     </StackPanel>
 </Button>
 </UniformGrid>

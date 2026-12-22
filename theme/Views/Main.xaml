@@ -4292,10 +4292,28 @@
                             <Path Data="{DynamicResource NagiIconPlay}" Fill="White" Stretch="Uniform"
                                   Width="21" Height="21" Margin="3,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
+                        <Border x:Name="Shine" CornerRadius="10.3" IsHitTestVisible="False" Opacity="0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <LinearGradientBrush.RelativeTransform><TranslateTransform X="-1" Y="-1" /></LinearGradientBrush.RelativeTransform>
+                        <GradientStop Color="#00FFFFFF" Offset="0.34" />
+                        <GradientStop Color="#6BFFFFFF" Offset="0.5" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.66" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
                         <Border x:Name="TrailerRing" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="2" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding TrailerFocused}" Value="True">
+<DataTrigger.EnterActions><BeginStoryboard x:Name="TrailerSweep"><Storyboard><DoubleAnimation Storyboard.TargetName="Shine" Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)" From="-1" To="1" Duration="0:0:1.5">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation><DoubleAnimation Storyboard.TargetName="Shine" Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.Y)" From="-1" To="1" Duration="0:0:1.5">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+<DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="TrailerSweep" /></DataTrigger.ExitActions>
+<Setter TargetName="Shine" Property="Opacity" Value="1" />
+
                             <Setter TargetName="TrailerRing" Property="Visibility" Value="Visible" />
                             <Setter TargetName="Tile" Property="RenderTransform">
                                 <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05" /></Setter.Value>
@@ -4320,10 +4338,28 @@
                     <ImageBrush ImageSource="{Binding Picture}" Stretch="UniformToFill" />
                 </Border.Background>
             </Border>
+            <Border x:Name="Shine" CornerRadius="10.3" IsHitTestVisible="False" Opacity="0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <LinearGradientBrush.RelativeTransform><TranslateTransform X="-1" Y="-1" /></LinearGradientBrush.RelativeTransform>
+                        <GradientStop Color="#00FFFFFF" Offset="0.34" />
+                        <GradientStop Color="#6BFFFFFF" Offset="0.5" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.66" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
             <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="2" IsHitTestVisible="False" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
+<DataTrigger.EnterActions><BeginStoryboard x:Name="ShotSweep"><Storyboard><DoubleAnimation Storyboard.TargetName="Shine" Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)" From="-1" To="1" Duration="0:0:1.5">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation><DoubleAnimation Storyboard.TargetName="Shine" Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.Y)" From="-1" To="1" Duration="0:0:1.5">
+                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+<DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="ShotSweep" /></DataTrigger.ExitActions>
+<Setter TargetName="Shine" Property="Opacity" Value="1" />
+
                 <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
                 <Setter TargetName="Tile" Property="RenderTransform">
                     <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05" /></Setter.Value>
