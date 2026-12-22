@@ -16,6 +16,7 @@ namespace Nagi.Core
     {
         public static readonly Guid PluginId = Guid.Parse("9b9f6bd5-3100-4149-837e-981c786bdd10");
 
+        private Func<string, System.Threading.Tasks.Task<int?>> findSteamApp;
         private readonly bool active;
         private SettingsWatcher settingsWatcher;
         private GlassSurfaces glass;
@@ -109,6 +110,7 @@ namespace Nagi.Core
             var wallhaven = new Wallhaven(DataDir, storePictures.Download);
             var playerCountClient = new PlayerCountClient(version);
             var steamSearch = new SteamSearchMemory(Path.Combine(DataDir, "steam-app-ids.json"));
+            findSteamApp = name => steamSearch.Find(name, playerCountClient.Search, exact: true);
             var screenshotSources = new GameScreenshotSources(DataDir, api.Paths.ExtensionsDataPath, storeClient.Details,
                 name => steamSearch.Find(name, playerCountClient.Search, exact: true), GameScreenshotSources.Web(version));
             keys = new SquareKeys(api.Paths.ExtensionsDataPath);
@@ -182,7 +184,7 @@ namespace Nagi.Core
                 UseStoreKeys(api, app, settingsScreen);
                 page = new GamePage(api, live, motion, running, () => Settings.Current, screenshotSources, storePictures,
                     Path.Combine(DataDir, "Cache", "DescriptionImages"), glass.Follow, () => hoverMusic?.Silence());
-                page.SteamSearch = name => new SteamSearchMemory(Path.Combine(DataDir, "steam-app-ids.json")).Find(name, new PlayerCountClient().Search, exact: true);
+                page.SteamSearch = findSteamApp;
                 var defaultPalette = palettes.FirstOrDefault(p => p.Id == Palette.DefaultId);
                 profilesScreen = new ProfilesScreen(api, live, motion, profiles)
                 {
