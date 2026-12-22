@@ -51,8 +51,6 @@ namespace Nagi.Core.Tests
         public void StandaloneFocusStopsAtBothEnds()
         {
             var tab = new TrophyTab(standalone: true);
-            var left = false;
-            tab.LeftList += () => left = true;
             tab.Start(null);
             tab.Use(new TrophySet(Guid.NewGuid(), "Game", Trophies()));
             void Press(NagiAction action) => tab.Handle(new NagiInput(PadButton.A, action, InputKind.Press, InputSource.Controller));
@@ -61,7 +59,6 @@ namespace Nagi.Core.Tests
             Assert.True(tab.Model.Rows.First().IsFocused);
             for (var i = 0; i < tab.Model.Rows.Count; i++) Press(NagiAction.MoveDown);
             Assert.True(tab.Model.Rows.Last().IsFocused);
-            Assert.False(left);
         }
 
         [Fact]

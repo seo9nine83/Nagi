@@ -22,6 +22,7 @@ namespace Nagi.Core
 
         public TrophyGrade Grade { get; }
         public int Count { get; }
+        public string Name => TrophyListing.GradeName(Grade);
         public string Text { get; }
     }
 

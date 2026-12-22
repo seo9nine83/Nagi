@@ -11,7 +11,7 @@ namespace Nagi.Core
     {
         private const int Steps = 4096;
 
-        // SteamOs Selene's page gradient: radial, 120% x 100% at 18% 12%, from the Surface at 0% to the Background at 74%.
+        // SteamOs Selene's page gradient: radial, 120% x 100% at 18% 12%, from the Surface at 0% to the Background at 84%.
         public static BitmapSource Page(Color surface, Color background, int width, int height)
         {
             var pixels = new byte[width * height * 4];
@@ -23,7 +23,7 @@ namespace Nagi.Core
                     var u = (x + 0.5) / width;
                     var dx = (u - 0.18) / 1.2;
                     var dy = (v - 0.12) / 1.0;
-                    var t = Math.Min(1.0, Math.Sqrt(dx * dx + dy * dy) / 0.74);
+                    var t = Math.Min(1.0, Math.Sqrt(dx * dx + dy * dy) / 0.84);
                     var at = (y * width + x) * 4;
                     pixels[at] = Quantize(surface.B + (background.B - surface.B) * t, x, y, 0);
                     pixels[at + 1] = Quantize(surface.G + (background.G - surface.G) * t, x, y, 1);
@@ -35,15 +35,15 @@ namespace Nagi.Core
             return Freeze(BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4));
         }
 
-        // The scrim over Home's and the details' art: a half black film, the palette's colour rising from the bottom and
+        // The scrim over Home's and the details' art: a black film, the palette's colour rising from the bottom and
         // coming in from the left, and two black shades (SteamOs Selene's shade3) over them. Each mask is a smooth curve
         // through the same stops the layers had, so a ramp starts without a visible edge.
         public static BitmapSource Scrim(Color background, Color surface, int width, int height)
         {
-            var colorBottom = Curve(new[] { 0, 0.34, 0.62 }, new[] { 0xF2, 0x8C, 0x00 });
-            var colorLeft = Curve(new[] { 0, 0.34, 0.62, 0.85 }, new[] { 0xF0, 0xCC, 0x47, 0x00 });
-            var shadeBottom = Curve(new[] { 0, 0.12, 0.26, 0.4, 0.52, 0.62 }, new[] { 0xB8, 0x80, 0x47, 0x1F, 0x0A, 0x00 });
-            var shadeLeft = Curve(new[] { 0, 0.14, 0.28, 0.42, 0.56, 0.68, 0.78, 0.88 }, new[] { 0xB2, 0x99, 0x75, 0x4C, 0x29, 0x12, 0x05, 0x00 });
+            var colorBottom = Curve(new[] { 0, 0.34, 0.62 }, new[] { 0xFA, 0x9E, 0x00 });
+            var colorLeft = Curve(new[] { 0, 0.34, 0.62, 0.85 }, new[] { 0xF8, 0xDC, 0x58, 0x00 });
+            var shadeBottom = Curve(new[] { 0, 0.12, 0.26, 0.4, 0.52, 0.62 }, new[] { 0x9C, 0x6C, 0x3C, 0x1A, 0x08, 0x00 });
+            var shadeLeft = Curve(new[] { 0, 0.14, 0.28, 0.42, 0.56, 0.68, 0.78, 0.88 }, new[] { 0x96, 0x82, 0x63, 0x40, 0x23, 0x0F, 0x04, 0x00 });
             var pixels = new byte[width * height * 4];
             for (var y = 0; y < height; y++)
             {
@@ -57,7 +57,7 @@ namespace Nagi.Core
                     var leftMix = Math.Min(1.0, across / 0.34);
                     double r = 0, g = 0, b = 0, a = 0;
 
-                    Over(ref r, ref g, ref b, ref a, 0, 0, 0, 0x80 / 255.0);
+                    Over(ref r, ref g, ref b, ref a, 0, 0, 0, 0x70 / 255.0);
                     Over(ref r, ref g, ref b, ref a, Lerp(background.R, surface.R, bottomMix) / 255.0, Lerp(background.G, surface.G, bottomMix) / 255.0,
                         Lerp(background.B, surface.B, bottomMix) / 255.0, bottomAlpha);
                     Over(ref r, ref g, ref b, ref a, Lerp(background.R, surface.R, leftMix) / 255.0, Lerp(background.G, surface.G, leftMix) / 255.0,

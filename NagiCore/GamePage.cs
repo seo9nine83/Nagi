@@ -272,7 +272,7 @@ namespace Nagi.Core
         }
 
         public bool IsAbout => popup == GamePagePopup.About;
-        public bool IsOverviewPopup => popup == GamePagePopup.Latest || popup == GamePagePopup.Beat;
+        public bool IsOverviewPopup => popup == GamePagePopup.Beat;
         public bool ShowsLatest => popup == GamePagePopup.Latest;
         public bool ShowsBeat => popup == GamePagePopup.Beat;
         public string LatestTitle => IsSpanish ? "\u00daLTIMO LOGRO" : "LATEST ACHIEVEMENT";
@@ -391,13 +391,6 @@ namespace Nagi.Core
             trophyTab.Model.PropertyChanged += (s, e) => ShowLargeTrophy(e.PropertyName);
             timelineTab.Model.PropertyChanged += (s, e) => ShowLargeTrophy(e.PropertyName);
             trophyTab.FocusMoved += () => FocusMoved?.Invoke();
-            trophyTab.LeftList += () => FocusAction(actionIndex);
-            trophyTab.SummaryActivated += () =>
-            {
-                var gameId = model?.Info.Game.Id;
-                if (gameId == null || playnite?.OpenAchievements == null || playnite.CanOpenAchievements?.Invoke() != true) return;
-                playnite.OpenAchievements(gameId.Value, null);
-            };
             capturesTab = new CapturesTab(capturePictures);
             captureViewer = new CaptureViewer(capturePictures);
             capturesTab.FocusMoved += () => FocusMoved?.Invoke();
@@ -530,6 +523,8 @@ namespace Nagi.Core
             if (model.Tab == GamePageTab.Captures && capturesTab.Handle(input)) return true;
             if (model.Tab == GamePageTab.Trophies && trophyTab.Handle(input.Action == NagiAction.SwitchScreen
                 ? new NagiInput(input.Button, NagiAction.SortFilter, input.Kind, input.Source) : input)) return true;
+            // The achievements pop-up covers the page: only B and the Quick menu get past it.
+            if (model.Tab == GamePageTab.Trophies && input.Action != NagiAction.Back && input.Action != NagiAction.QuickMenu) return true;
             if (model.Tab == GamePageTab.Timeline && timelineTab.Handle(input)) return true;
             if (model.Tab == GamePageTab.Overview && HandleShots(input)) return true;
             switch (input.Action)
@@ -546,8 +541,7 @@ namespace Nagi.Core
                     return false;
                 case NagiAction.PreviousTab:
                 case NagiAction.NextTab:
-                    if (press) StepTab(input.Action == NagiAction.NextTab ? 1 : -1);
-                    break;
+                    break; // the page has no tabs to step through
                 case NagiAction.Search:
                     if (press) Activate(GameMenuName);
                     break;
@@ -594,6 +588,7 @@ namespace Nagi.Core
             if (model.Tab != GamePageTab.Overview) ShowTab(GamePageTab.Overview);
             model.Popup = popup;
             glide?.Reset();
+            ShowLargeTrophy(nameof(TrophyTabModel.Detail));
             if (popup == GamePagePopup.About) LoadDescription(model);
             trailerPreview?.Refresh();
             FocusMoved?.Invoke();
@@ -603,6 +598,7 @@ namespace Nagi.Core
         {
             if (model == null || !model.PopupOpen) return;
             model.Popup = GamePagePopup.None;
+            ShowLargeTrophy(nameof(TrophyTabModel.Detail));
             trailerPreview?.Refresh();
             FocusAction(actionIndex);
         }
@@ -895,6 +891,7 @@ namespace Nagi.Core
             };
             RefreshAgeRating();
             ShowLargeTrophy(nameof(TrophyTabModel.Detail));
+            if (tab == GamePageTab.Trophies) trophyTab.Open();
             if (tab == GamePageTab.Timeline) ShowTimeline();
             if (tab == GamePageTab.Captures) capturesTab.Show(PageCaptures());
             LoadTrailerThumbnail(model.Screenshots, GameTrailer.PathFor(api, game));
@@ -1092,7 +1089,7 @@ namespace Nagi.Core
             if (before == GamePageZone.Actions && (input.Action != NagiAction.MoveDown || !shots.HasMedia || actionIndex < CardsStart
                 || VisualTree.Named<ScrollViewer>(details, ShotsName) == null)) return false;
             var index = shots.ShotIndex;
-            if (!shots.Handle(input, StepTab, PlayTrailer)) return false;
+            if (!shots.Handle(input, _ => { }, PlayTrailer)) return false;
             if (before == shots.Zone && index == shots.ShotIndex) return true;
             trailerPreview?.Refresh();
 
@@ -1145,7 +1142,8 @@ namespace Nagi.Core
         private void ShowLargeTrophy(string changed)
         {
             if (changed != nameof(TrophyTabModel.Detail) || model == null) return;
-            model.LargeTrophy = trophyTab.Model.Detail ?? timelineTab.Model.Detail;
+            model.LargeTrophy = trophyTab.Model.Detail ?? timelineTab.Model.Detail
+                ?? (model.ShowsLatest ? model.Highlight?.Unlock : null);
             trailerPreview?.Refresh();
         }
 
@@ -1173,8 +1171,6 @@ namespace Nagi.Core
             pageCaptures = Task.Run(CaptureIndex.Reader(api, model.Info.Game));
             return pageCaptures;
         }
-
-        private void StepTab(int step) => ShowTab(PageTabs.Step(model.TabOrder, model.Tab, step));
 
         private async void LoadDescription(GamePageModel shown)
         {
@@ -1220,6 +1216,7 @@ namespace Nagi.Core
             WatchTrailerPreview();
             motion.SelectChip(VisualTree.Named<ItemsControl>(page, TabsName), previous, model.Tabs.FirstOrDefault(item => item.IsCurrent));
             if (model.IsAbout) LoadDescription(model);
+            if (tab == GamePageTab.Trophies) trophyTab.Open();
             if (tab == GamePageTab.Timeline) ShowTimeline();
             else timelineTab.TabLeft();
             if (tab == GamePageTab.Captures) capturesTab.Show(PageCaptures());
@@ -1260,7 +1257,7 @@ namespace Nagi.Core
         {
             var game = model?.Info.Game;
             if (game == null) return;
-            if (action == AboutName || action == BeatName || (action == LatestName && model.HasHighlight))
+            if (action == AboutName || action == BeatName || (action == LatestName && model.Highlight?.Unlock != null))
             {
                 ShowPopup(action == AboutName ? GamePagePopup.About : action == BeatName ? GamePagePopup.Beat : GamePagePopup.Latest);
                 return;
@@ -1269,7 +1266,6 @@ namespace Nagi.Core
             if (action == TrophiesName || action == LatestName)
             {
                 ShowTab(GamePageTab.Trophies);
-                FocusAction(0);
                 return;
             }
 

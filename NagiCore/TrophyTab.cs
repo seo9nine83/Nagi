@@ -63,6 +63,8 @@ namespace Nagi.Core
             GradeName = TrophyListing.GradeName(trophy.Grade);
             RarityLine = TrophyGrades.RarityLine(trophy);
             When = TrophyListing.When(trophy);
+            Percent = !trophy.Rarity.HasValue ? null : Words.Say("NagiCoreTextPercent",
+                trophy.Rarity.Value < 10 ? trophy.Rarity.Value.ToString("0.0", Words.Culture) : Math.Round(trophy.Rarity.Value).ToString("0", Words.Culture));
             Status = When ?? Words.Say("NagiCoreTextStillLocked");
         }
 
@@ -71,6 +73,10 @@ namespace Nagi.Core
         public string GradeName { get; }
         public string RarityLine { get; }
         public string When { get; }
+        public string Percent { get; }
+
+        // The two-column pop-up's second line: the unlock date, else what it takes.
+        public string Line => Concealed ? When : Trophy.Unlocked ? When ?? Description : Description ?? When;
 
         // The large view's last line: the unlock date, the progress, or "Still locked".
         public string Status { get; }
@@ -90,6 +96,7 @@ namespace Nagi.Core
             Notify(nameof(Concealed));
             Notify(nameof(Name));
             Notify(nameof(Description));
+            Notify(nameof(Line));
             Notify(nameof(HasIcon));
         }
     }
@@ -108,7 +115,6 @@ namespace Nagi.Core
         private bool choicesOpen;
         private TrophyRow detail;
         private bool inList;
-        private bool onSummary;
 
         public bool HasSet { get => hasSet; set => Set(ref hasSet, value); }
         public string Note { get => note; set => Set(ref note, value); }
@@ -130,10 +136,7 @@ namespace Nagi.Core
         public bool HasDetail => detail != null;
 
         // A trophy row has focus; the rows draw their ring only then.
-        public bool InList { get => inList; set { Set(ref inList, value); if (!value) OnSummary = false; } }
-
-        // The ring card at the left has focus (Left from the list); A opens the game's page in Achievements.
-        public bool OnSummary { get => onSummary; set => Set(ref onSummary, value); }
+        public bool InList { get => inList; set => Set(ref inList, value); }
     }
 
     public sealed class TrophyTab
@@ -143,7 +146,10 @@ namespace Nagi.Core
         private const int PageSize = 24;
         private const double RowRoom = 8;
 
-        private int VisibleRows => Standalone ? 7 : 5;
+        private const int VisibleRows = 7;
+        // The game page's pop-up lists the trophies in two columns; Achievements in one.
+        private int Columns => Standalone ? 1 : 2;
+        private bool open;
         private readonly TrophyPictures icons;
         private readonly HashSet<string> revealed = new HashSet<string>();
         private FrameworkElement details;
@@ -166,12 +172,6 @@ namespace Nagi.Core
 
         public event Action FocusMoved;
 
-        // The ring card was confirmed: open the game in Achievements.
-        public event Action SummaryActivated;
-
-        // Asks the page to put focus back on its actions.
-        public event Action LeftList;
-
         public bool Standalone { get; }
 
         public bool InList => Model.InList;
@@ -182,7 +182,7 @@ namespace Nagi.Core
             Model.HasDetail ? (Model.Detail.Concealed ? HintPlace.TrophyDetailHidden : HintPlace.TrophyDetail)
             : Model.ChoicesOpen ? HintPlace.TrophiesOrder
             : Standalone ? (Concealed ? HintPlace.AchievementsPageHidden : HintPlace.AchievementsPage)
-            : Model.InList ? (Concealed ? HintPlace.GamePageTrophiesHidden : HintPlace.GamePageTrophies)
+            : open || Model.InList ? (Concealed ? HintPlace.GamePageTrophiesHidden : HintPlace.GamePageTrophies)
             : HintPlace.None;
 
         private TrophyRow FocusedRow => Model.InList && row < Model.Rows.Count ? Model.Rows[row] : null;
@@ -201,6 +201,7 @@ namespace Nagi.Core
             revealed.Clear();
             wanted = focus;
             if (Standalone) row = 0;
+            open = false;
             set = null;
             Model.ChoicesOpen = false;
             Model.Detail = null;
@@ -254,12 +255,25 @@ namespace Nagi.Core
                 }
             }
 
+            if (open && !Model.InList && Model.Rows.Count > 0) Enter();
             ShowFocus();
+        }
+
+        // The game page's pop-up: focus starts on the first trophy.
+        public void Open()
+        {
+            if (open) return;
+            open = true;
+            row = 0;
+            if (Model.Rows.Count > 0) Enter();
+            ShowFocus();
+            ScrollToTop();
         }
 
         // Leaving the tab closes what is open over the list and hides revealed trophies again.
         public void TabLeft()
         {
+            open = false;
             Model.ChoicesOpen = false;
             Model.Detail = null;
             Model.InList = false;
@@ -287,47 +301,27 @@ namespace Nagi.Core
                 case NagiAction.MoveDown:
                     if (!Model.InList)
                     {
-                        if (acts && press && Model.Rows.Count > 0) Enter();
+                        if (press && Model.Rows.Count > 0) Enter();
                         return true;
                     }
 
-                    if (acts && !Model.OnSummary) MoveTo(row + 1);
+                    // Onto a shorter last row, focus lands on its only trophy.
+                    if (acts) MoveTo(row / Columns < (listed.Count - 1) / Columns ? Math.Min(row + Columns, listed.Count - 1) : row);
                     return true;
                 case NagiAction.MoveUp:
                     if (!Model.InList) return false;
-                    if (acts)
-                    {
-                        if ((row == 0 || Model.OnSummary) && !Standalone) Leave();
-                        else MoveTo(row - 1);
-                    }
-
+                    if (acts) MoveTo(row - Columns);
                     return true;
                 case NagiAction.MoveLeft:
-                    if (Model.InList && !Standalone && !Model.OnSummary && press)
-                    {
-                        Model.OnSummary = true;
-                        ShowFocus();
-                    }
-
+                    if (Model.InList && acts && row % Columns > 0) MoveTo(row - 1);
                     return Model.InList;
                 case NagiAction.MoveRight:
-                    if (Model.InList && Model.OnSummary && press)
-                    {
-                        Model.OnSummary = false;
-                        ShowFocus();
-                    }
-
+                    if (Model.InList && acts && row % Columns < Columns - 1) MoveTo(row + 1);
                     return Model.InList;
                 case NagiAction.GameMenu:
                     return Model.InList;
                 case NagiAction.Confirm:
                     if (!Model.InList) return false;
-                    if (Model.OnSummary)
-                    {
-                        if (press) SummaryActivated?.Invoke();
-                        return true;
-                    }
-
                     if (press && FocusedRow != null) Model.Detail = FocusedRow;
                     FocusMoved?.Invoke();
                     return true;
@@ -336,9 +330,7 @@ namespace Nagi.Core
                     return true;
                 case NagiAction.PreviousTab:
                 case NagiAction.NextTab:
-                    if (Standalone) return true;
-                    if (press && Model.InList) Leave();
-                    return false;
+                    return true;
                 default:
                     return false;
             }
@@ -411,8 +403,8 @@ namespace Nagi.Core
             Model.ChoicesOpen = false;
             row = 0;
             List(null);
-            if (Standalone) Model.InList = Model.Rows.Count > 0;
-            else if (Model.Rows.Count == 0 && Model.InList) Leave();
+            Model.InList = Model.Rows.Count > 0;
+            if (!Standalone && Model.InList) TakeFocus();
             ShowFocus();
             ScrollToTop();
         }
@@ -464,13 +456,6 @@ namespace Nagi.Core
             ShowFocus();
         }
 
-        private void Leave()
-        {
-            Model.InList = false;
-            ShowFocus();
-            LeftList?.Invoke();
-        }
-
         private void Reveal(TrophyRow target)
         {
             if (target == null || !target.Concealed) return;
@@ -484,7 +469,7 @@ namespace Nagi.Core
 
         private void ShowFocus()
         {
-            for (var i = 0; i < Model.Rows.Count; i++) Model.Rows[i].IsFocused = Model.InList && !Model.OnSummary && !Model.ChoicesOpen && i == row;
+            for (var i = 0; i < Model.Rows.Count; i++) Model.Rows[i].IsFocused = Model.InList && !Model.ChoicesOpen && i == row;
             BringIntoView();
             FocusMoved?.Invoke();
         }
@@ -504,16 +489,17 @@ namespace Nagi.Core
                     return;
                 }
 
-                // Always five whole rows: the window only moves by whole rows, so nothing is cut at either end.
-                var second = list.ItemContainerGenerator.ContainerFromIndex(1) as FrameworkElement;
+                // Always whole rows: the window only moves by whole rows, so nothing is cut at either end.
+                var second = list.ItemContainerGenerator.ContainerFromIndex(Columns) as FrameworkElement;
                 var pitch = second != null
                     ? second.TransformToAncestor(list).Transform(new Point(0, 0)).Y - first.TransformToAncestor(list).Transform(new Point(0, 0)).Y
                     : first.ActualHeight;
                 if (pitch <= 0) return;
                 var top = (int)Math.Round(scroller.VerticalOffset / pitch);
-                if (index < top) top = index;
-                else if (index > top + VisibleRows - 1) top = index - VisibleRows + 1;
-                if (Model.Rows.Count == listed.Count) top = Math.Min(top, Math.Max(0, Model.Rows.Count - VisibleRows));
+                var line = index / Columns;
+                if (line < top) top = line;
+                else if (line > top + VisibleRows - 1) top = line - VisibleRows + 1;
+                if (Model.Rows.Count == listed.Count) top = Math.Min(top, Math.Max(0, (Model.Rows.Count + Columns - 1) / Columns - VisibleRows));
                 scroller.ScrollToVerticalOffset(Math.Max(0, top) * pitch);
             }), DispatcherPriority.Loaded);
         }

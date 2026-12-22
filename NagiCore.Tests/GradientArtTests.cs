@@ -50,7 +50,7 @@ namespace Nagi.Core.Tests
             int Alpha(int x, int y) => pixels[(y * 192 + x) * 4 + 3];
 
             Assert.True(Alpha(0, 107) > 240);
-            Assert.InRange(Alpha(191, 0), 0x80 - 3, 0x80 + 3);
+            Assert.InRange(Alpha(191, 0), 0x70 - 3, 0x70 + 3);
             for (var i = 0; i < pixels.Length; i += 4)
             {
                 Assert.True(pixels[i] <= pixels[i + 3] && pixels[i + 1] <= pixels[i + 3] && pixels[i + 2] <= pixels[i + 3]);

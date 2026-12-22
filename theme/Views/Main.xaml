@@ -3657,7 +3657,7 @@
                 </Border.Effect>
                 <Grid>
                 <!-- Glass over the blurred art, with a dark film so the picture behind never reads. -->
-                <Border Background="#A30C1016" CornerRadius="15" />
+                <Border CornerRadius="15"><Border.Background><SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.7" /></Border.Background></Border>
                 <StackPanel Margin="48,44">
                     <Grid Width="176" Height="176" HorizontalAlignment="Center">
                         <Border x:Name="DetailPlaceholder" CornerRadius="{DynamicResource NagiCornerRadiusInner}">
@@ -3711,8 +3711,10 @@
 
     <DataTemplate x:Key="NagiAchievementChoicesTemplate">
         <Border Style="{DynamicResource NagiGlassStyle}" CornerRadius="{DynamicResource NagiCornerRadius}"
-                Padding="12" Width="340">
-            <ItemsControl ItemsSource="{Binding Choices}" Focusable="False">
+                Width="340">
+            <Grid>
+            <Border CornerRadius="{DynamicResource NagiCornerRadius}"><Border.Background><SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.88" /></Border.Background></Border>
+            <ItemsControl Margin="12" ItemsSource="{Binding Choices}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <StackPanel>
@@ -3742,6 +3744,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </Grid>
         </Border>
     </DataTemplate>
     <DataTemplate x:Key="NagiAchievementsPageTemplate">

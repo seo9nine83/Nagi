@@ -216,7 +216,6 @@ namespace Nagi.Core
                         confirmAction = action == "NagiCoreTextTrailer" || action == "Trailer" ? "NagiCoreTextTrailer" : "NagiCoreTextView";
                     hints = new List<Hint> { On(PadButton.A, confirmAction) };
                     if (action != GameSettings || place == HintPlace.GamePageShot) hints.Add(On(PadButton.Y, GameSettings));
-                    hints.Add(Tabs("NagiCoreTextTabs"));
                     hints.Add(On(PadButton.B, "NagiCoreTextBack"));
                     return WithTrailerAudio(hints);
                 case HintPlace.RunningGame:
@@ -269,15 +268,15 @@ namespace Nagi.Core
                     return hints;
                 case HintPlace.GamePageTrophies:
                 case HintPlace.GamePageTrophiesHidden:
-                    hints = new List<Hint> { On(PadButton.A, "NagiCoreTextDetails"), On(PadButton.View, "NagiCoreTextShow"), Tabs("NagiCoreTextTabs"), On(PadButton.B, "NagiCoreTextBack") };
+                    hints = new List<Hint> { On(PadButton.A, "NagiCoreTextDetails"), On(PadButton.View, "NagiCoreTextShow"), On(PadButton.B, "NagiCoreTextClose") };
                     if (place == HintPlace.GamePageTrophiesHidden) hints.Insert(1, On(PadButton.Y, "NagiCoreTextReveal"));
                     return WithTrailerAudio(hints);
                 case HintPlace.GamePageTimelineCapture:
-                    return WithTrailerAudio(new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), new Hint(UpDown, "NagiCoreTextDays"), Tabs("NagiCoreTextTabs"), On(PadButton.B, "NagiCoreTextBack") });
+                    return WithTrailerAudio(new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), new Hint(UpDown, "NagiCoreTextDays"), On(PadButton.B, "NagiCoreTextBack") });
                 case HintPlace.GamePageTimeline:
                 case HintPlace.GamePageTimelineTrophy:
                 case HintPlace.GamePageTimelineTrophies:
-                    hints = new List<Hint> { new Hint(UpDown, "NagiCoreTextDays"), Tabs("NagiCoreTextTabs"), On(PadButton.B, "NagiCoreTextBack") };
+                    hints = new List<Hint> { new Hint(UpDown, "NagiCoreTextDays"), On(PadButton.B, "NagiCoreTextBack") };
                     if (place == HintPlace.GamePageTimelineTrophies) hints.Insert(0, new Hint(LeftRight, "NagiCoreTextAchievements"));
                     if (place != HintPlace.GamePageTimeline) hints.Insert(0, On(PadButton.A, "NagiCoreTextDetails"));
                     return WithTrailerAudio(hints);
@@ -286,7 +285,7 @@ namespace Nagi.Core
                 case HintPlace.StorePageWishlist: return new List<Hint> { On(PadButton.A, action ?? "NagiCoreTextSelect"), On(PadButton.Y, "NagiCoreTextWishlist"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.StoreShot: return new List<Hint> { new Hint(LeftRight, "NagiCoreTextBrowse"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.GamePageCapture:
-                    return WithTrailerAudio(new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.Y, GameSettings), Tabs("NagiCoreTextTabs"), On(PadButton.B, "NagiCoreTextBack") });
+                    return WithTrailerAudio(new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.Y, GameSettings), On(PadButton.B, "NagiCoreTextBack") });
                 case HintPlace.CaptureViewer: return new List<Hint> { new Hint(LeftRight, "NagiCoreTextBrowse"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.CaptureViewerClip: return new List<Hint> { On(PadButton.A, "NagiCoreTextPlay"), new Hint(LeftRight, "NagiCoreTextBrowse"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.Trailer: return new List<Hint> { On(PadButton.A, "NagiCoreTextPause"), new Hint(LeftRight, "NagiCoreText10S"), On(PadButton.B, "NagiCoreTextBack") };
