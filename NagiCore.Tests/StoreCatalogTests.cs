@@ -59,15 +59,13 @@ namespace Nagi.Core.Tests
         [Fact]
         public void TabsAndRowsFollowTheSpec()
         {
-            Assert.Equal(new[] { "Specials", "Best sellers", "New for you", "Featured", "Coming up", "Genres", "Free", "Wishlist" }, StoreTabs.All);
-            Assert.Equal(StoreTabs.All.Take(7), StoreTabs.Offered(false));
+            Assert.Equal(new[] { "Specials", "Best sellers", "New for you", "Featured", "Coming up" }, StoreTabs.All);
+            Assert.Equal(StoreTabs.All, StoreTabs.Offered(false));
             var currency = StoreCurrencies.For("CA", null);
             var forYou = new[] { StoreTabs.Genres[2], StoreTabs.Genres[0], StoreTabs.Genres[3], StoreTabs.Genres[1] };
 
-            Assert.Equal(new[] { "featured" }, StoreTabs.Rows("Featured", forYou, currency).Select(r => r.Key));
-            Assert.Equal(new[] { "sale" }, StoreTabs.Rows(StoreTabs.Specials, forYou, currency).Select(r => r.Key));
-            Assert.Equal(new[] { "newfor:122", "newfor:19", "newfor:9" }, StoreTabs.Rows(StoreTabs.NewForYou, forYou, currency).Select(r => r.Key));
-            Assert.Equal(new[] { "soon" }, StoreTabs.Rows(StoreTabs.ComingUp, null, currency).Select(r => r.Key));
+            Assert.Equal(new[] { "specials", "bestsellers", "newforyou", "wishdeals", "calendar" },
+                StoreTabs.All.Select(tab => StoreTabs.Rows(tab, forYou, currency).Single().Key));
             var deals = StoreTabs.Rows("Deals", null, currency);
             Assert.Equal(new[] { "On sale", "Deep discounts", "Best reviewed on sale", "Under 13 CAD" }, deals.Select(r => r.Title));
             Assert.Equal(new[] { "sale", "deep", "salereviews", "cheap" }, deals.Select(r => r.Key));

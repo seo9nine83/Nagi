@@ -88,7 +88,7 @@ namespace Nagi.Core
                 var batch = ids.Skip(at).Take(50).ToList();
                 var input = "{\"ids\":[" + string.Join(",", batch.Select(id => "{\"appid\":" + id + "}")) + "],\"context\":{\"language\":\"english\",\"country_code\":\"" +
                             country + "\"},\"data_request\":{\"include_assets\":true,\"include_release\":true,\"include_all_purchase_options\":true" +
-                            (reviews ? ",\"include_reviews\":true" : "") + "}}";
+                            (reviews ? ",\"include_reviews\":true" : "") + ",\"include_tag_count\":20" + "}}";
                 var json = await Get("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=" + Uri.EscapeDataString(input), "items").ConfigureAwait(false);
                 if (json == null) return at == 0 ? null : games;
                 var byId = StoreItems.Parse(json).ToDictionary(g => g.AppId);
@@ -115,6 +115,23 @@ namespace Nagi.Core
 
             AddIds(ids, SteamWeb.At(root, "specials", "items"));
             return ids;
+        }
+
+        // The store front's own lists: "specials" and "top_sellers", in Steam's order.
+        public async Task<List<int>> FrontIds(string list, string country)
+        {
+            var root = SteamWeb.Parse(await Get("https://store.steampowered.com/api/featuredcategories?l=english&cc=" + country, "featured").ConfigureAwait(false));
+            if (root == null) return null;
+            var ids = new List<int>();
+            AddIds(ids, SteamWeb.At(root, list, "items"));
+            return ids;
+        }
+
+        // Steam's "more like this" page of a game, read for the games it links.
+        public async Task<List<int>> LikeIds(int appId, string country)
+        {
+            var html = await Get("https://store.steampowered.com/recommended/morelike/app/" + appId + "/?l=english&cc=" + country, "more like " + appId).ConfigureAwait(false);
+            return html == null ? new List<int>() : StoreShelves.AppLinks(html);
         }
 
         public async Task<List<int>> MostPlayedIds()

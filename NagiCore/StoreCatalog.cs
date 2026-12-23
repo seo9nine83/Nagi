@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Nagi.Core
 {
-    public enum StoreRowKind { Search, Featured, MostPlayed, FreeToKeep, Wishlist, WishlistSale }
+    public enum StoreRowKind { Search, Featured, MostPlayed, FreeToKeep, Wishlist, WishlistSale, Specials, BestSellers, NewForYou, WishDeals, Calendar }
 
     public sealed class StoreGenre
     {
@@ -54,13 +54,10 @@ namespace Nagi.Core
         public const string Wishlist = "Wishlist";
 
         // Deals and Top & new keep their rows below; the offers page took their place among the tabs.
-        public static readonly string[] All = { Specials, BestSellers, NewForYou, Featured, ComingUp, "Genres", "Free", Wishlist };
+        public static readonly string[] All = { Specials, BestSellers, NewForYou, Featured, ComingUp };
 
         // Tabs shown as the offers page; the others are rows of covers.
-        public static bool IsBento(string tab) => tab != "Genres" && tab != "Free" && tab != "Deals" && tab != TopAndNew;
-
-        // Tabs whose rows are mixed, one game from each in turn.
-        public static bool Mixes(string tab) => tab == NewForYou || tab == ComingUp;
+        public static bool IsBento(string tab) => All.Contains(tab);
 
         // Steam's tag ids (store.steampowered.com/tagdata/populartags).
         public static readonly StoreGenre[] Genres =
@@ -95,15 +92,15 @@ namespace Nagi.Core
             switch (tab)
             {
                 case Specials:
-                    return new List<StoreRow> { OnSale() };
+                    return new List<StoreRow> { Shelf("specials", StoreRowKind.Specials) };
                 case BestSellers:
-                    return new List<StoreRow> { TopSellers() };
-                case Featured:
-                    return new List<StoreRow> { Special("featured", "NagiCoreTextDailyDealSpecials", StoreRowKind.Featured) };
+                    return new List<StoreRow> { Shelf("bestsellers", StoreRowKind.BestSellers) };
                 case NewForYou:
-                    return Mine(forYou, "newfor:", "filter=popularnew", NewReleases);
+                    return new List<StoreRow> { Shelf("newforyou", StoreRowKind.NewForYou) };
+                case Featured:
+                    return new List<StoreRow> { Shelf("wishdeals", StoreRowKind.WishDeals) };
                 case ComingUp:
-                    return Mine(forYou, "soonfor:", "filter=popularcomingsoon", Upcoming);
+                    return new List<StoreRow> { Shelf("calendar", StoreRowKind.Calendar) };
                 case "Deals":
                     return new List<StoreRow>
                     {
@@ -125,16 +122,10 @@ namespace Nagi.Core
             }
         }
 
-        // The same search for each genre the player plays most, or the store's own when there are none.
-        private static List<StoreRow> Mine(IReadOnlyList<StoreGenre> forYou, string prefix, string query, Func<StoreRow> otherwise)
-        {
-            var rows = (forYou ?? new StoreGenre[0]).Take(3).Select(g => new StoreRow
-            {
-                Key = prefix + g.Tag, Title = Words.Say(g.LabelKey), Kind = StoreRowKind.Search, Query = query + "&tags=" + g.Tag, IsGenre = true
-            }).ToList();
-            if (rows.Count == 0) rows.Add(otherwise());
-            return rows;
-        }
+        private static StoreRow Shelf(string key, StoreRowKind kind) => new StoreRow { Key = key, Title = StoreBentoText.Tab(TabOf(kind)), Kind = kind };
+
+        private static string TabOf(StoreRowKind kind) => kind == StoreRowKind.Specials ? Specials : kind == StoreRowKind.BestSellers ? BestSellers
+            : kind == StoreRowKind.NewForYou ? NewForYou : kind == StoreRowKind.Calendar ? ComingUp : Featured;
 
         // "Under C$ 13": the amount takes the symbol and marks of a price Steam gave this row, else "13 CAD".
         private static StoreRow Cheap(StoreCurrency currency)
@@ -210,13 +201,17 @@ namespace Nagi.Core
         private readonly Func<StoreGame, bool> owned;
         private readonly Func<Task<List<int>>> wishlist;
 
-        public StoreCatalog(StoreClient client, Func<string> country, Func<StoreGame, bool> owned, Func<Task<List<int>>> wishlist)
+        public StoreCatalog(StoreClient client, Func<string> country, Func<StoreGame, bool> owned, Func<Task<List<int>>> wishlist,
+            Func<IReadOnlyList<StoreSeed>> seeds = null)
         {
+            this.seeds = seeds ?? (() => new StoreSeed[0]);
             this.client = client;
             this.country = country;
             this.owned = owned;
             this.wishlist = wishlist;
         }
+
+        private readonly Func<IReadOnlyList<StoreSeed>> seeds;
 
         public async Task<bool> Load(StoreRow row)
         {
@@ -233,6 +228,25 @@ namespace Nagi.Core
                     row.Loaded = added >= 0;
                     row.Failed = added < 0;
                     return row.Loaded;
+                case StoreRowKind.Specials:
+                    games = Paid(await ById(await client.FrontIds("specials", country()).ConfigureAwait(false)).ConfigureAwait(false));
+                    break;
+                case StoreRowKind.BestSellers:
+                    var front = await client.FrontIds("top_sellers", country()).ConfigureAwait(false);
+                    if (front == null || front.Count == 0) front = (await client.Search("filter=topsellers", 0, country()).ConfigureAwait(false))?.Games.Select(g => g.AppId).ToList();
+                    games = Paid(await ById(front).ConfigureAwait(false))?.Take(30).ToList();
+                    break;
+                case StoreRowKind.NewForYou:
+                    games = Paid(await ById(await NewIds().ConfigureAwait(false)).ConfigureAwait(false));
+                    break;
+                case StoreRowKind.WishDeals:
+                    var wished = wishlist == null ? null : await wishlist().ConfigureAwait(false);
+                    games = wished == null ? new List<StoreGame>()
+                        : Paid(await ById(wished.Take(300).ToList()).ConfigureAwait(false))?.Where(g => g.Discount > 0 && !owned(g)).ToList();
+                    break;
+                case StoreRowKind.Calendar:
+                    games = await CalendarGames().ConfigureAwait(false);
+                    break;
                 case StoreRowKind.Featured:
                     games = await ById(await client.FeaturedIds(country()).ConfigureAwait(false)).ConfigureAwait(false);
                     break;
@@ -275,6 +289,61 @@ namespace Nagi.Core
             } while (row.Keep != null && row.More && added < Enough && pages < MostPages);
 
             return added;
+        }
+
+        private static List<StoreGame> Paid(List<StoreGame> games) => games?.Where(g => !g.IsFree).ToList();
+
+        private bool OwnsId(int id) => seeds().Any(s => s.AppId == id);
+
+        // The tags of what is played most.
+        private async Task<List<int>> Profile()
+        {
+            var played = StoreShelves.Seeds(seeds(), 15);
+            if (played.Count == 0) return new List<int>();
+            var items = await client.Items(played.Select(s => s.AppId).ToList(), country()).ConfigureAwait(false);
+            if (items == null) return new List<int>();
+            var tags = items.Where(g => g.Tags != null).ToDictionary(g => g.AppId, g => (IReadOnlyList<int>)g.Tags);
+            return StoreShelves.Profile(played, tags, DateTime.Now);
+        }
+
+        private async Task<List<int>> ByProfile(string filter, IReadOnlyList<int> profile)
+        {
+            var lists = new List<IReadOnlyList<int>>();
+            foreach (var tags in StoreShelves.TagPairs(profile))
+            {
+                var page = await client.Search("filter=" + filter + "&tags=" + tags, 0, country()).ConfigureAwait(false);
+                if (page != null) lists.Add(page.Games.Select(g => g.AppId).ToList());
+            }
+
+            return StoreShelves.Mix(lists, OwnsId);
+        }
+
+        private async Task<List<int>> Likes()
+        {
+            var lists = new List<IReadOnlyList<int>>();
+            foreach (var seed in StoreShelves.Seeds(seeds(), 4))
+                lists.Add(await client.LikeIds(seed.AppId, country()).ConfigureAwait(false));
+            return StoreShelves.Mix(lists, OwnsId);
+        }
+
+        // New releases by what is played: "more like this" first, then the popular new games of its tags.
+        private async Task<List<int>> NewIds()
+        {
+            var likes = await Likes().ConfigureAwait(false);
+            var tagged = await ByProfile("popularnew", await Profile().ConfigureAwait(false)).ConfigureAwait(false);
+            var ids = likes.Concat(tagged).Distinct().Take(StoreShelves.Most).ToList();
+            if (ids.Count > 0) return ids;
+            return (await client.Search("filter=popularnew", 0, country()).ConfigureAwait(false))?.Games.Select(g => g.AppId).ToList();
+        }
+
+        private async Task<List<StoreGame>> CalendarGames()
+        {
+            var wished = (wishlist == null ? null : await wishlist().ConfigureAwait(false)) ?? new List<int>();
+            var soon = await ByProfile("popularcomingsoon", await Profile().ConfigureAwait(false)).ConfigureAwait(false);
+            if (soon.Count == 0)
+                soon = (await client.Search("filter=popularcomingsoon", 0, country()).ConfigureAwait(false))?.Games.Select(g => g.AppId).ToList() ?? new List<int>();
+            var games = await ById(wished.Take(300).Concat(soon).Concat(await Likes().ConfigureAwait(false)).Distinct().ToList()).ConfigureAwait(false);
+            return games == null ? null : StoreShelves.Calendar(games.Where(g => !owned(g)), DateTime.Now);
         }
 
         private List<int> mostPlayed;

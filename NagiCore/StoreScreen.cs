@@ -34,7 +34,17 @@ namespace Nagi.Core
         public double Width => StoreGrid.TileWidth;
         public Thickness Margin => new Thickness(0, 0, StoreGrid.TileGap, 0);
         public string Name => Game.Name;
-        public string PriceText { get; }
+        public string PriceText { get; private set; }
+        public string UpperName => (Name ?? "").ToUpper();
+        public bool IsUpcoming { get; private set; }
+
+        // A card of the releases calendar shows the day in place of a price.
+        internal void ShowAsUpcoming()
+        {
+            if (!Game.ReleaseDate.HasValue) return;
+            IsUpcoming = true;
+            PriceText = Dates.Day(Game.ReleaseDate.Value, DateTime.Now);
+        }
         public string OldPrice => Game.OldPrice;
         public bool HasOldPrice => !string.IsNullOrEmpty(Game.OldPrice);
         public string DiscountText { get; }
@@ -335,7 +345,12 @@ namespace Nagi.Core
             Page.Changed += () =>
             {
                 if (model.Page != Page.Model) live.BackLabel = PageBackLabel;
-                if (Page.Model != null && model.Page != Page.Model) RevealLayer("NagiStorePage");
+                if (Page.Model != null && model.Page != Page.Model)
+                {
+                    RevealLayer("NagiStorePage");
+                    shotFirst = 0;
+                    BringShotIntoView(0, true);
+                }
                 model.Page = Page.Model;
                 BringShotIntoView(Page.ShotIndex, Page.Model?.TrailerFocused == true);
                 FocusMoved?.Invoke();
@@ -373,7 +388,7 @@ namespace Nagi.Core
                 }
 
                 Search.Resume();
-                if (CurrentTab == StoreTabs.Wishlist && !tabRows.ContainsKey(StoreTabs.Wishlist)) OpenTab(tabIndex, false);
+                if (!tabRows.ContainsKey(CurrentTab)) OpenTab(tabIndex, false);
                 else
                 {
                     ShowFocus();
@@ -548,7 +563,7 @@ namespace Nagi.Core
                 Page.Close();
                 Search.Close();
             }
-            catalog = new StoreCatalog(client, () => Country, game => owned.Has(game), () => signedIn() && Wishlist != null ? Wishlist.Read() : Task.FromResult<List<int>>(null));
+            catalog = new StoreCatalog(client, () => Country, game => owned.Has(game), () => signedIn() && Wishlist != null ? Wishlist.Read() : Task.FromResult<List<int>>(null), () => seeds);
             client.Forget();
             model.WishlistSummary = null;
             tabRows.Clear();
@@ -661,7 +676,7 @@ namespace Nagi.Core
             if (to == StoreBentoGrid.Tabs) inTabs = true;
             else bentoIndex = to;
             ShowFocus();
-            if (!inTabs && !StoreTabs.Mixes(CurrentTab) && StoreGrid.WantsMore(bentoIndex, cards.Count) && model.Rows.Count > 0)
+            if (!inTabs && StoreGrid.WantsMore(bentoIndex, cards.Count) && model.Rows.Count > 0)
                 _ = More(model.Rows[model.Rows.Count - 1]);
         }
 
@@ -673,10 +688,7 @@ namespace Nagi.Core
             var cards = new List<StoreTile>();
             if (model.IsBento && model.Rows.Count > 0)
             {
-                if (!StoreTabs.Mixes(tab)) cards = model.Rows.SelectMany(r => r.Tiles).ToList();
-                else if (tabRows.TryGetValue(tab, out var state) && state.Rows.All(settled.Contains))
-                    cards = StoreBentoGrid.Interleave(model.Rows.Select(r => (IReadOnlyList<StoreTile>)r.Tiles.ToList()).ToList());
-                else model.Note = Words.Say("NagiCoreTextLoadingTheStore");
+                cards = model.Rows.SelectMany(r => r.Tiles).ToList();
             }
 
             if (cards.Count == 0) model.Bento = null;
@@ -694,11 +706,15 @@ namespace Nagi.Core
         {
             model.WishlistSummary = null;
             model.WishlistSlot = signedIn() ? Visibility.Visible : Visibility.Collapsed;
-            if (tabRows.TryGetValue(StoreTabs.Wishlist, out var rows))
-                foreach (var row in rows.Rows) settled.Remove(row);
-            tabRows.Remove(StoreTabs.Wishlist);
-            tabLoadedAt.Remove(StoreTabs.Wishlist);
-            if (CurrentTab == StoreTabs.Wishlist)
+            foreach (var tab in new[] { StoreTabs.Featured, StoreTabs.ComingUp })
+            {
+                if (tabRows.TryGetValue(tab, out var rows))
+                    foreach (var row in rows.Rows) settled.Remove(row);
+                tabRows.Remove(tab);
+                tabLoadedAt.Remove(tab);
+            }
+
+            if (CurrentTab == StoreTabs.Featured || CurrentTab == StoreTabs.ComingUp)
             {
                 model.Rows.Clear();
                 BuildBento();
@@ -749,9 +765,9 @@ namespace Nagi.Core
 
         private void PreloadWishlist()
         {
-            if (!IsShown || awaitingRefresh || CurrentTab == StoreTabs.Wishlist || !signedIn()) return;
+            if (!IsShown || awaitingRefresh || CurrentTab == StoreTabs.Featured || !signedIn()) return;
             if (tabRows.TryGetValue(StoreTabs.All[0], out var featured) && featured.Rows.Any(r => settled.Contains(r) && r.Games.Count > 0))
-                OpenTab(StoreTabs.Wishlist, changed: false, display: false);
+                OpenTab(StoreTabs.Featured, changed: false, display: false);
         }
 
         private List<StoreGenre> ForYou()
@@ -772,18 +788,23 @@ namespace Nagi.Core
             return forYou;
         }
 
+        private IReadOnlyList<StoreSeed> seeds = new StoreSeed[0];
+
         private void BuildOwned()
         {
             var version = Volatile.Read(ref libraryVersion);
             if (version == ownedVersion) return;
             var index = new StoreOwned();
+            var steamGames = new List<StoreSeed>();
             foreach (var game in api.Database.Games)
             {
                 var steamId = game.PluginId == SteamAppIds.SteamLibrary && int.TryParse(game.GameId, out var id) ? id : 0;
                 index.Add(game.Id, steamId, game.Name);
+                if (steamId > 0) steamGames.Add(new StoreSeed { AppId = steamId, Seconds = game.Playtime, LastPlayed = game.LastActivity });
             }
 
             owned = index;
+            seeds = steamGames;
             ownedVersion = version;
         }
 
@@ -883,10 +904,12 @@ namespace Nagi.Core
                 if (games.Count == 0) continue;
                 var view = new StoreRowView(row);
                 var tiles = games.Select(game => new StoreTile(game, owned.Has(game))).ToList();
+                if (row.Kind == StoreRowKind.Calendar)
+                    foreach (var tile in tiles) tile.ShowAsUpcoming();
                 PreparePictures(tiles);
                 foreach (var tile in tiles) view.Tiles.Add(tile);
                 state.Views.Add(view);
-                if (row.Kind == StoreRowKind.Wishlist || row.Kind == StoreRowKind.WishlistSale) MarkLows(tiles);
+                if (row.Kind == StoreRowKind.Wishlist || row.Kind == StoreRowKind.WishlistSale || row.Kind == StoreRowKind.WishDeals) MarkLows(tiles);
             }
 
             var hadRows = model.Rows.Count > 0;
@@ -898,6 +921,7 @@ namespace Nagi.Core
 
             var allSettled = rows.All(settled.Contains);
             if (model.Rows.Count > 0) model.Note = null;
+            else if (allSettled && tab == StoreTabs.Featured && !signedIn()) model.Note = StoreBentoText.SignInForWishlist;
             else if (allSettled) model.Note = rows.Any(r => r.Loaded) ? Words.Say("NagiCoreTextNothingHereRightNow") : Words.Say("NagiCoreTextSteamsStoreCantBeReachedRightNow");
             var offlineSince = rows.Min(row => row.OfflineSince);
             model.Offline = offlineSince.HasValue ? StoreText.Offline(offlineSince.Value) : null;
@@ -1102,14 +1126,16 @@ namespace Nagi.Core
                 var region = Country;
                 var listed = (await Task.Run(() => client.Items(new[] { id }, region)))?.FirstOrDefault();
                 var picture = listed?.Picture ?? tile.Game.Picture;
-                if (!hero) await ShowArt(tile, CardDecodeWidth, picture);
+                var header = listed?.Header ?? "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/header.jpg";
+                if (!hero) await ShowArt(tile, CardDecodeWidth, header, picture);
 
                 var details = await Task.Run(() => client.DetailsIn(id, region, StoreBentoText.SteamLanguage(region)));
-                if (hero) await ShowArt(tile, HeroDecodeWidth, listed?.Hero, details?.Background, picture);
+                if (hero) await ShowArt(tile, HeroDecodeWidth, listed?.Hero, "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_hero.jpg",
+                    details?.Background, picture);
                 if (details == null) return;
                 tile.Score = details.Metacritic?.ToString();
                 tile.Description = details.Description;
-                if (tile.Game.ComingSoon) tile.Genres = string.Join(" \u00b7 ", details.Genres.Take(2));
+                if (tile.IsUpcoming || tile.Game.ComingSoon) tile.Genres = string.Join(" \u00b7 ", details.Genres.Take(2));
             }
             catch (Exception error)
             {
@@ -1218,6 +1244,11 @@ namespace Nagi.Core
             }), DispatcherPriority.Loaded);
         }
 
+        // Five media tiles at a time, as on the game page: the row moves by whole tiles.
+        private const int ShotsShown = 5;
+        private const double ShotStride = 347.2;
+        private int shotFirst;
+
         private void BringShotIntoView(int index, bool trailerFocused)
         {
             if (host == null || (!trailerFocused && index < 0)) return;
@@ -1225,14 +1256,11 @@ namespace Nagi.Core
             {
                 if (!IsShown && !IsFromFriends) return;
                 var shots = VisualTree.Named<ScrollViewer>(host, ShotsName);
-                if (trailerFocused)
-                {
-                    shots?.ScrollToHorizontalOffset(0);
-                    return;
-                }
-                var list = shots == null ? null : VisualTree.Descendants(shots).OfType<ItemsControl>().FirstOrDefault();
-                if (list?.ItemContainerGenerator.ContainerFromIndex(index) is FrameworkElement shot)
-                    shot.BringIntoView(new Rect(-Room * 4, 0, shot.ActualWidth + Room * 8, shot.ActualHeight));
+                if (shots == null) return;
+                var at = trailerFocused ? 0 : index + (Page.Model?.Trailer != null ? 1 : 0);
+                if (at < shotFirst) shotFirst = at;
+                else if (at >= shotFirst + ShotsShown) shotFirst = at - ShotsShown + 1;
+                shots.ScrollToHorizontalOffset(shotFirst * ShotStride);
             }), DispatcherPriority.Loaded);
         }
     }

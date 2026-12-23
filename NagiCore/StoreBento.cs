@@ -94,6 +94,8 @@ namespace Nagi.Core
         private static bool IsSpanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
         public static string Buy => IsSpanish ? "Comprar" : "Buy";
+        public static string SignInForWishlist => IsSpanish ? "Conecta tu cuenta de Steam para ver las ofertas de tu lista de deseados"
+            : "Connect your Steam account to see the deals on your wishlist";
 
         public static string Tab(string tab)
         {

@@ -15,6 +15,9 @@ namespace Nagi.Core
         public string Picture { get; set; }
         // The wide art of the game's library page, when Steam lists one.
         public string Hero { get; set; }
+        public string Header { get; set; }
+        public DateTime? ReleaseDate { get; set; }
+        public List<int> Tags { get; set; }
         public string Price { get; set; }
         public string OldPrice { get; set; }
         public long PriceCents { get; set; } = -1;
@@ -99,7 +102,11 @@ namespace Nagi.Core
                 var name = SteamWeb.At(item, "name") as string;
                 var success = SteamWeb.At(item, "success");
                 if (string.IsNullOrEmpty(name) || (success != null && SteamWeb.Number(success) != 1) || SteamWeb.Number(SteamWeb.At(item, "type")) != 0) continue;
-                var game = new StoreGame { AppId = (int)SteamWeb.Number(SteamWeb.At(item, "appid")), Name = name, Picture = Picture(item), Hero = Asset(item, "library_hero") };
+                var game = new StoreGame { AppId = (int)SteamWeb.Number(SteamWeb.At(item, "appid")), Name = name, Picture = Picture(item), Hero = Asset(item, "library_hero"), Header = Asset(item, "header") };
+                var released = SteamWeb.Number(SteamWeb.At(item, "release", "steam_release_date"));
+                if (released > 0) game.ReleaseDate = DateTimeOffset.FromUnixTimeSeconds((long)released).LocalDateTime;
+                if (SteamWeb.At(item, "tags") is IEnumerable tags)
+                    game.Tags = tags.Cast<object>().Select(t => (int)SteamWeb.Number(SteamWeb.At(t, "tagid"))).Where(t => t > 0).ToList();
                 var option = SteamWeb.At(item, "best_purchase_option");
                 if (option != null)
                 {
