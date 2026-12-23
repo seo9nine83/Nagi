@@ -470,8 +470,8 @@ namespace Nagi.Core
                 store.ForgetWishlist();
             }));
             // Steam's pages open in Playnite's own browser, so the player stays in Playnite.
-            store.Page.SteamRequested += (game, button) => OpenStorePage(api, game.AppId);
-            store.SteamStoreRequested += () => OpenStorePage(api, null);
+            store.Page.SteamRequested += (game, button) => OpenStorePage(game.AppId);
+            store.SteamStoreRequested += () => OpenStorePage(null);
             shell.UseStore(store);
         }
 
@@ -491,38 +491,26 @@ namespace Nagi.Core
             return id == 0 ? null : await client.PublicWishlist(id).ConfigureAwait(false);
         }
 
-        // Controller B closes the browser. Without it (no WebView2 or CEF), the default browser opens the page.
-        private void OpenStorePage(IPlayniteAPI api, int? appId)
+        // Without WebView2 the default browser opens the page.
+        private void OpenStorePage(int? appId)
         {
             var url = BigPicture.WebLink(appId);
             try
             {
-                using (var view = api.WebViews.CreateView(new WebViewSettings { WindowWidth = 1600, WindowHeight = 900, JavaScriptEnabled = true }))
-                {
-                    Action close = () => view.Close();
-                    Input.PadBackPressed += close;
-                    try
-                    {
-                        view.Navigate(url);
-                        view.OpenDialog();
-                    }
-                    finally
-                    {
-                        Input.PadBackPressed -= close;
-                    }
-                }
+                if (new StoreBrowser(Input, Path.Combine(DataDir, "store-browser")).Show(url)) return;
             }
             catch (Exception error)
             {
-                NagiLog.Error("Store: Playnite's browser didn't open the page", error);
-                try
-                {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
-                }
-                catch (Exception other)
-                {
-                    NagiLog.Info("Store: the browser could not be opened (" + other.GetType().Name + ")");
-                }
+                NagiLog.Error("Store: the browser didn't open the page", error);
+            }
+
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch (Exception other)
+            {
+                NagiLog.Info("Store: the default browser could not be opened (" + other.GetType().Name + ")");
             }
         }
 

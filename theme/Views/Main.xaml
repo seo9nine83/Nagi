@@ -4813,7 +4813,7 @@
                 <Grid Grid.RowSpan="2" Tag="{DynamicResource NagiLive}" x:Name="NagiStorePage" DataContext="{Binding Page}" Visibility="{Binding Tag.StorePageVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="{DynamicResource NagiFooterRowHeight}" />
                     </Grid.RowDefinitions>
                     <Grid x:Name="NagiGlassBackdrop" Grid.RowSpan="2" IsHitTestVisible="False">
                         <Control Template="{DynamicResource NagiBackdropTemplate}" Focusable="False" />
@@ -4823,7 +4823,7 @@
                         <ContentControl Content="." ContentTemplate="{DynamicResource NagiSeleneScrimTemplate}" Focusable="False" IsHitTestVisible="False" />
                     </Grid>
 
-                    <DockPanel Margin="{DynamicResource NagiOverviewMargin}">
+                    <DockPanel Margin="105.6,96,105.6,56">
 
 
                         <ScrollViewer x:Name="NagiStoreShots" DockPanel.Dock="Bottom" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"

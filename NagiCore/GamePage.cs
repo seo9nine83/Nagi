@@ -89,12 +89,17 @@ namespace Nagi.Core
             HasDescription = hasDescription;
             Tabs = TabOrder.Select(t => new PageTabItem(t, pickTab)).ToList();
             Tabs[0].IsCurrent = true;
+            Screenshots.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(GamePageShots.Zone) || e.PropertyName == nameof(GamePageShots.HasMedia)) NotifyRows();
+            };
             info.PropertyChanged += (s, e) =>
             {
                 if (e.PropertyName == nameof(HomeGame.FriendRows))
                 {
                     Notify(nameof(HasCards));
                     Notify(nameof(HasOverviewCards));
+                    NotifyRows();
                 }
                 if (e.PropertyName != nameof(HomeGame.Trophies)) return;
                 Notify(nameof(TrophyRingDash));
@@ -102,6 +107,7 @@ namespace Nagi.Core
                 Notify(nameof(TrophyCountText));
                 Notify(nameof(HasCards));
                 Notify(nameof(HasOverviewCards));
+                NotifyRows();
             };
         }
 
@@ -140,6 +146,7 @@ namespace Nagi.Core
                 Notify(nameof(HasHighlight));
                 Notify(nameof(LatestName));
                 Notify(nameof(HasOverviewCards));
+                NotifyRows();
             }
         }
 
@@ -218,6 +225,7 @@ namespace Nagi.Core
                 Notify(nameof(HasBeat));
                 Notify(nameof(HasCards));
                 Notify(nameof(HasOverviewCards));
+                NotifyRows();
             }
         }
 
@@ -253,6 +261,17 @@ namespace Nagi.Core
 
         public bool HasCards => beat != null || HasFacts || Info.Trophies != null || Info.HasFriendRows;
         public bool HasOverviewCards => HasHighlight || Info.Trophies != null;
+
+        // The trophy cards and the media row share one place: the cards until Down goes into the media. A game without
+        // trophies shows the media alone.
+        public bool ShowsCardsRow => HasOverviewCards && Screenshots.Zone == GamePageZone.Actions;
+        public bool ShowsMediaRow => Screenshots.HasMedia && !ShowsCardsRow;
+
+        private void NotifyRows()
+        {
+            Notify(nameof(ShowsCardsRow));
+            Notify(nameof(ShowsMediaRow));
+        }
 
         public GamePageTab Tab
         {
@@ -1096,7 +1115,7 @@ namespace Nagi.Core
         {
             var shots = model.Screenshots;
             var before = shots.Zone;
-            if (before == GamePageZone.Actions && (input.Action != NagiAction.MoveDown || !shots.HasMedia || actionIndex < CardsStart
+            if (before == GamePageZone.Actions && (input.Action != NagiAction.MoveDown || !shots.HasMedia || (actionIndex < CardsStart && model.HasOverviewCards)
                 || VisualTree.Named<ScrollViewer>(details, ShotsName) == null)) return false;
             var index = shots.ShotIndex;
             if (!shots.Handle(input, _ => { }, PlayTrailer)) return false;
@@ -1126,6 +1145,7 @@ namespace Nagi.Core
         {
             var shots = model.Screenshots;
             var scroller = VisualTree.Named<ScrollViewer>(details, ShotsName);
+            details.UpdateLayout();
             scroller?.Focus();
             FocusMoved?.Invoke();
             if (scroller == null) return;
@@ -1249,7 +1269,7 @@ namespace Nagi.Core
 
         private void MoveRow(bool down)
         {
-            if (down && actionIndex < CardsStart) FocusAction(Math.Min(LastCard, CardsStart + actionIndex));
+            if (down && actionIndex < CardsStart && model?.HasOverviewCards == true) FocusAction(Math.Min(LastCard, CardsStart + actionIndex));
             else if (!down && actionIndex >= CardsStart) FocusAction(actionIndex - CardsStart);
         }
 
@@ -1257,7 +1277,7 @@ namespace Nagi.Core
         {
             actionIndex = Math.Max(0, Math.Min(ActionNames.Length - 1, at));
             // The cards only show on Overview.
-            if (model != null && model.Tab != GamePageTab.Overview && actionIndex >= CardsStart) actionIndex = 0;
+            if (model != null && (model.Tab != GamePageTab.Overview || !model.HasOverviewCards) && actionIndex >= CardsStart) actionIndex = 0;
             details.UpdateLayout();
             VisualTree.Named<Control>(details, ActionNames[actionIndex])?.Focus();
             FocusMoved?.Invoke();

@@ -568,10 +568,11 @@
                                 </ItemsControl>
                             </DockPanel>
 
-                            <Grid x:Name="NagiInfoAside" Grid.Row="2" Grid.Column="1" Height="425" Margin="0,0,0,56">
-                                <StackPanel x:Name="Overview" VerticalAlignment="Bottom">
-                                    
-                                    <UniformGrid x:Name="NagiPageCards" Rows="1" Height="170" Margin="-8,0,-8,20">
+                            <Grid x:Name="NagiInfoAside" Grid.Row="2" Grid.Column="1" Height="232" Margin="0,0,0,56">
+                                <Grid x:Name="Overview" VerticalAlignment="Bottom">
+                                    <StackPanel x:Name="CardsRow" VerticalAlignment="Bottom" Visibility="{Binding ShowsCardsRow, Converter={StaticResource NagiGamePageShown}, FallbackValue=Collapsed}">
+                                    <TextBlock Text="Overview" Style="{DynamicResource NagiSectionHeadingText}" Margin="{DynamicResource NagiHeadingToContentSpacing}" />
+                                    <UniformGrid x:Name="NagiPageCards" Rows="1" Height="180" Margin="-8,0">
 <Button x:Name="NagiGamePageLatest" Style="{StaticResource NagiPageCardButtonStyle}" Margin="8,0" AutomationProperties.Name="Latest achievement">
 <Grid>
                                                 <Grid.RowDefinitions>
@@ -766,9 +767,10 @@
                                     </Grid>
 </Button>
 </UniformGrid>
+                                    </StackPanel>
 
-                                    <StackPanel x:Name="ShotsRow" DataContext="{Binding Screenshots}"
-                                                Visibility="{Binding HasMedia, Converter={StaticResource NagiGamePageShown}, FallbackValue=Collapsed}">
+                                    <StackPanel x:Name="ShotsRow" DataContext="{Binding Screenshots}" VerticalAlignment="Bottom"
+                                                Visibility="{Binding DataContext.ShowsMediaRow, ElementName=NagiGamePage, Converter={StaticResource NagiGamePageShown}, FallbackValue=Collapsed}">
                                         <TextBlock Text="{Binding Title}" Style="{DynamicResource NagiSectionHeadingText}" Margin="{DynamicResource NagiHeadingToContentSpacing}" />
                                         <ScrollViewer x:Name="NagiGamePageShots" Focusable="True" FocusVisualStyle="{x:Null}" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="-22,-22,-22,-22">
                                             <StackPanel Orientation="Horizontal" Margin="22">
@@ -789,7 +791,7 @@
                                             </StackPanel>
                                         </ScrollViewer>
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
 
 
                                 <!-- Captures: the game's screenshots and clips, newest first. Nagi Core fills Captures (CapturesTabModel), moves
@@ -1290,10 +1292,12 @@
                             <Setter TargetName="TrophiesTab" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding DataContext.IsTimeline, ElementName=NagiGamePage}" Value="True">
+                            <Setter TargetName="NagiInfoAside" Property="Height" Value="425" />
                             <Setter TargetName="Overview" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="TimelineTab" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding DataContext.IsCaptures, ElementName=NagiGamePage}" Value="True">
+                            <Setter TargetName="NagiInfoAside" Property="Height" Value="425" />
                             <Setter TargetName="Overview" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="CapturesTab" Property="Visibility" Value="Visible" />
                         </DataTrigger>
