@@ -1104,7 +1104,7 @@ namespace Nagi.Core
                 var picture = listed?.Picture ?? tile.Game.Picture;
                 if (!hero) await ShowArt(tile, CardDecodeWidth, picture);
 
-                var details = await Task.Run(() => client.Details(id, region, StoreBentoText.SteamLanguage(region)));
+                var details = await Task.Run(() => client.DetailsIn(id, region, StoreBentoText.SteamLanguage(region)));
                 if (hero) await ShowArt(tile, HeroDecodeWidth, listed?.Hero, details?.Background, picture);
                 if (details == null) return;
                 tile.Score = details.Metacritic?.ToString();
