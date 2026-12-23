@@ -13,6 +13,8 @@ namespace Nagi.Core
         public int AppId { get; set; }
         public string Name { get; set; }
         public string Picture { get; set; }
+        // The wide art of the game's library page, when Steam lists one.
+        public string Hero { get; set; }
         public string Price { get; set; }
         public string OldPrice { get; set; }
         public long PriceCents { get; set; } = -1;
@@ -97,7 +99,7 @@ namespace Nagi.Core
                 var name = SteamWeb.At(item, "name") as string;
                 var success = SteamWeb.At(item, "success");
                 if (string.IsNullOrEmpty(name) || (success != null && SteamWeb.Number(success) != 1) || SteamWeb.Number(SteamWeb.At(item, "type")) != 0) continue;
-                var game = new StoreGame { AppId = (int)SteamWeb.Number(SteamWeb.At(item, "appid")), Name = name, Picture = Picture(item) };
+                var game = new StoreGame { AppId = (int)SteamWeb.Number(SteamWeb.At(item, "appid")), Name = name, Picture = Picture(item), Hero = Asset(item, "library_hero") };
                 var option = SteamWeb.At(item, "best_purchase_option");
                 if (option != null)
                 {
@@ -142,6 +144,13 @@ namespace Nagi.Core
             var format = SteamWeb.At(item, "assets", "asset_url_format") as string;
             var capsule = SteamWeb.At(item, "assets", "main_capsule") as string ?? SteamWeb.At(item, "assets", "header") as string;
             return format == null || capsule == null ? null : Assets + format.Replace("${FILENAME}", capsule);
+        }
+
+        private static string Asset(object item, string name)
+        {
+            var format = SteamWeb.At(item, "assets", "asset_url_format") as string;
+            var file = SteamWeb.At(item, "assets", name) as string;
+            return format == null || file == null ? null : Assets + format.Replace("${FILENAME}", file);
         }
 
         private static string ReleaseText(object release)

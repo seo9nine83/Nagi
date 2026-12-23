@@ -133,9 +133,9 @@ namespace Nagi.Core
                 .Select(d => int.TryParse(SteamWeb.At(d, "steamAppID") as string, out var id) ? id : 0).Where(id => id > 0).Distinct().ToList();
         }
 
-        public async Task<StoreDetails> Details(int appId, string country)
+        public async Task<StoreDetails> Details(int appId, string country, string language = "english")
         {
-            var json = await Get("https://store.steampowered.com/api/appdetails?l=english&cc=" + country + "&appids=" + appId, "details").ConfigureAwait(false);
+            var json = await Get("https://store.steampowered.com/api/appdetails?l=" + language + "&cc=" + country + "&appids=" + appId, "details").ConfigureAwait(false);
             return json == null ? null : StoreDetails.Parse(json, appId);
         }
 

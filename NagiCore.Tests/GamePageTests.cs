@@ -294,6 +294,7 @@ namespace Nagi.Core.Tests
         public void OffOrNoTimesMeansNoCard()
         {
             Assert.Null(BeatCard.For(Hades, HltbTimes.Off, 0));
+            Assert.Equal(1.0, BeatCard.For(Hades, HltbTimes.MainStory, 3600, true).Fill);
             Assert.Null(BeatCard.For(null, HltbTimes.MainStory, 0));
             Assert.Null(BeatCard.For(new BeatTimes(0, 0, 0), HltbTimes.MainStory, 0));
         }

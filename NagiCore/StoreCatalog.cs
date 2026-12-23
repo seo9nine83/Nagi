@@ -46,10 +46,21 @@ namespace Nagi.Core
     public static class StoreTabs
     {
         public const string Featured = "Featured";
+        public const string Specials = "Specials";
+        public const string BestSellers = "Best sellers";
+        public const string NewForYou = "New for you";
+        public const string ComingUp = "Coming up";
         public const string TopAndNew = "Top & new";
         public const string Wishlist = "Wishlist";
 
-        public static readonly string[] All = { Featured, "Deals", TopAndNew, "Genres", "Free", Wishlist };
+        // Deals and Top & new keep their rows below; the offers page took their place among the tabs.
+        public static readonly string[] All = { Specials, BestSellers, NewForYou, Featured, ComingUp, "Genres", "Free", Wishlist };
+
+        // Tabs shown as the offers page; the others are rows of covers.
+        public static bool IsBento(string tab) => tab != "Genres" && tab != "Free" && tab != "Deals" && tab != TopAndNew;
+
+        // Tabs whose rows are mixed, one game from each in turn.
+        public static bool Mixes(string tab) => tab == NewForYou || tab == ComingUp;
 
         // Steam's tag ids (store.steampowered.com/tagdata/populartags).
         public static readonly StoreGenre[] Genres =
@@ -64,9 +75,10 @@ namespace Nagi.Core
 
         public static string Label(string tab)
         {
+            var offers = StoreBentoText.Tab(tab);
+            if (offers != null) return offers;
             switch (tab)
             {
-                case Featured: return Words.Say("NagiCoreTextFeatured");
                 case "Deals": return Words.Say("NagiCoreTextDeals");
                 case TopAndNew: return Words.Say("NagiCoreTextTopNew");
                 case "Genres": return Words.Say("NagiCoreTextGenres");
@@ -82,11 +94,16 @@ namespace Nagi.Core
         {
             switch (tab)
             {
+                case Specials:
+                    return new List<StoreRow> { OnSale() };
+                case BestSellers:
+                    return new List<StoreRow> { TopSellers() };
                 case Featured:
-                    var featured = new List<StoreRow> { Special("featured", "NagiCoreTextDailyDealSpecials", StoreRowKind.Featured), OnSale() };
-                    featured.AddRange((forYou ?? new StoreGenre[0]).Take(3).Select(g => Genre(g, Words.Say("NagiCoreTextForYou0", Words.Say(g.LabelKey)), "foryou:")));
-                    featured.AddRange(new[] { TopSellers(), NewReleases() });
-                    return featured;
+                    return new List<StoreRow> { Special("featured", "NagiCoreTextDailyDealSpecials", StoreRowKind.Featured) };
+                case NewForYou:
+                    return Mine(forYou, "newfor:", "filter=popularnew", NewReleases);
+                case ComingUp:
+                    return Mine(forYou, "soonfor:", "filter=popularcomingsoon", Upcoming);
                 case "Deals":
                     return new List<StoreRow>
                     {
@@ -106,6 +123,17 @@ namespace Nagi.Core
                 default:
                     return new List<StoreRow>();
             }
+        }
+
+        // The same search for each genre the player plays most, or the store's own when there are none.
+        private static List<StoreRow> Mine(IReadOnlyList<StoreGenre> forYou, string prefix, string query, Func<StoreRow> otherwise)
+        {
+            var rows = (forYou ?? new StoreGenre[0]).Take(3).Select(g => new StoreRow
+            {
+                Key = prefix + g.Tag, Title = Words.Say(g.LabelKey), Kind = StoreRowKind.Search, Query = query + "&tags=" + g.Tag, IsGenre = true
+            }).ToList();
+            if (rows.Count == 0) rows.Add(otherwise());
+            return rows;
         }
 
         // "Under C$ 13": the amount takes the symbol and marks of a price Steam gave this row, else "13 CAD".

@@ -1001,7 +1001,8 @@ namespace Nagi.Core
                     shown.ReadTrophyExtras(set);
                     trophyTab.Use(set);
                     ReadHighlight(shown, set);
-                    shown.Beat = BeatCard.For(times, settings().HltbTimes, game.Playtime);
+                    shown.Beat = BeatCard.For(times, settings().HltbTimes, game.Playtime,
+                        trophies != null && trophies.Total > 0 && trophies.Unlocked >= trophies.Total);
                     NagiLog.Info($"Game page: {game.Name} cards: times {(shown.Beat != null ? "yes" : "no")}, facts {(shown.HasFacts ? "yes" : "no")}, trophies {(trophies != null ? trophies.Text : "no")}");
                 }));
             }).ContinueWith(t => NagiLog.Error("Game page: add-on data failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);

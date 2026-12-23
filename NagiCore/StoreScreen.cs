@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Playnite.SDK;
 
@@ -60,6 +61,33 @@ namespace Nagi.Core
 
         internal void ReadPictureWhenBound(Func<ImageSource> read) => readPicture = read;
         public bool IsFocused { get => isFocused; set => Set(ref isFocused, value); }
+
+        // The offers page's card: its art, the shade's colour, the critics' score and, on the large one, its text.
+        private ImageSource art;
+        private Brush shade;
+        private string score;
+        private string description;
+        private string genres;
+        private bool isRinged;
+
+        internal bool ArtAsked { get; set; }
+        public ImageSource Art { get => art; set => Set(ref art, value); }
+        public Brush Shade { get => shade; set => Set(ref shade, value); }
+        public string Score { get => score; set => Set(ref score, value); }
+        public string Description { get => description; set => Set(ref description, value); }
+        // Over the price: the old one, or the genres of a game not out yet.
+        public string TopLine => HasOldPrice ? OldPrice : genres;
+        public bool HasOldTopLine => HasOldPrice;
+        public string Genres
+        {
+            set
+            {
+                genres = value;
+                Notify(nameof(TopLine));
+            }
+        }
+        public string BuyText => StoreBentoText.Buy;
+        public bool IsRinged { get => isRinged; set => Set(ref isRinged, value); }
     }
 
     public sealed class StoreRowView
@@ -78,6 +106,9 @@ namespace Nagi.Core
     public sealed class StoreTabItem : Observable
     {
         private bool isCurrent;
+        private bool isRinged;
+
+        public bool IsRinged { get => isRinged; set => Set(ref isRinged, value); }
 
         public StoreTabItem(string name, Action pick)
         {
@@ -103,6 +134,25 @@ namespace Nagi.Core
         private StorePageModel page;
         private StoreSearchModel search;
         private StoreAllPricesModel allPrices;
+
+        private StoreBentoModel bento;
+        private bool isBento = true;
+
+        public StoreBentoModel Bento { get => bento; set => Set(ref bento, value); }
+
+        public bool IsBento
+        {
+            get => isBento;
+            set
+            {
+                Set(ref isBento, value);
+                Notify(nameof(RowsVisibility));
+                Notify(nameof(BentoVisibility));
+            }
+        }
+
+        public Visibility RowsVisibility => isBento ? Visibility.Collapsed : Visibility.Visible;
+        public Visibility BentoVisibility => isBento ? Visibility.Visible : Visibility.Collapsed;
 
         public string Title => Words.Say("NagiCoreTextStore");
         public ICommand Back { get; internal set; }
@@ -192,7 +242,14 @@ namespace Nagi.Core
         public const string ShotsName = "NagiStoreShots";
         public const string PricesListName = "NagiStorePricesList";
         public const string ResultsName = "NagiStoreResults";
+        public const string TrackName = "NagiStoreTrack";
         private const int TileDecodeWidth = 420;
+        private const int CardDecodeWidth = 640;
+        private const int HeroDecodeWidth = 1280;
+        // Focus is on the tab strip, not on a card.
+        private bool inTabs;
+        private int bentoIndex;
+        private int bentoFirst;
         private const double Room = 10;
 
         private readonly IPlayniteAPI api;
@@ -358,13 +415,15 @@ namespace Nagi.Core
 
         public StoreCurrency Currency => StoreCurrencies.For(chosenCountry(), StoreCurrencies.WindowsRegion());
 
-        public bool AtTop => !AllPrices.IsOpen && !Page.IsOpen && !Search.IsOpen && (rowIndex == 0 || model.Rows.Count == 0);
+        public bool AtTop => !AllPrices.IsOpen && !Page.IsOpen && !Search.IsOpen && OnTabs;
+
+        private bool OnTabs => inTabs || model.Rows.Count == 0 || model.IsBento && model.Bento == null;
 
         public HintPlace HintPlace => AllPrices.IsOpen ? AllPrices.HintPlace : Page.IsOpen ? Page.HintPlace : Search.IsOpen ? Search.HintPlace : HintPlace.Store;
 
         public string HintAction => !AllPrices.IsOpen && Page.IsOpen ? Page.HintActionKey : null;
 
-        private string CurrentTab => tabIndex < model.Tabs.Count ? model.Tabs[tabIndex].Name : StoreTabs.Featured;
+        private string CurrentTab => tabIndex < model.Tabs.Count ? model.Tabs[tabIndex].Name : StoreTabs.All[0];
 
         public void Attach(Window window, MotionPublisher publisher)
         {
@@ -402,6 +461,7 @@ namespace Nagi.Core
             {
                 model.Active = focusElement.IsKeyboardFocusWithin;
                 Search.Model.Active = model.Active;
+                Ring();
             };
         }
 
@@ -430,6 +490,7 @@ namespace Nagi.Core
             if (IsShown == shown) return;
             IsShown = shown;
             awaitingRefresh = shown;
+            if (shown) inTabs = false;
             live.StoreVisibility = shown ? Visibility.Visible : Visibility.Hidden;
         }
 
@@ -496,6 +557,7 @@ namespace Nagi.Core
             loading.Clear();
             paging.Clear();
             model.Rows.Clear();
+            BuildBento();
             model.Offline = null;
             NagiLog.Info("Store: prices for " + newCountry);
         }
@@ -547,7 +609,9 @@ namespace Nagi.Core
                 case NagiAction.MoveRight:
                 case NagiAction.MoveUp:
                 case NagiAction.MoveDown:
-                    Move(input.Action);
+                    if (OnTabs) MoveOnTabs(input.Action);
+                    else if (model.IsBento) MoveOnCards(input.Action);
+                    else Move(input.Action);
                     break;
                 case NagiAction.PreviousTab:
                 case NagiAction.NextTab:
@@ -567,8 +631,57 @@ namespace Nagi.Core
             return true;
         }
 
-        public StoreTile Focused() =>
-            rowIndex < model.Rows.Count && tileIndex < model.Rows[rowIndex].Tiles.Count ? model.Rows[rowIndex].Tiles[tileIndex] : null;
+        public StoreTile Focused()
+        {
+            if (inTabs) return null;
+            if (model.IsBento)
+                return model.Bento != null && bentoIndex < model.Bento.Cards.Count ? model.Bento.Cards[bentoIndex] : null;
+            return rowIndex < model.Rows.Count && tileIndex < model.Rows[rowIndex].Tiles.Count ? model.Rows[rowIndex].Tiles[tileIndex] : null;
+        }
+
+        private void MoveOnTabs(NagiAction action)
+        {
+            if (action == NagiAction.MoveLeft || action == NagiAction.MoveRight)
+            {
+                inTabs = true;
+                OpenTab(tabIndex + (action == NagiAction.MoveRight ? 1 : -1), true);
+                ShowFocus();
+            }
+            else if (action == NagiAction.MoveDown && model.Rows.Count > 0)
+            {
+                inTabs = false;
+                ShowFocus();
+            }
+        }
+
+        private void MoveOnCards(NagiAction action)
+        {
+            var cards = model.Bento.Cards;
+            var to = StoreBentoGrid.Move(bentoIndex, bentoFirst, cards.Count, action);
+            if (to == StoreBentoGrid.Tabs) inTabs = true;
+            else bentoIndex = to;
+            ShowFocus();
+            if (!inTabs && !StoreTabs.Mixes(CurrentTab) && StoreGrid.WantsMore(bentoIndex, cards.Count) && model.Rows.Count > 0)
+                _ = More(model.Rows[model.Rows.Count - 1]);
+        }
+
+        // The offers page's cards are the tab's rows one after another, or mixed once every row has answered.
+        private void BuildBento()
+        {
+            var tab = CurrentTab;
+            model.IsBento = StoreTabs.IsBento(tab);
+            var cards = new List<StoreTile>();
+            if (model.IsBento && model.Rows.Count > 0)
+            {
+                if (!StoreTabs.Mixes(tab)) cards = model.Rows.SelectMany(r => r.Tiles).ToList();
+                else if (tabRows.TryGetValue(tab, out var state) && state.Rows.All(settled.Contains))
+                    cards = StoreBentoGrid.Interleave(model.Rows.Select(r => (IReadOnlyList<StoreTile>)r.Tiles.ToList()).ToList());
+                else model.Note = Words.Say("NagiCoreTextLoadingTheStore");
+            }
+
+            if (cards.Count == 0) model.Bento = null;
+            else if (model.Bento == null || !model.Bento.Cards.SequenceEqual(cards)) model.Bento = new StoreBentoModel(cards);
+        }
 
         // A game's page came back with the wishlist or library changed: its marks follow.
         public void RefreshOwned()
@@ -585,7 +698,11 @@ namespace Nagi.Core
                 foreach (var row in rows.Rows) settled.Remove(row);
             tabRows.Remove(StoreTabs.Wishlist);
             tabLoadedAt.Remove(StoreTabs.Wishlist);
-            if (CurrentTab == StoreTabs.Wishlist) model.Rows.Clear();
+            if (CurrentTab == StoreTabs.Wishlist)
+            {
+                model.Rows.Clear();
+                BuildBento();
+            }
         }
 
         private void OpenTab(int index, bool moved)
@@ -619,7 +736,10 @@ namespace Nagi.Core
             {
                 rowIndex = 0;
                 tileIndex = 0;
+                bentoIndex = 0;
+                bentoFirst = 0;
                 model.Rows.Clear();
+                BuildBento();
                 var scroll = RowsScroll();
                 if (scroll != null && scroll.VerticalOffset != 0) scroll.ScrollToVerticalOffset(0);
             }
@@ -630,7 +750,7 @@ namespace Nagi.Core
         private void PreloadWishlist()
         {
             if (!IsShown || awaitingRefresh || CurrentTab == StoreTabs.Wishlist || !signedIn()) return;
-            if (tabRows.TryGetValue(StoreTabs.Featured, out var featured) && featured.Rows.Any(r => settled.Contains(r) && r.Games.Count > 0))
+            if (tabRows.TryGetValue(StoreTabs.All[0], out var featured) && featured.Rows.Any(r => settled.Contains(r) && r.Games.Count > 0))
                 OpenTab(StoreTabs.Wishlist, changed: false, display: false);
         }
 
@@ -707,7 +827,7 @@ namespace Nagi.Core
                     if (row.Kind == StoreRowKind.WishlistSale && signedIn() && row.Loaded)
                         model.WishlistSummary = StoreText.WishlistSummary(row.Games.Count);
                     if (IsShown && !awaitingRefresh && CurrentTab == tab) QueuePlacement();
-                    if (tab == StoreTabs.Featured) PreloadWishlist();
+                    if (tab == StoreTabs.All[0]) PreloadWishlist();
                 }), DispatcherPriority.Background));
             }
         }
@@ -781,7 +901,9 @@ namespace Nagi.Core
             else if (allSettled) model.Note = rows.Any(r => r.Loaded) ? Words.Say("NagiCoreTextNothingHereRightNow") : Words.Say("NagiCoreTextSteamsStoreCantBeReachedRightNow");
             var offlineSince = rows.Min(row => row.OfflineSince);
             model.Offline = offlineSince.HasValue ? StoreText.Offline(offlineSince.Value) : null;
-            if (!hadRows && model.Rows.Count > 0) ShowFocus();
+            var before = model.Bento;
+            BuildBento();
+            if (!hadRows && model.Rows.Count > 0 || model.Bento != before) ShowFocus();
         }
 
         // Wishlist tiles at their historical low, from GG.deals in one request; the tiles never wait for it.
@@ -815,7 +937,14 @@ namespace Nagi.Core
             else
             {
                 var to = rowIndex + (action == NagiAction.MoveDown ? 1 : -1);
-                if (to < 0 || to >= model.Rows.Count) return;
+                if (to < 0)
+                {
+                    inTabs = true;
+                    ShowFocus();
+                    return;
+                }
+
+                if (to >= model.Rows.Count) return;
                 tileIndex = StoreGrid.Nearest(tileIndex, TileOffset(rowIndex), model.Rows[to].Tiles.Count, TileOffset(to));
                 rowIndex = to;
             }
@@ -828,8 +957,13 @@ namespace Nagi.Core
         {
             if (rowIndex >= model.Rows.Count) return;
             var view = model.Rows[rowIndex];
+            if (StoreGrid.WantsMore(tileIndex, view.Tiles.Count)) await More(view);
+        }
+
+        private async Task More(StoreRowView view)
+        {
             var row = view.Row;
-            if (!row.Pages || !row.More || !row.Loaded || paging.Contains(row) || !StoreGrid.WantsMore(tileIndex, view.Tiles.Count)) return;
+            if (!row.Pages || !row.More || !row.Loaded || paging.Contains(row)) return;
             var tab = CurrentTab;
             var state = tabRows[tab];
             var source = catalog;
@@ -842,6 +976,11 @@ namespace Nagi.Core
                 var fresh = games.Select(game => new StoreTile(game, owned.Has(game))).ToList();
                 PreparePictures(fresh);
                 foreach (var tile in fresh) view.Tiles.Add(tile);
+                if (model.IsBento && CurrentTab == tab)
+                {
+                    BuildBento();
+                    ShowFocus();
+                }
                 NagiLog.Info($"Store: {row.Key} now {view.Tiles.Count} games");
             }
             catch (Exception error)
@@ -902,21 +1041,108 @@ namespace Nagi.Core
         {
             if (rowIndex >= model.Rows.Count) rowIndex = Math.Max(0, model.Rows.Count - 1);
             if (rowIndex < model.Rows.Count) tileIndex = Math.Max(0, Math.Min(model.Rows[rowIndex].Tiles.Count - 1, tileIndex));
+            if (model.Bento != null)
+            {
+                var count = model.Bento.Cards.Count;
+                bentoIndex = Math.Max(0, Math.Min(count - 1, bentoIndex));
+                bentoFirst = StoreBentoGrid.First(bentoFirst, bentoIndex, count);
+            }
+
             var tile = Focused();
             if (tile != focusedTile)
             {
-                if (focusedTile != null) focusedTile.IsFocused = false;
+                if (focusedTile != null)
+                {
+                    focusedTile.IsFocused = false;
+                    focusedTile.IsRinged = false;
+                }
                 focusedTile = tile;
                 if (tile != null) tile.IsFocused = true;
             }
 
+            Ring();
+            if (model.IsBento) ShowCards();
             BringIntoView();
             FocusMoved?.Invoke();
         }
 
+        // The ring shows only while the Store holds the focus.
+        private void Ring()
+        {
+            if (focusedTile != null) focusedTile.IsRinged = model.Active;
+            for (var i = 0; i < model.Tabs.Count; i++) model.Tabs[i].IsRinged = model.Active && inTabs && i == tabIndex;
+        }
+
+        // The track follows the focus, and the cards on screen read their art and facts.
+        private void ShowCards()
+        {
+            var bento = model.Bento;
+            if (bento == null || host == null) return;
+            var shown = new List<StoreTile> { bento.Hero, bento.SideTop, bento.SideBottom };
+            shown.AddRange(bento.Track.Skip(bentoFirst).Take(StoreBentoGrid.Visible + 1));
+            foreach (var tile in shown.Where(t => t != null)) ReadCard(tile, tile == bento.Hero);
+
+            host.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                var track = VisualTree.Named<FrameworkElement>(host, TrackName);
+                if (track == null) return;
+                if (!(track.RenderTransform is TranslateTransform move) || move.IsFrozen) track.RenderTransform = move = new TranslateTransform();
+                move.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(-bentoFirst * StoreBentoGrid.Stride,
+                    TimeSpan.FromMilliseconds(260)) { EasingFunction = new System.Windows.Media.Animation.CubicEase() });
+            }), DispatcherPriority.Loaded);
+        }
+
+        private async void ReadCard(StoreTile tile, bool hero)
+        {
+            if (tile.ArtAsked) return;
+            tile.ArtAsked = true;
+            try
+            {
+                var id = tile.Game.AppId;
+                var region = Country;
+                var listed = (await Task.Run(() => client.Items(new[] { id }, region)))?.FirstOrDefault();
+                var picture = listed?.Picture ?? tile.Game.Picture;
+                if (!hero) await ShowArt(tile, CardDecodeWidth, picture);
+
+                var details = await Task.Run(() => client.Details(id, region, StoreBentoText.SteamLanguage(region)));
+                if (hero) await ShowArt(tile, HeroDecodeWidth, listed?.Hero, details?.Background, picture);
+                if (details == null) return;
+                tile.Score = details.Metacritic?.ToString();
+                tile.Description = details.Description;
+                if (tile.Game.ComingSoon) tile.Genres = string.Join(" \u00b7 ", details.Genres.Take(2));
+            }
+            catch (Exception error)
+            {
+                tile.ArtAsked = false;
+                NagiLog.Error("Store: could not read the card of " + tile.Name, error);
+            }
+        }
+
+        private async Task ShowArt(StoreTile tile, int width, params string[] urls)
+        {
+            foreach (var url in urls.Where(u => !string.IsNullOrEmpty(u)))
+            {
+                BitmapSource picture;
+                try
+                {
+                    picture = await pictures.Decode(url, width);
+                }
+                catch (Exception error)
+                {
+                    NagiLog.Info("Store: no picture at " + url + " (" + error.Message + ")");
+                    continue;
+                }
+
+                if (picture == null) continue;
+                tile.Art = picture;
+                tile.Shade = StoreTint.Shade(StoreTint.From(picture));
+                return;
+            }
+        }
+
         private void BringIntoView()
         {
-            if (host == null || rowIndex >= model.Rows.Count || bringQueued) return;
+            if (model.IsBento || host == null || rowIndex >= model.Rows.Count || bringQueued) return;
             bringQueued = true;
             host.Dispatcher.BeginInvoke(new Action(() =>
             {

@@ -167,7 +167,7 @@ namespace Nagi.Core
         public string You { get; }
         public string Next { get; }
 
-        public static BeatCard For(BeatTimes times, HltbTimes mode, ulong playedSeconds)
+        public static BeatCard For(BeatTimes times, HltbTimes mode, ulong playedSeconds, bool allUnlocked = false)
         {
             if (times == null || mode == HltbTimes.Off) return null;
             var parts = new[]
@@ -180,14 +180,15 @@ namespace Nagi.Core
 
             double largest = parts[parts.Count - 1].Seconds;
             var shown = parts.Select(p => new BeatTime(Words.Say("NagiCoreTextHours", HltbText.Number(p.Seconds)), Words.Say(p.Label), p.Seconds / largest)).ToList();
-            if (playedSeconds == 0) return new BeatCard(shown, 0, null, null);
+            var done = !allUnlocked ? null : System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "100 % completado" : "100% complete";
+            if (playedSeconds == 0) return new BeatCard(shown, allUnlocked ? 1 : 0, null, done);
 
             var passed = parts.LastOrDefault(p => (ulong)p.Seconds <= playedSeconds);
             var played = MetaText.Duration(playedSeconds);
             var you = passed == null ? Words.Say("NagiCoreTextYouPlayed0", played) : Words.Say("NagiCoreTextYouPlayed0Past1", played, Words.Say(passed.Passed));
             var ahead = parts.FirstOrDefault(p => (ulong)p.Seconds > playedSeconds);
             var next = ahead == null ? Words.Say("NagiCoreTextPastEveryTime") : Words.Say("NagiCoreTextAboutHoursToGoal", HltbText.Number(ahead.Seconds - (long)playedSeconds), Words.Say(ahead.Goal));
-            return new BeatCard(shown, Math.Min(1.0, playedSeconds / largest), you, next);
+            return new BeatCard(shown, allUnlocked ? 1.0 : Math.Min(1.0, playedSeconds / largest), you, done ?? next);
         }
     }
 
