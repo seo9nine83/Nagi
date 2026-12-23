@@ -75,6 +75,7 @@ namespace Nagi.Core
         // The offers page's card: its art, the shade's colour, the critics' score and, on the large one, its text.
         private ImageSource art;
         private Brush shade;
+        private Brush tint;
         private string score;
         private string description;
         private string genres;
@@ -83,6 +84,7 @@ namespace Nagi.Core
         internal bool ArtAsked { get; set; }
         public ImageSource Art { get => art; set => Set(ref art, value); }
         public Brush Shade { get => shade; set => Set(ref shade, value); }
+        public Brush TintBrush { get => tint; set => Set(ref tint, value); }
         public string Score { get => score; set => Set(ref score, value); }
         public string Description { get => description; set => Set(ref description, value); }
         // Over the price: the old one, or the genres of a game not out yet.
@@ -360,7 +362,11 @@ namespace Nagi.Core
             {
                 if (Page.IsOpen) Handle(new NagiInput(PadButton.B, NagiAction.Back, InputKind.Press, InputSource.Keyboard));
             });
-            Page.AllPricesRequested += page => AllPrices.Open(page, Country);
+            Page.AllPricesRequested += page =>
+            {
+                AllPrices.Open(page, Country);
+                ShowPricesCover(AllPrices.Model);
+            };
             AllPrices.Changed += () =>
             {
                 live.BackLabel = AllPrices.Model.Page.Name;
@@ -563,7 +569,7 @@ namespace Nagi.Core
                 Page.Close();
                 Search.Close();
             }
-            catalog = new StoreCatalog(client, () => Country, game => owned.Has(game), () => signedIn() && Wishlist != null ? Wishlist.Read() : Task.FromResult<List<int>>(null), () => seeds);
+            catalog = new StoreCatalog(client, () => Country, game => owned.Has(game), () => Wishlist != null ? Wishlist.Read() : Task.FromResult<List<int>>(null), () => seeds);
             client.Forget();
             model.WishlistSummary = null;
             tabRows.Clear();
@@ -921,7 +927,7 @@ namespace Nagi.Core
 
             var allSettled = rows.All(settled.Contains);
             if (model.Rows.Count > 0) model.Note = null;
-            else if (allSettled && tab == StoreTabs.Featured && !signedIn()) model.Note = StoreBentoText.SignInForWishlist;
+            else if (allSettled && tab == StoreTabs.Featured && !signedIn() && Wishlist?.Known != true) model.Note = StoreBentoText.SignInForWishlist;
             else if (allSettled) model.Note = rows.Any(r => r.Loaded) ? Words.Say("NagiCoreTextNothingHereRightNow") : Words.Say("NagiCoreTextSteamsStoreCantBeReachedRightNow");
             var offlineSince = rows.Min(row => row.OfflineSince);
             model.Offline = offlineSince.HasValue ? StoreText.Offline(offlineSince.Value) : null;
@@ -1161,7 +1167,11 @@ namespace Nagi.Core
 
                 if (picture == null) continue;
                 tile.Art = picture;
-                tile.Shade = StoreTint.Shade(StoreTint.From(picture));
+                var colour = StoreTint.From(picture);
+                tile.Shade = StoreTint.Shade(colour);
+                var solid = new SolidColorBrush(colour);
+                solid.Freeze();
+                tile.TintBrush = solid;
                 return;
             }
         }
@@ -1229,6 +1239,30 @@ namespace Nagi.Core
                 if (tiles?.ItemContainerGenerator.ContainerFromIndex(index) is FrameworkElement tile)
                     tile.BringIntoView(new Rect(-Room * 4, -Room, tile.ActualWidth + Room * 8, tile.ActualHeight + 2 * Room));
             }), DispatcherPriority.Loaded);
+        }
+
+        // The game's 2:3 cover on All prices: Steam's capsule for the game, or the library cover at its usual address.
+        private async void ShowPricesCover(StoreAllPricesModel prices)
+        {
+            if (prices == null) return;
+            try
+            {
+                var id = prices.Page.Game.AppId;
+                var region = Country;
+                var listed = (await Task.Run(() => client.Items(new[] { id }, region)))?.FirstOrDefault();
+                foreach (var url in new[] { listed?.Cover, "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg" })
+                {
+                    if (string.IsNullOrEmpty(url)) continue;
+                    var picture = await pictures.Decode(url, 400);
+                    if (picture == null) continue;
+                    prices.Cover = picture;
+                    return;
+                }
+            }
+            catch (Exception error)
+            {
+                NagiLog.Info("Store: all prices: no cover (" + error.GetType().Name + ")");
+            }
         }
 
         private void BringOfferIntoView(int index)

@@ -16,6 +16,7 @@ namespace Nagi.Core
         // The wide art of the game's library page, when Steam lists one.
         public string Hero { get; set; }
         public string Header { get; set; }
+        public string Cover { get; set; }
         public DateTime? ReleaseDate { get; set; }
         public List<int> Tags { get; set; }
         public string Price { get; set; }
@@ -102,7 +103,7 @@ namespace Nagi.Core
                 var name = SteamWeb.At(item, "name") as string;
                 var success = SteamWeb.At(item, "success");
                 if (string.IsNullOrEmpty(name) || (success != null && SteamWeb.Number(success) != 1) || SteamWeb.Number(SteamWeb.At(item, "type")) != 0) continue;
-                var game = new StoreGame { AppId = (int)SteamWeb.Number(SteamWeb.At(item, "appid")), Name = name, Picture = Picture(item), Hero = Asset(item, "library_hero"), Header = Asset(item, "header") };
+                var game = new StoreGame { AppId = (int)SteamWeb.Number(SteamWeb.At(item, "appid")), Name = name, Picture = Picture(item), Hero = Asset(item, "library_hero"), Header = Asset(item, "header"), Cover = Asset(item, "library_capsule") };
                 var released = SteamWeb.Number(SteamWeb.At(item, "release", "steam_release_date"));
                 if (released > 0) game.ReleaseDate = DateTimeOffset.FromUnixTimeSeconds((long)released).LocalDateTime;
                 if (SteamWeb.At(item, "tags") is IEnumerable tags)

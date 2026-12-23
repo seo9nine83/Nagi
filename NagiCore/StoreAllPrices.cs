@@ -48,6 +48,7 @@ namespace Nagi.Core
         private string note;
         private string credit;
         private bool loading = true;
+        private System.Windows.Media.ImageSource cover;
 
         public StoreAllPricesModel(StorePageModel page)
         {
@@ -56,6 +57,7 @@ namespace Nagi.Core
         }
 
         public StorePageModel Page { get; }
+        public System.Windows.Media.ImageSource Cover { get => cover; set => Set(ref cover, value); }
         public string Title => Words.Say("NagiCoreTextAllPrices");
         public string SteamPrice => Page.Price;
         public string LoadingText => Words.Say("NagiCoreTextLoadingShopPrices");

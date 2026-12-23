@@ -232,9 +232,20 @@ namespace Nagi.Core
                     games = Paid(await ById(await client.FrontIds("specials", country()).ConfigureAwait(false)).ConfigureAwait(false));
                     break;
                 case StoreRowKind.BestSellers:
+                    // Steam's front list is about ten games, some free or not games: the top sellers search fills it up to 30.
                     var front = await client.FrontIds("top_sellers", country()).ConfigureAwait(false);
-                    if (front == null || front.Count == 0) front = (await client.Search("filter=topsellers", 0, country()).ConfigureAwait(false))?.Games.Select(g => g.AppId).ToList();
-                    games = Paid(await ById(front).ConfigureAwait(false))?.Take(30).ToList();
+                    var sellers = front?.ToList() ?? new List<int>();
+                    var answered = front != null;
+                    for (var next = 0; next < 2; next++)
+                    {
+                        var found = await client.Search("filter=topsellers", next, country()).ConfigureAwait(false);
+                        if (found == null) break;
+                        answered = true;
+                        sellers.AddRange(found.Games.Where(g => !g.IsFree).Select(g => g.AppId));
+                        if (!found.More) break;
+                    }
+
+                    games = answered ? Paid(await ById(sellers.Distinct().Take(60).ToList()).ConfigureAwait(false))?.Take(30).ToList() : null;
                     break;
                 case StoreRowKind.NewForYou:
                     games = Paid(await ById(await NewIds().ConfigureAwait(false)).ConfigureAwait(false));

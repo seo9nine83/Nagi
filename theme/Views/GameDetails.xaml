@@ -1100,16 +1100,20 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <Image Source="{Binding Info.Cover}" Height="{Binding ActualHeight, ElementName=NagiAboutFacts}" Stretch="Uniform"
-                                                   VerticalAlignment="Top" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality">
-                                                <Image.OpacityMask>
-                                                    <VisualBrush>
-                                                        <VisualBrush.Visual>
-                                                            <Border Width="100" Height="150" CornerRadius="10" Background="White" />
-                                                        </VisualBrush.Visual>
-                                                    </VisualBrush>
-                                                </Image.OpacityMask>
-                                            </Image>
+                                            <Border Width="200" Height="300" CornerRadius="10" VerticalAlignment="Top" HorizontalAlignment="Left">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Info.Cover}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Border.Background>
+                                                    <ImageBrush ImageSource="{Binding Info.Cover}" Stretch="UniformToFill" />
+                                                </Border.Background>
+                                            </Border>
                                             <ItemsControl x:Name="NagiAboutFacts" Grid.Column="1" Margin="28,0,0,0" VerticalAlignment="Top" Grid.IsSharedSizeScope="True"
                                                           ItemsSource="{Binding AllFacts}" Focusable="False" ItemTemplate="{DynamicResource NagiAboutPopupFactTemplate}" />
                                         </Grid>

@@ -37,6 +37,28 @@ namespace Nagi.Core
 
         public bool SignedIn => link.SignedIn && link.SteamId != 0;
 
+        // Without Nagi's sign-in: the wishlist of the account on this PC's Steam, which Steam gives when it is public.
+        public Func<Task<List<int>>> Public { get; set; }
+
+        public bool Known
+        {
+            get { lock (gate) return ids != null && ids.Count > 0; }
+        }
+
+        // The last account Steam signed into on this PC, from config\loginusers.vdf; 0 when there is none.
+        public static ulong LocalSteamId(string vdf)
+        {
+            ulong first = 0;
+            foreach (System.Text.RegularExpressions.Match user in System.Text.RegularExpressions.Regex.Matches(vdf ?? "", "\"(7656\\d{13})\"\\s*\\{([^}]*)\\}"))
+            {
+                if (!ulong.TryParse(user.Groups[1].Value, out var id)) continue;
+                if (first == 0) first = id;
+                if (System.Text.RegularExpressions.Regex.IsMatch(user.Groups[2].Value, "\"MostRecent\"\\s+\"1\"", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return id;
+            }
+
+            return first;
+        }
+
         // Null while it isn't known.
         public bool? Has(int appId)
         {
@@ -59,7 +81,21 @@ namespace Nagi.Core
         {
             try
             {
-                if (!SignedIn) return null;
+                if (!SignedIn)
+                {
+                    var open = Public == null ? null : await Public().ConfigureAwait(false);
+                    if (open == null || open.Count == 0) return null;
+                    lock (gate)
+                    {
+                        if (startedAt != generation) return null;
+                        ids = open;
+                        readAt = now();
+                    }
+
+                    NagiLog.Info("Store: public wishlist read, " + open.Count + " games");
+                    return open.ToList();
+                }
+
                 var steamId = link.SteamId;
                 var answer = await link.WebGetAsync(token => Service + "GetWishlist/v1/?access_token=" + Uri.EscapeDataString(token) + "&steamid=" + steamId,
                     "wishlist").ConfigureAwait(false);

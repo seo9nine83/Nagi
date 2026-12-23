@@ -94,8 +94,8 @@ namespace Nagi.Core
         private static bool IsSpanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
         public static string Buy => IsSpanish ? "Comprar" : "Buy";
-        public static string SignInForWishlist => IsSpanish ? "Conecta tu cuenta de Steam para ver las ofertas de tu lista de deseados"
-            : "Connect your Steam account to see the deals on your wishlist";
+        public static string SignInForWishlist => IsSpanish ? "No se pudo leer tu lista de deseados. Hazla pública en Steam o conecta la cuenta en Ajustes de Nagi \u2192 Cuenta de Steam"
+            : "Your wishlist couldn't be read. Make it public on Steam or sign in at Nagi Settings \u2192 Steam account";
 
         public static string Tab(string tab)
         {

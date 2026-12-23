@@ -192,6 +192,12 @@ namespace Nagi.Core
             }
         }
 
+        public async Task<List<int>> PublicWishlist(ulong steamId)
+        {
+            var json = await Get(SteamWeb.Api + "IWishlistService/GetWishlist/v1/?steamid=" + steamId, "public wishlist").ConfigureAwait(false);
+            return json == null ? null : StoreWishlist.Parse(json);
+        }
+
         private async Task<string> Get(string url, string what)
         {
             lock (answers)

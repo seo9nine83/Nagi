@@ -280,8 +280,8 @@
                                 <ColumnDefinition Width="76" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border Height="100" VerticalAlignment="Center" CornerRadius="6" Background="{DynamicResource NagiGlassBrush}">
-                                <Border CornerRadius="6">
+                            <Border Height="100" VerticalAlignment="Center" CornerRadius="10" Background="{DynamicResource NagiGlassBrush}">
+                                <Border CornerRadius="10">
                                     <Border.Background>
                                         <ImageBrush ImageSource="{Binding Cover, IsAsync=True}" Stretch="UniformToFill" />
                                     </Border.Background>
@@ -337,9 +337,9 @@
                                             </Border>
                                             <ContentControl Content="{Binding Grade}" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="26" Height="26"
                                                             HorizontalAlignment="Left" Visibility="{Binding CupVisibility}" Focusable="False" />
-                                            <Border Grid.Column="1" Width="32" Height="42" CornerRadius="4" Margin="0,0,14,0" Visibility="{Binding CoverVisibility}"
+                                            <Border Grid.Column="1" Width="32" Height="42" CornerRadius="10" Margin="0,0,14,0" Visibility="{Binding CoverVisibility}"
                                                     Background="{DynamicResource NagiGlassBrush}">
-                                                <Border CornerRadius="4">
+                                                <Border CornerRadius="10">
                                                     <Border.Background>
                                                         <ImageBrush ImageSource="{Binding Cover, IsAsync=True}" Stretch="UniformToFill" />
                                                     </Border.Background>
@@ -954,7 +954,7 @@
                             <Grid.OpacityMask>
                                 <VisualBrush>
                                     <VisualBrush.Visual>
-                                        <Border Width="{DynamicResource NagiHomeTileWidth}" Height="276" Background="Black" CornerRadius="{DynamicResource NagiCornerRadius}" />
+                                        <Border Width="{DynamicResource NagiHomeTileWidth}" Height="276" Background="Black" CornerRadius="10" />
                                     </VisualBrush.Visual>
                                 </VisualBrush>
                             </Grid.OpacityMask>
@@ -974,7 +974,7 @@
                                 </Border.Background>
                             </Border>
                         </Grid>
-                        <Border x:Name="Ring" Margin="-6" CornerRadius="{DynamicResource NagiCornerRadius}" Visibility="Collapsed"
+                        <Border x:Name="Ring" Margin="-6" CornerRadius="16" Visibility="Collapsed"
                                 BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -1740,7 +1740,7 @@
                                 <DataTemplate>
                                     <Grid Margin="0,0,24,0">
                                         <Button Style="{StaticResource NagiCoverStyle}" DataContext="{Binding Game}" Focusable="False" />
-                                        <Border x:Name="SelectedCover" CornerRadius="{DynamicResource NagiCornerRadius}" Margin="-6"
+                                        <Border x:Name="SelectedCover" CornerRadius="16" Margin="-6"
                                                 BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}"
                                                 Visibility="Collapsed" />
                                     </Grid>
@@ -3962,11 +3962,11 @@
                                                         <ColumnDefinition Width="170" />
                                                         <ColumnDefinition Width="260" />
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Height="48" CornerRadius="4">
+                                                    <Border Height="48" CornerRadius="10">
                                                         <Border.Background>
                                                             <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.1" />
                                                         </Border.Background>
-                                                        <Border CornerRadius="{DynamicResource NagiCornerRadiusInner}">
+                                                        <Border CornerRadius="10">
                                                             <Border.Background>
                                                                 <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
                                                             </Border.Background>
@@ -4171,13 +4171,14 @@
 
     <!-- A price tile of the Store's price check (Nagi Core's PriceTile). -->
     <DataTemplate x:Key="NagiPriceTileTemplate">
-        <Border CornerRadius="16" BorderThickness="1" Padding="12,8" Margin="0,0,16,0" Width="190" Height="92">
+        <Border CornerRadius="10" Margin="0,0,16,0" Width="190" Height="92">
             <Border.Background>
                 <SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.55" />
             </Border.Background>
-            <Border.BorderBrush>
-                <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.14" />
-            </Border.BorderBrush>
+            <Border CornerRadius="10" Padding="12,8">
+            <Border.Background>
+                <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.07" />
+            </Border.Background>
             <StackPanel>
                 <TextBlock Text="{Binding Label}" Style="{DynamicResource NagiLabelText}" Foreground="{DynamicResource NagiMutedInkBrush}" />
                 <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,8,0,0">
@@ -4195,6 +4196,7 @@
                     <TextBlock Text="{Binding Note}" Style="{DynamicResource NagiCaptionText}" FontWeight="Regular" Foreground="{DynamicResource NagiMutedInkBrush}" />
                 </Viewbox>
             </StackPanel>
+            </Border>
         </Border>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding HasPercent}" Value="False">
@@ -4550,7 +4552,7 @@
                     <ImageBrush ImageSource="{Binding Art}" Stretch="UniformToFill" AlignmentX="Right" />
                 </Border.Background>
             </Border>
-            <Border CornerRadius="16" Background="{DynamicResource NagiSurfaceBrush}">
+            <Border CornerRadius="16" Background="{Binding TintBrush, TargetNullValue=#121A32, FallbackValue=#121A32}">
                 <Border.OpacityMask>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                         <GradientStop Color="#FA000000" Offset="0" />
@@ -4818,32 +4820,7 @@
                         <Grid Style="{DynamicResource NagiFixedGameArtFrameStyle}">
                             <Image Source="{Binding Background}" Stretch="UniformToFill" />
                         </Grid>
-                        <Border Background="{DynamicResource NagiBackgroundBrush}">
-                            <Border.OpacityMask>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#E6000000" Offset="0" />
-                                    <GradientStop Color="#99000000" Offset="0.45" />
-                                    <GradientStop Color="#38000000" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.OpacityMask>
-                        </Border>
-                        <Border Background="{DynamicResource NagiSurfaceBrush}">
-                            <Border.OpacityMask>
-                                <RadialGradientBrush Center="0.1,0.85" GradientOrigin="0.1,0.85" RadiusX="1.1" RadiusY="1.1">
-                                    <GradientStop Color="#F2000000" Offset="0" />
-                                    <GradientStop Color="#A6000000" Offset="0.5" />
-                                    <GradientStop Color="#26000000" Offset="1" />
-                                </RadialGradientBrush>
-                            </Border.OpacityMask>
-                        </Border>
-                        <Border Background="{DynamicResource NagiAccentBrush}" Opacity="0.14">
-                            <Border.OpacityMask>
-                                <RadialGradientBrush Center="0,1" GradientOrigin="0,1" RadiusX="0.85" RadiusY="0.85">
-                                    <GradientStop Color="#FF000000" Offset="0" />
-                                    <GradientStop Color="#00000000" Offset="1" />
-                                </RadialGradientBrush>
-                            </Border.OpacityMask>
-                        </Border>
+                        <ContentControl Content="." ContentTemplate="{DynamicResource NagiSeleneScrimTemplate}" Focusable="False" IsHitTestVisible="False" />
                     </Grid>
 
                     <DockPanel Margin="{DynamicResource NagiOverviewMargin}">
@@ -5034,6 +5011,20 @@
 
                         <StackPanel DockPanel.Dock="Left" Width="620" Margin="0,0,64,0">
                             <TextBlock Text="{Binding Title}" Style="{DynamicResource NagiTitleText}" />
+                            <Border Width="200" Height="300" CornerRadius="10" HorizontalAlignment="Left" Margin="0,20,0,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Cover}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
                             <StackPanel x:Name="SteamSummary" Margin="0,16,0,0">
                                 <TextBlock Text="{DynamicResource NagiSaySteam}" Style="{DynamicResource NagiLabelText}"
                                            Foreground="{DynamicResource NagiMutedInkBrush}" />
@@ -5057,37 +5048,32 @@
                                        Foreground="{DynamicResource NagiMutedInkBrush}" />
                         </StackPanel>
 
-                        <Border Background="Transparent">
+                        <Border CornerRadius="16" BorderThickness="1" Padding="20,12" VerticalAlignment="Top">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="OpacityMask">
-                                        <Setter.Value>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                <GradientStop Color="Transparent" Offset="0" />
-                                                <GradientStop Color="Black" Offset="0.05" />
-                                            </LinearGradientBrush>
-                                        </Setter.Value>
-                                    </Setter>
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding VerticalOffset, ElementName=NagiStorePricesList}" Value="0">
-                                            <Setter Property="OpacityMask" Value="{x:Null}" />
+                                        <DataTrigger Binding="{Binding Offers.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
+                            <Border.Background>
+                                <SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.55" />
+                            </Border.Background>
+                            <Border.BorderBrush>
+                                <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.14" />
+                            </Border.BorderBrush>
                         <ScrollViewer x:Name="NagiStorePricesList" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
-                                      Focusable="False" Margin="-10,-10,-10,12">
+                                      Focusable="False" Margin="-10,0" MaxHeight="666">
                             <ItemsControl ItemsSource="{Binding Offers}" Focusable="False" Margin="10">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid Margin="0,0,0,16">
-                                            <Border CornerRadius="16" BorderThickness="1" Padding="24,16">
+                                        <Grid Height="72" Margin="0,0,0,10">
+                                            <Border CornerRadius="10" Padding="20,0">
                                                 <Border.Background>
-                                                    <SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.55" />
+                                                    <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.07" />
                                                 </Border.Background>
-                                                <Border.BorderBrush>
-                                                    <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.14" />
-                                                </Border.BorderBrush>
                                                 <DockPanel>
                                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Border x:Name="Cut" Background="{DynamicResource NagiAccentBrush}" CornerRadius="{DynamicResource NagiCornerRadiusInner}" Padding="12,4" Margin="0,0,12,0"
@@ -6546,7 +6532,7 @@
                             <Setter TargetName="BackPillButton" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Tag.StorePageVisibility, ElementName=SectionBar}" Value="Visible">
-                            <Setter TargetName="BackPillButton" Property="IsHitTestVisible" Value="True" />
+                            <Setter TargetName="BackPillButton" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Visibility, ElementName=PART_ElemFilters}" Value="Visible">
                             <Setter TargetName="NagiLibrarySection" Property="Panel.ZIndex" Value="2" />

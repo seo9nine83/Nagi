@@ -460,7 +460,7 @@ namespace Nagi.Core
         {
             store = new StoreScreen(api, live, client, new StoreLists(DataDir),
                 pictures, () => Settings.Current.StoreCountry, () => steam != null && steam.SignedIn,
-                new StoreWishlist(steam.Connection), counts, Input,
+                new StoreWishlist(steam.Connection) { Public = () => ReadPublicWishlist(client) }, counts, Input,
                 prices, shops, () => Settings.Current.KeyshopPrices);
             store.Page.WishlistRefused += () => popUps?.Show(new PopUp("store:wishlist", null, Words.Say("NagiCoreTextWishlist"), Words.Say("NagiCoreTextSteamDidntChangeYourWishlist")));
             store.Page.TrailerRequested += trailer.OpenStream;
@@ -469,10 +469,61 @@ namespace Nagi.Core
                 store.Wishlist.Forget();
                 store.ForgetWishlist();
             }));
-            var bigPicture = new BigPicture(() => app.MainWindow == null ? IntPtr.Zero : new System.Windows.Interop.WindowInteropHelper(app.MainWindow).Handle);
-            store.Page.SteamRequested += (game, button) => bigPicture.OpenStore(game.AppId);
-            store.SteamStoreRequested += () => bigPicture.OpenStore(null);
+            // Steam's pages open in Playnite's own browser, so the player stays in Playnite.
+            store.Page.SteamRequested += (game, button) => OpenStorePage(api, game.AppId);
+            store.SteamStoreRequested += () => OpenStorePage(api, null);
             shell.UseStore(store);
+        }
+
+        private static async System.Threading.Tasks.Task<System.Collections.Generic.List<int>> ReadPublicWishlist(StoreClient client)
+        {
+            ulong id = 0;
+            try
+            {
+                var steamPath = BigPicture.SteamPath();
+                if (steamPath != null) id = StoreWishlist.LocalSteamId(File.ReadAllText(Path.Combine(steamPath, "config", "loginusers.vdf")));
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is ArgumentException)
+            {
+                NagiLog.Info("Store: Steam's local account can't be read (" + error.GetType().Name + ")");
+            }
+
+            return id == 0 ? null : await client.PublicWishlist(id).ConfigureAwait(false);
+        }
+
+        // Controller B closes the browser. Without it (no WebView2 or CEF), the default browser opens the page.
+        private void OpenStorePage(IPlayniteAPI api, int? appId)
+        {
+            var url = BigPicture.WebLink(appId);
+            try
+            {
+                using (var view = api.WebViews.CreateView(new WebViewSettings { WindowWidth = 1600, WindowHeight = 900, JavaScriptEnabled = true }))
+                {
+                    Action close = () => view.Close();
+                    Input.PadBackPressed += close;
+                    try
+                    {
+                        view.Navigate(url);
+                        view.OpenDialog();
+                    }
+                    finally
+                    {
+                        Input.PadBackPressed -= close;
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                NagiLog.Error("Store: Playnite's browser didn't open the page", error);
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+                }
+                catch (Exception other)
+                {
+                    NagiLog.Info("Store: the browser could not be opened (" + other.GetType().Name + ")");
+                }
+            }
         }
 
         private void UseUpdates(SettingsScreen settingsScreen)
