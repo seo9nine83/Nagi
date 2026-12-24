@@ -232,6 +232,40 @@ namespace Nagi.Core
             return "Hace " + days.ToString("N0", System.Globalization.CultureInfo.CurrentUICulture) + " d\u00edas";
         }
 
+        // Home's line under the logo.
+        public string MetaGenres => Game.Genres == null ? "" : string.Join(" \u00b7 ", Game.Genres.Take(2).Select(g => g.Name));
+        public string MetaDeveloper => Game.Developers?.Select(d => d.Name).FirstOrDefault() ?? "";
+        public string MetaScore => Game.CriticScore > 0 ? "\u2605 " + Game.CriticScore + " Metacritic"
+            : Game.CommunityScore > 0 ? "\u2605 " + Game.CommunityScore : "";
+        public string ScoreBadge => (Game.CriticScore ?? Game.CommunityScore) > 0 ? "\u2605 " + (Game.CriticScore ?? Game.CommunityScore) : "";
+
+        public string MetaInstall
+        {
+            get
+            {
+                if (!Game.IsInstalled) return Spanish ? "No instalado" : "Not installed";
+                var size = InstallText.Size(Game.InstallSize);
+                return (Spanish ? "Instalado" : "Installed") + (size == null ? "" : " \u00b7 " + size);
+            }
+        }
+
+        private string metaReviews = "";
+
+        public string MetaReviews => metaReviews;
+
+        internal void ShowReviews(int percent)
+        {
+            var text = percent > 0 ? percent + "% " + (Spanish ? "Rese\u00f1as" : "Reviews") : "";
+            Set(ref metaReviews, text, nameof(MetaReviews));
+        }
+
+        // The coverflow's place: how far back the cover sits.
+        private bool isFront;
+        private double dim;
+
+        public bool IsFront { get => isFront; internal set => Set(ref isFront, value); }
+        public double Dim { get => dim; internal set => Set(ref dim, value); }
+
         public string PlatformLabel => Spanish ? "Plataforma" : "Platform";
 
         public string PlayersLabel => Spanish ? "Jugadores en l\u00ednea" : "Players online";
@@ -440,6 +474,13 @@ namespace Nagi.Core
             set => Set(ref artIsCover, value);
         }
 
+        private string counter;
+
+        // "01 / 05" above the coverflow, with its two arrows.
+        public string Counter { get => counter; set => Set(ref counter, value); }
+        public ICommand Previous { get; set; }
+        public ICommand Next { get; set; }
+
         public ObservableCollection<ShelfTab> Tabs { get; } = new ObservableCollection<ShelfTab>();
 
         // Null while the shelf has games.
@@ -488,16 +529,10 @@ namespace Nagi.Core
 
     public static class HomeActions
     {
-        private static readonly HomeAction[] WithTrailer = { HomeAction.Main, HomeAction.Details, HomeAction.Trailer, HomeAction.GameMenu };
-        private static readonly HomeAction[] WithAchievements = { HomeAction.Main, HomeAction.Details, HomeAction.Achievements, HomeAction.GameMenu };
-        private static readonly HomeAction[] WithTrailerAndAchievements = { HomeAction.Main, HomeAction.Details, HomeAction.Trailer, HomeAction.Achievements, HomeAction.GameMenu };
-        private static readonly HomeAction[] OnlyMain = { HomeAction.Main };
-        private static readonly HomeAction[] Basic = { HomeAction.Main, HomeAction.Details, HomeAction.GameMenu };
+        // Play, the game's settings, then "Ficha y progreso".
+        private static readonly HomeAction[] All = { HomeAction.Main, HomeAction.GameMenu, HomeAction.Details };
 
-        public static HomeAction[] For(bool hasTrailer, bool hasAchievements)
-        {
-            return OnlyMain;
-        }
+        public static HomeAction[] For(bool hasTrailer, bool hasAchievements) => All;
 
         public static string NameOf(HomeAction action)
         {
@@ -520,7 +555,7 @@ namespace Nagi.Core
             if (input.Kind != InputKind.Press) return null;
             switch (input.Action)
             {
-                case NagiAction.Confirm: return HomeAction.Details;
+                case NagiAction.Confirm: return HomeAction.Main;
                 case NagiAction.GameMenu: return HomeAction.Details;
                 case NagiAction.Search: return HomeAction.GameMenu;
                 default: return null;

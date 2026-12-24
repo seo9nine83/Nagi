@@ -359,6 +359,9 @@ namespace Nagi.Core
         }
         internal event Action NativeFiltersChanged;
 
+        // A on a cover plays the game.
+        internal Action<Guid> PlayRequested { get; set; }
+
         internal bool InSortOrRail => model.SortOpen || InRail;
 
         public bool AtTop => !model.SortOpen && InGrid && (list.Items.Count == 0 || InFirstRow());
@@ -418,6 +421,12 @@ namespace Nagi.Core
                     return true;
                 case NagiAction.SortFilter:
                     if (input.Kind == InputKind.Press) OpenSort();
+                    return true;
+                case NagiAction.Confirm:
+                    var focused = Keyboard.FocusedElement is DependencyObject element ? CoverAt(element) : null;
+                    var chosen = focused ?? LibraryFocus.IdOf(list.SelectedItem) as Guid?;
+                    if (PlayRequested == null || !chosen.HasValue) return false;
+                    if (input.Kind == InputKind.Press) PlayRequested(chosen.Value);
                     return true;
                 case NagiAction.GameMenu:
                     if (input.Kind == InputKind.Press) playnite?.OpenSearch();

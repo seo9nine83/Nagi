@@ -141,15 +141,7 @@ namespace Nagi.Core
             };
             sessionCard.CapturesRequested += (gameId, newest) =>
             {
-                if (playnite == null) return;
-                if (page.IsOpen)
-                {
-                    page.ShowCaptures(newest);
-                    return;
-                }
-
-                page.OpenNextOnCapture(newest);
-                if (playnite.OpenDetails(gameId)) restoreOnActivate = true;
+                OpenSheet(gameId);
             };
             input.CanHoldView = () => LibraryInFront() && library.CanHoldView
                 || SectionInFront(NagiScreen.Trophies) && !InTopBar() && trophies?.CanHoldView == true;
@@ -185,6 +177,43 @@ namespace Nagi.Core
         private static readonly TimeSpan GameSettled = TimeSpan.FromSeconds(5);
         private DateTime broughtUp;
 
+        private GameSheet sheet;
+        private bool sheetReady;
+
+        // The game sheet stands in for Playnite's details view.
+        public void UseSheet(GameSheet gameSheet)
+        {
+            sheet = gameSheet;
+            sheet.Changed += ShowHints;
+            home.SheetRequested += gameId => OpenSheet(gameId);
+            sheet.AchievementsRequested = (gameId, reopen) => OpenAchievements(gameId, reopen);
+        }
+
+        private bool SheetOpen => sheet?.IsOpen == true;
+
+        private bool OpenSheet(Guid gameId)
+        {
+            if (sheetReady) return sheet.Open(gameId, FocusContent);
+            if (playnite?.OpenDetails(gameId) != true) return false;
+            restoreOnActivate = true;
+            return true;
+        }
+
+        // Details opened by Playnite itself (its search, its game menu, a double click) become the sheet.
+        private void ReplaceDetails()
+        {
+            if (!sheetReady) return;
+            var requested = playnite.RequestedDetailsGame ?? playnite.SelectedGameId;
+            window.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!playnite.DetailsOpen) return;
+                var id = requested ?? playnite.SelectedGameId;
+                if (!id.HasValue) return;
+                playnite.CloseDetails();
+                if (!playnite.DetailsOpen) sheet.Open(id.Value, FocusContent);
+            }), DispatcherPriority.DataBind);
+        }
+
         public void UseFriends(FriendsScreen friendsScreen, SteamSignInScreen signInScreen, ChatScreen chatScreen)
         {
             friends = friendsScreen;
@@ -195,12 +224,7 @@ namespace Nagi.Core
             chat.Closed += ShowHints;
             friends.FocusMoved += ShowHints;
             friends.SignInRequested += signIn.Open;
-            friends.GameRequested += gameId =>
-            {
-                if (playnite == null) return;
-                page.OpenNextOn(GamePageTab.Overview, null);
-                if (playnite.OpenDetails(gameId)) restoreOnActivate = true;
-            };
+            friends.GameRequested += gameId => OpenSheet(gameId);
             friends.StoreGameRequested += game => store?.OpenFromFriend(game);
             signIn.FocusMoved += ShowHints;
             signIn.Closed += approved =>
@@ -223,12 +247,7 @@ namespace Nagi.Core
                 if (restore != null) restore();
                 else ReconcileSectionVisibility();
             };
-            trophies.GameRequested += (gameId, _) =>
-            {
-                if (playnite == null) return;
-                page.OpenNextOn(GamePageTab.Overview, null);
-                if (playnite.OpenDetails(gameId)) restoreOnActivate = true;
-            };
+            trophies.GameRequested += (gameId, _) => OpenSheet(gameId);
         }
 
         private void OpenAchievements(Guid gameId, Action afterClose)
@@ -282,12 +301,8 @@ namespace Nagi.Core
             {
                 if (Current == NagiScreen.Store) ReconcileSectionVisibility();
             };
-            store.Page.PlayRequested += gameId =>
-            {
-                if (playnite == null) return;
-                page.OpenNextOn(GamePageTab.Overview, null);
-                if (playnite.OpenDetails(gameId)) restoreOnActivate = true;
-            };
+            // Playing from the Store waits for its own design.
+            store.Page.PlayRequested += gameId => NagiLog.Info("Store: play is off for now");
         }
 
         public void UseActivity(ActivityScreen activityScreen)
@@ -297,13 +312,8 @@ namespace Nagi.Core
             activity.FocusMoved += ShowHints;
             activity.FocusEmpty += FocusTopBar;
             activity.CanFocus = () => Current == NagiScreen.Activity && ChatInFront && !page.IsOpen && !RunningViewOpen
-                && !sessionCard.IsOpen && (chat == null || !chat.IsOpen);
-            activity.OpenGame = gameId =>
-            {
-                if (playnite == null) return false;
-                page.OpenNextOn(GamePageTab.Overview, null);
-                return playnite.OpenDetails(gameId);
-            };
+                && !sessionCard.IsOpen && !SheetOpen && (chat == null || !chat.IsOpen);
+            activity.OpenGame = OpenSheet;
         }
 
         public void UseNews(NewsScreen newsScreen)
@@ -313,7 +323,7 @@ namespace Nagi.Core
             news.FocusMoved += ShowHints;
             news.FocusEmpty += FocusTopBar;
             news.CanFocus = () => Current == NagiScreen.News && ChatInFront && !page.IsOpen && !RunningViewOpen
-                && !sessionCard.IsOpen && (chat == null || !chat.IsOpen);
+                && !sessionCard.IsOpen && !SheetOpen && (chat == null || !chat.IsOpen);
         }
 
         public void ShowHintsNow() => ShowHints();
@@ -333,7 +343,7 @@ namespace Nagi.Core
         public SessionOrigin Origin => page.IsOpen ? SessionOrigin.GamePage : Current == NagiScreen.Home ? SessionOrigin.Home : SessionOrigin.Library;
 
         // The card after a game waits for Playnite in front with the running view gone and no Playnite window over it.
-        public bool CanShowSessionCard => window != null && window.IsActive && !RunningViewOpen && !PlayniteInFront() && !profiles.IsOpen;
+        public bool CanShowSessionCard => window != null && window.IsActive && !SheetOpen && !RunningViewOpen && !PlayniteInFront() && !profiles.IsOpen;
 
         public void Start(Window mainWindow, AddonData addons)
         {
@@ -392,7 +402,11 @@ namespace Nagi.Core
                     input.Forget();
                     ShowHints();
                 };
-                playnite.DetailsOpened += () => DetailsOpened?.Invoke();
+                playnite.DetailsOpened += () =>
+                {
+                    DetailsOpened?.Invoke();
+                    ReplaceDetails();
+                };
                 playnite.DetailsClosed += () =>
                 {
                     restoreOnActivate = false;
@@ -410,8 +424,15 @@ namespace Nagi.Core
             themes.Attach(window);
             wizardPreferences.Attach(window);
             quickMenu.Attach(window, playnite);
-            page.Attach(window, playnite, addons, () => TopBar.Name(Current), CoverSection,
+            if (sheet != null)
+            {
+                sheet.Addons = addons;
+                sheetReady = sheet.Attach(window);
+            }
+            // Playnite's own details page stays only for a theme without the sheet.
+            if (!sheetReady) page.Attach(window, playnite, addons, () => TopBar.Name(Current), CoverSection,
                 () => page.DisplayedGameId.HasValue && GameMediaInFront());
+            library.PlayRequested = home.Play;
             runningView.Attach(window, playnite);
             sessionCard.Attach(window, addons);
             Trailer?.Attach(window);
@@ -591,6 +612,7 @@ namespace Nagi.Core
             else if (chat != null && chat.IsOpen) hints.Show(chat.HintPlace);
             else if (sessionCard.IsOpen) hints.Show(HintPlace.SessionCard, false, sessionCard.ActionLabel);
             else if (runningView.IsOpen) hints.Show(HintPlace.RunningGame, false, runningView.ActionLabel);
+            else if (SheetOpen) hints.Show(HintPlace.GamePagePopup);
             else if (page.IsOpen) hints.Show(page.HintPlace, nextAction: page.ActionLabel, trailerAudio: page.TrailerAudioHint);
             else if (store?.IsFromFriends == true) hints.Show(store.HintPlace, false, store.HintAction);
             else if (!OnAchievementsPage && InTopBar()) hints.Show(Battery != null && Battery.IsOpen ? HintPlace.TopBarCard : HintPlace.TopBar);
@@ -616,7 +638,7 @@ namespace Nagi.Core
         internal bool CanShowIdle => NagiInFront && window.WindowState != WindowState.Minimized && window.IsEnabled
             && !RunningViewOpen && live.IntroVisibility == Visibility.Collapsed && !profiles.IsOpen && !themes.IsOpen
             && !sessionCard.IsOpen && !quickMenu.IsConfirming && (signIn?.IsOpen != true) && (chat?.IsOpen != true)
-            && (Trailer?.IsOpen != true) && !page.MediaOpen && (store?.Search.IsOpen != true)
+            && (Trailer?.IsOpen != true) && !page.MediaOpen && sheet?.ViewerOpen != true && (store?.Search.IsOpen != true)
             && (store?.Page.MediaOpen != true) && gameImagePicker?.IsVisible != true && playnite?.GameMenuPending != true;
 
         // The chat covers the screens but sits under Nagi's menus: it takes buttons only while none of them is open.
@@ -635,7 +657,7 @@ namespace Nagi.Core
         private bool LibraryInFront() => SectionInFront(NagiScreen.Library);
 
         private bool SectionInFront(NagiScreen screen) => Current == screen && ScreenInFront() && ChatInFront
-            && !wizardPreferences.IsOpen && !sessionCard.IsOpen && chat?.IsOpen != true && Trailer?.IsOpen != true;
+            && !wizardPreferences.IsOpen && !sessionCard.IsOpen && !SheetOpen && chat?.IsOpen != true && Trailer?.IsOpen != true;
 
         private bool GameMediaInFront() =>
             window.IsEnabled && window.WindowState != WindowState.Minimized && !RunningViewOpen && MenusClosed
@@ -758,6 +780,7 @@ namespace Nagi.Core
             library.CloseNativeFilters();
             Trailer?.Close("Guide");
             signIn?.Close(false);
+            sheet?.Close();
             themes.Close(false);
             settings.Close();
             profiles.Close();
@@ -772,6 +795,7 @@ namespace Nagi.Core
         private bool Handle(NagiInput input)
         {
             if (!ScreenInFront()) return false;
+            if (SheetOpen) return sheet.Handle(input);
             if (Current == NagiScreen.Library && library.FiltersOpen)
             {
                 switch (input.Action)

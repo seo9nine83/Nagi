@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using System.Windows.Input;
 using Nagi.Core;
 using Playnite.SDK.Models;
 using Xunit;
@@ -21,18 +20,17 @@ namespace Nagi.Core.Tests
         }
 
         [Fact]
-        public void TheOptionalActionsKeepTheirOrderBeforeGameSettings()
+        public void TheCoverflowHomeAlwaysOffersPlaySettingsAndTheSheet()
         {
-            Assert.Equal(new[] { HomeAction.Main, HomeAction.Details, HomeAction.Trailer, HomeAction.Achievements, HomeAction.GameMenu }, HomeActions.For(true, true));
-            Assert.Equal(new[] { HomeAction.Main, HomeAction.Details, HomeAction.Achievements, HomeAction.GameMenu }, HomeActions.For(false, true));
-            Assert.Equal(new[] { HomeAction.Main, HomeAction.Details, HomeAction.Trailer, HomeAction.GameMenu }, HomeActions.For(true, false));
-            Assert.Equal(new[] { HomeAction.Main, HomeAction.Details, HomeAction.GameMenu }, HomeActions.For(false, false));
+            var expected = new[] { HomeAction.Main, HomeAction.GameMenu, HomeAction.Details };
+            Assert.Equal(expected, HomeActions.For(true, true));
+            Assert.Equal(expected, HomeActions.For(false, false));
         }
 
         [Fact]
         public void EachActionHasTheNameTheThemeUses()
         {
-            Assert.Equal(new[] { "NagiHomeMainAction", "NagiHomeDetails", "NagiHomeTrailer", "NagiHomeAchievements", "NagiHomeGameMenu" },
+            Assert.Equal(new[] { "NagiHomeMainAction", "NagiHomeGameMenu", "NagiHomeDetails" },
                 HomeActions.For(true, true).Select(HomeActions.NameOf));
         }
 
@@ -72,7 +70,7 @@ namespace Nagi.Core.Tests
         }
 
         [Fact]
-        public void DetailsFromTheShelfKeepsTheSameCoverSelectedForReturn()
+        public void TheSheetFromTheShelfKeepsTheSameCoverSelected()
         {
             const BindingFlags privateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
             var home = new HomeScreen(null, null, null, null, null, null, null);
@@ -80,32 +78,14 @@ namespace Nagi.Core.Tests
             var selected = new HomeGame(new Game { Id = Guid.NewGuid() }, _ => null);
             model.Games.Add(selected);
             model.Selected = selected;
-
-            var viewModel = new DetailsViewModel(selected.Game);
-            var constructor = typeof(PlayniteMain).GetConstructors(privateInstance).Single();
-            var playnite = constructor.Invoke(new object[] { null, viewModel });
-            typeof(HomeScreen).GetField("playnite", privateInstance).SetValue(home, playnite);
+            var requested = Guid.Empty;
+            home.SheetRequested += id => requested = id;
 
             Assert.True(home.Handle(new NagiInput(PadButton.X, NagiAction.GameMenu, InputKind.Press, InputSource.Controller)));
 
-            Assert.True(viewModel.DetailsOpened);
-            Assert.Same(selected.Game, viewModel.SelectedGame);
+            Assert.Equal(selected.Game.Id, requested);
             Assert.Same(selected, model.Selected);
             Assert.False(home.OnActions);
-        }
-
-        private sealed class DetailsViewModel
-        {
-            public DetailsViewModel(Game game)
-            {
-                GamesView = new { Items = new[] { game } };
-                ToggleGameDetailsCommand = new ActionCommand(() => DetailsOpened = true);
-            }
-
-            public object GamesView { get; }
-            public Game SelectedGame { get; set; }
-            public ICommand ToggleGameDetailsCommand { get; }
-            public bool DetailsOpened { get; private set; }
         }
 
         [Fact]

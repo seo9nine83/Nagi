@@ -112,14 +112,13 @@ namespace Nagi.Core
         // A square tile is as tall as a cover, so the shelf's height and the info block's place stay.
         private double TileWidth => squareTiles ? SquareSide : CoverWidth;
 
-        private const int VisibleCovers = 7;
-        private int firstVisible;
-
-        private double Stride => TileWidth + CoverGap;
+        private const int PreviewCovers = 7;
 
         // Details opens Playnite's own view; the shell gives focus back when it closes.
         public event Action HandedToPlaynite;
         public event Action<Guid> AchievementsRequested;
+        public event Action<Guid> SheetRequested;
+        public SteamReviews Reviews { get; set; }
 
         public TrailerPlayer Trailer { get; set; }
 
@@ -127,10 +126,10 @@ namespace Nagi.Core
 
         public bool OnActions => onActions;
 
-        public string ShelfActionLabel => model.Selected == null ? null : "NagiCoreTextDetails";
+        public string ShelfActionLabel => model.Selected?.MainActionKey;
 
-        // Up from here leaves Home's content for the top bar: from the actions, or from an empty tab.
-        public bool AtTop => onActions || model.Games.Count == 0;
+        // Up from here leaves Home's content for the top bar: from the covers, or from an empty tab.
+        public bool AtTop => !onActions || model.Games.Count == 0;
 
         public bool Attach(Window window, PlayniteMain playniteMain, AddonData addons)
         {
@@ -158,8 +157,11 @@ namespace Nagi.Core
             host.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnClicked));
             achievements = addons.Achievements;
             hltb = addons.Hltb;
-            squareTiles = settings().SquareTiles;
-            ResourceWriter.Set(resources, "NagiHomeTileWidth", TileWidth);
+            // The coverflow is 2:3 covers only.
+            squareTiles = false;
+            model.Previous = new ActionCommand(() => Step(-1, false));
+            model.Next = new ActionCommand(() => Step(1, false));
+            ResourceWriter.Set(resources, "NagiHomeTileWidth", CoverWidth);
             if (squares != null) squares.Arrived += id => host.Dispatcher.BeginInvoke(new Action(() => SquareArrived(id)));
             BuildTabs(settings().TabSource);
             var initial = tabs[0];
@@ -222,7 +224,7 @@ namespace Nagi.Core
                 return true;
             }
 
-            if (input.Action == NagiAction.MoveUp)
+            if (input.Action == NagiAction.MoveDown)
             {
                 if (input.Kind == InputKind.Press && model.Games.Count > 0)
                 {
@@ -242,7 +244,7 @@ namespace Nagi.Core
                 meter.Start();
             }
 
-            Select(index + (input.Action == NagiAction.MoveLeft ? -1 : 1), true, input.Kind == InputKind.Repeat);
+            Step(input.Action == NagiAction.MoveLeft ? -1 : 1, input.Kind == InputKind.Repeat);
             return true;
         }
 
@@ -259,7 +261,7 @@ namespace Nagi.Core
                     var next = at + (input.Action == NagiAction.MoveRight ? 1 : -1);
                     FocusAction(actions[Math.Max(0, Math.Min(actions.Length - 1, next))]);
                     break;
-                case NagiAction.MoveDown:
+                case NagiAction.MoveUp:
                     FocusCover(index);
                     break;
                 case NagiAction.Back:
@@ -283,6 +285,17 @@ namespace Nagi.Core
             VisualTree.Named<Control>(host, HomeActions.NameOf(focusedAction))?.Focus();
         }
 
+        // Resumes, installs or starts, as the game's state asks. Home's button and Library's covers share it.
+        internal void Play(Guid gameId)
+        {
+            var game = api.Database.Games.Get(gameId);
+            if (game == null) return;
+            if (game.IsRunning) running.Resume(game.Id);
+            else if (!game.IsInstalled) api.InstallGame(game.Id);
+            else api.StartGame(game.Id);
+            NagiLog.Info("Play: " + game.Name);
+        }
+
         private void Activate(HomeAction action)
         {
             var game = model.Selected?.Game;
@@ -290,14 +303,10 @@ namespace Nagi.Core
             switch (action)
             {
                 case HomeAction.Main:
-                    if (game.IsRunning) running.Resume(game.Id);
-                    else if (!game.IsInstalled) api.InstallGame(game.Id);
-                    else api.StartGame(game.Id);
-                    NagiLog.Info($"Home: {model.Selected.MainAction} {game.Name}");
+                    Play(game.Id);
                     break;
                 case HomeAction.Details:
-                    if (playnite != null && playnite.OpenDetails(game.Id)) HandedToPlaynite?.Invoke();
-                    NagiLog.Info("Home: details of " + game.Name);
+                    SheetRequested?.Invoke(game.Id);
                     break;
                 case HomeAction.Trailer:
                     var trailer = model.Info?.TrailerPath;
@@ -553,7 +562,7 @@ namespace Nagi.Core
 
         public ThemePreview ThemePreview()
         {
-            var visibleCovers = VisibleCovers;
+            var visibleCovers = PreviewCovers;
             var firstCover = Math.Max(0, Math.Min(index - 1, model.Games.Count - visibleCovers));
             var path = wantedArt ?? model.Art;
             var showArt = model.Selected != null && path != null && (!wantedArtIsCover || string.IsNullOrEmpty(settings()?.Wallpaper));
@@ -564,23 +573,9 @@ namespace Nagi.Core
             return preview;
         }
 
-        // Turning Square tiles off brings the covers back at once: they stay loaded and only the tile's width changes.
+        // Home's coverflow shows 2:3 covers whatever the tile setting says.
         public void ApplyTiles(NagiSettings current)
         {
-            if (host == null) return;
-            if (current.SquareTiles != squareTiles)
-            {
-                squareTiles = current.SquareTiles;
-                ResourceWriter.Set(resources, "NagiHomeTileWidth", TileWidth);
-                foreach (var game in model.Games) game.Square = null;
-                LoadCovers(model.Games, index);
-                snapShelf = true;
-                SlideShelf(false);
-                snapShelf = false;
-                NagiLog.Info("Home: square tiles " + (squareTiles ? "on" : "off"));
-            }
-
-            if (squareTiles) squares?.Prefer(ShelfGames);
         }
 
         private void SquareArrived(Guid id)
@@ -659,6 +654,15 @@ namespace Nagi.Core
         internal void RefreshAgeRating() =>
             model.Info?.ApplyAgeRating(settings().ShowAgeRating, id => api.Database.AgeRatings.Get(id)?.Name);
 
+        private void Step(int by, bool repeating)
+        {
+            var count = model.Games.Count;
+            if (count == 0) return;
+            var next = index + by;
+            if (!repeating) next = (next % count + count) % count;
+            Select(next, true, repeating);
+        }
+
         private void Select(int wanted, bool focus, bool repeating = false)
         {
             if (model.Games.Count == 0) return;
@@ -667,6 +671,7 @@ namespace Nagi.Core
             var changed = selected != model.Selected;
             index = next;
             model.Selected = selected;
+            model.Counter = (next + 1).ToString("00") + " / " + model.Games.Count.ToString("00");
             SlideShelf(repeating);
             if (focus) FocusCover(index);
             if (!changed) return;
@@ -720,49 +725,70 @@ namespace Nagi.Core
             VisualTree.Descendants(container).OfType<Control>().FirstOrDefault(c => c.Focusable)?.Focus();
         }
 
-        // A held direction repeats faster than a full move, so repeated steps slide in half a focus duration to keep the
-        // focused cover at the anchor instead of trailing it.
+        // Places every cover by how far behind the selected one it sits.
         private void SlideShelf(bool repeating)
         {
             var shelf = Shelf;
             if (shelf == null) return;
-            for (var i = 0; i < model.Games.Count; i++)
+            var count = model.Games.Count;
+            var missing = false;
+            var move = motion.Profile.Slide && !snapShelf;
+            var duration = repeating ? new Duration(TimeSpan.FromTicks(motion.Profile.Focus.TimeSpan.Ticks / 2)) : motion.Profile.Move;
+            for (var i = 0; i < count; i++)
             {
-                if (shelf.ItemContainerGenerator.ContainerFromIndex(i) is UIElement container) Panel.SetZIndex(container, i == index ? 1 : 0);
+                if (!(shelf.ItemContainerGenerator.ContainerFromIndex(i) is FrameworkElement container))
+                {
+                    missing = true;
+                    continue;
+                }
+
+                var depth = Coverflow.Depth(i, index, count);
+                var slot = Coverflow.Slot(depth, count);
+                var game = model.Games[i];
+                game.IsFront = depth == 0;
+                game.Dim = slot.Dim;
+                Panel.SetZIndex(container, slot.Order);
+                container.IsHitTestVisible = slot.Opacity > 0;
+                var fresh = !(container.RenderTransform is TransformGroup group && group.Children.Count == 2 && !group.IsFrozen);
+                if (fresh)
+                {
+                    container.HorizontalAlignment = HorizontalAlignment.Right;
+                    container.VerticalAlignment = VerticalAlignment.Bottom;
+                    container.RenderTransformOrigin = new Point(0, 0.5);
+                    container.RenderTransform = new TransformGroup { Children = { new ScaleTransform(), new TranslateTransform() } };
+                }
+
+                var parts = (TransformGroup)container.RenderTransform;
+                var scale = (ScaleTransform)parts.Children[0];
+                var slide = (TranslateTransform)parts.Children[1];
+                var animate = move && !fresh;
+                Place(scale, ScaleTransform.ScaleXProperty, slot.Scale, animate, duration);
+                Place(scale, ScaleTransform.ScaleYProperty, slot.Scale, animate, duration);
+                Place(slide, TranslateTransform.XProperty, slot.X, animate, duration);
+                Place(slide, TranslateTransform.YProperty, slot.Y, animate, duration);
+                Place(container, UIElement.OpacityProperty, slot.Opacity, animate, duration);
             }
 
-            if (!(shelf.RenderTransform is TranslateTransform slide)) return;
-            if (slide.IsFrozen)
+            // Containers are made a moment after the games arrive.
+            if (missing) shelf.Dispatcher.BeginInvoke(new Action(() =>
             {
-                slide = slide.Clone();
-                shelf.RenderTransform = slide;
-            }
+                if (model.Games.Count == count && shelf.ItemContainerGenerator.ContainerFromIndex(count - 1) != null) SlideShelf(false);
+            }), DispatcherPriority.Loaded);
+        }
 
-            // Seven covers in view, as Selene's: the row moves only when the selection leaves the window.
-            var last = Math.Max(0, model.Games.Count - VisibleCovers);
-            if (index < firstVisible) firstVisible = index;
-            else if (index > firstVisible + VisibleCovers - 1) firstVisible = index - (VisibleCovers - 1);
-            firstVisible = Math.Max(0, Math.Min(firstVisible, last));
-            var target = -firstVisible * Stride;
-            if (!motion.Profile.Slide || snapShelf)
+        private void Place(DependencyObject target, DependencyProperty property, double value, bool animate, Duration duration)
+        {
+            var animatable = (IAnimatable)target;
+            if (!animate)
             {
-                slide.BeginAnimation(TranslateTransform.XProperty, null);
-                slide.X = target;
+                animatable.BeginAnimation(property, null);
+                target.SetValue(property, value);
                 return;
             }
 
-            var duration = repeating ? new Duration(TimeSpan.FromTicks(motion.Profile.Focus.TimeSpan.Ticks / 2)) : motion.Profile.Move;
-            var animation = motion.Paced(new DoubleAnimation(target, duration) { EasingFunction = motion.MoveEase });
+            var animation = motion.Paced(new DoubleAnimation(value, duration) { EasingFunction = motion.MoveEase });
             animation.Freeze();
-            slide.BeginAnimation(TranslateTransform.XProperty, animation);
-        }
-
-        // At the end of the row the anchor gives way so the last cover rests at the right inset instead of leaving a gap.
-        private double LastSlide()
-        {
-            var visible = host.ActualWidth - 2 * ShelfInset;
-            if (visible <= 0) return double.MaxValue;
-            return Math.Max(0, model.Games.Count * Stride - CoverGap - visible);
+            animatable.BeginAnimation(property, animation);
         }
 
         private void HideText()
@@ -778,6 +804,7 @@ namespace Nagi.Core
             var version = ++textVersion;
             if (game != null) game.TrailerPath = GameTrailer.PathFor(api, game.Game);
             PrepareText(game);
+            LoadReviews(game);
             Friends?.Apply(game);
             Counts?.Show(PlayerCounts.Home, game, model.Games.Select(g => g.Game).ToList(), game == null ? -1 : model.Games.IndexOf(game));
             var info = VisualTree.Named<FrameworkElement>(host, InfoName);
@@ -807,6 +834,16 @@ namespace Nagi.Core
             game.RefreshMeta(DateTime.Now);
             game.RefreshAction();
             game.LoadLogo();
+        }
+
+        private void LoadReviews(HomeGame game)
+        {
+            if (game == null || Reviews == null) return;
+            Reviews.For(game.Game).ContinueWith(task =>
+            {
+                if (task.Status == TaskStatus.RanToCompletion && task.Result > 0)
+                    host.Dispatcher.BeginInvoke(new Action(() => game.ShowReviews(task.Result)));
+            });
         }
 
         private void ShowArt(HomeGame game)

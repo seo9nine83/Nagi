@@ -169,7 +169,7 @@ namespace Nagi.Core.Tests
         {
             var keyboard = HintSets.For(HintPlace.Library, null, action: action);
             Assert.Equal(expected, keyboard.First().Label);
-            Assert.Equal("Open", HintSets.For(HintPlace.Library, ButtonStyle.Xbox, action: action).First().Label);
+            Assert.Equal(expected, HintSets.For(HintPlace.Library, ButtonStyle.Xbox, action: action).First().Label);
         }
 
         [Theory]

@@ -26,6 +26,7 @@ namespace Nagi.Core
         private HintBar hints;
         private HomeScreen home;
         private LibraryScreen library;
+        private GameSheet sheet;
         private GamePage page;
         private RunningView runningView;
         private LaunchWatch launch;
@@ -234,6 +235,8 @@ namespace Nagi.Core
                 shell = new NagiShell(live, Input, home = new HomeScreen(api, app.Resources, glass, motion, running, () => Settings.Current, squares),
                     library = new LibraryScreen(api, app.Resources, motion, () => streams.Effective(Settings.Current), squares), topBar, hints, settingsScreen, quickMenu, motion, page, runningView, sessionCard, profilesScreen, themesScreen, wizardPreferences, glass.Follow);
                 shell.Streams = streams;
+                sheet = new GameSheet(api, motion, () => Settings.Current, screenshotSources, storePictures);
+                shell.UseSheet(sheet);
                 idle = new IdleScreen(app.Dispatcher, motion, Input,
                     () => shell.CanShowIdle && !api.Database.Games.Any(game => game.IsLaunching || game.IsRunning),
                     () => api.Database.Games.Where(game => !game.Hidden && IdleArtwork.CanResolve(game.BackgroundImage))
@@ -266,6 +269,7 @@ namespace Nagi.Core
                 };
                 home.Trailer = trailer;
                 page.Trailer = trailer;
+                sheet.Trailer = trailer;
                 trailer.Closed += shell.ShowHintsNow;
                 UseStreamSetup(api, streams, settingsScreen);
                 if (settingsScreen.Streaming != null)
@@ -487,6 +491,10 @@ namespace Nagi.Core
             var steamApps = new SteamApps(client);
             var online = new OnlineTrailers(steamApps, client, Path.Combine(DataDir, "online-trailers.txt"));
             page.OnlineTrailers = online;
+            var reviews = new SteamReviews(steamApps, client);
+            home.Reviews = reviews;
+            sheet.OnlineTrailers = online;
+            sheet.Reviews = reviews;
             var news = new NewsScreen(api, live, new NewsFeed(steamApps) { Account = steam?.Connection }, pictures)
             {
                 Trailers = online,
