@@ -275,6 +275,7 @@
     <!-- Home, the top bar, the hints and the game sheet: the prototype's two faces. -->
     <FontFamily x:Key="NagiDisplayFont">./Fonts/#Plus Jakarta Sans</FontFamily>
     <FontFamily x:Key="NagiUiFont">./Fonts/#Inter</FontFamily>
+    <FontFamily x:Key="NagiMonoFont">./Fonts/#JetBrains Mono</FontFamily>
     <!-- The PS5 Light face of SteamOs Selene (Titillium Web Light): the synopsis in About. -->
     <FontFamily x:Key="NagiDescriptionFont">./Fonts/#Titillium Web</FontFamily>
 

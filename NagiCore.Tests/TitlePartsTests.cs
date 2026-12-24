@@ -9,7 +9,7 @@ namespace Nagi.Core.Tests
         [InlineData("Final Fantasy VII", "", "FINAL ", "FANTASY", " VII")]
         [InlineData("Capcom vs SNK: Mark of the Millennium", "MARK OF THE MILLENNIUM", "CAPCOM ", "VS", " SNK")]
         [InlineData("Laguna Rosa: A Long Story with Reckless Consequences", "A LONG STORY...", "LAGUNA ", "ROSA", "")]
-        [InlineData("Capcom vs. SNK 2 : Mark of the Millennium 2001", "MARK OF THE MILLENNIUM 2001", "CAPCOM ", "VS.", " SNK 2")]
+        [InlineData("Capcom vs. SNK 2 : Mark of the Millennium 2001", "MARK OF THE...", "CAPCOM ", "VS.", " SNK 2")]
         [InlineData("Spider-Man", "", "SPIDER-MAN", "", "")]
         [InlineData("Halo - Reach", "REACH", "HALO", "", "")]
         public void TheTitleSplitsForItsColors(string name, string subtitle, string first, string second, string rest)

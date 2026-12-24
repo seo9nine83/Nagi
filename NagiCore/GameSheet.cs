@@ -38,17 +38,15 @@ namespace Nagi.Core
         public string You { get; set; }
         public IList<SheetBeatTime> Times { get; set; }
         public double Fill { get; set; }
-        public IList<BeatMark> Marks { get; set; }
+        // The part of the full-width gradient the time played has reached.
+        public Geometry Reached { get; set; }
         public string Next { get; set; }
     }
 
     public sealed class SheetTrophies
     {
         public string Header { get; set; }
-        public string LastUnlock { get; set; }
-        public string Percent { get; set; }
-        public string Count { get; set; }
-        public DoubleCollection RingDash { get; set; }
+        public string Score { get; set; }
         public double Fraction { get; set; }
         public string Summary { get; set; }
         public string LastName { get; set; }
@@ -72,14 +70,10 @@ namespace Nagi.Core
         private bool viewerOpen;
         private bool trophiesFocused;
 
-        public string Header { get; set; }
-        public string CloseText { get; set; }
         public string Name { get; set; }
-        public string Line { get; set; }
+        public string Platform { get; set; }
         public string Score { get; set; }
         public string Synopsis { get; set; }
-        public string SynopsisTitle { get; set; }
-        public string Credits { get; set; }
         public string FeaturesTitle { get; set; }
         public string MediaTitle { get; set; }
         public string BeatTitle { get; set; }
@@ -88,7 +82,10 @@ namespace Nagi.Core
         public ICommand Close { get; set; }
         public ICommand CloseViewer { get; set; }
         public ICommand OpenTrophies { get; set; }
+        internal string PlainHeader { get; set; }
+        internal string CardsHeader { get; set; }
 
+        public string Header => Plain ? PlainHeader : CardsHeader;
         public string Reviews { get => reviews; set => Set(ref reviews, value); }
         public ImageSource Cover { get => cover; set => Set(ref cover, value); }
         public ImageSource Viewed { get => viewed; set => Set(ref viewed, value); }
@@ -99,20 +96,20 @@ namespace Nagi.Core
         public SheetTrophies Trophies { get => trophies; set { Set(ref trophies, value); Layout(); } }
         public bool Loaded { get => loaded; set { Set(ref loaded, value); Layout(); } }
 
-        // Without trophies or times the sheet opens on the cover and the synopsis, and the pictures go last.
+        // Neither trophies nor times: the features get more room.
         public bool Plain => loaded && beat == null && trophies == null;
         public bool HasBeat => beat != null;
         public bool HasTrophies => trophies != null;
-        // A missing card's place goes to the features.
-        public bool FeaturesBeforeTrophies => loaded && beat == null && trophies != null && Features.Count > 0;
-        public bool FeaturesAfterBeat => loaded && trophies == null && Features.Count > 0;
-        public bool MediaOnTop => !Plain && Media.Count > 0;
-        public bool MediaAtEnd => Plain && Media.Count > 0;
+        public IList<LibraryFact> ShownFeatures => Features?.Take(Plain ? 6 : 4).ToList();
+        // The features take the missing card's place.
+        public bool FeaturesFirst => loaded && trophies == null && Features.Count > 0;
+        public bool FeaturesSecond => loaded && trophies != null && beat == null && Features.Count > 0;
+        public bool HasMedia => Media.Count > 0;
 
         public void Layout()
         {
-            foreach (var name in new[] { nameof(Plain), nameof(HasBeat), nameof(HasTrophies), nameof(FeaturesBeforeTrophies),
-                nameof(FeaturesAfterBeat), nameof(MediaOnTop), nameof(MediaAtEnd) })
+            foreach (var name in new[] { nameof(Header), nameof(Plain), nameof(HasBeat), nameof(HasTrophies), nameof(ShownFeatures),
+                nameof(FeaturesFirst), nameof(FeaturesSecond), nameof(HasMedia) })
                 Notify(name);
         }
     }
@@ -124,9 +121,14 @@ namespace Nagi.Core
         private const string PanelName = "NagiSheetPanel";
         private const string ScrollName = "NagiSheetScroll";
         private const string TrophiesName = "NagiSheetTrophies";
-        private const int Columns = 3;
+        private const string ShotsName = "NagiSheetShots";
+        private const int LongSynopsis = 260;
+        // The width of the times bar in the theme.
+        private const double BarWidth = 502;
+        // The focus is a picture's place, or one of these.
+        private const int Nothing = -1;
+        private const int Card = -2;
         private const int MostShots = 8;
-        private const double RingUnits = 72 / 6.0 * Math.PI - Math.PI;
 
         private readonly IPlayniteAPI api;
         private readonly MotionPublisher motion;
@@ -140,6 +142,7 @@ namespace Nagi.Core
         private Game game;
         private ScrollGlide glide;
         private int focus;
+        private int lastShot;
         private int viewed;
         private int ticket;
         private Action closed;
@@ -186,26 +189,17 @@ namespace Nagi.Core
             closed = onClosed;
             var opened = ++ticket;
             var info = new HomeGame(game, _ => null);
-            var developer = game.Developers?.Select(d => d.Name).FirstOrDefault();
-            var publisher = game.Publishers?.Select(p => p.Name).FirstOrDefault();
-            var score = game.CriticScore ?? game.CommunityScore;
-            var genres = game.Genres == null ? "" : string.Join(" \u00b7 ", game.Genres.Take(2).Select(g => g.Name));
-            var credits = new List<string>();
-            if (publisher != null) credits.Add(T("Publisher: ", "Editor: ") + publisher);
-            if (genres.Length > 0) credits.Add(T("Genre: ", "G\u00e9nero: ") + genres);
             var synopsis = PlainDescription.From(game.Description)?.Trim();
             model = new SheetModel
             {
-                Header = T("DETAILS & PROGRESS", "FICHA Y PROGRESO"),
-                CloseText = T("Close", "Cerrar"),
+                PlainHeader = T("TITLE INFORMATION", "INFORMACI\u00d3N DEL T\u00cdTULO"),
+                CardsHeader = T("DETAILS & PROGRESS", "FICHA Y PROGRESO"),
                 Name = game.Name,
-                Line = string.Join(" \u00b7 ", new[] { developer, info.PlatformText, InstallText.Size(game.InstallSize) }.Where(p => !string.IsNullOrWhiteSpace(p))),
-                Score = score > 0 ? "\u2605 " + score : null,
-                Synopsis = string.IsNullOrEmpty(synopsis) ? T("No description.", "Sin descripci\u00f3n.") : synopsis.Length > 620 ? synopsis.Substring(0, 620).TrimEnd() + "\u2026" : synopsis,
-                SynopsisTitle = T("SYNOPSIS", "SINOPSIS Y FICHA T\u00c9CNICA"),
-                Credits = string.Join("   ", credits),
+                Platform = info.PlatformText?.ToUpperInvariant(),
+                Score = game.CriticScore > 0 ? "\u2605 " + game.CriticScore + " Metacritic" : null,
+                Synopsis = string.IsNullOrEmpty(synopsis) ? T("No description.", "Sin descripci\u00f3n.") : Brief(synopsis),
                 FeaturesTitle = T("FEATURES", "CARACTER\u00cdSTICAS"),
-                MediaTitle = T("MEDIA", "SCREENSHOTS DEL JUEGO"),
+                MediaTitle = "SCREENSHOTS",
                 BeatTitle = "HOW LONG TO BEAT",
                 Features = Features(game),
                 Close = new ActionCommand(Close),
@@ -214,7 +208,8 @@ namespace Nagi.Core
             };
 
             IsOpen = true;
-            focus = -1;
+            focus = Nothing;
+            lastShot = 0;
             host.Content = model;
             host.Visibility = Visibility.Visible;
             host.UpdateLayout();
@@ -229,6 +224,15 @@ namespace Nagi.Core
             NagiLog.Info("Sheet: " + game.Name);
             Changed?.Invoke();
             return true;
+        }
+
+        // The first lines of the description, cut between words.
+        internal static string Brief(string text)
+        {
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");
+            if (text.Length <= LongSynopsis) return text;
+            var at = text.LastIndexOf(' ', LongSynopsis);
+            return text.Substring(0, at > 0 ? at : LongSynopsis).TrimEnd(' ', ',', ';', ':', '.') + "\u2026";
         }
 
         public void Close()
@@ -315,9 +319,9 @@ namespace Nagi.Core
                     model.Beat = Beat(times, mode, played, set != null && set.Total > 0 && set.Unlocked >= set.Total);
                     model.Trophies = Trophies(set);
                     model.Loaded = true;
-                    // With cards the pictures come first and take the focus; without, the sheet reads down to them.
-                    if (model.MediaOnTop) Focus(0, false);
-                    else if (model.Media.Count == 0 && model.HasTrophies) Focus(0, false);
+                    // The trophy card takes the focus, else the first picture.
+                    if (model.HasTrophies) Focus(Card, false);
+                    else FocusFirstShot();
                 });
             }).ContinueWith(t => NagiLog.Error("Sheet: add-on data failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }
@@ -343,9 +347,15 @@ namespace Nagi.Core
                 You = T("You: ", "T\u00fa: ") + (minutes >= 60 ? minutes / 60 + " h " + minutes % 60 + " min" : minutes + " min"),
                 Times = parts.Select(p => new SheetBeatTime { Value = HltbText.Number(p.Seconds) + " h", Label = p.Label }).ToList(),
                 Fill = complete ? 1 : Math.Min(1.0, playedSeconds / largest),
-                Marks = parts.Where(p => p.Seconds < largest).Select(p => new BeatMark(p.Seconds / largest)).ToList(),
+                Reached = Frozen(new RectangleGeometry(new Rect(0, 0, BarWidth * (complete ? 1 : Math.Min(1.0, playedSeconds / largest)), 6), 3, 3)),
                 Next = next
             };
+        }
+
+        private static Geometry Frozen(Geometry shape)
+        {
+            shape.Freeze();
+            return shape;
         }
 
         internal static SheetTrophies Trophies(TrophySet set)
@@ -358,21 +368,20 @@ namespace Nagi.Core
             var grades = GameTrophyText.Grades(set);
             if (!string.IsNullOrEmpty(grades)) summary.Add(grades);
             summary.Add(set.Total - set.Unlocked + T(" pending", " pendientes"));
+            var lastDay = last?.UnlockedAt == null ? null : TrophyText.Date(last.UnlockedAt.Value).ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
+            var lastLabel = T("LATEST", "\u00daLTIMO LOGRO");
             return new SheetTrophies
             {
-                Header = T("TROPHIES", "TROFEOS"),
-                LastUnlock = TrophyText.LastUnlock(set.LastUnlock, DateTime.Now),
-                Percent = set.Share + "%",
-                Count = set.Unlocked + "/" + set.Total,
-                RingDash = new DoubleCollection { RingUnits * fraction, 1000 },
+                Header = T("ACHIEVEMENTS & TROPHIES", "LOGROS Y TROFEOS"),
+                Score = set.Share + "% (" + set.Unlocked + "/" + set.Total + ")",
                 Fraction = fraction,
                 Summary = string.Join(" \u00b7 ", summary),
-                LastLabel = T("LATEST", "\u00daLTIMO LOGRO"),
+                LastLabel = lastDay == null ? lastLabel : lastLabel + " \u00b7 " + lastDay,
                 LastName = last?.Name ?? "\u2014",
                 LastDescription = last?.Description,
                 NextLabel = T("NEXT CHALLENGE", "PR\u00d3XIMO DESAF\u00cdO"),
                 NextName = next?.Name ?? T("All done", "Todo completado"),
-                NextRarity = next?.Rarity == null ? null : "(" + Math.Round(next.Rarity.Value, 1) + T("% of players)", "% de jugadores)")
+                NextRarity = next?.Rarity == null ? null : Math.Round(next.Rarity.Value, 1) + T("% of players", "% de jugadores")
             };
         }
 
@@ -416,7 +425,8 @@ namespace Nagi.Core
             var item = Item(true, url);
             var opened = ticket;
             model.Media.Insert(0, item);
-            if (focus >= 0 && focus < model.Media.Count) Focus(focus, false);
+            if (focus >= 0) Focus(focus, false);
+            else FocusFirstShot();
             model.Layout();
             var picture = !IsOnline(url) ? clips.ClipTile(url)
                 : thumbnail != null ? pictures.Decode(thumbnail, 480).ContinueWith(t => (ImageSource)t.Result) : null;
@@ -447,7 +457,7 @@ namespace Nagi.Core
                     }
 
                     model.Layout();
-                    if (focus < 0 && model.MediaOnTop) Focus(0, false);
+                    FocusFirstShot();
                 });
             });
         }
@@ -461,36 +471,29 @@ namespace Nagi.Core
             });
         }
 
-        // The stops are the pictures, then the trophy card; -1 is none.
-        private int Stops => model.Media.Count + (model.HasTrophies ? 1 : 0);
+        private void FocusFirstShot()
+        {
+            if (focus == Nothing && model.Loaded && !model.HasTrophies && model.HasMedia) Focus(0, false);
+        }
 
         private void Focus(int at, bool reveal = true)
         {
-            focus = Math.Max(-1, Math.Min(Stops - 1, at));
+            focus = at == Card ? Card : Math.Max(Nothing, Math.Min(model.Media.Count - 1, at));
+            if (focus >= 0) lastShot = focus;
             for (var i = 0; i < model.Media.Count; i++) model.Media[i].IsFocused = i == focus;
-            model.TrophiesFocused = model.HasTrophies && focus == model.Media.Count;
+            model.TrophiesFocused = focus == Card;
             if (reveal) Reveal();
         }
 
+        // Brings the focused card or picture into sight, along the row and down the sheet.
         private void Reveal()
         {
-            var scroller = VisualTree.Named<ScrollViewer>(host, ScrollName);
-            if (scroller == null || !(scroller.Content is Visual content) || focus < 0) return;
-            FrameworkElement target = null;
-            if (model.TrophiesFocused) target = VisualTree.Named<FrameworkElement>(host, TrophiesName);
-            else
-            {
-                var list = VisualTree.Named<ItemsControl>(host, model.MediaOnTop ? "NagiSheetMediaTop" : "NagiSheetMediaEnd");
-                target = list?.ItemContainerGenerator.ContainerFromIndex(focus) as FrameworkElement;
-            }
-
-            if (target == null) return;
             host.UpdateLayout();
-            var y = target.TransformToAncestor(content).Transform(new Point()).Y;
-            glide = glide ?? new ScrollGlide(scroller, motion);
-            if (y - 48 < scroller.VerticalOffset) glide.GlideTo(y - 160);
-            else if (y + target.ActualHeight + 32 > scroller.VerticalOffset + scroller.ViewportHeight)
-                glide.GlideTo(y + target.ActualHeight + 32 - scroller.ViewportHeight);
+            FrameworkElement target = null;
+            if (focus == Card) target = VisualTree.Named<FrameworkElement>(host, TrophiesName);
+            else if (focus >= 0)
+                target = VisualTree.Named<ItemsControl>(host, ShotsName)?.ItemContainerGenerator.ContainerFromIndex(focus) as FrameworkElement;
+            target?.BringIntoView();
         }
 
         private bool ScrollBy(int direction, bool repeating)
@@ -504,35 +507,28 @@ namespace Nagi.Core
             return true;
         }
 
+        // The pictures are the last row, under the trophy card.
         private void Down(bool repeating)
         {
-            var count = model.Media.Count;
-            if (focus >= 0 && focus < count)
-            {
-                if (focus / Columns < (count - 1) / Columns) Focus(Math.Min(count - 1, focus + Columns));
-                else if (model.HasTrophies && model.MediaOnTop) Focus(count);
-                else ScrollBy(1, repeating);
-            }
-            else if (!ScrollBy(1, repeating) && focus < 0 && Stops > 0) Focus(0);
+            if (focus == Card && model.HasMedia) Focus(Math.Min(lastShot, model.Media.Count - 1));
+            else if (!ScrollBy(1, repeating) && focus == Nothing && model.HasMedia) Focus(0);
         }
 
         private void Up(bool repeating)
         {
-            var count = model.Media.Count;
-            if (focus >= 0 && focus == count && model.HasTrophies && count > 0) Focus((count - 1) / Columns * Columns);
-            else if (focus >= Columns && focus < count) Focus(focus - Columns);
-            else if (!ScrollBy(-1, repeating) && model.MediaAtEnd) Focus(-1);
+            if (focus >= 0 && model.HasTrophies) Focus(Card);
+            else ScrollBy(-1, repeating);
         }
 
         private void Activate()
         {
-            if (focus < 0) return;
-            if (focus >= model.Media.Count)
+            if (focus == Card)
             {
                 Achievements();
                 return;
             }
 
+            if (focus < 0) return;
             var item = model.Media[focus];
             if (!item.IsVideo)
             {
@@ -613,7 +609,7 @@ namespace Nagi.Core
                     if (press) Close();
                     break;
                 case NagiAction.MoveLeft:
-                    if (acts && focus > 0 && focus < model.Media.Count) Focus(focus - 1);
+                    if (acts && focus > 0) Focus(focus - 1);
                     break;
                 case NagiAction.MoveRight:
                     if (acts && focus >= 0 && focus < model.Media.Count - 1) Focus(focus + 1);
