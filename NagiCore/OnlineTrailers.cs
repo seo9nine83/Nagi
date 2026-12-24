@@ -23,6 +23,7 @@ namespace Nagi.Core
     // The Steam app a library game is, by its own id or by its exact name.
     public sealed class SteamApps
     {
+        private static readonly Guid SteamLibrary = Guid.Parse("cb91dfc9-b977-43bf-8e70-55f46e410fab");
         private readonly StoreClient client;
         private readonly Dictionary<string, int> known = new Dictionary<string, int>();
 
@@ -46,7 +47,7 @@ namespace Nagi.Core
         // 0 when Steam has no game with that name; throws when Steam can't be asked.
         public async Task<int> Find(Guid pluginId, string gameId, string name)
         {
-            if (pluginId == PlayerCounts.SteamLibrary && int.TryParse(gameId, out var own) && own > 0) return own;
+            if (pluginId == SteamLibrary && int.TryParse(gameId, out var own) && own > 0) return own;
             var wanted = Normalize(name);
             if (wanted.Length == 0) return 0;
             lock (known)
