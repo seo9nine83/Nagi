@@ -7,7 +7,7 @@ namespace Nagi.Core
     // dash) set above it in that color.
     public sealed class TitleParts
     {
-        private const int LongSubtitle = 26;
+        private const int LongSubtitle = 36;
         private const int KeptSubtitle = 16;
         private static readonly string[] Separators = { ":", " - ", " \u2013 ", " \u2014 " };
 

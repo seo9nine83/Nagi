@@ -454,6 +454,20 @@ namespace Nagi.Core
                 };
             }
 
+            // The top bar's profile button wears the Steam account's picture.
+            Action showPicture = () =>
+            {
+                var url = steam.SignedIn ? steam.Friends.Self()?.AvatarUrl : null;
+                if (url == null) topBar.ShowSteamPicture(null);
+                else
+                {
+                    var cached = steam.Avatars.Get(url, topBar.ShowSteamPicture);
+                    if (cached != null) topBar.ShowSteamPicture(cached);
+                }
+            };
+            steam.Connection.Changed += showPicture;
+            steam.Connection.LoginChanged += showPicture;
+            showPicture();
             Action showPill = () =>
             {
                 var shown = steam.SignedIn && steam.Friends.HasList;

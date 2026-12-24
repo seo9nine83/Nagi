@@ -926,7 +926,7 @@ namespace Nagi.Core
                 .OrderBy(b => b.TranslatePoint(new Point(), topBarElement).X)
                 .Cast<Control>().ToArray();
 
-        // The section pills take no focus, so the first button is the update or notifications button, else the avatar.
+        // The section tabs take no focus, so the first button is the leftmost one: the profile picture.
         private void FocusTopBar() => TopBarButtons().FirstOrDefault()?.Focus();
 
         private void MoveInTopBar(int by)

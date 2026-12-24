@@ -10,7 +10,7 @@ namespace Nagi.Core.Tests
         [Fact]
         public void AllSectionsAreVisibleInTheirDefaultOrder()
         {
-            Assert.Equal(new[] { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.Store, NagiScreen.News, NagiScreen.Activity },
+            Assert.Equal(new[] { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Store, NagiScreen.Activity },
                 TopBar.VisibleOrder(new NagiSettings()));
         }
 

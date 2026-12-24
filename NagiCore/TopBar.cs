@@ -58,13 +58,19 @@ namespace Nagi.Core
         private readonly LiveState live;
         private readonly SectionItem[] sections;
         private NagiScreen[] visibleOrder = SectionOrder;
+        // A tab that opens nothing yet.
+        private readonly SectionItem collections;
         private readonly DispatcherTimer clock;
         private bool clockOn = true;
         private bool batteryShown;
         private int? friendsOnline;
 
         private static readonly NagiScreen[] SectionOrder =
-            { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.Store, NagiScreen.News, NagiScreen.Activity };
+            { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Store, NagiScreen.Activity };
+
+        // The sections with a tab. The others have their own button: the profile picture, the trophy and the friends pill.
+        private static bool HasTab(NagiScreen screen) =>
+            screen == NagiScreen.Home || screen == NagiScreen.Library || screen == NagiScreen.News || screen == NagiScreen.Store;
 
         public static string Name(NagiScreen screen) => Words.Say(SectionKey(screen));
 
@@ -88,7 +94,10 @@ namespace Nagi.Core
             this.resources = resources;
             this.live = live;
             sections = SectionOrder.Select(screen => new SectionItem(screen, SectionKey(screen), Pick)).ToArray();
-            ResourceWriter.Set(resources, "NagiSections", sections);
+            collections = new SectionItem((NagiScreen)(-1), "NagiCoreTextCollections", _ => { });
+            PublishTabs();
+            ResourceWriter.Set(resources, "NagiActivityOpen", new ActionCommand(() => Pick(NagiScreen.Activity)));
+            ResourceWriter.Set(resources, "NagiAchievementsOpen", new ActionCommand(() => Pick(NagiScreen.Trophies)));
             ResourceWriter.Set(resources, "NagiUserInitial", InitialOf(Environment.UserName));
             ResourceWriter.Set(resources, "NagiFriendsPillOpen", new ActionCommand(() => Pick(NagiScreen.Friends)));
             ShowFriends(null);
@@ -114,7 +123,8 @@ namespace Nagi.Core
         }
 
         // LT and RT stop at the first and last section instead of wrapping.
-        public NagiScreen Step(NagiScreen from, int by) => StepIn(visibleOrder, from, by);
+        public NagiScreen Step(NagiScreen from, int by) =>
+            HasTab(from) ? StepIn(visibleOrder.Where(HasTab).ToArray(), from, by) : NagiScreen.Home;
 
         public static NagiScreen StepIn(IList<NagiScreen> order, NagiScreen from, int by)
         {
@@ -148,15 +158,30 @@ namespace Nagi.Core
             if (!visibleOrder.SequenceEqual(order))
             {
                 visibleOrder = order;
-                ResourceWriter.Set(resources, "NagiSections", sections.Where(section => IsVisible(section.Screen)).ToArray());
+                PublishTabs();
             }
 
             PublishFriendsVisibility();
+            ResourceWriter.Set(resources, "NagiActivityButtonVisibility", Shown(NagiScreen.Activity));
+            ResourceWriter.Set(resources, "NagiAchievementsButtonVisibility", Shown(NagiScreen.Trophies));
             clockOn = settings.Clock;
             live.ClockVisibility = clockOn ? Visibility.Visible : Visibility.Collapsed;
             PublishStatus();
             Tick();
         }
+
+        private Visibility Shown(NagiScreen screen) => IsVisible(screen) ? Visibility.Visible : Visibility.Collapsed;
+
+        private void PublishTabs()
+        {
+            var tabs = sections.Where(section => HasTab(section.Screen) && IsVisible(section.Screen)).ToList();
+            tabs.Insert(Math.Min(2, tabs.Count), collections);
+            ResourceWriter.Set(resources, "NagiSections", tabs.ToArray());
+        }
+
+        // The signed-in Steam account's picture, over the profile's own; null leaves the profile's.
+        public void ShowSteamPicture(System.Windows.Media.ImageSource picture) =>
+            ResourceWriter.Set(resources, "NagiSteamPicture", picture);
 
         // Null hides the pill: signed out of Steam, or the friend list not there yet.
         public void ShowFriends(int? online)

@@ -55,6 +55,7 @@
     <sys:String x:Key="NagiCoreTextAction">Action</sys:String>
     <sys:String x:Key="NagiCoreTextActivity">Activity</sys:String>
     <sys:String x:Key="NagiCoreTextNews">News</sys:String>
+    <sys:String x:Key="NagiCoreTextCollections">Collections</sys:String>
     <sys:String x:Key="NagiCoreTextAdd">Add</sys:String>
     <sys:String x:Key="NagiCoreTextAddASteamGridDBKeyInNagiSettingsUnderGames">Add a SteamGridDB key in Nagi settings under Games.</sys:String>
     <sys:String x:Key="NagiCoreTextAddedToYourLibrary0">Added to your library · {0}</sys:String>
