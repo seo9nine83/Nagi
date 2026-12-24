@@ -272,6 +272,9 @@
     </Style>
 
     <FontFamily x:Key="NagiFont">./Fonts/#Manrope</FontFamily>
+    <!-- Home, the top bar, the hints and the game sheet: the prototype's two faces. -->
+    <FontFamily x:Key="NagiDisplayFont">./Fonts/#Plus Jakarta Sans</FontFamily>
+    <FontFamily x:Key="NagiUiFont">./Fonts/#Inter</FontFamily>
     <!-- The PS5 Light face of SteamOs Selene (Titillium Web Light): the synopsis in About. -->
     <FontFamily x:Key="NagiDescriptionFont">./Fonts/#Titillium Web</FontFamily>
 
@@ -537,7 +540,7 @@
 
     <Thickness x:Key="NagiScreenMargin">96</Thickness>
     <sys:Double x:Key="NagiScreenEdge">105.6</sys:Double>
-    <Thickness x:Key="NagiHintsMargin">0,0,96,32</Thickness>
+    <Thickness x:Key="NagiHintsMargin">0,0,56,10</Thickness>
     <GridLength x:Key="NagiFooterRowHeight">80</GridLength>
     <GridLength x:Key="NagiLibraryFooterRowHeight">80</GridLength>
     <Thickness x:Key="NagiScrollFocusPadding">8</Thickness>
@@ -713,12 +716,11 @@
                 <ControlTemplate TargetType="ContentControl">
                     <!-- Playnite hosts some prompts at 22 px. Scale the full cap to fit those slots. -->
                     <Viewbox StretchDirection="DownOnly">
-                        <Grid MinWidth="30" Height="30">
-                            <Border CornerRadius="15" Background="{DynamicResource NagiSurfaceBrush}" />
-                            <Border CornerRadius="15" Background="{DynamicResource NagiInkBrush}" Opacity="0.14" />
+                        <Grid MinWidth="20" Height="18">
+                            <Border CornerRadius="4" Background="#D9222730" BorderBrush="#33FFFFFF" BorderThickness="1" />
                             <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
-                                       FontFamily="{DynamicResource NagiFont}" FontWeight="ExtraBold" FontSize="13"
-                                       Foreground="{DynamicResource NagiInkBrush}" Margin="7,0"
+                                       FontFamily="{DynamicResource NagiUiFont}" FontWeight="SemiBold" FontSize="10"
+                                       Foreground="#FFF8FAFC" Margin="5,0"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                     </Viewbox>

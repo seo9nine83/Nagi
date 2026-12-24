@@ -83,8 +83,34 @@ namespace Nagi.Core
         public ImageSource Cover
         {
             get => cover;
-            set => Set(ref cover, value);
+            set
+            {
+                if (ReferenceEquals(cover, value)) return;
+                Set(ref cover, value);
+                var color = CoverAccent.Of(value);
+                if (color == null) return;
+                accentColor = color.Value;
+                var brush = new SolidColorBrush(color.Value);
+                brush.Freeze();
+                accent = brush;
+                Notify(nameof(Accent));
+                Notify(nameof(AccentColor));
+            }
         }
+
+        // The cover's color, for its glow and the title; white until the cover says otherwise.
+        private Brush accent = Brushes.White;
+        private Color accentColor = Colors.White;
+        public Brush Accent => accent;
+        public Color AccentColor => accentColor;
+
+        private TitleParts title;
+        public TitleParts Title => title ?? (title = TitleParts.Of(Name));
+
+        public string PlaytimeCaps => Caps(PlaytimeLabel);
+        public string LastPlayedCaps => Caps(LastPlayedLabel);
+        public string PlayersCaps => Caps(PlayersLabel);
+        private static string Caps(string text) => text.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
 
         // Square tiles' art; without it the tile shows the top of the cover.
         public ImageSource Square
@@ -235,8 +261,7 @@ namespace Nagi.Core
         // Home's line under the logo.
         public string MetaGenres => Game.Genres == null ? "" : string.Join(" \u00b7 ", Game.Genres.Take(2).Select(g => g.Name));
         public string MetaDeveloper => Game.Developers?.Select(d => d.Name).FirstOrDefault() ?? "";
-        public string MetaScore => Game.CriticScore > 0 ? "\u2605 " + Game.CriticScore + " Metacritic"
-            : Game.CommunityScore > 0 ? "\u2605 " + Game.CommunityScore : "";
+        public string MetaScore => Game.CriticScore > 0 ? "\u2605 " + Game.CriticScore + " Metacritic" : "";
         public string ScoreBadge => (Game.CriticScore ?? Game.CommunityScore) > 0 ? "\u2605 " + (Game.CriticScore ?? Game.CommunityScore) : "";
 
         public string MetaInstall
@@ -249,14 +274,16 @@ namespace Nagi.Core
             }
         }
 
-        private string metaReviews = "";
+        private string metaReviews;
 
-        public string MetaReviews => metaReviews;
+        // Steam's share of positive reviews once it arrives; else Playnite's community score.
+        public string MetaReviews => metaReviews ?? ReviewText(Game.CommunityScore ?? 0);
+
+        private static string ReviewText(int percent) => percent > 0 ? percent + "% " + (Spanish ? "Rese\u00f1as" : "Reviews") : "";
 
         internal void ShowReviews(int percent)
         {
-            var text = percent > 0 ? percent + "% " + (Spanish ? "Rese\u00f1as" : "Reviews") : "";
-            Set(ref metaReviews, text, nameof(MetaReviews));
+            if (percent > 0) Set(ref metaReviews, ReviewText(percent), nameof(MetaReviews));
         }
 
         // The coverflow's place: how far back the cover sits.
