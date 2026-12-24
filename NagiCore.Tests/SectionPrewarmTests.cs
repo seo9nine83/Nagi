@@ -8,7 +8,7 @@ namespace Nagi.Core.Tests
         public void EachSectionIsTakenOnceInStartupOrder()
         {
             var prewarm = new SectionPrewarm(TopBar.VisibleOrder(new NagiSettings()));
-            foreach (var screen in new[] { NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.Store, NagiScreen.Activity })
+            foreach (var screen in new[] { NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.Store, NagiScreen.News, NagiScreen.Activity })
                 Assert.Equal(screen, prewarm.TakeNext());
             Assert.False(prewarm.HasNext);
             Assert.Null(prewarm.TakeNext());
@@ -21,6 +21,7 @@ namespace Nagi.Core.Tests
             var prewarm = new SectionPrewarm(order);
 
             Assert.Equal(NagiScreen.Trophies, prewarm.TakeNext());
+            Assert.Equal(NagiScreen.News, prewarm.TakeNext());
             Assert.Equal(NagiScreen.Activity, prewarm.TakeNext());
             Assert.Null(prewarm.TakeNext());
         }
