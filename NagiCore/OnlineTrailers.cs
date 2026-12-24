@@ -23,7 +23,7 @@ namespace Nagi.Core
     // The Steam app a library game is, by its own id or by its exact name.
     public sealed class SteamApps
     {
-        private static readonly Guid SteamLibrary = Guid.Parse("cb91dfc9-b977-43bf-8e70-55f46e410fab");
+        internal static readonly Guid SteamLibrary = Guid.Parse("cb91dfc9-b977-43bf-8e70-55f46e410fab");
         private readonly StoreClient client;
         private readonly Dictionary<string, int> known = new Dictionary<string, int>();
 

@@ -118,6 +118,7 @@ namespace Nagi.Core
         private Button trailerButton;
         private ListBox row;
         private DateTime loadedAt;
+        private bool stale;
         private bool loading;
         private bool shown;
         private OnlineTrailer storyTrailer;
@@ -145,6 +146,14 @@ namespace Nagi.Core
         public bool AtTop => at < 0;
         public bool HasNews => model.Story != null;
 
+        // The Steam account changed: the news shown belongs to the old one.
+        public void Forget()
+        {
+            stale = true;
+            loadedAt = DateTime.MinValue;
+            Refresh();
+        }
+
         public void Attach(Window window)
         {
             host = VisualTree.Named<ContentControl>(window, HostName);
@@ -171,14 +180,15 @@ namespace Nagi.Core
             loading = true;
             var games = api.Database.Games.Where(g => !g.Hidden)
                 .OrderByDescending(g => g.LastActivity ?? DateTime.MinValue).ThenByDescending(g => g.Added ?? DateTime.MinValue)
-                .Take(60).Select(g => new NewsGame { Id = g.Id, PluginId = g.PluginId, GameId = g.GameId, Name = g.Name }).ToList();
+                .Select(g => new NewsGame { Id = g.Id, PluginId = g.PluginId, GameId = g.GameId, Name = g.Name }).ToList();
             var spanish = NewsModel.Spanish;
-            Task.Run(() => feed.Read(games, spanish)).ContinueWith(task => host.Dispatcher.BeginInvoke(new Action(() =>
+            stale = false;
+            Task.Run(() => feed.Read(games)).ContinueWith(task => host.Dispatcher.BeginInvoke(new Action(() =>
             {
                 loading = false;
                 if (task.IsFaulted) NagiLog.Error("News: could not read the news", task.Exception);
                 var posts = task.Status == TaskStatus.RanToCompletion ? task.Result : new List<NewsPost>();
-                loadedAt = DateTime.Now;
+                loadedAt = feed.Provisional || stale ? DateTime.MinValue : DateTime.Now;
                 var focused = host.IsKeyboardFocusWithin;
                 Publish(posts.Select(p => new NewsCard(p, spanish)).ToList());
                 if ((focused || waiting) && HasNews) Focus();

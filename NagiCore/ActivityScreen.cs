@@ -528,6 +528,7 @@ namespace Nagi.Core
             var now = DateTime.Now;
             var who = Identity?.Invoke();
             var summary = ProfileSummary.Build(history, Trophies?.Invoke(), who?.Level ?? 0, now);
+            summary.Key += "|" + (who?.Online == true);
             if (model.AlreadyShowing(history, now.Date, summary.Key)) return;
             var focusContent = !HasGames || host.IsKeyboardFocusWithin;
             foreach (var row in model.AvailableRows) row.SaveScroll();

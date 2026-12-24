@@ -313,6 +313,16 @@ namespace Nagi.Core
                 };
                 trophies.Changed += activityScreen.Refresh;
                 shell.UseActivity(activityScreen);
+                // The account's level and online state arrive after the page is drawn.
+                var shownAccount = "";
+                steam.Connection.Changed += () =>
+                {
+                    var account = steam.SignedIn && steam.Connection.SteamId != 0
+                        ? steam.Profiles.For(steam.Connection.SteamId)?.Level + "|" + steam.Connection.IsOnline : "";
+                    if (account == shownAccount) return;
+                    shownAccount = account;
+                    activityScreen.Refresh();
+                };
                 shell.Running = running;
                 Input.Listen(shell.HandleGuide, shell.OwnsGuide);
                 sounds = new SoundBoard(new SoundPacks(themeFolder, DataDir), api.Paths.ConfigurationPath);
@@ -477,12 +487,14 @@ namespace Nagi.Core
             var steamApps = new SteamApps(client);
             var online = new OnlineTrailers(steamApps, client, Path.Combine(DataDir, "online-trailers.txt"));
             page.OnlineTrailers = online;
-            shell.UseNews(new NewsScreen(api, live, new NewsFeed(steamApps), pictures)
+            var news = new NewsScreen(api, live, new NewsFeed(steamApps) { Account = steam?.Connection }, pictures)
             {
                 Trailers = online,
                 OpenPage = OpenPage,
                 PlayTrailer = trailer.OpenStream
-            });
+            };
+            steam.Connection.LoginChanged += () => app.Dispatcher.BeginInvoke(new Action(news.Forget));
+            shell.UseNews(news);
         }
 
         private static async System.Threading.Tasks.Task<System.Collections.Generic.List<int>> ReadPublicWishlist(StoreClient client)

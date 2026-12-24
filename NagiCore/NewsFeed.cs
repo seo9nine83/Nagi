@@ -8,7 +8,6 @@ using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace Nagi.Core
 {
@@ -33,10 +32,10 @@ namespace Nagi.Core
         public string Header => "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + AppId + "/header.jpg";
     }
 
-    // Steam's news of the games played last: each game's news feed, or Steam's news service when the feed gives nothing.
+    // Steam's news of the account's games, each game's own announcements.
     public sealed class NewsFeed
     {
-        private const int Games = 20;
+        private const int Games = 60;
         private const int PerGame = 4;
         private const int Posts = 40;
         private const string ClanImages = "https://clan.fastly.steamstatic.com/images";
@@ -51,11 +50,81 @@ namespace Nagi.Core
             web.DefaultRequestHeaders.UserAgent.ParseAdd("Nagi");
         }
 
-        // The games come most recently played first.
-        public async Task<List<NewsPost>> Read(IList<NewsGame> games, bool spanish)
+        // The signed-in Steam account: its own games decide the news.
+        public SteamConnection Account { get; set; }
+
+        // The account couldn't be read, so the last answer should be asked for again.
+        public bool Provisional { get; private set; }
+
+        // The library games come most recently played first; without an account they stand in for it.
+        public async Task<List<NewsPost>> Read(IList<NewsGame> library)
+        {
+            Provisional = false;
+            var owned = await Owned().ConfigureAwait(false);
+            var mine = new Dictionary<int, NewsGame>();
+            foreach (var game in library.Where(g => g.PluginId == SteamApps.SteamLibrary))
+            {
+                if (int.TryParse(game.GameId, out var id) && !mine.ContainsKey(id)) mine[id] = game;
+            }
+
+            var chosen = owned != null
+                ? owned.Take(Games).Select(o => new KeyValuePair<int, NewsGame>(o.Key,
+                    new NewsGame { Id = mine.TryGetValue(o.Key, out var local) ? local.Id : Guid.Empty, Name = o.Value })).ToList()
+                : await FromLibrary(library).ConfigureAwait(false);
+
+            using (var gate = new SemaphoreSlim(4))
+            {
+                var all = await Task.WhenAll(chosen.Select(async pair =>
+                {
+                    await gate.WaitAsync().ConfigureAwait(false);
+                    try
+                    {
+                        return await ForGame(pair.Key, pair.Value).ConfigureAwait(false);
+                    }
+                    finally
+                    {
+                        gate.Release();
+                    }
+                })).ConfigureAwait(false);
+                var posts = all.SelectMany(p => p).OrderByDescending(p => p.Date).ToList();
+                var recent = posts.Where(p => p.Date > DateTime.Now.AddDays(-60)).ToList();
+                NagiLog.Info($"News: {posts.Count} posts from {chosen.Count} games" + (owned != null ? " of the Steam account" : " of the library (no account)"));
+                return (recent.Count >= 5 ? recent : posts).Take(Posts).ToList();
+            }
+        }
+
+        // The account's games, the ones played last first; null when not signed in or Steam doesn't answer.
+        private async Task<List<KeyValuePair<int, string>>> Owned()
+        {
+            var account = Account;
+            if (account == null || !account.SignedIn) return null;
+            Provisional = true;
+            var id = account.SteamId;
+            if (id == 0) return null;
+            var answer = await account.WebGetAsync(token => SteamWeb.Api + "IPlayerService/GetOwnedGames/v1/?access_token=" + Uri.EscapeDataString(token)
+                + "&steamid=" + id.ToString(CultureInfo.InvariantCulture) + "&include_appinfo=true&include_played_free_games=true", "news games").ConfigureAwait(false);
+            if (!answer.Answered) return null;
+            var games = ParseOwned(answer.Text);
+            if (games.Count == 0) return null;
+            Provisional = false;
+            return games;
+        }
+
+        public static List<KeyValuePair<int, string>> ParseOwned(string json)
+        {
+            var list = SteamWeb.At(SteamWeb.Parse(json), "response", "games") as IEnumerable;
+            return (list?.Cast<object>() ?? Enumerable.Empty<object>())
+                .OrderByDescending(g => SteamWeb.Number(SteamWeb.At(g, "rtime_last_played")))
+                .ThenByDescending(g => SteamWeb.Number(SteamWeb.At(g, "playtime_forever")))
+                .Select(g => new KeyValuePair<int, string>((int)SteamWeb.Number(SteamWeb.At(g, "appid")), SteamWeb.At(g, "name") as string))
+                .Where(g => g.Key > 0 && !string.IsNullOrWhiteSpace(g.Value))
+                .ToList();
+        }
+
+        private async Task<List<KeyValuePair<int, NewsGame>>> FromLibrary(IList<NewsGame> library)
         {
             var chosen = new List<KeyValuePair<int, NewsGame>>();
-            foreach (var game in games.Take(Games * 3))
+            foreach (var game in library.Take(Games * 2))
             {
                 if (chosen.Count >= Games) break;
                 int app;
@@ -72,51 +141,21 @@ namespace Nagi.Core
                 if (app > 0 && chosen.All(c => c.Key != app)) chosen.Add(new KeyValuePair<int, NewsGame>(app, game));
             }
 
-            using (var gate = new SemaphoreSlim(4))
-            {
-                var all = await Task.WhenAll(chosen.Select(async pair =>
-                {
-                    await gate.WaitAsync().ConfigureAwait(false);
-                    try
-                    {
-                        return await ForGame(pair.Key, pair.Value, spanish).ConfigureAwait(false);
-                    }
-                    finally
-                    {
-                        gate.Release();
-                    }
-                })).ConfigureAwait(false);
-                var posts = all.SelectMany(p => p).OrderByDescending(p => p.Date).ToList();
-                var recent = posts.Where(p => p.Date > DateTime.Now.AddDays(-60)).ToList();
-                NagiLog.Info($"News: {posts.Count} posts from {chosen.Count} games");
-                return (recent.Count >= 5 ? recent : posts).Take(Posts).ToList();
-            }
+            return chosen;
         }
 
-        private async Task<List<NewsPost>> ForGame(int app, NewsGame game, bool spanish)
+        // Only the game's own announcements.
+        private async Task<List<NewsPost>> ForGame(int app, NewsGame game)
         {
             var posts = new List<NewsPost>();
             try
             {
-                var xml = await web.GetStringAsync("https://store.steampowered.com/feeds/news/app/" + app + "/?l=" + (spanish ? "spanish" : "english")).ConfigureAwait(false);
-                posts = ParseFeed(xml);
+                var json = await web.GetStringAsync(SteamWeb.Api + "ISteamNews/GetNewsForApp/v2/?appid=" + app + "&count=" + PerGame + "&maxlength=0&feeds=steam_community_announcements").ConfigureAwait(false);
+                posts = ParseService(json);
             }
             catch (Exception error)
             {
-                NagiLog.Info($"News: no feed for {game.Name} ({error.GetType().Name})");
-            }
-
-            if (posts.Count == 0)
-            {
-                try
-                {
-                    var json = await web.GetStringAsync(SteamWeb.Api + "ISteamNews/GetNewsForApp/v2/?appid=" + app + "&count=" + PerGame + "&maxlength=0&feeds=steam_community_announcements").ConfigureAwait(false);
-                    posts = ParseService(json);
-                }
-                catch (Exception error)
-                {
-                    NagiLog.Info($"News: nothing for {game.Name} ({error.GetType().Name})");
-                }
+                NagiLog.Info($"News: nothing for {game.Name} ({error.GetType().Name})");
             }
 
             foreach (var post in posts)
@@ -124,29 +163,6 @@ namespace Nagi.Core
                 post.AppId = app;
                 post.GameId = game.Id;
                 post.Game = game.Name;
-            }
-
-            return posts.Take(PerGame).ToList();
-        }
-
-        public static List<NewsPost> ParseFeed(string xml)
-        {
-            var posts = new List<NewsPost>();
-            foreach (var item in XDocument.Parse(xml).Descendants("item"))
-            {
-                var title = WebUtility.HtmlDecode((string)item.Element("title") ?? "").Trim();
-                var url = ((string)item.Element("link") ?? "").Trim();
-                if (title.Length == 0 || !IsWeb(url)) continue;
-                var body = (string)item.Element("description") ?? "";
-                DateTimeOffset.TryParse((string)item.Element("pubDate"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var date);
-                posts.Add(new NewsPost
-                {
-                    Title = title,
-                    Url = url,
-                    Date = date.LocalDateTime,
-                    Text = Plain(body),
-                    Image = (string)item.Element("enclosure")?.Attribute("url") ?? FirstImage(body)
-                });
             }
 
             return posts;
