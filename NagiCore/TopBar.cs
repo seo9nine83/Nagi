@@ -64,7 +64,7 @@ namespace Nagi.Core
         private int? friendsOnline;
 
         private static readonly NagiScreen[] SectionOrder =
-            { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.Store, NagiScreen.Activity };
+            { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.Store, NagiScreen.News, NagiScreen.Activity };
 
         public static string Name(NagiScreen screen) => Words.Say(SectionKey(screen));
 
@@ -78,6 +78,7 @@ namespace Nagi.Core
                 case NagiScreen.Trophies: return "NagiCoreTextAchievements";
                 case NagiScreen.Store: return "NagiCoreTextStore";
                 case NagiScreen.Activity: return "NagiCoreTextActivity";
+                case NagiScreen.News: return "NagiCoreTextNews";
                 default: return screen.ToString();
             }
         }
@@ -136,6 +137,7 @@ namespace Nagi.Core
                 case NagiScreen.Trophies: return settings.ShowAchievementsSection;
                 case NagiScreen.Store: return settings.ShowStoreSection;
                 case NagiScreen.Activity: return settings.ShowActivitySection;
+                case NagiScreen.News: return settings.ShowNewsSection;
                 default: return true;
             }
         }

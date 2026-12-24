@@ -473,6 +473,16 @@ namespace Nagi.Core
             store.Page.SteamRequested += (game, button) => OpenStorePage(game.AppId);
             store.SteamStoreRequested += () => OpenStorePage(null);
             shell.UseStore(store);
+
+            var steamApps = new SteamApps(client);
+            var online = new OnlineTrailers(steamApps, client, Path.Combine(DataDir, "online-trailers.txt"));
+            page.OnlineTrailers = online;
+            shell.UseNews(new NewsScreen(api, live, new NewsFeed(steamApps), pictures)
+            {
+                Trailers = online,
+                OpenPage = OpenPage,
+                PlayTrailer = trailer.OpenStream
+            });
         }
 
         private static async System.Threading.Tasks.Task<System.Collections.Generic.List<int>> ReadPublicWishlist(StoreClient client)
@@ -492,9 +502,10 @@ namespace Nagi.Core
         }
 
         // Without WebView2 the default browser opens the page.
-        private void OpenStorePage(int? appId)
+        private void OpenStorePage(int? appId) => OpenPage(BigPicture.WebLink(appId));
+
+        private void OpenPage(string url)
         {
-            var url = BigPicture.WebLink(appId);
             try
             {
                 if (new StoreBrowser(Input, Path.Combine(DataDir, "store-browser")).Show(url)) return;

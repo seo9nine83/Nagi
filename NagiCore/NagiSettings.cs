@@ -45,6 +45,7 @@ namespace Nagi.Core
         public bool ShowAchievementsSection { get; set; } = true;
         public bool ShowStoreSection { get; set; } = true;
         public bool ShowActivitySection { get; set; } = true;
+        public bool ShowNewsSection { get; set; } = true;
         public TabSource TabSource { get; set; } = TabSource.Nagi;
         public string DefaultShelf { get; set; } = "JumpBackIn";
         public bool SquareTiles { get; set; }

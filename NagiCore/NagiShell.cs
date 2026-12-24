@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 namespace Nagi.Core
 {
-    public enum NagiScreen { Home, Library, Friends, Trophies, Store, Activity }
+    public enum NagiScreen { Home, Library, Friends, Trophies, Store, Activity, News }
 
     // Which screen shows, and the top bar above it. Library uses Playnite's own game list with Nagi's shortcuts.
     public sealed class NagiShell
@@ -24,6 +24,7 @@ namespace Nagi.Core
         private static readonly string[] TrophiesParts = { TrophiesScreen.HostName };
         private static readonly string[] StoreParts = { StoreScreen.HostName };
         private static readonly string[] ActivityParts = { ActivityScreen.HostName };
+        private static readonly string[] NewsParts = { NewsScreen.HostName };
         private static readonly TimeSpan QuietRefresh = TimeSpan.FromMilliseconds(80);
 
         private readonly LiveState live;
@@ -66,6 +67,7 @@ namespace Nagi.Core
         private bool restoreFocusAfterMenus;
         private StoreScreen store;
         private ActivityScreen activity;
+        private NewsScreen news;
 
         public NagiShell(LiveState live, InputRouter input, HomeScreen home, LibraryScreen library, TopBar topBar, HintBar hints,
             SettingsScreen settings, QuickMenu quickMenu, MotionPublisher motion, GamePage page, RunningView runningView, SessionCard sessionCard, ProfilesScreen profiles,
@@ -304,6 +306,16 @@ namespace Nagi.Core
             };
         }
 
+        public void UseNews(NewsScreen newsScreen)
+        {
+            news = newsScreen;
+            refresh[NagiScreen.News] = news.Refresh;
+            news.FocusMoved += ShowHints;
+            news.FocusEmpty += FocusTopBar;
+            news.CanFocus = () => Current == NagiScreen.News && ChatInFront && !page.IsOpen && !RunningViewOpen
+                && !sessionCard.IsOpen && (chat == null || !chat.IsOpen);
+        }
+
         public void ShowHintsNow() => ShowHints();
 
         // Playnite's details view opened, from any screen or from Playnite's own list.
@@ -411,6 +423,7 @@ namespace Nagi.Core
             trophies?.Attach(window);
             store?.Attach(window, motion);
             activity?.Attach(window);
+            news?.Attach(window);
             foreach (NagiScreen screen in Enum.GetValues(typeof(NagiScreen)))
                 sectionParts[screen] = FindSectionParts(screen).ToArray();
             if (Battery != null)
@@ -563,6 +576,7 @@ namespace Nagi.Core
                 case NagiScreen.Trophies: live.TrophiesVisibility = visibility; break;
                 case NagiScreen.Store: live.StoreVisibility = visibility; break;
                 case NagiScreen.Activity: live.ActivityVisibility = visibility; break;
+                case NagiScreen.News: live.NewsVisibility = visibility; break;
             }
         }
 
@@ -585,6 +599,7 @@ namespace Nagi.Core
             else if (Current == NagiScreen.Friends && friends != null) hints.Show(friends.HintPlace);
             else if (Current == NagiScreen.Trophies && trophies != null) hints.Show(trophies.HintPlace);
             else if (Current == NagiScreen.Store && store != null) hints.Show(store.HintPlace, false, store.HintAction);
+            else if (Current == NagiScreen.News) hints.Show(news?.HasNews == true ? HintPlace.Activity : HintPlace.ActivityEmpty);
             else if (Current == NagiScreen.Activity) hints.Show(playnite?.CanOpenDetails == true && activity?.CanOpenFocusedGame == true
                 ? HintPlace.Activity : HintPlace.ActivityEmpty);
             else
@@ -678,6 +693,7 @@ namespace Nagi.Core
             else if (Current == NagiScreen.Trophies) trophies?.Focus();
             else if (Current == NagiScreen.Store) store?.Focus();
             else if (Current == NagiScreen.Activity) activity?.Focus();
+            else if (Current == NagiScreen.News) news?.Focus();
             else FocusLibrary();
         }
 
@@ -806,6 +822,7 @@ namespace Nagi.Core
             if (Current == NagiScreen.Trophies) return trophies == null || trophies.Handle(input);
             if (Current == NagiScreen.Store) return store == null || store.Handle(input);
             if (Current == NagiScreen.Activity) return activity == null || activity.Handle(input);
+            if (Current == NagiScreen.News) return news == null || news.Handle(input);
             return Current == NagiScreen.Home ? home.Handle(input) : library.Handle(input);
         }
 
@@ -876,7 +893,8 @@ namespace Nagi.Core
 
         private bool AtTopOfContent() => Current == NagiScreen.Home ? home.AtTop : Current == NagiScreen.Friends ? friends == null || friends.AtTop
             : Current == NagiScreen.Trophies ? trophies == null || trophies.AtTop : Current == NagiScreen.Store ? store == null || store.AtTop
-            : Current == NagiScreen.Activity ? activity == null || activity.AtTop : library.AtTop;
+            : Current == NagiScreen.Activity ? activity == null || activity.AtTop
+            : Current == NagiScreen.News ? news == null || news.AtTop : library.AtTop;
 
         private Control[] TopBarButtons() =>
             VisualTree.Descendants(topBarElement).OfType<ButtonBase>()
@@ -930,7 +948,8 @@ namespace Nagi.Core
                 yield break;
             }
             foreach (var name in screen == NagiScreen.Home ? HomeParts : screen == NagiScreen.Friends ? FriendsParts : screen == NagiScreen.Trophies ? TrophiesParts
-                : screen == NagiScreen.Store ? StoreParts : screen == NagiScreen.Activity ? ActivityParts : LibraryParts)
+                : screen == NagiScreen.Store ? StoreParts : screen == NagiScreen.Activity ? ActivityParts
+                : screen == NagiScreen.News ? NewsParts : LibraryParts)
             {
                 var part = VisualTree.Named<FrameworkElement>(window, name);
                 if (part != null) yield return part;
@@ -946,6 +965,7 @@ namespace Nagi.Core
             trophies?.Show(Current == NagiScreen.Trophies);
             store?.Show(Current == NagiScreen.Store);
             activity?.Show(Current == NagiScreen.Activity);
+            news?.Show(Current == NagiScreen.News);
             topBar.SetCurrent(Current);
         }
 

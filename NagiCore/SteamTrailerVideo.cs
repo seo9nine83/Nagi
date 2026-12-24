@@ -27,6 +27,8 @@ namespace Nagi.Core
     {
         private const string PlayerHost = "nagi-trailer.example";
         private const string PlayerPage = "https://" + PlayerHost + "/player.html";
+        private const string YouTubePage = "https://" + PlayerHost + "/youtube.html";
+        private string page = PlayerPage;
 
         private readonly Panel surface;
         private readonly WebView2CompositionControl view;
@@ -52,6 +54,8 @@ namespace Nagi.Core
         {
             try
             {
+                var youTube = uri.Scheme == "youtube";
+                page = youTube ? YouTubePage : PlayerPage;
                 var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
                 var environment = await CoreWebView2Environment.CreateAsync(null, profileFolder, options);
                 if (disposed) return;
@@ -64,7 +68,7 @@ namespace Nagi.Core
                 browser.Settings.AreDefaultContextMenusEnabled = false;
                 browser.Settings.AreDevToolsEnabled = false;
                 browser.Settings.IsStatusBarEnabled = false;
-                browser.NavigationStarting += (sender, args) => args.Cancel = args.Uri != PlayerPage;
+                browser.NavigationStarting += (sender, args) => args.Cancel = args.Uri != page;
                 browser.NewWindowRequested += (sender, args) => args.Handled = true;
                 browser.PermissionRequested += (sender, args) => args.State = CoreWebView2PermissionState.Deny;
                 browser.WebMessageReceived += Receive;
@@ -72,10 +76,10 @@ namespace Nagi.Core
                 browser.NavigationCompleted += (sender, args) =>
                 {
                     if (disposed) return;
-                    if (args.IsSuccess) Send("open " + uri.AbsoluteUri);
+                    if (args.IsSuccess) Send("open " + (youTube ? uri.AbsolutePath : uri.AbsoluteUri));
                     else Failed?.Invoke(args.WebErrorStatus.ToString());
                 };
-                browser.Navigate(PlayerPage);
+                browser.Navigate(page);
             }
             catch (Exception exception)
             {
@@ -94,7 +98,7 @@ namespace Nagi.Core
 
         private void Receive(object sender, CoreWebView2WebMessageReceivedEventArgs args)
         {
-            if (disposed || args.Source != PlayerPage) return;
+            if (disposed || args.Source != page) return;
             var message = args.TryGetWebMessageAsString();
             if (message == "opened") Opened?.Invoke();
             else if (message == "ended") Ended?.Invoke();

@@ -144,6 +144,8 @@ namespace Nagi.Core
 
         public void OpenStream(Uri uri, string gameName) => Open(uri.AbsoluteUri, gameName, null, uri);
 
+        public void OpenStream(Uri uri, string gameName, Action onClosed) => Open(uri.AbsoluteUri, gameName, onClosed, uri);
+
         private void Open(string file, string gameName, Action onClosed, Uri streamUri)
         {
             if (IsOpen || host == null || string.IsNullOrEmpty(file)) return;

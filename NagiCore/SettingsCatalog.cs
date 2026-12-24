@@ -456,6 +456,8 @@ namespace Nagi.Core
                         s => s.ShowStoreSection, (s, v) => s.ShowStoreSection = v),
                     SettingRow.Switch("NagiCoreTextShowActivitySection", "NagiCoreTextShowActivitySectionDescription",
                         s => s.ShowActivitySection, (s, v) => s.ShowActivitySection = v),
+                    SettingRow.Switch("NagiCoreTextShowNewsSection", "NagiCoreTextShowNewsSectionDescription",
+                        s => s.ShowNewsSection, (s, v) => s.ShowNewsSection = v),
                     SettingRow.Switch("NagiCoreTextClock", "NagiCoreTextClockDescription", s => s.Clock, (s, v) => s.Clock = v),
                     SettingRow.Switch("NagiCoreTextControllerBattery", "NagiCoreTextControllerBatteryDescription", s => s.ControllerBattery,
                         (s, v) => s.ControllerBattery = v)),

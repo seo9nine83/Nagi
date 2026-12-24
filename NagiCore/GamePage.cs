@@ -922,7 +922,7 @@ namespace Nagi.Core
             if (tab == GamePageTab.Trophies) trophyTab.Open();
             if (tab == GamePageTab.Timeline) ShowTimeline();
             if (tab == GamePageTab.Captures) capturesTab.Show(PageCaptures());
-            LoadTrailerThumbnail(model.Screenshots, GameTrailer.PathFor(api, game));
+            ShowTrailer(model.Screenshots, game);
             page.DataContext = model;
             tabBody = VisualTree.Named<FrameworkElement>(page, TextEntrance.AsideName);
             if (model.IsAbout) LoadDescription(model);
@@ -988,7 +988,7 @@ namespace Nagi.Core
         private void WatchTrailerPreview()
         {
             if (trailerPreview == null) return;
-            var path = trailerPreviewsEnabled && IsOpen && entrance == null ? model.Screenshots.TrailerPath : null;
+            var path = trailerPreviewsEnabled && IsOpen && entrance == null && !IsOnline(model.Screenshots.TrailerPath) ? model.Screenshots.TrailerPath : null;
             var host = path == null ? null : VisualTree.Named<Grid>(details, GamePageTrailerPreview.HostName);
             trailerPreview.Watch(host, path, model?.Tab == GamePageTab.Overview);
         }
@@ -1084,10 +1084,34 @@ namespace Nagi.Core
         private bool IsShownScreenshotRequest(int openedAs, GameScreenshotSources.Request request) =>
             opened == openedAs && shotRequest == request && screenshotSources.IsCurrent(request);
 
-        private void LoadTrailerThumbnail(GamePageShots shots, string path)
+        public OnlineTrailers OnlineTrailers { get; set; }
+
+        private static bool IsOnline(string path) => path != null && (path.StartsWith("https:", StringComparison.Ordinal) || path.StartsWith("youtube:", StringComparison.Ordinal));
+
+        // The local video first; without one, the trailer found online once Steam or YouTube answer.
+        private void ShowTrailer(GamePageShots shots, Game game)
+        {
+            var local = GameTrailer.PathFor(api, game);
+            var online = local == null ? OnlineTrailers?.Cached(game.Id) : null;
+            LoadTrailerThumbnail(shots, local ?? online?.Url, online?.Thumbnail);
+            if (local != null || online != null || OnlineTrailers == null) return;
+            OnlineTrailers.Find(game).ContinueWith(task =>
+            {
+                if (task.Status != TaskStatus.RanToCompletion || task.Result == null) return;
+                details.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (IsOpen && model?.Screenshots == shots && model.Info.Game.Id == game.Id && shots.TrailerPath == null)
+                        LoadTrailerThumbnail(shots, task.Result.Url, task.Result.Thumbnail);
+                }));
+            }, TaskScheduler.Default);
+        }
+
+        private void LoadTrailerThumbnail(GamePageShots shots, string path, string thumbnail)
         {
             if (!shots.SetTrailer(path) || path == null) return;
-            capturePictures.ClipTile(path).ContinueWith(task =>
+            var picture = !IsOnline(path) ? capturePictures.ClipTile(path)
+                : thumbnail != null ? storePictures.Decode(thumbnail, 480).ContinueWith(t => (ImageSource)t.Result) : null;
+            picture?.ContinueWith(task =>
             {
                 if (task.IsFaulted) NagiLog.Error("Game page: trailer thumbnail failed", task.Exception);
                 if (task.Status != TaskStatus.RanToCompletion || task.Result == null) return;
@@ -1320,10 +1344,12 @@ namespace Nagi.Core
             var shots = model?.Screenshots;
             if (shots?.TrailerPath == null || Trailer == null) return;
             trailerPreview?.Interrupt(manual: true);
-            Trailer.Open(shots.TrailerPath, model.Info.Name, () =>
+            Action back = () =>
             {
                 if (model?.Screenshots == shots && model.Tab == GamePageTab.Overview) FocusShot();
-            });
+            };
+            if (IsOnline(shots.TrailerPath)) Trailer.OpenStream(new Uri(shots.TrailerPath), model.Info.Name, back);
+            else Trailer.Open(shots.TrailerPath, model.Info.Name, back);
         }
 
         private void OnClicked(object sender, RoutedEventArgs e)
