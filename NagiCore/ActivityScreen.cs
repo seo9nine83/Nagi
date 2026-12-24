@@ -126,6 +126,8 @@ namespace Nagi.Core
 
         private static bool Spanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
+        internal bool OnlineMatches(ProfileIdentity who) => identity.Online == (who?.Online == true);
+
         internal void Update(ProfileIdentity who, ProfileSummary what)
         {
             identity = who ?? new ProfileIdentity();
@@ -528,8 +530,7 @@ namespace Nagi.Core
             var now = DateTime.Now;
             var who = Identity?.Invoke();
             var summary = ProfileSummary.Build(history, Trophies?.Invoke(), who?.Level ?? 0, now);
-            summary.Key += "|" + (who?.Online == true);
-            if (model.AlreadyShowing(history, now.Date, summary.Key)) return;
+            if (model.AlreadyShowing(history, now.Date, summary.Key) && model.Header.OnlineMatches(who)) return;
             var focusContent = !HasGames || host.IsKeyboardFocusWithin;
             foreach (var row in model.AvailableRows) row.SaveScroll();
             model.Show(history, now, summary, who);
