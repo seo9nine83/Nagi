@@ -85,7 +85,11 @@ namespace Nagi.Core
             sectionMotion = new SectionMotion(motion, followMotion);
             this.page = page;
             home.ArtworkSelected = page.PrewarmArtwork;
-            library.ArtworkSelected = page.PrewarmArtwork;
+            library.ArtworkSelected = game =>
+            {
+                page.PrewarmArtwork(game);
+                if (Current == NagiScreen.Library) home.ShowArtOf(game);
+            };
             this.runningView = runningView;
             this.sessionCard = sessionCard;
             this.profiles = profiles;
@@ -984,6 +988,10 @@ namespace Nagi.Core
             // Keep the two cover layouts measured so their first visible frame doesn't have to rebuild the grid.
             live.HomeVisibility = Current == NagiScreen.Home ? Visibility.Visible : homeReady ? Visibility.Hidden : Visibility.Collapsed;
             live.LibraryVisibility = Current == NagiScreen.Library ? Visibility.Visible : Visibility.Hidden;
+            live.ArtVisibility = Current == NagiScreen.Library || Current == NagiScreen.News || Current == NagiScreen.Store
+                ? Visibility.Visible : live.HomeVisibility;
+            // Behind the Library it is the art of the game in focus there; elsewhere, Home's.
+            if (homeReady) home.ShowArtOf(Current == NagiScreen.Library ? library.ShownGame?.Game : home.SelectedGame);
             friends?.Show(Current == NagiScreen.Friends);
             trophies?.Show(Current == NagiScreen.Trophies);
             store?.Show(Current == NagiScreen.Store);

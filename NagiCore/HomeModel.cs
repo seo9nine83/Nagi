@@ -41,6 +41,8 @@ namespace Nagi.Core
         public string Label { get; }
 
         public string Value { get; }
+
+        public string Caps => Label.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
     }
 
     public sealed class HomeGame : Observable
@@ -110,6 +112,7 @@ namespace Nagi.Core
         public string PlaytimeCaps => Caps(PlaytimeLabel);
         public string LastPlayedCaps => Caps(LastPlayedLabel);
         public string PlayersCaps => Caps(PlayersLabel);
+        public string PlatformCaps => Caps(PlatformLabel);
         private static string Caps(string text) => text.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
 
         // Square tiles' art; without it the tile shows the top of the cover.
@@ -204,7 +207,10 @@ namespace Nagi.Core
         public string LastPlayedText => Game.LastActivity == null ? "" : MetaText.Ago(Local(Game.LastActivity).Value, DateTime.Now);
 
         // The Library band's single row of facts, in the order the theme shows them (the platform comes before and the players online after).
-        public IList<LibraryFact> LibraryFacts
+        public IList<LibraryFact> LibraryFacts => LibraryAbout.Concat(LibraryStats).ToList();
+
+        // What the game is.
+        public IList<LibraryFact> LibraryAbout
         {
             get
             {
@@ -214,6 +220,16 @@ namespace Nagi.Core
                 Fact(facts, Spanish ? "Desarrollador" : "Developer", developer == null ? null : developer.Trim());
                 var genres = Game.Genres == null ? new List<string>() : Game.Genres.Take(2).Select(g => g.Name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
                 Fact(facts, Spanish ? "G\u00e9neros" : "Genres", genres.Count == 0 ? null : string.Join(" / ", genres));
+                return facts;
+            }
+        }
+
+        // How it has been played.
+        public IList<LibraryFact> LibraryStats
+        {
+            get
+            {
+                var facts = new List<LibraryFact>();
                 var seconds = Game.Playtime;
                 Fact(facts, Spanish ? "Tiempo jugado" : "Time played", (seconds / 3600) + "H " + (seconds % 3600 / 60) + "M");
                 if (HasAchievements) Fact(facts, Spanish ? "Trofeos" : "Trophies", trophies.Text + " (" + trophies.Percent + "%)");
@@ -331,6 +347,7 @@ namespace Nagi.Core
                 Set(ref trophies, value);
                 Notify(nameof(HasAchievements));
                 Notify(nameof(LibraryFacts));
+                Notify(nameof(LibraryStats));
             }
         }
 
@@ -404,6 +421,7 @@ namespace Nagi.Core
             {
                 Set(ref meta, value);
                 Notify(nameof(LibraryFacts));
+                Notify(nameof(LibraryStats));
                 Notify(nameof(History));
                 Notify(nameof(HistoryWithAgeRating));
                 Notify(nameof(MetaWithAgeRating));

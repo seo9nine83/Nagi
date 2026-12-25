@@ -747,12 +747,24 @@ namespace Nagi.Core
             shownId = wantedId;
             var info = new HomeGame(game, key => host.TryFindResource(key) as Geometry) { LogoPath = HomeGame.LogoPathFor(api, game) };
             info.RefreshMeta(DateTime.Now);
-            info.LoadLogo();
             ReadAddons(info);
+            LoadAccent(info);
             Friends?.Apply(info);
             ShowCount(info);
             ShowText(info);
             ArtworkSelected?.Invoke(game);
+        }
+
+        // The title takes its colour from the cover.
+        private void LoadAccent(HomeGame info)
+        {
+            if (string.IsNullOrEmpty(info.Game.CoverImage)) return;
+            var path = api.Database.GetFullFilePath(info.Game.CoverImage);
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                var image = ArtLoader.Decode(path, 160);
+                if (image != null) host.Dispatcher.BeginInvoke(new Action(() => info.Cover = image));
+            });
         }
 
         public PlayerCounts Counts { get; set; }

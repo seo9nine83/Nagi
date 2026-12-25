@@ -52,6 +52,15 @@ namespace Nagi.Core
             set => Set(ref homeVisibility, value);
         }
 
+        private Visibility artVisibility = Visibility.Collapsed;
+
+        // Home's background, which the pages of the top bar share.
+        public Visibility ArtVisibility
+        {
+            get => artVisibility;
+            set => Set(ref artVisibility, value);
+        }
+
         public Visibility LibraryVisibility
         {
             get => libraryVisibility;

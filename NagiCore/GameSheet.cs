@@ -60,6 +60,7 @@ namespace Nagi.Core
         public string LastLabel { get; set; }
         public string NextLabel { get; set; }
         public TrophyRow Last { get; set; }
+        public TrophyRow Next { get; set; }
     }
 
     // What the theme's NagiSheetTemplate binds to.
@@ -135,7 +136,6 @@ namespace Nagi.Core
         public const string HostName = "NagiSheetHost";
         private const string PanelName = "NagiSheetPanel";
         private const string TrophiesName = "NagiSheetTrophies";
-        private const string ShotsName = "NagiSheetShots";
         private const int LongSynopsis = 260;
         // The width of the times bar in the theme.
         private const double BarWidth = 358;
@@ -160,6 +160,9 @@ namespace Nagi.Core
         private SheetModel model;
         private Game game;
         private int focus;
+        private int firstColumn;
+        // A picture and its gap.
+        private const double ColumnStride = 261;
         private int lastShot;
         private int viewed;
         private Action unblur;
@@ -239,6 +242,7 @@ namespace Nagi.Core
             focus = PlayAt;
             model.PlayFocused = true;
             lastShot = 0;
+            firstColumn = 0;
             host.Content = model;
             host.Visibility = Visibility.Visible;
             host.UpdateLayout();
@@ -364,7 +368,8 @@ namespace Nagi.Core
                     model.Beat = Beat(times, mode, played, found != null && found.Total > 0 && found.Unlocked >= found.Total);
                     set = found;
                     var shown = Trophies(found);
-                    if (shown?.Last != null) icons.Load(new[] { shown.Last }, host.Dispatcher);
+                    var pictured = new[] { shown?.Last, shown?.Next }.Where(r => r != null).ToList();
+                    if (pictured.Count > 0) icons.Load(pictured, host.Dispatcher);
                     model.Trophies = shown;
                     model.Loaded = true;
                 });
@@ -444,6 +449,7 @@ namespace Nagi.Core
             return new SheetTrophies
             {
                 Last = last == null ? null : new TrophyRow(last, false),
+                Next = next == null ? null : new TrophyRow(next, false),
                 Header = T("ACHIEVEMENTS & TROPHIES", "LOGROS Y TROFEOS"),
                 Score = set.Share + "% (" + set.Unlocked + "/" + set.Total + ")",
                 Fraction = fraction,
@@ -555,11 +561,12 @@ namespace Nagi.Core
         private void Reveal()
         {
             host.UpdateLayout();
-            FrameworkElement target = null;
-            if (focus == Card) target = VisualTree.Named<FrameworkElement>(host, TrophiesName);
-            else if (focus >= 0)
-                target = VisualTree.Named<ItemsControl>(host, ShotsName)?.ItemContainerGenerator.ContainerFromIndex(focus) as FrameworkElement;
-            target?.BringIntoView();
+            if (focus == Card) VisualTree.Named<FrameworkElement>(host, TrophiesName)?.BringIntoView();
+            if (focus < 0) return;
+            // Whole columns only, so no picture is cut at either side.
+            var column = focus / 2;
+            firstColumn = Math.Max(0, Math.Min(column, Math.Max(firstColumn, column - 1)));
+            VisualTree.Named<ScrollViewer>(host, "NagiSheetShotsScroll")?.ScrollToHorizontalOffset(firstColumn * ColumnStride);
         }
 
         // Left to right: Play, the trophy card, then the pictures, which run in columns of two.

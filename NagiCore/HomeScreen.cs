@@ -81,8 +81,7 @@ namespace Nagi.Core
         private PlayniteMain playnite;
         // The focus is on the row of random picks under the covers.
         private bool onActions;
-        private bool onPlay;
-        private const string PlayName = "NagiHomeMainAction";
+        private Guid artOf;
         private int randomAt;
         private int firstVisible;
         public const string RandomName = "NagiHomeRandom";
@@ -130,12 +129,12 @@ namespace Nagi.Core
 
         public event Action ShelfHintsChanged;
 
-        public bool OnActions => onActions || onPlay;
+        public bool OnActions => onActions;
 
         public string ShelfActionLabel => model.Selected == null ? null : "NagiCoreTextDetails";
 
         // Up from here leaves Home's content for the top bar: from the covers, or from an empty tab.
-        public bool AtTop => onPlay || model.Games.Count == 0;
+        public bool AtTop => !onActions || model.Games.Count == 0;
 
         public bool Attach(Window window, PlayniteMain playniteMain, AddonData addons)
         {
@@ -193,7 +192,6 @@ namespace Nagi.Core
             SlideShelf(false);
             if (model.Games.Count == 0) VisualTree.Named<FrameworkElement>(host, EmptyName)?.Focus();
             else if (onActions) FocusRandom(randomAt);
-            else if (onPlay) FocusPlay();
             else FocusCover(index);
         }), priority);
 
@@ -222,22 +220,6 @@ namespace Nagi.Core
             }
 
             if (onActions) return HandleActions(input);
-            if (onPlay)
-            {
-                if (input.Action == NagiAction.MoveDown || input.Action == NagiAction.Back)
-                {
-                    if (input.Kind == InputKind.Press) FocusCover(index);
-                }
-                else if (input.Action == NagiAction.Confirm && input.Kind == InputKind.Press && model.Selected != null) Play(model.Selected.Game.Id);
-
-                return true;
-            }
-
-            if (input.Action == NagiAction.MoveUp)
-            {
-                if (input.Kind == InputKind.Press && model.Games.Count > 0) FocusPlay();
-                return true;
-            }
             if (HomeActions.ForShelfInput(input) is HomeAction action)
             {
                 Activate(action);
@@ -291,8 +273,6 @@ namespace Nagi.Core
             return true;
         }
 
-        private void FocusPlay() => VisualTree.Named<Button>(host, PlayName)?.Focus();
-
         private List<Button> RandomCards()
         {
             var row = VisualTree.Named<FrameworkElement>(host, RandomName);
@@ -334,15 +314,10 @@ namespace Nagi.Core
             }
         }
 
-        // A click on Play starts the game; on a cover, opens its sheet.
+        // A click on a cover opens its sheet.
         private void OnClicked(object sender, RoutedEventArgs e)
         {
-            if (!(e.OriginalSource is FrameworkElement element)) return;
-            if (element.Name == PlayName)
-            {
-                if (model.Selected != null) Play(model.Selected.Game.Id);
-            }
-            else if (element.DataContext is HomeGame game && model.Games.Contains(game))
+            if (e.OriginalSource is FrameworkElement element && element.DataContext is HomeGame game && model.Games.Contains(game))
                 SheetRequested?.Invoke(game.Game.Id);
         }
 
@@ -501,7 +476,6 @@ namespace Nagi.Core
                 textVersion++;
                 settle?.Stop();
                 onActions = false;
-                onPlay = false;
                 index = 0;
                 model.Info = null;
                 model.EmptyMessage = tab.EmptyMessage;
@@ -703,17 +677,26 @@ namespace Nagi.Core
         private void ShowSelected()
         {
             settle?.Stop();
+            artOf = model.Selected?.Game.Id ?? Guid.Empty;
             ShowArt(model.Selected);
             ShowText(model.Selected);
             ArtworkSelected?.Invoke(model.Selected?.Game);
+        }
+
+        internal Game SelectedGame => model.Selected?.Game;
+
+        // The background of another page's game.
+        internal void ShowArtOf(Game game)
+        {
+            if (game == null || host == null || game.Id == artOf) return;
+            artOf = game.Id;
+            ShowArt(new HomeGame(game, _ => null));
         }
 
         private void OnFocused(object sender, RoutedEventArgs e)
         {
             if (!(e.OriginalSource is FrameworkElement element)) return;
             onActions = RandomTag.Equals(element.Tag);
-            onPlay = element.Name == PlayName;
-            if (onPlay) return;
             if (onActions) randomAt = Math.Max(0, RandomCards().IndexOf(element as Button));
             if (!(element.DataContext is HomeGame game)) return;
             var focused = model.Games.IndexOf(game);
