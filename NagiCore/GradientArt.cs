@@ -78,52 +78,16 @@ namespace Nagi.Core
             return Freeze(BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, pixels, width * 4));
         }
 
-        // What wraps the blurred art on Home: blue closing in from the edges, black rising from the bottom, coming in
-        // from the left and falling from the top. The middle right is left to the picture.
-        public static BitmapSource Envelope(int width, int height)
-        {
-            var blue = Curve(new[] { 0, 0.22, 0.45, 0.66, 0.9 }, new[] { 0x10, 0x30, 0x90, 0xD8, 0xF0 });
-            var bottom = Curve(new[] { 0, 0.14, 0.28, 0.45, 0.66 }, new[] { 0xFC, 0xE6, 0xB0, 0x48, 0x00 });
-            var left = Curve(new[] { 0, 0.18, 0.36, 0.52, 0.7 }, new[] { 0xEC, 0xC0, 0x74, 0x30, 0x00 });
-            var top = Curve(new[] { 0, 0.12, 0.34 }, new[] { 0x9C, 0x54, 0x00 });
-            var pixels = new byte[width * height * 4];
-            for (var y = 0; y < height; y++)
-            {
-                var v = (y + 0.5) / height;
-                for (var x = 0; x < width; x++)
-                {
-                    var u = (x + 0.5) / width;
-                    var dx = (u - 0.6) / 0.9;
-                    var dy = v - 0.42;
-                    double r = 0, g = 0, b = 0, a = 0;
-                    Over(ref r, ref g, ref b, ref a, 0x0C / 255.0, 0x22 / 255.0, 0x52 / 255.0, Sample(blue, Math.Min(1.0, Math.Sqrt(dx * dx + dy * dy))));
-                    const double black = 0x04 / 255.0, night = 0x0A / 255.0;
-                    Over(ref r, ref g, ref b, ref a, black, black, night, Sample(top, v));
-                    Over(ref r, ref g, ref b, ref a, black, black, night, Sample(left, u));
-                    Over(ref r, ref g, ref b, ref a, black, black, night, Sample(bottom, 1 - v));
-
-                    var at = (y * width + x) * 4;
-                    var alpha = Quantize(a * 255, x, y, 3);
-                    pixels[at + 3] = alpha;
-                    pixels[at] = Math.Min(alpha, Quantize(b * 255, x, y, 0));
-                    pixels[at + 1] = Math.Min(alpha, Quantize(g * 255, x, y, 1));
-                    pixels[at + 2] = Math.Min(alpha, Quantize(r * 255, x, y, 2));
-                }
-            }
-
-            return Freeze(BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, pixels, width * 4));
-        }
-
-        // A picture reduced to its colours: three box blurs, close to a Gaussian, with the edge pixels carried outwards so
+        // A picture blurred: three box blurs, close to a Gaussian, with the edge pixels carried outwards so
         // the borders stay solid. The radius is a part of the width, so any size of picture comes out equally soft.
-        public static BitmapSource Soften(BitmapSource picture)
+        public static BitmapSource Soften(BitmapSource picture, int percent)
         {
             var source = new FormatConvertedBitmap(picture, PixelFormats.Bgr32, null, 0);
             int width = source.PixelWidth, height = source.PixelHeight;
             var pixels = new byte[width * height * 4];
             source.CopyPixels(pixels, width * 4, 0);
             var channels = new double[3][];
-            var radius = Math.Max(1, width / 11);
+            var radius = Math.Max(1, width * percent / 1100);
             for (var channel = 0; channel < 3; channel++)
             {
                 var values = new double[width * height];

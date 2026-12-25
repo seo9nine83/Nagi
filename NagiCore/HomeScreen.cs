@@ -859,20 +859,26 @@ namespace Nagi.Core
             Drift();
         }
 
-        private const int SoftDecodeWidth = 240;
+        private const int SoftDecodeWidth = 480;
         private readonly PictureCache<BitmapSource> softCache = new PictureCache<BitmapSource>(32);
         private string softWanted;
+
+        // The blur setting changed.
+        public void RefreshBlur() => Soften(softWanted);
 
         private void Soften(string path)
         {
             softWanted = path;
-            if (path == null)
+            var blur = Math.Max(0, Math.Min(100, settings()?.HomeBlur ?? 40));
+            model.SharpArtOpacity = blur == 0 ? 1 : 0;
+            if (path == null || blur == 0)
             {
                 model.SoftArt = null;
                 return;
             }
 
-            var known = softCache.Get(path);
+            var key = blur + "|" + path;
+            var known = softCache.Get(key);
             if (known != null)
             {
                 model.SoftArt = known;
@@ -883,11 +889,11 @@ namespace Nagi.Core
             {
                 var art = ArtLoader.Decode(path, SoftDecodeWidth);
                 if (art == null) return;
-                var soft = GradientArt.Soften(art);
+                var soft = GradientArt.Soften(art, blur);
                 host.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    softCache.Add(path, soft);
-                    if (softWanted == path) model.SoftArt = soft;
+                    softCache.Add(key, soft);
+                    if (softWanted == path && (settings()?.HomeBlur ?? 40) == blur) model.SoftArt = soft;
                 }));
             }).ContinueWith(t => NagiLog.Error("Home: blurring the art failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }

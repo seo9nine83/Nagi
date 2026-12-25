@@ -783,6 +783,8 @@
     <sys:String x:Key="NagiCoreTextSwitchProfile">Switch profile</sys:String>
     <sys:String x:Key="NagiCoreTextSwitzerland">Switzerland</sys:String>
     <sys:String x:Key="NagiCoreTextTab">Tab</sys:String>
+    <sys:String x:Key="NagiCoreTextHomeBlur">Background blur</sys:String>
+    <sys:String x:Key="NagiCoreTextHomeBlurDescription">How blurred the game art behind Home is. 0 keeps it sharp.</sys:String>
     <sys:String x:Key="NagiCoreTextTabs">Tabs</sys:String>
     <sys:String x:Key="NagiCoreTextTabsDescription">Set Home’s shelves and Library’s filters. Playnite’s presets are those marked “Show in fullscreen”.</sys:String>
     <sys:String x:Key="NagiCoreTextTaiwan">Taiwan</sys:String>

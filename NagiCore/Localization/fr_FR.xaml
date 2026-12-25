@@ -783,6 +783,8 @@
     <sys:String x:Key="NagiCoreTextSwitchProfile">Changer de profil</sys:String>
     <sys:String x:Key="NagiCoreTextSwitzerland">Suisse</sys:String>
     <sys:String x:Key="NagiCoreTextTab">Tab</sys:String>
+    <sys:String x:Key="NagiCoreTextHomeBlur">Flou de l’arrière-plan</sys:String>
+    <sys:String x:Key="NagiCoreTextHomeBlurDescription">Le niveau de flou de l’illustration derrière l’accueil. 0 la garde nette.</sys:String>
     <sys:String x:Key="NagiCoreTextTabs">Onglets</sys:String>
     <sys:String x:Key="NagiCoreTextTabsDescription">Définissez les étagères de l’accueil et les filtres de la bibliothèque. Les préréglages de Playnite sont ceux marqués « Afficher en plein écran ».</sys:String>
     <sys:String x:Key="NagiCoreTextTaiwan">Taïwan</sys:String>

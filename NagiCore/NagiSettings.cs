@@ -36,6 +36,8 @@ namespace Nagi.Core
         public MotionStyle Motion { get; set; } = MotionStyle.Fluid;
         public bool PerformanceMode { get; set; }
         public bool FullScreenGameArt { get; set; }
+        // How far the art behind Home is blurred, from 0 (sharp) to 100.
+        public int HomeBlur { get; set; } = 40;
         public bool Clock { get; set; } = true;
         public bool ControllerBattery { get; set; } = true;
         public bool StartupLogo { get; set; } = true;

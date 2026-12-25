@@ -463,7 +463,7 @@ namespace Nagi.Core.Tests
 
             Assert.Equal(TabSource.Nagi, current.TabSource);
             Assert.Equal("NeverPlayed", current.DefaultShelf);
-            Assert.Equal(new[] { "Tabs", "Default shelf", "Square tiles" }, home.Rows.Select(r => r.Label));
+            Assert.Equal(new[] { "Tabs", "Default shelf", "Square tiles", "Background blur" }, home.Rows.Select(r => r.Label));
             home.Rows[0].Refresh(current);
             home.Rows[1].Refresh(current);
             Assert.Equal("Nagi’s", home.Rows[0].ValueText);

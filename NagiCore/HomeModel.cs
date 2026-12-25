@@ -516,6 +516,14 @@ namespace Nagi.Core
             private set => Set(ref softArtUnder, value);
         }
 
+        private double sharpArtOpacity;
+
+        public double SharpArtOpacity
+        {
+            get => sharpArtOpacity;
+            set => Set(ref sharpArtOpacity, value);
+        }
+
         public bool ArtIsCover
         {
             get => artIsCover;

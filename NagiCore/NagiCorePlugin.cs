@@ -390,6 +390,7 @@ namespace Nagi.Core
                     home.ApplyTabs(Settings.Current.TabSource);
                     home.ShowTimes(Settings.Current.HltbTimes);
                     home.RefreshAgeRating();
+                    home.RefreshBlur();
                     page.RefreshAgeRating();
                     library.Apply(Settings.Current);
                     sounds.Apply(Settings.Current);

@@ -693,9 +693,9 @@
                     <Grid.RenderTransform>
                         <ScaleTransform ScaleX="1" ScaleY="1" />
                     </Grid.RenderTransform>
-                    <!-- Stays loaded for Playnite's glass, unseen: the softened picture above it is what shows. -->
+                    <!-- Unseen while the blur is on: the softened picture above it is what shows. -->
                     <FadeImage x:Name="NagiHomeArtImage" Source="{Binding Art}" Tag="{DynamicResource NagiWallpaper}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Opacity="0" Width="{Binding ActualWidth, ElementName=NagiArtFrame}" Height="{Binding ActualHeight, ElementName=NagiArtFrame}">
+                               Opacity="{Binding SharpArtOpacity}" Width="{Binding ActualWidth, ElementName=NagiArtFrame}" Height="{Binding ActualHeight, ElementName=NagiArtFrame}">
                         <FadeImage.Style>
                             <Style TargetType="FadeImage">
                                 <Style.Triggers>
@@ -709,30 +709,45 @@
                             </Style>
                         </FadeImage.Style>
                     </FadeImage>
-                    <Image Source="{Binding SoftArtUnder}" Stretch="UniformToFill" />
-                    <Image Source="{Binding SoftArt, NotifyOnTargetUpdated=True}" Stretch="UniformToFill">
-                        <Image.Triggers>
-                            <EventTrigger RoutedEvent="Binding.TargetUpdated">
-                                <BeginStoryboard>
-                                    <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4" /></Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                        </Image.Triggers>
-                    </Image>
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Visibility, ElementName=NagiHomeArtImage}" Value="Collapsed">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Image Source="{Binding SoftArtUnder}" Stretch="UniformToFill" />
+                        <Image Source="{Binding SoftArt, NotifyOnTargetUpdated=True}" Stretch="UniformToFill">
+                            <Image.Triggers>
+                                <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                    <BeginStoryboard>
+                                        <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4" /></Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Image.Triggers>
+                        </Image>
+                    </Grid>
                 </Grid>
             </Grid>
-            <!-- Black and blue around the blurred art. -->
-            <Border Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False" Background="{DynamicResource NagiHomeEnvelopeBrush}">
-                <Border.Style>
-                    <Style TargetType="Border">
+            <!-- Selene scrim in the palette colors (Background = g0, Surface = g1): shade .5 under, color left 94/80/28 % and bottom 95/55 %, the faint noise, -->
+            <Grid Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False">
+                <Grid.Style>
+                    <Style TargetType="Grid">
                         <Style.Triggers>
+                            <DataTrigger Binding="{Binding Visibility, ElementName=NagiHomeArtImage}" Value="Collapsed">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding Art}" Value="{x:Null}">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </Border.Style>
-            </Border>
+                </Grid.Style>
+                <ContentControl Content="." ContentTemplate="{DynamicResource NagiSeleneScrimTemplate}" Focusable="False" IsHitTestVisible="False" />
+            </Grid>
         </Grid>
     </DataTemplate>
 
