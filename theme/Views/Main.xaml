@@ -2605,7 +2605,7 @@
     </Style>
 
     <DataTemplate x:Key="NagiSheetMediaTemplate">
-        <Button Command="{Binding Open}" Focusable="False" Width="172" Height="97" Margin="0,0,10,0">
+        <Button Command="{Binding Open}" Focusable="False" Width="254" Height="143" Margin="0,0,10,10">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
                     <Grid>
@@ -2662,11 +2662,12 @@
                     <ControlTemplate TargetType="Button"><Border Background="#9906070A" /></ControlTemplate>
                 </Button.Template>
             </Button>
-            <Grid x:Name="NagiSheetPanel" Width="600" HorizontalAlignment="Right">
+            <!-- A band across the bottom of the screen: cover and Play, the cards, then the pictures in two rows. -->
+            <Grid x:Name="NagiSheetPanel" VerticalAlignment="Bottom">
                 <Border Background="#F20A0C12" />
-                <Border BorderBrush="#24FFFFFF" BorderThickness="1,0,0,0" />
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" BorderBrush="#1AFFFFFF" BorderThickness="0,0,0,1" Padding="32,18">
+                <Border BorderBrush="#24FFFFFF" BorderThickness="0,1,0,0" />
+                <StackPanel Margin="56,0,56,28">
+                    <Border BorderBrush="#1AFFFFFF" BorderThickness="0,0,0,1" Padding="0,16" Margin="0,0,0,22">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Command="{Binding Close}" Focusable="False" VerticalAlignment="Center">
                                 <Button.Template>
@@ -2677,14 +2678,27 @@
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,24,0">
+                            <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyA}" />
+                            <TextBlock Text="{Binding SelectText}" FontSize="11" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="6,0,20,0" />
+                            <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyB}" />
+                            <TextBlock Text="{Binding BackText}" FontSize="11" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </StackPanel>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Header}" Style="{StaticResource NagiSheetCapsStyle}" FontSize="10" />
                                 <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="20" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                             </StackPanel>
                         </DockPanel>
                     </Border>
-                    <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,8,0,16">
-                        <Button x:Name="NagiSheetPlay" Focusable="False" HorizontalAlignment="Center" Command="{Binding Play}">
+                    <Grid Height="330">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Width="430" Margin="0,0,24,0">
+                            <Button x:Name="NagiSheetPlay" DockPanel.Dock="Bottom" Focusable="False" HorizontalAlignment="Stretch" Margin="0,12,0,0" Command="{Binding Play}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="PlayFace" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
@@ -2703,17 +2717,7 @@
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
-                            <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyA}" />
-                            <TextBlock Text="{Binding SelectText}" FontSize="11" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="6,0,20,0" />
-                            <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyB}" />
-                            <TextBlock Text="{Binding BackText}" FontSize="11" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="6,0,0,0" />
-                        </StackPanel>
-                    </StackPanel>
-                    <ScrollViewer x:Name="NagiSheetScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                        <StackPanel Margin="32,24,32,24">
-                            <DockPanel Margin="0,0,0,24">
-                                <Border DockPanel.Dock="Left" Width="144" Height="216" CornerRadius="12" VerticalAlignment="Top" Margin="0,0,20,0" Background="#14FFFFFF">
+                            <Border DockPanel.Dock="Left" Width="144" Height="216" CornerRadius="12" VerticalAlignment="Top" Margin="0,0,20,0" Background="#14FFFFFF">
                                     <Grid>
                                         <Border CornerRadius="12">
                                             <Border.Background>
@@ -2723,27 +2727,25 @@
                                         <Border CornerRadius="12" BorderThickness="1" BorderBrush="#33FFFFFF" />
                                     </Grid>
                                 </Border>
-                                <StackPanel>
-                                    <WrapPanel>
+                            <StackPanel>
+                                <WrapPanel>
                                         <Border x:Name="PlatformChip" Background="#1AFFFFFF" CornerRadius="4" Padding="8,2" Margin="0,0,8,0">
                                             <TextBlock Text="{Binding Platform}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="11" FontWeight="Bold" />
                                         </Border>
                                         <TextBlock Text="{Binding Score}" FontSize="12" Foreground="#FFCBD5E1" VerticalAlignment="Center" Margin="0,0,10,0" />
                                         <TextBlock Text="{Binding Reviews}" FontSize="12" Foreground="#FF6EE7B7" VerticalAlignment="Center" />
                                     </WrapPanel>
-                                    <TextBlock Text="{Binding Synopsis}" FontSize="14" LineHeight="21" MaxHeight="168" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{Binding Synopsis}" FontSize="14" LineHeight="21" MaxHeight="189" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                                Foreground="#FFE2E8F0" Margin="0,12,0,0" />
-                                </StackPanel>
-                            </DockPanel>
-
-                            <ContentControl x:Name="FeaturesFirst" Content="{Binding}" ContentTemplate="{StaticResource NagiSheetFeaturesTemplate}" Focusable="False" Visibility="Collapsed" />
-
-                            <Border x:Name="NagiSheetTrophies" Visibility="Collapsed">
+                            </StackPanel>
+                        </DockPanel>
+                        <ContentControl x:Name="FeaturesFirst" Grid.Column="1" Width="392" Margin="0,0,24,0" Content="{Binding}" ContentTemplate="{StaticResource NagiSheetFeaturesTemplate}" Focusable="False" Visibility="Collapsed" />
+                        <Border x:Name="NagiSheetTrophies" Grid.Column="1" Width="392" Margin="0,0,24,0" Visibility="Collapsed">
                                 <Button Command="{Binding OpenTrophies}" Focusable="False">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button"><ContentPresenter /></ControlTemplate>
                                     </Button.Template>
-                                    <Border x:Name="TrophyCard" Style="{StaticResource NagiSheetCardStyle}" Width="536">
+                                    <Border x:Name="TrophyCard" Style="{StaticResource NagiSheetCardStyle}" Height="330" Margin="0">
                                         <StackPanel>
                                             <DockPanel>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Trophies.Score}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" FontWeight="Bold" />
@@ -2785,9 +2787,8 @@
                                     </Border>
                                 </Button>
                             </Border>
-                            <ContentControl x:Name="FeaturesSecond" Content="{Binding}" ContentTemplate="{StaticResource NagiSheetFeaturesTemplate}" Focusable="False" Visibility="Collapsed" />
-
-                            <Border x:Name="Beat" Style="{StaticResource NagiSheetCardStyle}" Visibility="Collapsed">
+                        <ContentControl x:Name="FeaturesSecond" Grid.Column="2" Width="392" Margin="0,0,24,0" Content="{Binding}" ContentTemplate="{StaticResource NagiSheetFeaturesTemplate}" Focusable="False" Visibility="Collapsed" />
+                        <Border x:Name="Beat" Grid.Column="2" Width="392" Style="{StaticResource NagiSheetCardStyle}" Margin="0,0,24,0" Visibility="Collapsed">
                                 <StackPanel>
                                     <DockPanel>
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding Beat.You}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" Foreground="#FF7DD3FC" />
@@ -2806,10 +2807,10 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <Grid Width="502" Height="6" Margin="0,14,0,0" HorizontalAlignment="Left">
+                                    <Grid Width="358" Height="6" Margin="0,14,0,0" HorizontalAlignment="Left">
                                         <Border CornerRadius="3" Background="#1AFFFFFF" />
                                         <!-- HowLongToBeat's three bar colours, uncovered as far as the time played. -->
-                                        <Border Width="502" Clip="{Binding Beat.Reached}">
+                                        <Border Width="358" Clip="{Binding Beat.Reached}">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                                     <GradientStop Color="#FF008B8B" Offset="0" />
@@ -2822,21 +2823,19 @@
                                     <TextBlock Text="{Binding Beat.Next}" FontSize="12" Foreground="#FFCBD5E1" Margin="0,12,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
-
-                            <StackPanel x:Name="Media" Visibility="Collapsed">
-                                <TextBlock Text="{Binding MediaTitle}" Style="{StaticResource NagiSheetCapsStyle}" Margin="0,0,0,10" />
-                                <!-- One row of three in sight; the rest slides in along it. -->
-                                <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False">
-                                    <ItemsControl x:Name="NagiSheetShots" ItemsSource="{Binding Media}" ItemTemplate="{StaticResource NagiSheetMediaTemplate}" Focusable="False">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                            </StackPanel>
+                        <StackPanel x:Name="Media" Grid.Column="3" Visibility="Collapsed">
+                            <TextBlock Text="{Binding MediaTitle}" Style="{StaticResource NagiSheetCapsStyle}" Margin="0,0,0,10" />
+                            <!-- Two rows; the rest slides in from the side. -->
+                            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                                <ItemsControl x:Name="NagiSheetShots" ItemsSource="{Binding Media}" ItemTemplate="{StaticResource NagiSheetMediaTemplate}" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel Orientation="Vertical" Height="306" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </ScrollViewer>
                         </StackPanel>
-                    </ScrollViewer>
-                </DockPanel>
+                    </Grid>
+                </StackPanel>
             </Grid>
 
             <!-- The minimal viewer: the picture, its place and nothing else. -->
@@ -3914,7 +3913,7 @@
                     </StackPanel>
                 </Grid>
                 <!-- A Canvas, so the row keeps its full length; Nagi Core slides it and hides the covers outside the nine in view. -->
-                <Canvas Width="1808" Height="285" Margin="0,28,0,0">
+                <Canvas Width="1808" Height="285" Margin="0,72,0,0">
                     <ItemsControl x:Name="NagiHomeShelf" ItemsSource="{Binding Games}" Height="285" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

@@ -120,17 +120,16 @@ namespace Nagi.Core
         }
     }
 
-    // "Ficha y progreso": the side sheet of one game, with its pictures, trailer and a minimal viewer.
+    // "Ficha y progreso": the bottom sheet of one game, with its pictures, trailer and a minimal viewer.
     public sealed class GameSheet
     {
         public const string HostName = "NagiSheetHost";
         private const string PanelName = "NagiSheetPanel";
-        private const string ScrollName = "NagiSheetScroll";
         private const string TrophiesName = "NagiSheetTrophies";
         private const string ShotsName = "NagiSheetShots";
         private const int LongSynopsis = 260;
         // The width of the times bar in the theme.
-        private const double BarWidth = 502;
+        private const double BarWidth = 358;
         // The focus is a picture's place, or one of these.
         private const int Nothing = -1;
         private const int Card = -2;
@@ -147,7 +146,6 @@ namespace Nagi.Core
         private FrameworkElement behind;
         private SheetModel model;
         private Game game;
-        private ScrollGlide glide;
         private int focus;
         private int lastShot;
         private int viewed;
@@ -227,7 +225,6 @@ namespace Nagi.Core
             host.Content = model;
             host.Visibility = Visibility.Visible;
             host.UpdateLayout();
-            glide = null;
             if (behind != null && behind.IsVisible) behind.Effect = new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance };
             SlideIn();
             LoadCover();
@@ -269,9 +266,9 @@ namespace Nagi.Core
         {
             var panel = VisualTree.Named<FrameworkElement>(host, PanelName);
             if (panel == null || !motion.Profile.Slide) return;
-            var slide = new TranslateTransform(panel.ActualWidth > 0 ? panel.ActualWidth : 560, 0);
+            var slide = new TranslateTransform(0, panel.ActualHeight > 0 ? panel.ActualHeight : 440);
             panel.RenderTransform = slide;
-            slide.BeginAnimation(TranslateTransform.XProperty, motion.Paced(new DoubleAnimation(0, motion.Profile.Move) { EasingFunction = motion.MoveEase }));
+            slide.BeginAnimation(TranslateTransform.YProperty, motion.Paced(new DoubleAnimation(0, motion.Profile.Move) { EasingFunction = motion.MoveEase }));
         }
 
         internal static IList<LibraryFact> Features(Game game)
@@ -491,7 +488,7 @@ namespace Nagi.Core
             if (reveal) Reveal();
         }
 
-        // Brings the focused card or picture into sight, along the row and down the sheet.
+        // Brings the focused card or picture into sight, along the rows of pictures.
         private void Reveal()
         {
             host.UpdateLayout();
@@ -502,32 +499,34 @@ namespace Nagi.Core
             target?.BringIntoView();
         }
 
-        private bool ScrollBy(int direction, bool repeating)
+        // Left to right: Play, the trophy card, then the pictures, which run in columns of two.
+        private void Left()
         {
-            var scroller = VisualTree.Named<ScrollViewer>(host, ScrollName);
-            if (scroller == null) return false;
-            var room = direction > 0 ? scroller.ScrollableHeight - scroller.VerticalOffset : scroller.VerticalOffset;
-            if (room < 1) return false;
-            glide = glide ?? new ScrollGlide(scroller, motion);
-            glide.Step(direction, repeating);
-            return true;
+            if (focus >= 2) Focus(focus - 2);
+            else if (focus >= 0) Focus(model.HasTrophies ? Card : PlayAt);
+            else if (focus == Card) Focus(PlayAt);
         }
 
-        // Down: the trophy card, the row of pictures, then Play under the sheet, where the focus starts.
-        private void Down(bool repeating)
+        private void Right()
         {
-            if (focus == PlayAt) return;
-            if (focus == Card && model.HasMedia) Focus(Math.Min(lastShot, model.Media.Count - 1));
-            else if (focus != Nothing) Focus(PlayAt);
-            else if (!ScrollBy(1, repeating)) Focus(model.HasMedia ? 0 : PlayAt);
+            var last = model.Media.Count - 1;
+            if (focus == PlayAt && model.HasTrophies) Focus(Card);
+            else if (focus == PlayAt || focus == Card)
+            {
+                if (model.HasMedia) Focus(Math.Min(lastShot, last));
+            }
+            // The last column may hold only its top picture.
+            else if (focus >= 0 && focus / 2 < last / 2) Focus(Math.Min(focus + 2, last));
         }
 
-        private void Up(bool repeating)
+        private void Down()
         {
-            if (focus == PlayAt && model.HasMedia) Focus(Math.Min(lastShot, model.Media.Count - 1));
-            else if (focus != Card && focus != Nothing && model.HasTrophies) Focus(Card);
-            else if (focus == PlayAt) Focus(Nothing);
-            else ScrollBy(-1, repeating);
+            if (focus >= 0 && focus % 2 == 0 && focus + 1 < model.Media.Count) Focus(focus + 1);
+        }
+
+        private void Up()
+        {
+            if (focus >= 0 && focus % 2 == 1) Focus(focus - 1);
         }
 
         private void Activate()
@@ -621,7 +620,6 @@ namespace Nagi.Core
             if (!IsOpen) return false;
             var press = input.Kind == InputKind.Press;
             var acts = press || input.Kind == InputKind.Repeat;
-            var repeating = input.Kind == InputKind.Repeat;
             if (input.Action == NagiAction.QuickMenu)
             {
                 if (press) Close();
@@ -647,16 +645,16 @@ namespace Nagi.Core
                     if (press) Close();
                     break;
                 case NagiAction.MoveLeft:
-                    if (acts && focus > 0) Focus(focus - 1);
+                    if (acts) Left();
                     break;
                 case NagiAction.MoveRight:
-                    if (acts && focus >= 0 && focus < model.Media.Count - 1) Focus(focus + 1);
+                    if (acts) Right();
                     break;
                 case NagiAction.MoveDown:
-                    if (acts) Down(repeating);
+                    if (acts) Down();
                     break;
                 case NagiAction.MoveUp:
-                    if (acts) Up(repeating);
+                    if (acts) Up();
                     break;
                 case NagiAction.Confirm:
                     if (press) Activate();
