@@ -31,6 +31,7 @@ namespace Nagi.Core
     {
         public string Value { get; set; }
         public string Label { get; set; }
+        public Geometry Icon { get; set; }
     }
 
     public sealed class SheetBeat
@@ -41,6 +42,9 @@ namespace Nagi.Core
         // The part of the full-width gradient the time played has reached.
         public Geometry Reached { get; set; }
         public string Next { get; set; }
+        public string Played { get; set; }
+        public double MarkerLeft { get; set; }
+        public double GoalFraction { get; set; }
     }
 
     public sealed class SheetTrophies
@@ -55,6 +59,7 @@ namespace Nagi.Core
         public string NextRarity { get; set; }
         public string LastLabel { get; set; }
         public string NextLabel { get; set; }
+        public TrophyRow Last { get; set; }
     }
 
     // What the theme's NagiSheetTemplate binds to.
@@ -72,6 +77,10 @@ namespace Nagi.Core
         private bool playFocused;
 
         public string Name { get; set; }
+        private bool achievementsOpen;
+        public bool AchievementsOpen { get => achievementsOpen; set => Set(ref achievementsOpen, value); }
+        public TrophyTabModel Tab { get; set; }
+        public string AchievementsTitle { get; set; }
         public string Platform { get; set; }
         public string Score { get; set; }
         public string Synopsis { get; set; }
@@ -106,7 +115,7 @@ namespace Nagi.Core
         public bool Plain => loaded && beat == null && trophies == null;
         public bool HasBeat => beat != null;
         public bool HasTrophies => trophies != null;
-        public IList<LibraryFact> ShownFeatures => Features?.Take(Plain ? 6 : 4).ToList();
+        public IList<LibraryFact> ShownFeatures => Features?.Take(8).ToList();
         // The features take the missing card's place.
         public bool FeaturesFirst => loaded && trophies == null && Features.Count > 0;
         public bool FeaturesSecond => loaded && trophies != null && beat == null && Features.Count > 0;
@@ -144,6 +153,10 @@ namespace Nagi.Core
         private readonly CapturePictures clips = new CapturePictures();
         private ContentControl host;
         private FrameworkElement behind;
+        private FrameworkElement art;
+        private readonly TrophyPictures icons = new TrophyPictures();
+        private TrophyTab trophyTab;
+        private TrophySet set;
         private SheetModel model;
         private Game game;
         private int focus;
@@ -167,7 +180,6 @@ namespace Nagi.Core
         public TrailerPlayer Trailer { get; set; }
         public OnlineTrailers OnlineTrailers { get; set; }
         public SteamReviews Reviews { get; set; }
-        public Action<Guid, Action> AchievementsRequested { get; set; }
         public Action<Guid> PlayRequested { get; set; }
         public event Action Changed;
 
@@ -178,6 +190,9 @@ namespace Nagi.Core
         {
             host = VisualTree.Named<ContentControl>(window, HostName);
             behind = VisualTree.Named<FrameworkElement>(window, HomeScreen.HostName);
+            art = VisualTree.Named<FrameworkElement>(window, HomeScreen.ArtHostName);
+            trophyTab = new TrophyTab(icons);
+            trophyTab.FocusMoved += () => Changed?.Invoke();
             if (host == null) NagiLog.Info($"Sheet: the theme has no {HostName}");
             else host.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((s, e) => e.Handled = true));
             return host != null;
@@ -208,6 +223,8 @@ namespace Nagi.Core
                 FeaturesTitle = T("FEATURES", "CARACTER\u00cdSTICAS"),
                 MediaTitle = "SCREENSHOTS",
                 BeatTitle = "HOW LONG TO BEAT",
+                Tab = trophyTab.Model,
+                AchievementsTitle = T("Achievements", "Logros"),
                 Features = Features(game),
                 PlayText = PlayText(info),
                 Play = new ActionCommand(Play),
@@ -226,6 +243,7 @@ namespace Nagi.Core
             host.Visibility = Visibility.Visible;
             host.UpdateLayout();
             if (behind != null && behind.IsVisible) behind.Effect = new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance };
+            Blur(true);
             SlideIn();
             LoadCover();
             LoadData(opened);
@@ -256,10 +274,22 @@ namespace Nagi.Core
             host.Content = null;
             model = null;
             if (behind != null) behind.Effect = null;
+            Blur(false);
+            trophyTab.TabLeft();
+            set = null;
             var then = closed;
             closed = null;
             then?.Invoke();
             Changed?.Invoke();
+        }
+
+        // The game's art behind blurs too, drawn a little larger so its edges stay off the screen.
+        private void Blur(bool on)
+        {
+            if (art == null) return;
+            art.Effect = on ? new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance } : null;
+            art.RenderTransformOrigin = new Point(0.5, 0.5);
+            art.RenderTransform = on ? new ScaleTransform(1.05, 1.05) : Transform.Identity;
         }
 
         private void SlideIn()
@@ -277,7 +307,7 @@ namespace Nagi.Core
             void Add(string label, IEnumerable<string> values)
             {
                 var text = values == null ? "" : string.Join(", ", values.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct().Take(3));
-                if (text.Length > 0 && facts.Count < 6) facts.Add(new LibraryFact(label, text));
+                if (text.Length > 0 && facts.Count < 8) facts.Add(new LibraryFact(label, text));
             }
 
             var features = game.Features?.Select(f => f.Name).ToList() ?? new List<string>();
@@ -290,8 +320,11 @@ namespace Nagi.Core
             Add(T("Platform", "PLATAFORMA"), game.Platforms?.Select(p => p.Name));
             Add(T("Source", "ORIGEN"), game.Source == null ? null : new[] { game.Source.Name });
             Add(T("Released", "LANZAMIENTO"), game.ReleaseYear.HasValue ? new[] { game.ReleaseYear.Value.ToString() } : null);
+            Add(T("Publisher", "EDITOR"), game.Publishers?.Select(p => p.Name));
+            Add(T("Category", "CATEGOR\u00cdA"), game.Categories?.Select(g => g.Name));
+            Add(T("Series", "SERIE"), game.Series?.Select(x => x.Name));
+            Add(T("Region", "REGI\u00d3N"), game.Regions?.Select(r => r.Name));
             Add(T("Age rating", "CLASIFICACI\u00d3N"), game.AgeRatings?.Select(a => a.Name));
-            Add(T("Series", "SERIE"), game.Series?.Select(s => s.Name));
             return facts;
         }
 
@@ -324,12 +357,15 @@ namespace Nagi.Core
             var hltb = Addons?.Hltb;
             Task.Run(() =>
             {
-                var set = achievements?.For(id);
+                var found = achievements?.For(id);
                 var times = hltb?.Read(id);
                 OnUi(opened, () =>
                 {
-                    model.Beat = Beat(times, mode, played, set != null && set.Total > 0 && set.Unlocked >= set.Total);
-                    model.Trophies = Trophies(set);
+                    model.Beat = Beat(times, mode, played, found != null && found.Total > 0 && found.Unlocked >= found.Total);
+                    set = found;
+                    var shown = Trophies(found);
+                    if (shown?.Last != null) icons.Load(new[] { shown.Last }, host.Dispatcher);
+                    model.Trophies = shown;
                     model.Loaded = true;
                 });
             }).ContinueWith(t => NagiLog.Error("Sheet: add-on data failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
@@ -345,20 +381,46 @@ namespace Nagi.Core
                 new { Seconds = times.Completionist, Label = T("Completionist", "Completista"), Goal = T("reach 100%", "llegar al 100%") }
             }.Where(p => p.Seconds > 0).ToList();
             if (parts.Count == 0) return null;
-            double largest = parts.Max(p => p.Seconds);
             var ahead = parts.OrderBy(p => p.Seconds).FirstOrDefault(p => (ulong)p.Seconds > playedSeconds);
             var next = complete ? T("100% complete", "100 % completado")
                 : ahead == null ? T("Past every time", "Superaste todos los tiempos")
                 : "\u2248 " + HltbText.Number(ahead.Seconds - (long)playedSeconds) + " h " + T("to ", "para ") + ahead.Goal;
             var minutes = playedSeconds / 60;
+            var played = minutes >= 60 ? minutes / 60 + " h " + minutes % 60 + " min" : minutes + " min";
+            var reach = complete ? 1 : Reach(parts.Select(p => (double)p.Seconds).ToList(), playedSeconds);
             return new SheetBeat
             {
-                You = T("You: ", "T\u00fa: ") + (minutes >= 60 ? minutes / 60 + " h " + minutes % 60 + " min" : minutes + " min"),
-                Times = parts.Select(p => new SheetBeatTime { Value = HltbText.Number(p.Seconds) + " h", Label = p.Label }).ToList(),
-                Fill = complete ? 1 : Math.Min(1.0, playedSeconds / largest),
-                Reached = Frozen(new RectangleGeometry(new Rect(0, 0, BarWidth * (complete ? 1 : Math.Min(1.0, playedSeconds / largest)), 6), 3, 3)),
+                You = T("You: ", "T\u00fa: ") + played,
+                Played = played,
+                MarkerLeft = Math.Max(0, Math.Min(BarWidth - 90, BarWidth * reach - 45)),
+                Times = parts.Select((p, i) => new SheetBeatTime { Value = HltbText.Number(p.Seconds) + " h", Label = p.Label, Icon = Geometry.Parse(TimeIcons[Math.Min(i, TimeIcons.Length - 1)]) }).ToList(),
+                Fill = reach,
+                Reached = Frozen(new RectangleGeometry(new Rect(0, 0, BarWidth * reach, 6), 3, 3)),
+                GoalFraction = complete || ahead == null ? 1 : (double)playedSeconds / ahead.Seconds,
                 Next = next
             };
+        }
+
+        // A book, a cup and a medal.
+        private static readonly string[] TimeIcons =
+        {
+            "M 8,3 C 6,1 3,1 1,2 V 13 C 3,12 6,12 8,14 C 10,12 13,12 15,13 V 2 C 13,1 10,1 8,3 Z M 8,3 V 14",
+            "M 4,1 H 12 V 5 C 12,11 4,11 4,5 Z M 4,3 H 1 C 1,6 2,7 4,7 M 12,3 H 15 C 15,6 14,7 12,7 M 8,10 V 13 M 5,14 H 11",
+            "M 8,1 A 4.5,4.5 0 1 1 7.99,1 Z M 5,9 L 4,15 L 8,13 L 12,15 L 11,9"
+        };
+
+        // Where the time played sits when each of the times ends an equal stretch of the bar.
+        internal static double Reach(IList<double> times, double played)
+        {
+            var ordered = times.OrderBy(t => t).ToList();
+            double from = 0;
+            for (var i = 0; i < ordered.Count; i++)
+            {
+                if (played < ordered[i]) return (i + (played - from) / (ordered[i] - from)) / ordered.Count;
+                from = ordered[i];
+            }
+
+            return 1;
         }
 
         private static Geometry Frozen(Geometry shape)
@@ -381,6 +443,7 @@ namespace Nagi.Core
             var lastLabel = T("LATEST", "\u00daLTIMO LOGRO");
             return new SheetTrophies
             {
+                Last = last == null ? null : new TrophyRow(last, false),
                 Header = T("ACHIEVEMENTS & TROPHIES", "LOGROS Y TROFEOS"),
                 Score = set.Share + "% (" + set.Unlocked + "/" + set.Total + ")",
                 Fraction = fraction,
@@ -570,16 +633,27 @@ namespace Nagi.Core
             PlayRequested?.Invoke(id);
         }
 
+        // The achievements pop-up over the sheet.
         private void Achievements()
         {
-            var id = game.Id;
-            var then = closed;
-            closed = null;
-            Close();
-            if (AchievementsRequested == null) then?.Invoke();
-            // Leaving the achievements brings the sheet back.
-            else AchievementsRequested(id, () => Open(id, then));
+            if (set == null || model.AchievementsOpen) return;
+            model.AchievementsOpen = true;
+            trophyTab.Attach(host);
+            trophyTab.Start(null);
+            trophyTab.Use(set);
+            host.UpdateLayout();
+            trophyTab.Open();
+            Changed?.Invoke();
         }
+
+        private void CloseAchievements()
+        {
+            trophyTab.TabLeft();
+            model.AchievementsOpen = false;
+            Changed?.Invoke();
+        }
+
+        public HintPlace HintPlace => IsOpen && model.AchievementsOpen ? trophyTab.HintPlace : HintPlace.GamePagePopup;
 
         private void Show(int at)
         {
@@ -624,6 +698,14 @@ namespace Nagi.Core
             {
                 if (press) Close();
                 return false;
+            }
+
+            if (model.AchievementsOpen)
+            {
+                if (trophyTab.Handle(input.Action == NagiAction.SwitchScreen
+                    ? new NagiInput(input.Button, NagiAction.SortFilter, input.Kind, input.Source) : input)) return true;
+                if (press && input.Action == NagiAction.Back) CloseAchievements();
+                return true;
             }
 
             if (model.ViewerOpen)

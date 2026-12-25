@@ -2589,6 +2589,178 @@
     </Storyboard>
 
     <!-- "Ficha y progreso": Nagi Core's GameSheet fills it and moves through it. -->
+    <DataTemplate x:Key="NagiSheetTrophyRowTemplate">
+        <Grid Height="72" Margin="0,0,8,8">
+            <Border CornerRadius="14" Background="#17FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" Padding="12,0,16,0">
+                <DockPanel VerticalAlignment="Center">
+                    <Grid DockPanel.Dock="Left" Width="52" Height="52">
+                        <Border x:Name="Placeholder" CornerRadius="10" Background="#1AFFFFFF">
+                            <ContentControl Content="{Binding Grade}" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="26" Height="26" Focusable="False" IsTabStop="False" />
+                        </Border>
+                        <Border x:Name="Icon" CornerRadius="10" Visibility="Collapsed">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Border x:Name="Chip" CornerRadius="13" Height="26" MinWidth="64" Padding="10,0" Background="#26FFFFFF">
+                            <TextBlock Text="{Binding Percent}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ContentControl Content="{Binding Grade}" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="26" Height="26" Margin="10,0,0,0" Focusable="False" IsTabStop="False" />
+                    </StackPanel>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="Name" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Line}" FontSize="13" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource NagiMutedInkBrush}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border x:Name="Ring" Style="{DynamicResource NagiFriendsRingStyle}" CornerRadius="14" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding HasIcon}" Value="True">
+                <Setter TargetName="Icon" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Placeholder" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Locked}" Value="True">
+                <Setter TargetName="Icon" Property="Opacity" Value="0.45" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Percent}" Value="{x:Null}">
+                <Setter TargetName="Chip" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Concealed}" Value="True">
+                <Setter TargetName="Name" Property="Foreground" Value="{DynamicResource NagiMutedInkBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsFocused}" Value="True">
+                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="NagiSheetAchievementsTemplate">
+        <Grid>
+            <Grid TextElement.Foreground="White">
+                                <Border Background="#B0000000" />
+                                <Border Style="{DynamicResource NagiCardGlassStyle}" CornerRadius="16" BorderBrush="#1FFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        TextElement.Foreground="{DynamicResource NagiInkBrush}" Width="1560" Margin="0,0,0,24">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.5" Color="Black" />
+                                    </Border.Effect>
+                                    <Grid>
+                                        <Border CornerRadius="15"><Border.Background><SolidColorBrush Color="{DynamicResource NagiSurfaceColor}" Opacity="0.34" /></Border.Background></Border>
+                                        <Grid Margin="36,28,36,28">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <DockPanel Panel.ZIndex="5" Margin="0,0,0,20">
+                                                <Grid DockPanel.Dock="Right" Visibility="{Binding Visibility, ElementName=TrophyList}">
+                                                    <TextBlock Text="{Binding Tab.Label}" Style="{DynamicResource NagiLabelText}" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                               Foreground="{DynamicResource NagiMutedInkBrush}" />
+                                                    <Canvas HorizontalAlignment="Right">
+                                                        <ContentPresenter x:Name="TrophyChoices" Canvas.Top="40" Canvas.Right="0" Content="{Binding Tab}"
+                                                                          ContentTemplate="{DynamicResource NagiAchievementChoicesTemplate}" Visibility="Collapsed" />
+                                                    </Canvas>
+                                                </Grid>
+                                                <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20" Background="{DynamicResource NagiAccentBrush}" Margin="0,0,16,0">
+                                                    <Path Data="{DynamicResource NagiIconTrophy}" Style="{DynamicResource NagiInlineIconStyle}" Stroke="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding AchievementsTitle}" Style="{DynamicResource NagiBodyText}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <TextBlock VerticalAlignment="Center" Margin="16,4,24,0" Style="{DynamicResource NagiBodyText}" FontWeight="Regular"
+                                                           Foreground="{DynamicResource NagiMutedInkBrush}" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Tab.CountText, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </DockPanel>
+                                            <Grid Grid.Row="1" Height="560">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="320" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="NoTrophies" Grid.ColumnSpan="2" Text="{Binding Tab.Note}" Style="{DynamicResource NagiBodyText}" FontWeight="Regular"
+                                                           Foreground="{DynamicResource NagiMutedInkBrush}" />
+                                                <Border x:Name="TrophySummary" Margin="0,0,0,8" CornerRadius="16" BorderBrush="#1FFFFFFF" BorderThickness="1" Background="#14FFFFFF" Padding="24" Visibility="Collapsed">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Tab.LastUnlock}" Style="{DynamicResource NagiLabelText}" HorizontalAlignment="Center"
+                                                                   TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource NagiMutedInkBrush}" />
+                                                        <StackPanel>
+                                                            <Viewbox Width="200" Height="200">
+                                                                <Grid Width="112" Height="112">
+                                                                    <Ellipse Stroke="{DynamicResource NagiInkBrush}" StrokeThickness="10" Opacity="0.12" />
+                                                                    <Ellipse Stroke="{DynamicResource NagiAccentBrush}" StrokeThickness="10" StrokeDashCap="Flat"
+                                                                             StrokeDashArray="{Binding Tab.RingDash}" RenderTransformOrigin="0.5,0.5">
+                                                                        <Ellipse.RenderTransform>
+                                                                            <RotateTransform Angle="-90" />
+                                                                        </Ellipse.RenderTransform>
+                                                                    </Ellipse>
+                                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                        <TextBlock Text="{Binding Tab.Share}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                                        <TextBlock Text="{Binding Tab.CountText}" FontSize="11" Foreground="{DynamicResource NagiMutedInkBrush}" HorizontalAlignment="Center" />
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Viewbox>
+                                                            <DockPanel x:Name="TrophyPlatinum" Margin="0,32,0,0" Visibility="Collapsed">
+                                                                <ContentControl Content="Platinum" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="28" Height="28" Focusable="False" IsTabStop="False" />
+                                                                <TextBlock Text="Platinum" Style="{DynamicResource NagiBodyText}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                                                <TextBlock Text="1" Style="{DynamicResource NagiBodyText}" FontWeight="ExtraBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                            </DockPanel>
+                                                            <ItemsControl ItemsSource="{Binding Tab.Grades}" Focusable="False" Margin="0,16,0,0">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <DockPanel Margin="0,0,0,14">
+                                                                            <ContentControl Content="{Binding Grade}" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="28" Height="28"
+                                                                                            Focusable="False" IsTabStop="False" />
+                                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Text}" Style="{DynamicResource NagiBodyText}" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                                                                            <TextBlock Text="{Binding Name}" Style="{DynamicResource NagiBodyText}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                                                        </DockPanel>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                                <DockPanel x:Name="TrophyList" Grid.Column="1" Margin="24,0,0,0" Visibility="Collapsed">
+                                                    <Border x:Name="NagiGamePageTrophiesFocus" Focusable="True" FocusVisualStyle="{x:Null}" Background="Transparent">
+                                                        <ScrollViewer Tag="NagiGlassCards" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                                                      Margin="-8,-8,-8,0" Height="568" VerticalAlignment="Top">
+                                                            <ItemsControl x:Name="NagiGamePageTrophyList" ItemsSource="{Binding Tab.Rows}" Focusable="False" Margin="8,8,0,0"
+                                                                          ItemTemplate="{StaticResource NagiSheetTrophyRowTemplate}">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <UniformGrid Columns="2" VerticalAlignment="Top" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+                                                    </Border>
+                                                </DockPanel>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+            <ContentPresenter x:Name="TrophyDetail" Content="{Binding Tab.Detail}" ContentTemplate="{DynamicResource NagiAchievementLargeTemplate}" />
+            <ItemsControl ItemsSource="{DynamicResource NagiHints}" Visibility="{DynamicResource NagiFooterHintsVisibility}" Focusable="False" HorizontalAlignment="Right"
+                          VerticalAlignment="Bottom" Margin="{DynamicResource NagiHintsMargin}" ItemsPanel="{DynamicResource NagiHintsPanel}"
+                          ItemTemplate="{DynamicResource NagiHintTemplate}" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Tab.HasSet}" Value="True">
+                <Setter TargetName="NoTrophies" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="TrophySummary" Property="Visibility" Value="Visible" />
+                <Setter TargetName="TrophyList" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tab.Platinum}" Value="True">
+                <Setter TargetName="TrophyPlatinum" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tab.ChoicesOpen}" Value="True">
+                <Setter TargetName="TrophyChoices" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tab.Detail}" Value="{x:Null}">
+                <Setter TargetName="TrophyDetail" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
     <Style x:Key="NagiSheetCardStyle" TargetType="Border">
         <Setter Property="Background" Value="#0AFFFFFF" />
         <Setter Property="BorderBrush" Value="#1AFFFFFF" />
@@ -2643,7 +2815,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#0AFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,10,10">
+                        <Border Background="#0AFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="12" Padding="12,9" Margin="0,0,10,10">
                             <StackPanel>
                                 <TextBlock Text="{Binding Label}" Style="{StaticResource NagiSheetCapsStyle}" FontSize="10" />
                                 <TextBlock Text="{Binding Value}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
@@ -2663,21 +2835,12 @@
                 </Button.Template>
             </Button>
             <!-- A band across the bottom of the screen: cover and Play, the cards, then the pictures in two rows. -->
-            <Grid x:Name="NagiSheetPanel" VerticalAlignment="Bottom">
+            <Grid x:Name="NagiSheetPanel" VerticalAlignment="Bottom" Height="470">
                 <Border Background="#F20A0C12" />
                 <Border BorderBrush="#24FFFFFF" BorderThickness="0,1,0,0" />
-                <StackPanel Margin="56,0,56,28">
-                    <Border BorderBrush="#1AFFFFFF" BorderThickness="0,0,0,1" Padding="0,16" Margin="0,0,0,22">
+                <StackPanel Margin="56,0,56,0">
+                    <Border BorderBrush="#1AFFFFFF" BorderThickness="0,0,0,1" Padding="0,14" Margin="0,0,0,18">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Command="{Binding Close}" Focusable="False" VerticalAlignment="Center">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Width="36" Height="36" CornerRadius="18" Background="#14FFFFFF">
-                                            <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="White" StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
                             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,24,0">
                             <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyA}" />
                             <TextBlock Text="{Binding SelectText}" FontSize="11" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="6,0,20,0" />
@@ -2690,7 +2853,7 @@
                             </StackPanel>
                         </DockPanel>
                     </Border>
-                    <Grid Height="330">
+                    <Grid Height="350">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
@@ -2745,14 +2908,20 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button"><ContentPresenter /></ControlTemplate>
                                     </Button.Template>
-                                    <Border x:Name="TrophyCard" Style="{StaticResource NagiSheetCardStyle}" Height="330" Margin="0">
-                                        <StackPanel>
-                                            <DockPanel>
+                                    <Border x:Name="TrophyCard" Style="{StaticResource NagiSheetCardStyle}" Height="350" Margin="0">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <StackPanel>
+                                                <DockPanel>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Trophies.Score}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" FontWeight="Bold" />
                                                 <TextBlock Text="{Binding Trophies.Header}" Style="{StaticResource NagiSheetCapsStyle}" />
                                             </DockPanel>
-                                            <TextBlock Text="{Binding Trophies.Summary}" FontSize="12" Foreground="#FFCBD5E1" TextWrapping="Wrap" Margin="0,14,0,0" />
-                                            <Grid Height="6" Margin="0,14,0,0">
+                                            <TextBlock Text="{Binding Trophies.Summary}" FontSize="12" Foreground="#FFCBD5E1" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                            <Grid Height="6" Margin="0,10,0,0">
                                                 <Border CornerRadius="3" Background="#1AFFFFFF" />
                                                 <Border CornerRadius="3" RenderTransformOrigin="0,0.5">
                                                     <Border.Background>
@@ -2764,53 +2933,90 @@
                                                     <Border.RenderTransform><ScaleTransform ScaleX="{Binding Trophies.Fraction, FallbackValue=0}" /></Border.RenderTransform>
                                                 </Border>
                                             </Grid>
-                                            <Border Height="1" Background="#1AFFFFFF" Margin="0,14,0,12" />
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Trophies.LastLabel}" Style="{StaticResource NagiSheetCapsStyle}" FontSize="10" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Trophies.LastName}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="13" FontWeight="Bold" TextWrapping="Wrap" Margin="0,3,0,0" />
-                                                    <TextBlock Text="{Binding Trophies.LastDescription}" FontSize="11" Foreground="#FF94A3B8" TextWrapping="Wrap" MaxHeight="32" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <Border Grid.Row="1" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0" Margin="0,14,0,0">
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Trophies.LastLabel}" Style="{StaticResource NagiSheetCapsStyle}" FontSize="10" />
+                                                    <DockPanel Margin="0,10,0,0">
+                                                        <Grid DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,14,0" VerticalAlignment="Top">
+                                                            <Border CornerRadius="12" Background="#1AFFFFFF">
+                                                                <ContentControl Content="{Binding Trophies.Last.Grade}" ContentTemplate="{DynamicResource NagiTrophyGradeTemplate}" Width="30" Height="30" Focusable="False" IsTabStop="False" />
+                                                            </Border>
+                                                            <Border CornerRadius="12">
+                                                                <Border.Background>
+                                                                    <ImageBrush ImageSource="{Binding Trophies.Last.Icon}" Stretch="UniformToFill" />
+                                                                </Border.Background>
+                                                            </Border>
+                                                        </Grid>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Trophies.LastName}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding Trophies.LastDescription}" FontSize="12" Foreground="#FF94A3B8" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                                        </StackPanel>
+                                                    </DockPanel>
                                                 </StackPanel>
-                                                <Rectangle Grid.Column="1" Width="1" Fill="#26FFFFFF" Margin="14,0" />
-                                                <StackPanel Grid.Column="2">
+                                            </Border>
+                                            <Border Grid.Row="2" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0">
+                                                <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Trophies.NextLabel}" Style="{StaticResource NagiSheetCapsStyle}" FontSize="10" />
-                                                    <TextBlock Text="{Binding Trophies.NextName}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="13" FontWeight="Bold" Foreground="#FFFCD34D" TextWrapping="Wrap" Margin="0,3,0,0" />
-                                                    <TextBlock Text="{Binding Trophies.NextRarity}" FontSize="11" Foreground="#FF94A3B8" Margin="0,3,0,0" />
+                                                    <TextBlock Text="{Binding Trophies.NextName}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="15" FontWeight="Bold" Foreground="#FFFCD34D" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" Margin="0,8,0,0" />
+                                                    <TextBlock Text="{Binding Trophies.NextRarity}" FontSize="12" Foreground="#FF94A3B8" Margin="0,4,0,0" />
                                                 </StackPanel>
-                                            </Grid>
-                                        </StackPanel>
+                                            </Border>
+                                        </Grid>
                                     </Border>
                                 </Button>
                             </Border>
                         <ContentControl x:Name="FeaturesSecond" Grid.Column="2" Width="392" Margin="0,0,24,0" Content="{Binding}" ContentTemplate="{StaticResource NagiSheetFeaturesTemplate}" Focusable="False" Visibility="Collapsed" />
-                        <Border x:Name="Beat" Grid.Column="2" Width="392" Style="{StaticResource NagiSheetCardStyle}" Margin="0,0,24,0" Visibility="Collapsed">
-                                <StackPanel>
-                                    <DockPanel>
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Beat.You}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" Foreground="#FF7DD3FC" />
-                                        <TextBlock Text="{Binding BeatTitle}" Style="{StaticResource NagiSheetCapsStyle}" />
-                                    </DockPanel>
-                                    <ItemsControl ItemsSource="{Binding Beat.Times}" Focusable="False" Margin="0,14,0,0">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Value}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="18" FontWeight="ExtraBold" />
-                                                    <TextBlock Text="{Binding Label}" FontSize="11" Foreground="#FF94A3B8" />
+                        <Border x:Name="Beat" Grid.Column="2" Width="392" Style="{StaticResource NagiSheetCardStyle}" Height="350" Margin="0,0,24,0" Visibility="Collapsed">
+                                <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="28" Height="28" Stroke="#FF22D3EE" StrokeThickness="1.6" Margin="0,0,8,0">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{DynamicResource NagiSteamPicture}" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding Beat.You}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="13" FontWeight="Bold" Foreground="#FF22D3EE" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Border HorizontalAlignment="Left" CornerRadius="8" Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="10,5">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="M 4,1 H 14 C 17,1 18,11 15.5,11 C 13.5,11 13,8 11.5,8 H 6.5 C 5,8 4.500,11 2.500,11 C 0,11 1,1 4,1 Z M 5,3 V 6 M 3.5,4.5 H 6.5 M 12.5,4.500 H 13.5" Stroke="White" StrokeThickness="1.2" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding BeatTitle}" Style="{StaticResource NagiSheetCapsStyle}" FontWeight="Bold" Foreground="White" />
+                                        </StackPanel>
+                                    </Border>
+                                </DockPanel>
+                                <ItemsControl Grid.Row="1" ItemsSource="{Binding Beat.Times}" Focusable="False" Margin="-4,14,-4,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="4,0" CornerRadius="12" Background="#0FFFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="10">
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <Border Width="30" Height="30" CornerRadius="8" Background="#14FFFFFF" HorizontalAlignment="Left">
+                                                        <Path Data="{Binding Icon}" Stroke="White" StrokeThickness="1.4" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Value}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="22" FontWeight="ExtraBold" Margin="0,10,0,0" />
+                                                    <TextBlock Text="{Binding Label}" FontSize="12" Foreground="#FF94A3B8" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <Grid Width="358" Height="6" Margin="0,14,0,0" HorizontalAlignment="Left">
-                                        <Border CornerRadius="3" Background="#1AFFFFFF" />
-                                        <!-- HowLongToBeat's three bar colours, uncovered as far as the time played. -->
-                                        <Border Width="358" Clip="{Binding Beat.Reached}">
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <!-- Each time ends an equal stretch of the bar, so their labels never crowd. -->
+                                <StackPanel Grid.Row="2" Width="358" Margin="0,10,0,0">
+                                    <Canvas Height="18">
+                                        <TextBlock Canvas.Left="{Binding Beat.MarkerLeft}" Width="90" TextAlignment="Center" Text="{Binding Beat.Played}" FontSize="12" FontWeight="Bold" Foreground="#FF22D3EE" />
+                                    </Canvas>
+                                    <Grid Height="14">
+                                        <Border Height="6" CornerRadius="3" Background="#1AFFFFFF" />
+                                        <Border Width="358" Height="6" Clip="{Binding Beat.Reached}">
                                             <Border.Background>
                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                                     <GradientStop Color="#FF008B8B" Offset="0" />
@@ -2819,10 +3025,40 @@
                                                 </LinearGradientBrush>
                                             </Border.Background>
                                         </Border>
+                                        <ItemsControl ItemsSource="{Binding Beat.Times}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate><Rectangle Width="2" Height="14" Fill="#66FFFFFF" HorizontalAlignment="Right" /></DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </Grid>
-                                    <TextBlock Text="{Binding Beat.Next}" FontSize="12" Foreground="#FFCBD5E1" Margin="0,12,0,0" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding Beat.Times}" Focusable="False" Margin="0,4,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding Value}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" /></DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
-                            </Border>
+                                <Border Grid.Row="3" Margin="0,12,0,0" CornerRadius="12" Background="#1422D3EE" BorderBrush="#5522D3EE" BorderThickness="1" Padding="12,10">
+                                    <DockPanel>
+                                        <Path DockPanel.Dock="Left" Data="M 11,4 A 9,9 0 1 1 10.99,4 M 11,8 V 13 L 14,15 M 8,1 H 14" Stroke="#FF22D3EE" StrokeThickness="1.8" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Beat.Next}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <Grid Height="4" Margin="0,7,0,0">
+                                                <Border CornerRadius="2" Background="#1AFFFFFF" />
+                                                <Border CornerRadius="2" Background="#FF22D3EE" RenderTransformOrigin="0,0.5">
+                                                    <Border.RenderTransform><ScaleTransform ScaleX="{Binding Beat.GoalFraction, FallbackValue=0}" /></Border.RenderTransform>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
                         <StackPanel x:Name="Media" Grid.Column="3" Visibility="Collapsed">
                             <TextBlock Text="{Binding MediaTitle}" Style="{StaticResource NagiSheetCapsStyle}" Margin="0,0,0,10" />
                             <!-- Two rows; the rest slides in from the side. -->
@@ -2837,6 +3073,8 @@
                     </Grid>
                 </StackPanel>
             </Grid>
+
+            <ContentPresenter x:Name="Achievements" Content="{Binding}" ContentTemplate="{StaticResource NagiSheetAchievementsTemplate}" Visibility="Collapsed" />
 
             <!-- The minimal viewer: the picture, its place and nothing else. -->
             <Grid x:Name="Viewer" Visibility="Collapsed">
@@ -2875,6 +3113,12 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding TrophiesFocused}" Value="True">
                 <Setter TargetName="TrophyCard" Property="BorderBrush" Value="White" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding AchievementsOpen}" Value="True">
+                <Setter TargetName="Achievements" Property="Visibility" Value="Visible" />
+                <Setter TargetName="NagiSheetPanel" Property="Effect">
+                    <Setter.Value><BlurEffect Radius="26" RenderingBias="Performance" /></Setter.Value>
+                </Setter>
             </DataTrigger>
             <DataTrigger Binding="{Binding ViewerOpen}" Value="True">
                 <Setter TargetName="Viewer" Property="Visibility" Value="Visible" />
@@ -3571,7 +3815,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid>
+                    <Grid x:Name="Lift" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
                         <!-- Every cover drops a shadow; the front one is picked out by a soft glow of its own color. -->
                         <Border CornerRadius="10" Background="#FF06070A">
                             <Border.Effect>
@@ -3607,6 +3852,22 @@
                         <DataTrigger Binding="{Binding IsFront}" Value="True">
                             <Setter TargetName="Edge" Property="BorderBrush" Value="#A6FFFFFF" />
                             <Setter TargetName="Glow" Property="Visibility" Value="Visible" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.1" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
                         </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -3749,6 +4010,8 @@
                         <TextBlock Text="{Binding MetaReviews}" FontWeight="Medium" Foreground="#FF6EE7B7" />
                     </StackPanel>
                 </WrapPanel>
+                <!-- Nagi Core finds it by name. -->
+                <Button x:Name="NagiHomeMainAction" Style="{StaticResource NagiFlowPlayStyle}" Content="{Binding PlayLabel}" HorizontalAlignment="Left" Margin="5,20,0,0" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="3,20,0,0">
                     <StackPanel>
                         <TextBlock Text="{Binding PlaytimeCaps}" FontFamily="{DynamicResource NagiUiFont}" FontSize="11" Foreground="#FF94A3B8" />

@@ -187,7 +187,6 @@ namespace Nagi.Core
             sheet.Changed += ShowHints;
             sheet.PlayRequested = home.Play;
             home.SheetRequested += gameId => OpenSheet(gameId);
-            sheet.AchievementsRequested = (gameId, reopen) => OpenAchievements(gameId, reopen);
         }
 
         private bool SheetOpen => sheet?.IsOpen == true;
@@ -612,7 +611,7 @@ namespace Nagi.Core
             else if (chat != null && chat.IsOpen) hints.Show(chat.HintPlace);
             else if (sessionCard.IsOpen) hints.Show(HintPlace.SessionCard, false, sessionCard.ActionLabel);
             else if (runningView.IsOpen) hints.Show(HintPlace.RunningGame, false, runningView.ActionLabel);
-            else if (SheetOpen) hints.Show(HintPlace.GamePagePopup);
+            else if (SheetOpen) hints.Show(sheet.HintPlace);
             else if (page.IsOpen) hints.Show(page.HintPlace, nextAction: page.ActionLabel, trailerAudio: page.TrailerAudioHint);
             else if (store?.IsFromFriends == true) hints.Show(store.HintPlace, false, store.HintAction);
             else if (!OnAchievementsPage && InTopBar()) hints.Show(Battery != null && Battery.IsOpen ? HintPlace.TopBarCard : HintPlace.TopBar);
