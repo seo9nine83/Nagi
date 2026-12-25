@@ -95,6 +95,7 @@ namespace Nagi.Core
         private SteamTrailerVideo stream;
         private TrailerModel model;
         private Action closed;
+        private Action unblur;
         private string path;
         private bool opened;
         private bool paused;
@@ -157,6 +158,7 @@ namespace Nagi.Core
             host.Content = model;
             live.TrailerVisibility = Visibility.Visible;
             IsOpen = true;
+            unblur = Backdrop.Blur(host);
             silenceMusic();
             host.UpdateLayout();
             if (streamUri != null)
@@ -281,6 +283,8 @@ namespace Nagi.Core
             stream?.Dispose();
             stream = null;
 
+            unblur?.Invoke();
+            unblur = null;
             host.Content = null;
             model = null;
             live.TrailerVisibility = Visibility.Collapsed;

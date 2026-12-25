@@ -69,6 +69,7 @@ namespace Nagi.Core
         private string viewedCaption;
         private bool viewerOpen;
         private bool trophiesFocused;
+        private bool randomFocused;
 
         public string Name { get; set; }
         public string Platform { get; set; }
@@ -87,6 +88,11 @@ namespace Nagi.Core
 
         public string Header => Plain ? PlainHeader : CardsHeader;
         public string Reviews { get => reviews; set => Set(ref reviews, value); }
+        public string RandomTitle { get; set; }
+        public string RandomLine { get; set; }
+        public string SelectText { get; set; }
+        public string BackText { get; set; }
+        public bool RandomFocused { get => randomFocused; set => Set(ref randomFocused, value); }
         public ImageSource Cover { get => cover; set => Set(ref cover, value); }
         public ImageSource Viewed { get => viewed; set => Set(ref viewed, value); }
         public string ViewedCaption { get => viewedCaption; set => Set(ref viewedCaption, value); }
@@ -128,6 +134,7 @@ namespace Nagi.Core
         // The focus is a picture's place, or one of these.
         private const int Nothing = -1;
         private const int Card = -2;
+        private const int Random = -3;
         private const int MostShots = 8;
 
         private readonly IPlayniteAPI api;
@@ -144,6 +151,7 @@ namespace Nagi.Core
         private int focus;
         private int lastShot;
         private int viewed;
+        private Action unblur;
         private int ticket;
         private Action closed;
 
@@ -202,6 +210,10 @@ namespace Nagi.Core
                 MediaTitle = "SCREENSHOTS",
                 BeatTitle = "HOW LONG TO BEAT",
                 Features = Features(game),
+                RandomTitle = "Random pick",
+                RandomLine = T("What should I play?", "\u00bfA qu\u00e9 juego?"),
+                SelectText = T("Select", "Seleccionar"),
+                BackText = T("Back", "Volver"),
                 Close = new ActionCommand(Close),
                 CloseViewer = new ActionCommand(CloseViewer),
                 OpenTrophies = new ActionCommand(Achievements)
@@ -240,6 +252,7 @@ namespace Nagi.Core
             if (!IsOpen) return;
             IsOpen = false;
             ticket++;
+            Unblur();
             host.Visibility = Visibility.Collapsed;
             host.Content = null;
             model = null;
@@ -478,10 +491,11 @@ namespace Nagi.Core
 
         private void Focus(int at, bool reveal = true)
         {
-            focus = at == Card ? Card : Math.Max(Nothing, Math.Min(model.Media.Count - 1, at));
+            focus = at == Card || at == Random ? at : Math.Max(Nothing, Math.Min(model.Media.Count - 1, at));
             if (focus >= 0) lastShot = focus;
             for (var i = 0; i < model.Media.Count; i++) model.Media[i].IsFocused = i == focus;
             model.TrophiesFocused = focus == Card;
+            model.RandomFocused = focus == Random;
             if (reveal) Reveal();
         }
 
@@ -507,16 +521,20 @@ namespace Nagi.Core
             return true;
         }
 
-        // The pictures are the last row, under the trophy card.
+        // Down: the trophy card, the row of pictures, then the random pick under the sheet.
         private void Down(bool repeating)
         {
+            if (focus == Random) return;
             if (focus == Card && model.HasMedia) Focus(Math.Min(lastShot, model.Media.Count - 1));
-            else if (!ScrollBy(1, repeating) && focus == Nothing && model.HasMedia) Focus(0);
+            else if (focus != Nothing) Focus(Random);
+            else if (!ScrollBy(1, repeating)) Focus(model.HasMedia ? 0 : Random);
         }
 
         private void Up(bool repeating)
         {
-            if (focus >= 0 && model.HasTrophies) Focus(Card);
+            if (focus == Random && model.HasMedia) Focus(Math.Min(lastShot, model.Media.Count - 1));
+            else if (focus != Card && focus != Nothing && model.HasTrophies) Focus(Card);
+            else if (focus == Random) Focus(Nothing);
             else ScrollBy(-1, repeating);
         }
 
@@ -561,6 +579,7 @@ namespace Nagi.Core
             model.Viewed = item.Picture;
             model.ViewedCaption = game.Name + "  \u00b7  " + (shots.IndexOf(item) + 1) + " / " + shots.Count;
             model.ViewerOpen = true;
+            if (unblur == null) unblur = Backdrop.Blur(host);
             pictures.Decode(item.Url, StorePage.ViewerDecodeWidth).ContinueWith(t =>
             {
                 if (t.Status == TaskStatus.RanToCompletion && t.Result != null)
@@ -569,11 +588,18 @@ namespace Nagi.Core
             Changed?.Invoke();
         }
 
+        private void Unblur()
+        {
+            unblur?.Invoke();
+            unblur = null;
+        }
+
         private void CloseViewer()
         {
             if (model == null || !model.ViewerOpen) return;
             model.ViewerOpen = false;
             model.Viewed = null;
+            Unblur();
             Focus(viewed);
             Changed?.Invoke();
         }

@@ -693,19 +693,20 @@
                     <Grid.RenderTransform>
                         <ScaleTransform ScaleX="1" ScaleY="1" />
                     </Grid.RenderTransform>
-                    <!-- FadeImage's own blur did not take effect on a bound source, so the cover fallback is blurred here. -->
+                    <Grid x:Name="NagiArtBlur" Margin="-160">
+                    <Grid.Effect>
+                        <BlurEffect Radius="100" KernelType="Gaussian" RenderingBias="Performance" />
+                    </Grid.Effect>
+                    <!-- Cached small and blurred hard, so only the colours of the picture come through. The margin keeps the
+                         soft edges of the blur out of sight. -->
                     <FadeImage x:Name="NagiHomeArtImage" Source="{Binding Art}" Tag="{DynamicResource NagiWallpaper}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Width="{Binding ActualWidth, ElementName=NagiArtFrame}" Height="{Binding ActualHeight, ElementName=NagiArtFrame}">
+                               Width="{Binding ActualWidth, ElementName=NagiArtBlur}" Height="{Binding ActualHeight, ElementName=NagiArtBlur}">
+                        <FadeImage.CacheMode><BitmapCache RenderAtScale="0.05" /></FadeImage.CacheMode>
                         <FadeImage.Style>
                             <Style TargetType="FadeImage">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ArtIsCover}" Value="True">
                                         <Setter Property="Visibility" Value="Collapsed" />
-                                        <Setter Property="Effect">
-                                            <Setter.Value>
-                                                <BlurEffect Radius="60" KernelType="Gaussian" RenderingBias="Performance" />
-                                            </Setter.Value>
-                                        </Setter>
                                     </DataTrigger>
                                     <Trigger Property="Tag" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Visible" />
@@ -714,10 +715,11 @@
                             </Style>
                         </FadeImage.Style>
                     </FadeImage>
+                    </Grid>
                 </Grid>
             </Grid>
             <!-- Selene scrim in the palette colors (Background = g0, Surface = g1): shade .5 under, color left 94/80/28 % and bottom 95/55 %, the faint noise, -->
-            <Grid Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False">
+            <Grid Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False" Opacity="0.72">
                 <Grid.Style>
                     <Style TargetType="Grid">
                         <Style.Triggers>
@@ -2646,6 +2648,40 @@
                             </StackPanel>
                         </DockPanel>
                     </Border>
+                    <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,8,0,16">
+                        <!-- Opens nothing yet. -->
+                        <Border x:Name="RandomPick" CornerRadius="22" BorderThickness="2" BorderBrush="Transparent" Padding="3" HorizontalAlignment="Center">
+                            <Border CornerRadius="18" Padding="16,14,26,14">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#FF4F6BF0" Offset="0" />
+                                        <GradientStop Color="#FF8B5CF6" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="44" Height="44" CornerRadius="12" Background="White" RenderTransformOrigin="0.5,0.5" Margin="0,0,16,0">
+                                        <Border.RenderTransform><RotateTransform Angle="-8" /></Border.RenderTransform>
+                                        <Grid Width="24" Height="24">
+                                            <Rectangle RadiusX="6" RadiusY="6" Stroke="#FF6D4AE8" StrokeThickness="2.4" />
+                                            <Ellipse Width="4" Height="4" Fill="#FF6D4AE8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5,5,0,0" />
+                                            <Ellipse Width="4" Height="4" Fill="#FF6D4AE8" />
+                                            <Ellipse Width="4" Height="4" Fill="#FF6D4AE8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,5,5" />
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding RandomTitle}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="17" FontWeight="ExtraBold" />
+                                        <TextBlock Text="{Binding RandomLine}" FontSize="13" FontWeight="SemiBold" Foreground="#E6FFFFFF" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                            <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyA}" />
+                            <TextBlock Text="{Binding SelectText}" FontSize="11" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="6,0,20,0" />
+                            <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyB}" />
+                            <TextBlock Text="{Binding BackText}" FontSize="11" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
                     <ScrollViewer x:Name="NagiSheetScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                         <StackPanel Margin="32,24,32,24">
                             <DockPanel Margin="0,0,0,24">
@@ -2779,10 +2815,15 @@
             <Grid x:Name="Viewer" Visibility="Collapsed">
                 <Button Command="{Binding CloseViewer}" Focusable="False">
                     <Button.Template>
-                        <ControlTemplate TargetType="Button"><Border Background="#F206070A" /></ControlTemplate>
+                        <ControlTemplate TargetType="Button"><Border Background="#8006070A" /></ControlTemplate>
                     </Button.Template>
                 </Button>
-                <Image Source="{Binding Viewed}" Stretch="Uniform" Margin="160,96" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality" />
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="160,96" IsHitTestVisible="False">
+                    <Border x:Name="ViewerMask" CornerRadius="18" Background="Black" />
+                    <Image Source="{Binding Viewed}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.OpacityMask><VisualBrush Visual="{Binding ElementName=ViewerMask}" /></Image.OpacityMask>
+                    </Image>
+                </Grid>
                 <TextBlock Text="{Binding ViewedCaption}" FontSize="16" Foreground="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,40" IsHitTestVisible="False" />
             </Grid>
         </Grid>
@@ -2805,21 +2846,38 @@
             <DataTrigger Binding="{Binding Platform}" Value="{x:Null}">
                 <Setter TargetName="PlatformChip" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding RandomFocused}" Value="True">
+                <Setter TargetName="RandomPick" Property="BorderBrush" Value="White" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding TrophiesFocused}" Value="True">
                 <Setter TargetName="TrophyCard" Property="BorderBrush" Value="White" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ViewerOpen}" Value="True">
                 <Setter TargetName="Viewer" Property="Visibility" Value="Visible" />
+                <Setter TargetName="NagiSheetPanel" Property="Effect">
+                    <Setter.Value><BlurEffect Radius="26" RenderingBias="Performance" /></Setter.Value>
+                </Setter>
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
 
     <!-- The trailer over the whole window. Nagi Core finds NagiTrailerVideo by name and plays it. -->
     <DataTemplate x:Key="NagiTrailerTemplate">
-        <Grid Background="Black">
-            <MediaElement x:Name="NagiTrailerVideo" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Uniform" Margin="160,70,160,150"
-                          IsHitTestVisible="False" />
-            <Grid x:Name="NagiStreamSurface" Margin="160,70,160,150" IsHitTestVisible="False" />
+        <Grid Background="#8006070A">
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="160,70,160,150" IsHitTestVisible="False">
+                <Border x:Name="VideoMask" CornerRadius="18" Background="Black" />
+                <MediaElement x:Name="NagiTrailerVideo" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Uniform">
+                    <MediaElement.OpacityMask><VisualBrush Visual="{Binding ElementName=VideoMask}" /></MediaElement.OpacityMask>
+                </MediaElement>
+            </Grid>
+            <Grid Width="1520" Height="855" VerticalAlignment="Center" Margin="0,0,0,80" IsHitTestVisible="False">
+                <Border x:Name="StreamMask" CornerRadius="18" Background="Black" Visibility="Hidden" />
+                <Grid x:Name="NagiStreamSurface">
+                    <Grid.OpacityMask>
+                        <VisualBrush Visual="{Binding ElementName=StreamMask}" />
+                    </Grid.OpacityMask>
+                </Grid>
+            </Grid>
             <Grid VerticalAlignment="Bottom" Visibility="{Binding BarVisibility}">
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -3617,7 +3675,7 @@
             <StackPanel x:Name="NagiInfoFacts" Margin="0,0,0,28" VerticalAlignment="Bottom" HorizontalAlignment="Left">
                 <StackPanel x:Name="NagiInfoTitle" MaxWidth="1100" HorizontalAlignment="Left">
                     <TextBlock x:Name="Subtitle" Text="{Binding Title.Subtitle}" Foreground="{Binding Accent}" FontFamily="{DynamicResource NagiDisplayFont}"
-                               FontSize="14" FontWeight="Bold" Margin="3,0,0,2" />
+                               FontSize="12" FontWeight="Bold" Margin="3,0,0,2" />
                     <TextBlock x:Name="NagiHomeTitle" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="66" FontWeight="ExtraBold" Foreground="#FFFFFFFF"
                                TextWrapping="Wrap" TextTrimming="WordEllipsis" LineHeight="74" MaxHeight="148" LineStackingStrategy="BlockLineHeight" ToolTip="{Binding Name}">
                         <TextBlock.Effect>
