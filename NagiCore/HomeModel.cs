@@ -286,12 +286,10 @@ namespace Nagi.Core
             if (percent > 0) Set(ref metaReviews, ReviewText(percent), nameof(MetaReviews));
         }
 
-        // The coverflow's place: how far back the cover sits.
+        // The selected cover of Home's row.
         private bool isFront;
-        private double dim;
 
         public bool IsFront { get => isFront; internal set => Set(ref isFront, value); }
-        public double Dim { get => dim; internal set => Set(ref dim, value); }
 
         public string PlatformLabel => Spanish ? "Plataforma" : "Platform";
 
@@ -535,6 +533,9 @@ namespace Nagi.Core
         // "01 / 05" above the coverflow, with its two arrows.
         public string Counter { get => counter; set => Set(ref counter, value); }
         public ICommand Previous { get; set; }
+
+        public string RandomTitle => "Random pick";
+        public string RandomLine => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "\u00bfA qu\u00e9 juego?" : "What do I play?";
         public ICommand Next { get; set; }
 
         public ObservableCollection<ShelfTab> Tabs { get; } = new ObservableCollection<ShelfTab>();
@@ -581,27 +582,10 @@ namespace Nagi.Core
         }
     }
 
-    public enum HomeAction { Main, Details, Trailer, Achievements, GameMenu }
+    public enum HomeAction { Details, GameMenu }
 
     public static class HomeActions
     {
-        // Play, the game's settings, then "Ficha y progreso".
-        private static readonly HomeAction[] All = { HomeAction.Main, HomeAction.GameMenu, HomeAction.Details };
-
-        public static HomeAction[] For(bool hasTrailer, bool hasAchievements) => All;
-
-        public static string NameOf(HomeAction action)
-        {
-            switch (action)
-            {
-                case HomeAction.Details: return "NagiHomeDetails";
-                case HomeAction.Trailer: return "NagiHomeTrailer";
-                case HomeAction.Achievements: return "NagiHomeAchievements";
-                case HomeAction.GameMenu: return "NagiHomeGameMenu";
-                default: return "NagiHomeMainAction";
-            }
-        }
-
         public static string MainLabel(bool running, bool installed) => Words.Say(MainLabelKey(running, installed));
 
         internal static string MainLabelKey(bool running, bool installed) => running ? "NagiCoreTextResume" : installed ? "NagiCoreTextPlay" : "NagiCoreTextInstall";
@@ -611,7 +595,7 @@ namespace Nagi.Core
             if (input.Kind != InputKind.Press) return null;
             switch (input.Action)
             {
-                case NagiAction.Confirm: return HomeAction.Main;
+                case NagiAction.Confirm: return HomeAction.Details;
                 case NagiAction.GameMenu: return HomeAction.Details;
                 case NagiAction.Search: return HomeAction.GameMenu;
                 default: return null;

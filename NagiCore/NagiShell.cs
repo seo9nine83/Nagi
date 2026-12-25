@@ -185,6 +185,7 @@ namespace Nagi.Core
         {
             sheet = gameSheet;
             sheet.Changed += ShowHints;
+            sheet.PlayRequested = home.Play;
             home.SheetRequested += gameId => OpenSheet(gameId);
             sheet.AchievementsRequested = (gameId, reopen) => OpenAchievements(gameId, reopen);
         }
@@ -239,7 +240,6 @@ namespace Nagi.Core
             trophies = trophiesScreen;
             refresh[NagiScreen.Trophies] = trophies.RefreshAfterSwitch;
             trophies.FocusMoved += ShowHints;
-            home.AchievementsRequested += gameId => OpenAchievements(gameId, home.FocusAchievements);
             trophies.PageClosed += () =>
             {
                 var restore = returnFromAchievements;

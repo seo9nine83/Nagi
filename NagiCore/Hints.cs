@@ -178,7 +178,7 @@ namespace Nagi.Core
                     if (action != null)
                     {
                         hints.Add(On(PadButton.A, action));
-                        hints.Add(On(PadButton.X, "NagiCoreTextDetails"));
+                        if (action != "NagiCoreTextDetails") hints.Add(On(PadButton.X, "NagiCoreTextDetails"));
                         hints.Add(On(PadButton.Y, GameSettings));
                     }
                     hints.Add(On(PadButton.View, "NagiCoreTextLibrary"));

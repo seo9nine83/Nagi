@@ -79,8 +79,12 @@ namespace Nagi.Core
         private TrophyStore achievements;
         private readonly RunningGames running;
         private PlayniteMain playnite;
+        // The focus is on the row of random picks under the covers.
         private bool onActions;
-        private HomeAction focusedAction;
+        private int randomAt;
+        private int firstVisible;
+        public const string RandomName = "NagiHomeRandom";
+        private const string RandomTag = "NagiRandom";
         private readonly Func<NagiSettings> settings;
         private HltbReader hltb;
         private List<ShelfTab> tabs = new List<ShelfTab>();
@@ -117,7 +121,6 @@ namespace Nagi.Core
 
         // Details opens Playnite's own view; the shell gives focus back when it closes.
         public event Action HandedToPlaynite;
-        public event Action<Guid> AchievementsRequested;
         public event Action<Guid> SheetRequested;
         public SteamReviews Reviews { get; set; }
 
@@ -127,7 +130,7 @@ namespace Nagi.Core
 
         public bool OnActions => onActions;
 
-        public string ShelfActionLabel => model.Selected?.MainActionKey;
+        public string ShelfActionLabel => model.Selected == null ? null : "NagiCoreTextDetails";
 
         // Up from here leaves Home's content for the top bar: from the covers, or from an empty tab.
         public bool AtTop => !onActions || model.Games.Count == 0;
@@ -158,7 +161,7 @@ namespace Nagi.Core
             host.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnClicked));
             achievements = addons.Achievements;
             hltb = addons.Hltb;
-            // The coverflow is 2:3 covers only.
+            // The row is 2:3 covers only.
             squareTiles = false;
             model.Previous = new ActionCommand(() => Step(-1, false));
             model.Next = new ActionCommand(() => Step(1, false));
@@ -187,12 +190,9 @@ namespace Nagi.Core
         {
             SlideShelf(false);
             if (model.Games.Count == 0) VisualTree.Named<FrameworkElement>(host, EmptyName)?.Focus();
-            else if (onActions) FocusAction(focusedAction);
+            else if (onActions) FocusRandom(randomAt);
             else FocusCover(index);
         }), priority);
-
-        internal void FocusAchievements() => host.Dispatcher.BeginInvoke(
-            new Action(() => FocusAction(HomeAction.Achievements)), DispatcherPriority.Loaded);
 
         // After a game the shelf's order changes (the game just played comes first); the selection follows the game.
         public void Reload() => Load(model.Selected?.Game.Id, index);
@@ -229,7 +229,7 @@ namespace Nagi.Core
             {
                 if (input.Kind == InputKind.Press && model.Games.Count > 0)
                 {
-                    FocusAction(HomeAction.Main);
+                    FocusRandom(randomAt);
                 }
 
                 return true;
@@ -256,11 +256,10 @@ namespace Nagi.Core
             switch (input.Action)
             {
                 case NagiAction.MoveLeft:
+                    FocusRandom(randomAt - 1);
+                    break;
                 case NagiAction.MoveRight:
-                    var actions = Actions;
-                    var at = Array.IndexOf(actions, focusedAction);
-                    var next = at + (input.Action == NagiAction.MoveRight ? 1 : -1);
-                    FocusAction(actions[Math.Max(0, Math.Min(actions.Length - 1, next))]);
+                    FocusRandom(randomAt + 1);
                     break;
                 case NagiAction.MoveUp:
                     FocusCover(index);
@@ -268,22 +267,23 @@ namespace Nagi.Core
                 case NagiAction.Back:
                     if (press) FocusCover(index);
                     break;
-                case NagiAction.Confirm:
-                    if (press && Actions.Contains(focusedAction)) Activate(focusedAction);
-                    break;
             }
 
             return true;
         }
 
-        private HomeAction[] Actions => HomeActions.For(model.Info?.TrailerPath != null, model.Info?.HasAchievements == true);
-
-        private int ActionAt(string name) => Array.FindIndex(Actions, action => HomeActions.NameOf(action) == name);
-
-        private void FocusAction(HomeAction action)
+        private List<Button> RandomCards()
         {
-            focusedAction = Actions.Contains(action) ? action : HomeAction.Main;
-            VisualTree.Named<Control>(host, HomeActions.NameOf(focusedAction))?.Focus();
+            var row = VisualTree.Named<FrameworkElement>(host, RandomName);
+            return row == null ? new List<Button>() : VisualTree.Descendants(row).OfType<Button>().ToList();
+        }
+
+        private void FocusRandom(int at)
+        {
+            var cards = RandomCards();
+            if (cards.Count == 0) return;
+            randomAt = Math.Max(0, Math.Min(cards.Count - 1, at));
+            cards[randomAt].Focus();
         }
 
         // Resumes, installs or starts, as the game's state asks. Home's button and Library's covers share it.
@@ -303,21 +303,8 @@ namespace Nagi.Core
             if (game == null) return;
             switch (action)
             {
-                case HomeAction.Main:
-                    Play(game.Id);
-                    break;
                 case HomeAction.Details:
                     SheetRequested?.Invoke(game.Id);
-                    break;
-                case HomeAction.Trailer:
-                    var trailer = model.Info?.TrailerPath;
-                    if (trailer != null && Trailer != null)
-                    {
-                        Trailer.Open(trailer, game.Name, () => FocusAction(HomeAction.Trailer));
-                    }
-                    break;
-                case HomeAction.Achievements:
-                    if (model.Info?.HasAchievements == true) AchievementsRequested?.Invoke(model.Info.Game.Id);
                     break;
                 case HomeAction.GameMenu:
                     playnite?.OpenGameMenu(game.Id, () => Focus(DispatcherPriority.ContextIdle));
@@ -326,13 +313,11 @@ namespace Nagi.Core
             }
         }
 
+        // A click on a cover opens its sheet.
         private void OnClicked(object sender, RoutedEventArgs e)
         {
-            if (!(e.OriginalSource is FrameworkElement element)) return;
-            var at = ActionAt(element.Name);
-            if (at < 0) return;
-            focusedAction = Actions[at];
-            Activate(focusedAction);
+            if (e.OriginalSource is FrameworkElement element && element.DataContext is HomeGame game && model.Games.Contains(game))
+                SheetRequested?.Invoke(game.Game.Id);
         }
 
         private void EndHeldMove(NagiInput input)
@@ -574,7 +559,7 @@ namespace Nagi.Core
             return preview;
         }
 
-        // Home's coverflow shows 2:3 covers whatever the tile setting says.
+        // Home's row shows 2:3 covers whatever the tile setting says.
         public void ApplyTiles(NagiSettings current)
         {
         }
@@ -699,9 +684,8 @@ namespace Nagi.Core
         private void OnFocused(object sender, RoutedEventArgs e)
         {
             if (!(e.OriginalSource is FrameworkElement element)) return;
-            var action = ActionAt(element.Name);
-            onActions = action >= 0;
-            if (onActions) focusedAction = Actions[action];
+            onActions = RandomTag.Equals(element.Tag);
+            if (onActions) randomAt = Math.Max(0, RandomCards().IndexOf(element as Button));
             if (!(element.DataContext is HomeGame game)) return;
             var focused = model.Games.IndexOf(game);
             if (focused >= 0 && focused != index) Select(focused, false);
@@ -726,15 +710,16 @@ namespace Nagi.Core
             VisualTree.Descendants(container).OfType<Control>().FirstOrDefault(c => c.Focusable)?.Focus();
         }
 
-        // Places every cover by how far behind the selected one it sits.
+        // Nine covers in view: the row moves only when the selection leaves them, and the rest stay hidden.
         private void SlideShelf(bool repeating)
         {
             var shelf = Shelf;
             if (shelf == null) return;
             var count = model.Games.Count;
-            var missing = false;
+            firstVisible = ShelfWindow.First(firstVisible, index, count);
             var move = motion.Profile.Slide && !snapShelf;
             var duration = repeating ? new Duration(TimeSpan.FromTicks(motion.Profile.Focus.TimeSpan.Ticks / 2)) : motion.Profile.Move;
+            var missing = false;
             for (var i = 0; i < count; i++)
             {
                 if (!(shelf.ItemContainerGenerator.ContainerFromIndex(i) is FrameworkElement container))
@@ -743,32 +728,20 @@ namespace Nagi.Core
                     continue;
                 }
 
-                var depth = Coverflow.Depth(i, index, count);
-                var slot = Coverflow.Slot(depth, count);
-                var game = model.Games[i];
-                game.IsFront = depth == 0;
-                game.Dim = slot.Dim;
-                Panel.SetZIndex(container, slot.Order);
-                container.IsHitTestVisible = slot.Opacity > 0;
-                var fresh = !(container.RenderTransform is TransformGroup group && group.Children.Count == 2 && !group.IsFrozen);
-                if (fresh)
-                {
-                    container.HorizontalAlignment = HorizontalAlignment.Right;
-                    container.VerticalAlignment = VerticalAlignment.Bottom;
-                    container.RenderTransformOrigin = new Point(0, 0.5);
-                    container.RenderTransform = new TransformGroup { Children = { new ScaleTransform(), new TranslateTransform() } };
-                }
-
-                var parts = (TransformGroup)container.RenderTransform;
-                var scale = (ScaleTransform)parts.Children[0];
-                var slide = (TranslateTransform)parts.Children[1];
-                var animate = move && !fresh;
-                Place(scale, ScaleTransform.ScaleXProperty, slot.Scale, animate, duration);
-                Place(scale, ScaleTransform.ScaleYProperty, slot.Scale, animate, duration);
-                Place(slide, TranslateTransform.XProperty, slot.X, animate, duration);
-                Place(slide, TranslateTransform.YProperty, slot.Y, animate, duration);
-                Place(container, UIElement.OpacityProperty, slot.Opacity, animate, duration);
+                var shown = i >= firstVisible && i < firstVisible + ShelfWindow.Across;
+                model.Games[i].IsFront = i == index;
+                Panel.SetZIndex(container, i == index ? 1 : 0);
+                container.IsHitTestVisible = shown;
+                Place(container, UIElement.OpacityProperty, shown ? 1 : 0, move, duration);
             }
+
+            if (!(shelf.RenderTransform is TranslateTransform slide) || slide.IsFrozen)
+            {
+                slide = new TranslateTransform((shelf.RenderTransform as TranslateTransform)?.X ?? 0, 0);
+                shelf.RenderTransform = slide;
+            }
+
+            Place(slide, TranslateTransform.XProperty, -firstVisible * ShelfWindow.Stride, move, duration);
 
             // Containers are made a moment after the games arrive.
             if (missing) shelf.Dispatcher.BeginInvoke(new Action(() =>

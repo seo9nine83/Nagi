@@ -19,23 +19,8 @@ namespace Nagi.Core.Tests
             Assert.Equal(expected, HomeActions.MainLabel(running, installed));
         }
 
-        [Fact]
-        public void TheCoverflowHomeAlwaysOffersPlaySettingsAndTheSheet()
-        {
-            var expected = new[] { HomeAction.Main, HomeAction.GameMenu, HomeAction.Details };
-            Assert.Equal(expected, HomeActions.For(true, true));
-            Assert.Equal(expected, HomeActions.For(false, false));
-        }
-
-        [Fact]
-        public void EachActionHasTheNameTheThemeUses()
-        {
-            Assert.Equal(new[] { "NagiHomeMainAction", "NagiHomeGameMenu", "NagiHomeDetails" },
-                HomeActions.For(true, true).Select(HomeActions.NameOf));
-        }
-
         [Theory]
-        [InlineData(PadButton.A, NagiAction.Confirm, InputKind.Press, HomeAction.Main)]
+        [InlineData(PadButton.A, NagiAction.Confirm, InputKind.Press, HomeAction.Details)]
         [InlineData(PadButton.A, NagiAction.Confirm, InputKind.Repeat, null)]
         [InlineData(PadButton.A, NagiAction.Confirm, InputKind.Release, null)]
         [InlineData(PadButton.X, NagiAction.GameMenu, InputKind.Press, HomeAction.Details)]
@@ -55,7 +40,7 @@ namespace Nagi.Core.Tests
             var activations = 0;
             var tracker = new ButtonTracker(input =>
             {
-                if (HomeActions.ForShelfInput(input) == HomeAction.Main) activations++;
+                if (HomeActions.ForShelfInput(input) == HomeAction.Details) activations++;
                 return true;
             });
 
