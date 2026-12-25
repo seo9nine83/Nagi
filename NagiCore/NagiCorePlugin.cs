@@ -146,6 +146,7 @@ namespace Nagi.Core
                 NativeFullscreenDialogs.Attach(glass, motion, Input, () => shell?.GameMenuPending == true || shell?.FilterPresetsPending == true,
                     dialog => library?.ObserveFilterPresetDialog(dialog), (modal, open) => hints?.ShowModal(modal, open));
                 topBar = new TopBar(app.Resources, live, app.Dispatcher);
+                app.Resources["NagiAppLogo"] = AppLogo.Load();
                 hints = new HintBar(app.Resources, live);
                 Input.HoldProgressChanged += hints.SetHoldProgress;
                 Input.PromptInput += hints.ObserveInput;

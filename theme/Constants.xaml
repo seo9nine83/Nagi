@@ -146,6 +146,11 @@
         <GradientStop Color="#FF0B0D12" Offset="0.74" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="NagiSeleneScrimBrush" Color="#99000000" />
+    <!-- Home's black and blue around the blurred art; Nagi Core paints it (GradientArt.Envelope). -->
+    <RadialGradientBrush x:Key="NagiHomeEnvelopeBrush" Center="0.6,0.42" GradientOrigin="0.6,0.42" RadiusX="0.75" RadiusY="0.75">
+        <GradientStop Color="#300C2252" Offset="0" />
+        <GradientStop Color="#F004040A" Offset="1" />
+    </RadialGradientBrush>
     <SolidColorBrush x:Key="NagiGradeCommonBrush" Color="#FFC9CED6" />
     <SolidColorBrush x:Key="NagiGoodPriceBrush" Color="#FF94E9AF" />
     <SolidColorBrush x:Key="NagiPriceElsewhereBrush" Color="#FFB794F6" />

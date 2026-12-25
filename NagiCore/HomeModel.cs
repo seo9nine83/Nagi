@@ -495,6 +495,27 @@ namespace Nagi.Core
             set => Set(ref art, value);
         }
 
+        private System.Windows.Media.ImageSource softArt;
+        private System.Windows.Media.ImageSource softArtUnder;
+
+        // The art blurred down to its colours, and the one before it, which shows while the new one fades in.
+        public System.Windows.Media.ImageSource SoftArt
+        {
+            get => softArt;
+            set
+            {
+                if (ReferenceEquals(softArt, value)) return;
+                SoftArtUnder = value == null ? null : softArt;
+                Set(ref softArt, value);
+            }
+        }
+
+        public System.Windows.Media.ImageSource SoftArtUnder
+        {
+            get => softArtUnder;
+            private set => Set(ref softArtUnder, value);
+        }
+
         public bool ArtIsCover
         {
             get => artIsCover;

@@ -11,6 +11,7 @@ namespace Nagi.Core
     internal static class Backdrop
     {
         private const double Radius = 26;
+        private const string Under = "NagiBackdropUnder";
 
         // Blurs the layers under the overlay; the action returned puts them back as they were.
         public static Action Blur(FrameworkElement overlay)
@@ -18,14 +19,21 @@ namespace Nagi.Core
             var parent = overlay == null ? null : VisualTreeHelper.GetParent(overlay) as Panel;
             if (parent == null) return () => { };
             var changed = parent.Children.OfType<UIElement>()
-                .Where(child => child != overlay && Panel.GetZIndex(child) < Panel.GetZIndex(overlay) && child.IsVisible)
+                .Where(child => child != overlay && Panel.GetZIndex(child) < Panel.GetZIndex(overlay) && child.IsVisible && !Equals((child as FrameworkElement)?.Tag, Under))
                 .Select(child => new KeyValuePair<UIElement, Effect>(child, child.Effect))
                 .ToList();
+            // A blur thins out towards its edges; without something dark under them the window shows white all around.
+            var under = new Border { Background = new SolidColorBrush(Color.FromRgb(0x06, 0x07, 0x0A)), Tag = Under, IsHitTestVisible = false };
+            Panel.SetZIndex(under, int.MinValue);
+            Grid.SetRowSpan(under, 16);
+            Grid.SetColumnSpan(under, 16);
+            parent.Children.Add(under);
             foreach (var layer in changed)
                 layer.Key.Effect = new BlurEffect { Radius = Radius, RenderingBias = RenderingBias.Performance };
             return () =>
             {
                 foreach (var layer in changed) layer.Key.Effect = layer.Value;
+                parent.Children.Remove(under);
             };
         }
     }

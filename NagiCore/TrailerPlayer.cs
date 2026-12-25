@@ -202,6 +202,10 @@ namespace Nagi.Core
                 return;
             }
 
+            // A black rounded frame for the page. A clip rounds the browser's picture; an opacity mask hid it.
+            surface.Background = System.Windows.Media.Brushes.Black;
+            surface.Clip = new System.Windows.Media.RectangleGeometry(new Rect(0, 0, surface.ActualWidth, surface.ActualHeight), 18, 18);
+
             try
             {
                 stream = new SteamTrailerVideo(surface, streamProfileFolder);

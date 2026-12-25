@@ -100,11 +100,13 @@ namespace Nagi.Core
             {
                 var page = GradientArt.Brush(GradientArt.Page(surface, background, PictureWidth, PictureHeight));
                 var scrim = GradientArt.Brush(GradientArt.Scrim(background, surface, PictureWidth, PictureHeight));
+                var envelope = GradientArt.Brush(GradientArt.Envelope(PictureWidth, PictureHeight));
                 dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (paintedGradients != key) return;
                     resources["NagiPageGradientBrush"] = page;
                     resources["NagiSeleneScrimBrush"] = scrim;
+                    resources["NagiHomeEnvelopeBrush"] = envelope;
                 }));
             });
         }

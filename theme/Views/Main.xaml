@@ -693,15 +693,9 @@
                     <Grid.RenderTransform>
                         <ScaleTransform ScaleX="1" ScaleY="1" />
                     </Grid.RenderTransform>
-                    <Grid x:Name="NagiArtBlur" Margin="-160">
-                    <Grid.Effect>
-                        <BlurEffect Radius="100" KernelType="Gaussian" RenderingBias="Performance" />
-                    </Grid.Effect>
-                    <!-- Cached small and blurred hard, so only the colours of the picture come through. The margin keeps the
-                         soft edges of the blur out of sight. -->
+                    <!-- Stays loaded for Playnite's glass, unseen: the softened picture above it is what shows. -->
                     <FadeImage x:Name="NagiHomeArtImage" Source="{Binding Art}" Tag="{DynamicResource NagiWallpaper}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Width="{Binding ActualWidth, ElementName=NagiArtBlur}" Height="{Binding ActualHeight, ElementName=NagiArtBlur}">
-                        <FadeImage.CacheMode><BitmapCache RenderAtScale="0.05" /></FadeImage.CacheMode>
+                               Opacity="0" Width="{Binding ActualWidth, ElementName=NagiArtFrame}" Height="{Binding ActualHeight, ElementName=NagiArtFrame}">
                         <FadeImage.Style>
                             <Style TargetType="FadeImage">
                                 <Style.Triggers>
@@ -715,25 +709,30 @@
                             </Style>
                         </FadeImage.Style>
                     </FadeImage>
-                    </Grid>
+                    <Image Source="{Binding SoftArtUnder}" Stretch="UniformToFill" />
+                    <Image Source="{Binding SoftArt, NotifyOnTargetUpdated=True}" Stretch="UniformToFill">
+                        <Image.Triggers>
+                            <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                <BeginStoryboard>
+                                    <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4" /></Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Image.Triggers>
+                    </Image>
                 </Grid>
             </Grid>
-            <!-- Selene scrim in the palette colors (Background = g0, Surface = g1): shade .5 under, color left 94/80/28 % and bottom 95/55 %, the faint noise, -->
-            <Grid Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False" Opacity="0.72">
-                <Grid.Style>
-                    <Style TargetType="Grid">
+            <!-- Black and blue around the blurred art. -->
+            <Border Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False" Background="{DynamicResource NagiHomeEnvelopeBrush}">
+                <Border.Style>
+                    <Style TargetType="Border">
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding Visibility, ElementName=NagiHomeArtImage}" Value="Collapsed">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
                             <DataTrigger Binding="{Binding Art}" Value="{x:Null}">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </Grid.Style>
-                <ContentControl Content="." ContentTemplate="{DynamicResource NagiSeleneScrimTemplate}" Focusable="False" IsHitTestVisible="False" />
-            </Grid>
+                </Border.Style>
+            </Border>
         </Grid>
     </DataTemplate>
 
@@ -1108,6 +1107,82 @@
     </Style>
 
     <Style x:Key="NagiProfileButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="56" />
+        <Setter Property="Height" Value="56" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Image Source="{DynamicResource NagiAppLogo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource NagiRingBrush}" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="NagiCoverStyle" TargetType="Button">
+        <Setter Property="Width" Value="{DynamicResource NagiHomeTileWidth}" />
+        <Setter Property="Height" Value="276" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="NagiFocusLift" RenderTransformOrigin="0.5,1">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1" />
+                        </Grid.RenderTransform>
+                        <Grid x:Name="Face">
+                            <Grid.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Border Width="{DynamicResource NagiHomeTileWidth}" Height="276" Background="Black" CornerRadius="10" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Grid.OpacityMask>
+                            <Border Background="{DynamicResource NagiSurfaceBrush}">
+                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" Margin="16"
+                                           VerticalAlignment="Center"
+                                           Style="{DynamicResource NagiBodyText}" FontWeight="ExtraBold" Foreground="{DynamicResource NagiInkBrush}" />
+                            </Border>
+                            <Border>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" AlignmentY="Top" />
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="NagiTileSquare">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding Square}" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                        <Border x:Name="Ring" Margin="-6" CornerRadius="16" Visibility="Collapsed"
+                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsInstalled}" Value="False" />
+                                <Condition Binding="{Binding IsFocused, RelativeSource={RelativeSource Self}}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="Face" Property="Opacity" Value="0.5" />
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NagiMenuAvatarStyle" TargetType="Button">
         <Setter Property="Width" Value="56" />
         <Setter Property="Height" Value="56" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -2870,14 +2945,7 @@
                     <MediaElement.OpacityMask><VisualBrush Visual="{Binding ElementName=VideoMask}" /></MediaElement.OpacityMask>
                 </MediaElement>
             </Grid>
-            <Grid Width="1520" Height="855" VerticalAlignment="Center" Margin="0,0,0,80" IsHitTestVisible="False">
-                <Border x:Name="StreamMask" CornerRadius="18" Background="Black" Visibility="Hidden" />
-                <Grid x:Name="NagiStreamSurface">
-                    <Grid.OpacityMask>
-                        <VisualBrush Visual="{Binding ElementName=StreamMask}" />
-                    </Grid.OpacityMask>
-                </Grid>
-            </Grid>
+            <Grid x:Name="NagiStreamSurface" Width="1520" Height="855" VerticalAlignment="Center" Margin="0,0,0,80" IsHitTestVisible="False" />
             <Grid VerticalAlignment="Bottom" Visibility="{Binding BarVisibility}">
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -6667,7 +6735,7 @@
                                 </StackPanel>
 
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                    <!-- Activity: the Steam account's picture, else the profile's. -->
+                                    <!-- Activity, under Playnite's own icon. -->
                                     <Button x:Name="NagiProfileButton" Style="{StaticResource NagiProfileButtonStyle}" Command="{DynamicResource NagiActivityOpen}"
                                             Visibility="{DynamicResource NagiActivityButtonVisibility}" VerticalAlignment="Center">
                                         <Button.LayoutTransform><ScaleTransform ScaleX="0.572" ScaleY="0.572" /></Button.LayoutTransform>
@@ -6747,8 +6815,8 @@
                                         </ButtonEx.Style>
                                     </ButtonEx>
 
-                                    <!-- The signed-in profile's avatar from Nagi Core, else the Windows initial; it opens Playnite's menu. -->
-                                    <ButtonEx x:Name="PART_ButtonMainMenu" Style="{StaticResource NagiAvatarStyle}" VerticalAlignment="Center">
+                                    <!-- The Steam account's picture, else the profile's avatar or the Windows initial; it opens Playnite's menu. -->
+                                    <ButtonEx x:Name="PART_ButtonMainMenu" Style="{StaticResource NagiMenuAvatarStyle}" VerticalAlignment="Center">
                                         <ButtonEx.LayoutTransform><ScaleTransform ScaleX="0.643" ScaleY="0.643" /></ButtonEx.LayoutTransform>
                                     </ButtonEx>
 

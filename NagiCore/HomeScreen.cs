@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Playnite.SDK;
@@ -854,7 +855,41 @@ namespace Nagi.Core
             wantedArtIsCover = kind == ArtKind.Cover;
             wantedArt = kind == ArtKind.Background ? background : kind == ArtKind.Cover ? cover : null;
             if (!artLoading) PassArt();
+            Soften(wantedArt);
             Drift();
+        }
+
+        private const int SoftDecodeWidth = 240;
+        private readonly PictureCache<BitmapSource> softCache = new PictureCache<BitmapSource>(32);
+        private string softWanted;
+
+        private void Soften(string path)
+        {
+            softWanted = path;
+            if (path == null)
+            {
+                model.SoftArt = null;
+                return;
+            }
+
+            var known = softCache.Get(path);
+            if (known != null)
+            {
+                model.SoftArt = known;
+                return;
+            }
+
+            Task.Run(() =>
+            {
+                var art = ArtLoader.Decode(path, SoftDecodeWidth);
+                if (art == null) return;
+                var soft = GradientArt.Soften(art);
+                host.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    softCache.Add(path, soft);
+                    if (softWanted == path) model.SoftArt = soft;
+                }));
+            }).ContinueWith(t => NagiLog.Error("Home: blurring the art failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }
 
         // Playnite's FadeImage loads each new source on its own task, so a slow picture asked for first can land after a
