@@ -16,6 +16,8 @@ namespace Nagi.Core
     public sealed class NewsCard : Observable
     {
         private ImageSource picture;
+        private bool current;
+        private string number;
 
         public NewsCard(NewsPost post, bool spanish)
         {
@@ -36,6 +38,13 @@ namespace Nagi.Core
         public string Meta => Ago + "  \u2022  " + Read;
         public string Footer => Read + "  \u2022  " + Game;
         public ImageSource Picture { get => picture; set => Set(ref picture, value); }
+        public string Body => string.IsNullOrEmpty(Post.Body) ? Post.Text : Post.Body;
+        public string Tag => Kind.ToUpper(CultureInfo.CurrentUICulture);
+        public string Number { get => number; set => Set(ref number, value); }
+        public string Label => Number + "  \u00b7  " + Tag;
+        public string Source => Game + "  \u00b7  " + Read;
+        public bool IsCurrent { get => current; set => Set(ref current, value); }
+        public ICommand Pick { get; set; }
 
         public static string KindOf(string title, bool spanish)
         {
@@ -61,42 +70,41 @@ namespace Nagi.Core
     public sealed class NewsModel : Observable
     {
         private NewsCard story;
-        private List<NewsCard> rest = new List<NewsCard>();
+        private List<NewsCard> shown = new List<NewsCard>();
         private bool loading = true;
         private bool hasTrailer;
+        private bool readFocused;
+        private bool trailerFocused;
+        private bool articleOpen;
 
         public static bool Spanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
-        public NewsCard Story { get => story; private set => Set(ref story, value); }
-        public List<NewsCard> Rest { get => rest; private set => Set(ref rest, value); }
-        public bool HasTrailer
-        {
-            get => hasTrailer;
-            set
-            {
-                Set(ref hasTrailer, value);
-                Notify(nameof(TrailerVisibility));
-            }
-        }
-
-        public Visibility TrailerVisibility => hasTrailer ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility StoryVisibility => story != null ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility RestVisibility => rest.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility MessageVisibility => story == null ? Visibility.Visible : Visibility.Collapsed;
+        public List<NewsCard> All { get; private set; } = new List<NewsCard>();
+        public NewsCard Story { get => story; set => Set(ref story, value); }
+        // The four in the row under the line.
+        public List<NewsCard> Shown { get => shown; set => Set(ref shown, value); }
+        public bool HasTrailer { get => hasTrailer; set => Set(ref hasTrailer, value); }
+        public bool ReadFocused { get => readFocused; set => Set(ref readFocused, value); }
+        public bool TrailerFocused { get => trailerFocused; set => Set(ref trailerFocused, value); }
+        public bool ArticleOpen { get => articleOpen; set => Set(ref articleOpen, value); }
+        public bool HasStory => story != null;
         public string Message => loading ? (Spanish ? "Cargando noticias\u2026" : "Loading news\u2026")
             : (Spanish ? "No hay noticias disponibles" : "No news available");
-        public string Latest => Spanish ? "\u00daltimas publicaciones" : "Latest posts";
+        public string Latest => Spanish ? "DESPACHOS Y EVENTOS ACTIVOS" : "LATEST POSTS";
         public string ReadLabel => Spanish ? "Leer art\u00edculo completo" : "Read full article";
-        public string TrailerLabel => Spanish ? "Ver tr\u00e1iler" : "Watch trailer";
-        public string Pill => story == null ? null
-            : (Spanish ? "Noticia destacada" : "Featured news") + "  \u2022  " + story.Kind + "  \u2022  " + story.Ago;
+        public ICommand Read { get; set; }
+        public ICommand Trailer { get; set; }
+        public ICommand Close { get; set; }
 
         public void Show(List<NewsCard> cards)
         {
             loading = false;
+            All = cards;
+            for (var i = 0; i < cards.Count; i++) cards[i].Number = (i + 1).ToString("00");
             Story = cards.FirstOrDefault();
-            Rest = cards.Skip(1).ToList();
-            foreach (var name in new[] { nameof(Pill), nameof(Message), nameof(StoryVisibility), nameof(RestVisibility), nameof(MessageVisibility) }) Notify(name);
+            Shown = cards.Take(NewsScreen.Across).ToList();
+            Notify(nameof(HasStory));
+            Notify(nameof(Message));
         }
     }
 
@@ -104,27 +112,27 @@ namespace Nagi.Core
     {
         public const string HostName = "NagiNewsHost";
         private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(30);
-        private const double CardStep = 403;
-        private const int Across = 4;
+        internal const int Across = 4;
+        private const double ScrollStep = 220;
 
         private readonly IPlayniteAPI api;
         private readonly LiveState live;
         private readonly NewsFeed feed;
         private readonly StorePictures pictures;
         private readonly NewsModel model = new NewsModel();
-        private readonly TranslateTransform slide = new TranslateTransform();
+        private readonly HashSet<NewsCard> loadingPictures = new HashSet<NewsCard>();
         private ContentControl host;
-        private Button read;
-        private Button trailerButton;
-        private ListBox row;
+        private DispatcherTimer trailerWait;
         private DateTime loadedAt;
         private bool stale;
         private bool loading;
         private bool shown;
         private OnlineTrailer storyTrailer;
-        // -1 and -2 are the two buttons; 0 and up are the cards.
-        private int at = -1;
+        // The news in front, and whether focus is on the two buttons over it rather than on the row.
+        private int at;
         private int first;
+        private bool onButtons;
+        private bool onTrailer;
         // Entered before the news arrived: focus goes to it once it does.
         private bool waiting;
 
@@ -134,17 +142,20 @@ namespace Nagi.Core
             this.live = live;
             this.feed = feed;
             this.pictures = pictures;
+            model.Read = new ActionCommand(OpenArticle);
+            model.Trailer = new ActionCommand(Watch);
+            model.Close = new ActionCommand(CloseArticle);
         }
 
         public OnlineTrailers Trailers { get; set; }
-        public Action<string> OpenPage { get; set; }
         public Action<Uri, string, Action> PlayTrailer { get; set; }
         public Func<bool> CanFocus { get; set; }
         public event Action FocusMoved;
         public event Action FocusEmpty;
 
-        public bool AtTop => at < 0;
+        public bool AtTop => onButtons && !model.ArticleOpen;
         public bool HasNews => model.Story != null;
+        public bool Reading => model.ArticleOpen;
 
         // The Steam account changed: the news shown belongs to the old one.
         public void Forget()
@@ -170,7 +181,11 @@ namespace Nagi.Core
         {
             if (visible == shown) return;
             shown = visible;
-            if (!shown) waiting = false;
+            if (!shown)
+            {
+                waiting = false;
+                model.ArticleOpen = false;
+            }
             live.NewsVisibility = shown ? Visibility.Visible : Visibility.Hidden;
         }
 
@@ -197,71 +212,95 @@ namespace Nagi.Core
 
         private void Publish(List<NewsCard> cards)
         {
-            at = -1;
+            at = 0;
             first = 0;
-            slide.BeginAnimation(TranslateTransform.XProperty, null);
-            slide.X = 0;
-            model.HasTrailer = false;
-            storyTrailer = null;
-            model.Show(cards);
-            foreach (var card in cards) LoadPicture(card, card == model.Story ? 960 : 480);
-            var story = model.Story;
-            var game = story == null ? null : api.Database.Games.Get(story.Post.GameId);
-            if (game == null || Trailers == null) return;
-            Trailers.Find(game).ContinueWith(task =>
+            onButtons = false;
+            onTrailer = false;
+            loadingPictures.Clear();
+            model.ArticleOpen = false;
+            for (var i = 0; i < cards.Count; i++)
             {
-                if (task.Status != TaskStatus.RanToCompletion || task.Result == null) return;
-                host.Dispatcher.BeginInvoke(new Action(() =>
+                var index = i;
+                cards[i].Pick = new ActionCommand(() =>
                 {
-                    if (model.Story != story) return;
-                    storyTrailer = task.Result;
-                    model.HasTrailer = true;
-                }));
-            });
-        }
-
-        private void LoadPicture(NewsCard card, int width)
-        {
-            pictures.Decode(card.Post.Image ?? card.Post.Header, width).ContinueWith(async task =>
-            {
-                ImageSource picture = task.Status == TaskStatus.RanToCompletion ? task.Result : null;
-                if (picture == null && card.Post.Image != null)
-                {
-                    try
-                    {
-                        picture = await pictures.Decode(card.Post.Header, width).ConfigureAwait(false);
-                    }
-                    catch (Exception error)
-                    {
-                        NagiLog.Info($"News: no picture for {card.Game} ({error.GetType().Name})");
-                    }
-                }
-
-                if (picture != null) _ = host.Dispatcher.BeginInvoke(new Action(() => card.Picture = picture));
-            });
-        }
-
-        private bool Bind()
-        {
-            host.UpdateLayout();
-            read = VisualTree.Named<Button>(host, "NagiNewsRead");
-            trailerButton = VisualTree.Named<Button>(host, "NagiNewsTrailer");
-            var found = VisualTree.Named<ListBox>(host, "NagiNewsRow");
-            if (found != null && found != row)
-            {
-                row = found;
-                row.RenderTransform = slide;
-                row.PreviewMouseLeftButtonUp += (s, e) =>
-                {
-                    if (!(e.OriginalSource is DependencyObject source) || !(ItemsControl.ContainerFromElement(row, source) is ListBoxItem item)) return;
-                    Select(row.ItemContainerGenerator.IndexFromContainer(item));
-                    Open();
-                };
-                read.Click += (s, e) => { Select(-1); Open(); };
-                trailerButton.Click += (s, e) => { Select(-2); Open(); };
+                    if (at == index) OpenArticle();
+                    else Select(index, false, false);
+                });
             }
 
-            return read != null;
+            model.Show(cards);
+            Select(0, false, false);
+        }
+
+        // The picture behind is the news in front's; the ones far from it are let go.
+        private void LoadPictures()
+        {
+            for (var i = 0; i < model.All.Count; i++)
+            {
+                var card = model.All[i];
+                if (Math.Abs(i - at) <= 1) LoadPicture(card);
+                else if (Math.Abs(i - at) > 4) card.Picture = null;
+            }
+        }
+
+        private async void LoadPicture(NewsCard card)
+        {
+            if (card.Picture != null || !loadingPictures.Add(card)) return;
+            var hero = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + card.Post.AppId + "/library_hero.jpg";
+            foreach (var url in new[] { card.Post.Image, hero, card.Post.Header })
+            {
+                if (url == null) continue;
+                try
+                {
+                    var picture = await pictures.Decode(url, 1920);
+                    if (picture == null) continue;
+                    card.Picture = picture;
+                    break;
+                }
+                catch (Exception error)
+                {
+                    NagiLog.Info($"News: no picture for {card.Game} ({error.GetType().Name})");
+                }
+            }
+
+            loadingPictures.Remove(card);
+        }
+
+        private void FindTrailer()
+        {
+            model.HasTrailer = false;
+            storyTrailer = null;
+            if (host == null || Trailers == null) return;
+            if (trailerWait == null)
+            {
+                trailerWait = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
+                trailerWait.Tick += (s, e) =>
+                {
+                    trailerWait.Stop();
+                    var story = model.Story;
+                    var game = story == null ? null : api.Database.Games.Get(story.Post.GameId);
+                    if (game == null) return;
+                    Trailers.Find(game).ContinueWith(task =>
+                    {
+                        if (task.Status != TaskStatus.RanToCompletion || task.Result == null) return;
+                        host.Dispatcher.BeginInvoke(new Action(() =>
+                        {
+                            if (model.Story != story) return;
+                            storyTrailer = task.Result;
+                            model.HasTrailer = true;
+                        }));
+                    });
+                };
+            }
+
+            trailerWait.Stop();
+            trailerWait.Start();
+        }
+
+        private FrameworkElement Part(string name)
+        {
+            host.UpdateLayout();
+            return VisualTree.Named<FrameworkElement>(host, name);
         }
 
         public void Focus()
@@ -277,73 +316,103 @@ namespace Nagi.Core
             waiting = false;
             host.Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (shown && CanFocus?.Invoke() != false && Bind()) Select(at);
+                if (!shown || CanFocus?.Invoke() == false) return;
+                Part("NagiNewsFocus")?.Focus();
+                Mark();
+                FocusMoved?.Invoke();
             }), DispatcherPriority.Loaded);
         }
 
-        private void Select(int index)
+        private void Mark()
         {
-            var count = model.Rest.Count;
-            if (index >= count) index = count - 1;
-            if (index == -2 && !model.HasTrailer) index = -1;
+            model.ReadFocused = onButtons && !onTrailer;
+            model.TrailerFocused = onButtons && onTrailer && model.HasTrailer;
+        }
+
+        private void Select(int index, bool buttons, bool trailerSide)
+        {
+            var count = model.All.Count;
+            if (count == 0) return;
+            index = Math.Max(0, Math.Min(count - 1, index));
+            var changed = model.Story != model.All[index] || !model.All[index].IsCurrent;
             at = index;
-            if (at == -1) read?.Focus();
-            else if (at == -2) trailerButton?.Focus();
-            else if (row != null)
+            onButtons = buttons;
+            onTrailer = trailerSide && model.HasTrailer;
+            if (changed)
             {
+                foreach (var card in model.All) card.IsCurrent = false;
+                model.All[at].IsCurrent = true;
+                model.Story = model.All[at];
                 var next = at < first ? at : at > first + Across - 1 ? at - Across + 1 : first;
                 if (next != first)
                 {
                     first = next;
-                    slide.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-first * CardStep, TimeSpan.FromMilliseconds(260))
-                    {
-                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-                    });
+                    model.Shown = model.All.Skip(first).Take(Across).ToList();
                 }
 
-                (row.ItemContainerGenerator.ContainerFromIndex(at) as ListBoxItem)?.Focus();
+                LoadPictures();
+                FindTrailer();
             }
 
+            Mark();
             FocusMoved?.Invoke();
         }
 
-        private void Open()
+        private void OpenArticle()
         {
-            if (at == -2)
-            {
-                if (storyTrailer != null) PlayTrailer?.Invoke(new Uri(storyTrailer.Url), model.Story.Game, () => Focus());
-                return;
-            }
+            if (!HasNews) return;
+            model.ArticleOpen = true;
+            (Part("NagiNewsArticle") as ScrollViewer)?.ScrollToTop();
+            FocusMoved?.Invoke();
+        }
 
-            var card = at < 0 ? model.Story : at < model.Rest.Count ? model.Rest[at] : null;
-            if (card != null) OpenPage?.Invoke(card.Post.Url);
+        private void CloseArticle()
+        {
+            model.ArticleOpen = false;
+            FocusMoved?.Invoke();
+        }
+
+        private void Watch()
+        {
+            if (storyTrailer != null) PlayTrailer?.Invoke(new Uri(storyTrailer.Url), model.Story.Game, () => Focus());
         }
 
         public bool Handle(NagiInput input)
         {
             if (!HasNews || (input.Kind != InputKind.Press && input.Kind != InputKind.Repeat)) return true;
-            if (read == null && !Bind()) return true;
+            var press = input.Kind == InputKind.Press;
+            if (model.ArticleOpen)
+            {
+                var text = Part("NagiNewsArticle") as ScrollViewer;
+                if (input.Action == NagiAction.MoveDown) text?.ScrollToVerticalOffset(text.VerticalOffset + ScrollStep);
+                else if (input.Action == NagiAction.MoveUp) text?.ScrollToVerticalOffset(text.VerticalOffset - ScrollStep);
+                else if (input.Action == NagiAction.Back && press) CloseArticle();
+                return true;
+            }
+
             switch (input.Action)
             {
                 case NagiAction.MoveLeft:
-                    if (at == -2) Select(-1);
-                    else if (at > 0) Select(at - 1);
+                    if (!onButtons) Select(at - 1, false, false);
+                    else Select(at, true, false);
                     break;
                 case NagiAction.MoveRight:
-                    if (at == -1) Select(-2);
-                    else if (at >= 0) Select(at + 1);
+                    if (!onButtons) Select(at + 1, false, false);
+                    else Select(at, true, true);
                     break;
                 case NagiAction.MoveDown:
-                    if (at < 0 && model.Rest.Count > 0) Select(first);
+                    Select(at, false, false);
                     break;
                 case NagiAction.MoveUp:
-                    if (at >= 0) Select(-1);
+                    Select(at, true, false);
                     break;
                 case NagiAction.JumpToFirst:
-                    Select(-1);
+                    Select(0, false, false);
                     break;
                 case NagiAction.Confirm:
-                    if (input.Kind == InputKind.Press) Open();
+                    if (!press) break;
+                    if (onButtons && onTrailer) Watch();
+                    else OpenArticle();
                     break;
             }
 

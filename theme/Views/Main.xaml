@@ -377,147 +377,178 @@
         </Setter>
     </Style>
 
-    <!-- The Activity page is SteamOs Selene's Perfil page: who you are, three figures, the latest games, the most played and the milestones. -->
+    <!-- News: the story's own picture behind everything, its headline over the line and four in a row under it. -->
     <DataTemplate x:Key="NagiNewsTemplate">
-        <Grid Background="Transparent" TextElement.FontFamily="{DynamicResource NagiFont}" TextElement.Foreground="#FFFFFFFF" ClipToBounds="True">
-            <Grid.Resources>
-                <Style x:Key="NagiNewsButtonStyle" TargetType="Button">
-                    <Setter Property="Height" Value="52" />
-                    <Setter Property="Margin" Value="0,0,18,0" />
-                    <Setter Property="Background" Value="#8C0A1020" />
-                    <Setter Property="Foreground" Value="#FFFFFFFF" />
-                    <Setter Property="FontSize" Value="19" />
-                    <Setter Property="FontWeight" Value="Medium" />
-                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="Button">
-                                <Grid>
-                                    <Border x:Name="Ring" CornerRadius="33" Margin="-7" BorderThickness="2" BorderBrush="#F2FFFFFF" Visibility="Collapsed" />
-                                    <Border CornerRadius="26" Padding="26,0" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="#4DFFFFFF">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                </Grid>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                        <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-                <Style x:Key="NagiNewsItemStyle" TargetType="ListBoxItem">
-                    <Setter Property="Width" Value="371" />
-                    <Setter Property="Height" Value="279" />
-                    <Setter Property="Margin" Value="0,0,32,0" />
-                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="ListBoxItem">
-                                <Grid Background="Transparent">
-                                    <Border x:Name="Ring" CornerRadius="19" Margin="-7" BorderThickness="2" BorderBrush="#F2FFFFFF" Visibility="Collapsed" />
-                                    <ContentPresenter />
-                                </Grid>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                        <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </Grid.Resources>
-            <TextBlock Text="{Binding Message}" Visibility="{Binding MessageVisibility}" FontSize="24" Opacity=".7" Margin="169,440,0,0" />
-            <Canvas Width="1920" Height="817" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,140,0,0">
-                <Border Canvas.Left="143" Width="810" Height="466" Visibility="{Binding StoryVisibility}">
-                    <Border.OpacityMask>
+        <Grid TextElement.FontFamily="{DynamicResource NagiUiFont}" TextElement.Foreground="#FFFFFFFF" ClipToBounds="True">
+            <Grid x:Name="Backdrop" Background="#FF06070A">
+                <Image Source="{Binding Story.Picture, NotifyOnTargetUpdated=True}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image.Triggers>
+                        <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                            <BeginStoryboard>
+                                <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4" /></Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Image.Triggers>
+                </Image>
+                <Border>
+                    <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#00000000" Offset="0" />
-                            <GradientStop Color="#FF000000" Offset=".14" />
-                            <GradientStop Color="#FF000000" Offset=".86" />
-                            <GradientStop Color="#00000000" Offset="1" />
+                            <GradientStop Color="#E606070A" Offset="0" />
+                            <GradientStop Color="#9906070A" Offset="0.44" />
+                            <GradientStop Color="#2606070A" Offset="0.75" />
+                            <GradientStop Color="#8006070A" Offset="1" />
                         </LinearGradientBrush>
-                    </Border.OpacityMask>
-                    <Border>
-                        <Border.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#00000000" Offset="0" />
-                                <GradientStop Color="#FF000000" Offset=".16" />
-                                <GradientStop Color="#FF000000" Offset=".8" />
-                                <GradientStop Color="#00000000" Offset="1" />
-                            </LinearGradientBrush>
-                        </Border.OpacityMask>
-                        <Image Source="{Binding Story.Picture}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    </Border.Background>
                 </Border>
-                <StackPanel Canvas.Left="976" Canvas.Top="40" Width="780" Visibility="{Binding StoryVisibility}">
-                    <Border HorizontalAlignment="Left" Height="30" CornerRadius="15" Padding="14,0" BorderThickness="1" BorderBrush="#47FFFFFF" Background="#1AFFFFFF">
-                        <TextBlock Text="{Binding Pill}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
-                    </Border>
-                    <TextBlock Text="{Binding Story.Title}" Margin="0,20,0,0" FontSize="44" FontWeight="Medium" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                               LineHeight="50" LineStackingStrategy="BlockLineHeight" MaxHeight="100" />
-                    <TextBlock Text="{Binding Story.Text}" Margin="0,18,0,0" FontSize="21" FontWeight="Light" Opacity=".72" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                               LineHeight="31.5" LineStackingStrategy="BlockLineHeight" MaxHeight="126" />
-                    <StackPanel Orientation="Horizontal" Margin="7,28,0,0">
-                        <Button x:Name="NagiNewsRead" Style="{StaticResource NagiNewsButtonStyle}" Content="{Binding ReadLabel}"
-                                Background="{DynamicResource NagiAccentBrush}" Foreground="#FF0B0D12" />
-                        <Button x:Name="NagiNewsTrailer" Style="{StaticResource NagiNewsButtonStyle}" Content="{Binding TrailerLabel}" Visibility="{Binding TrailerVisibility}" />
+                <Border>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#C006070A" Offset="0" />
+                            <GradientStop Color="#1A06070A" Offset="0.36" />
+                            <GradientStop Color="#C706070A" Offset="0.72" />
+                            <GradientStop Color="#FA06070A" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Grid>
+            <TextBlock x:Name="Message" Text="{Binding Message}" FontSize="24" Opacity=".7" Margin="56,440,0,0" />
+            <Border x:Name="NagiNewsFocus" Focusable="True" FocusVisualStyle="{x:Null}" Width="1" Height="1" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            <StackPanel x:Name="Page" Width="1808" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,84">
+                <StackPanel HorizontalAlignment="Left" MaxWidth="1100">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#1AFFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="4" Padding="10,3">
+                            <TextBlock Text="{Binding Story.Tag}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="13" FontWeight="Bold" />
+                        </Border>
+                        <TextBlock Text="{Binding Story.Game}" FontSize="15" FontWeight="SemiBold" Foreground="#FFE2E8F0" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <TextBlock Text="&#x00B7;" Foreground="#40FFFFFF" Margin="12,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Story.Ago}" FontSize="15" Foreground="#FFCBD5E1" VerticalAlignment="Center" />
+                        <TextBlock Text="&#x00B7;" Foreground="#40FFFFFF" Margin="12,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Story.Read}" FontSize="15" Foreground="#FF94A3B8" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="{Binding Story.Footer}" Margin="0,18,0,0" FontSize="16" Opacity=".6" />
-                </StackPanel>
-                <TextBlock Canvas.Left="169" Canvas.Top="503" Text="{Binding Latest}" Visibility="{Binding RestVisibility}" FontSize="19" FontWeight="Medium" />
-                <Grid Canvas.Left="159" Canvas.Top="528" Width="1603" Height="299" ClipToBounds="True" Visibility="{Binding RestVisibility}">
-                    <Canvas>
-                        <ListBox x:Name="NagiNewsRow" Canvas.Left="10" Canvas.Top="10" ItemsSource="{Binding Rest}" ItemContainerStyle="{StaticResource NagiNewsItemStyle}"
-                                 Background="Transparent" BorderThickness="0" KeyboardNavigation.DirectionalNavigation="None">
-                            <ListBox.Template>
-                                <ControlTemplate TargetType="ListBox">
-                                    <ItemsPresenter />
+                    <TextBlock Text="{Binding Story.Title}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="58" FontWeight="ExtraBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                               LineHeight="66" LineStackingStrategy="BlockLineHeight" MaxHeight="132" Margin="0,14,0,0">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="28" ShadowDepth="0" Opacity="0.8" Color="Black" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Story.Text}" MaxWidth="760" HorizontalAlignment="Left" FontSize="18" Foreground="#E6E2E8F0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                               LineHeight="28" LineStackingStrategy="BlockLineHeight" MaxHeight="56" Margin="0,12,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="-5,17,0,23">
+                        <Button Command="{Binding Read}" Focusable="False" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Ring" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
+                                        <Border CornerRadius="25" Height="50" Background="#FFF8FAFC" Padding="30,0">
+                                            <TextBlock Text="{Binding DataContext.ReadLabel, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="15" FontWeight="Bold" Foreground="#FF06070A" VerticalAlignment="Center" />
+                                        </Border>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding ReadFocused}" Value="True">
+                                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource NagiAccentBrush}" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
                                 </ControlTemplate>
-                            </ListBox.Template>
-                            <ListBox.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ListBox.ItemsPanel>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Width="371" Height="279">
-                                        <Border CornerRadius="14" Background="#8C121A32" />
-                                        <Border CornerRadius="14">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="{Binding Picture}" Stretch="UniformToFill" />
-                                            </Border.Background>
+                            </Button.Template>
+                        </Button>
+                        <Button x:Name="Trailer" Command="{Binding Trailer}" Focusable="False" Cursor="Hand" Margin="6,0,0,0" Visibility="Collapsed">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Ring" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
+                                        <Border Width="50" Height="50" CornerRadius="25" Background="#1FFFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1">
+                                            <Path Data="M 0,0 L 0,14 L 11,7 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
-                                        <Border CornerRadius="14" BorderThickness="1" BorderBrush="#24FFFFFF">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                    <GradientStop Color="#5A000000" Offset="0" />
-                                                    <GradientStop Color="#00000000" Offset=".28" />
-                                                    <GradientStop Color="#73050814" Offset=".56" />
-                                                    <GradientStop Color="#F2050814" Offset="1" />
-                                                </LinearGradientBrush>
-                                            </Border.Background>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding TrailerFocused}" Value="True">
+                                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource NagiAccentBrush}" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+                <Border Height="1" Background="#33FFFFFF" />
+                <TextBlock Text="{Binding Latest}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" Foreground="#FF94A3B8" Margin="0,22,0,10" />
+                <ItemsControl ItemsSource="{Binding Shown}" Focusable="False" Margin="-8,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Columns="4" Rows="1" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding Pick}" Focusable="False" Cursor="Hand" Margin="8,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Face" CornerRadius="12" Background="#01FFFFFF" Padding="12,12,12,10">
+                                            <StackPanel>
+                                                <Border x:Name="Line" Height="2" CornerRadius="1" Background="#26FFFFFF" Margin="0,0,0,12" />
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Ago}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="11" Foreground="#FF94A3B8" />
+                                                    <TextBlock Text="{Binding Label}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="11" Foreground="#FF94A3B8" />
+                                                </DockPanel>
+                                                <TextBlock x:Name="Title" Text="{Binding Title}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="17" FontWeight="Bold" Foreground="#FFCBD5E1" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+                                                <TextBlock Text="{Binding Source}" FontSize="12" Foreground="#FF94A3B8" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                            </StackPanel>
                                         </Border>
-                                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Height="26" CornerRadius="13" Padding="12,0"
-                                                BorderThickness="1" BorderBrush="#4DFFFFFF" Background="#B30A1020">
-                                            <TextBlock Text="{Binding Kind}" FontSize="13" VerticalAlignment="Center" />
-                                        </Border>
-                                        <StackPanel VerticalAlignment="Bottom" Margin="16,0,16,14">
-                                            <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="Medium" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                                                       LineHeight="23" LineStackingStrategy="BlockLineHeight" MaxHeight="46" />
-                                            <TextBlock Text="{Binding Meta}" Margin="0,6,0,0" FontSize="14" Opacity=".68" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Canvas>
-                </Grid>
-            </Canvas>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                <Setter TargetName="Face" Property="Background" Value="#17FFFFFF" />
+                                                <Setter TargetName="Line" Property="Background" Value="#FFFFFFFF" />
+                                                <Setter TargetName="Title" Property="Foreground" Value="#FFFFFFFF" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- The article, read here: a panel from the right. -->
+            <Grid x:Name="Article" Visibility="Collapsed">
+                <Button Command="{Binding Close}" Focusable="False">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button"><Border Background="#9906070A" /></ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <Border HorizontalAlignment="Right" Width="680" Background="#F20A0C12" BorderBrush="#24FFFFFF" BorderThickness="1,0,0,0">
+                    <DockPanel Margin="40,104,40,84">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" Foreground="#FF94A3B8" TextTrimming="CharacterEllipsis"><Run Text="{Binding Story.Tag, Mode=OneWay}" /><Run Text="  &#x00B7;  " /><Run Text="{Binding Story.Game, Mode=OneWay}" /></TextBlock>
+                            <TextBlock Text="{Binding Story.Title}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="26" FontWeight="ExtraBold" TextWrapping="Wrap" Margin="0,8,0,0" MaxHeight="108" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Story.Meta}" FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" Foreground="#FF94A3B8" Margin="0,10,0,0" />
+                            <Border Height="1" Background="#1AFFFFFF" Margin="0,18,0,0" />
+                        </StackPanel>
+                        <ScrollViewer x:Name="NagiNewsArticle" VerticalScrollBarVisibility="Hidden" Focusable="False">
+                            <StackPanel Margin="0,20,0,0">
+                                <Border Width="599" Height="337" CornerRadius="16">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding Story.Picture}" Stretch="UniformToFill" />
+                                    </Border.Background>
+                                </Border>
+                                <TextBlock Text="{Binding Story.Body}" FontSize="17" LineHeight="27" Foreground="#FFE2E8F0" TextWrapping="Wrap" Margin="0,22,0,0" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
         </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding HasStory}" Value="True">
+                <Setter TargetName="Message" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasStory}" Value="False">
+                <Setter TargetName="Page" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Backdrop" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasTrailer}" Value="True">
+                <Setter TargetName="Trailer" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding ArticleOpen}" Value="True">
+                <Setter TargetName="Article" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
     </DataTemplate>
 
     <DataTemplate x:Key="NagiActivityTemplate">
@@ -3993,11 +4024,11 @@
         <Grid>
             <!-- Nagi Core plays the selected game's entrance on these two parts: the title first, the facts just after. -->
             <StackPanel x:Name="NagiInfoFacts" HorizontalAlignment="Left">
-                <StackPanel x:Name="NagiInfoTitle" MaxWidth="1100" HorizontalAlignment="Left">
+                <StackPanel x:Name="NagiInfoTitle" MaxWidth="1400" HorizontalAlignment="Left">
                     <TextBlock x:Name="Subtitle" Text="{Binding Title.Subtitle}" Foreground="{Binding Accent}" FontFamily="{DynamicResource NagiDisplayFont}"
                                FontSize="12" FontWeight="Bold" Margin="3,0,0,2" />
-                    <TextBlock x:Name="NagiHomeTitle" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="66" FontWeight="ExtraBold" Foreground="#FFFFFFFF"
-                               TextWrapping="Wrap" TextTrimming="WordEllipsis" LineHeight="74" MaxHeight="148" LineStackingStrategy="BlockLineHeight" ToolTip="{Binding Name}">
+                    <TextBlock x:Name="NagiHomeTitle" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="58" FontWeight="ExtraBold" Foreground="#FFFFFFFF"
+                               TextWrapping="Wrap" TextTrimming="WordEllipsis" LineHeight="66" MaxHeight="132" LineStackingStrategy="BlockLineHeight" ToolTip="{Binding Name}">
                         <TextBlock.Effect>
                             <DropShadowEffect Color="{DynamicResource NagiBackgroundColor}" BlurRadius="32" ShadowDepth="0" Opacity="0.7" />
                         </TextBlock.Effect><Run Text="{Binding Title.First, Mode=OneWay}" /><Run Text="{Binding Title.Second, Mode=OneWay}" Foreground="{Binding Accent}" /><Run Text="{Binding Title.Rest, Mode=OneWay}" /></TextBlock>

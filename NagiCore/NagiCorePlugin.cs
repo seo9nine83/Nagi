@@ -514,7 +514,6 @@ namespace Nagi.Core
             var news = new NewsScreen(api, live, new NewsFeed(steamApps) { Account = steam?.Connection }, pictures)
             {
                 Trailers = online,
-                OpenPage = OpenPage,
                 PlayTrailer = trailer.OpenStream
             };
             steam.Connection.LoginChanged += () => app.Dispatcher.BeginInvoke(new Action(news.Forget));

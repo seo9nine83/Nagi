@@ -29,6 +29,7 @@ namespace Nagi.Core
         public DateTime Date { get; set; }
         public string Text { get; set; }
         public string Image { get; set; }
+        public string Body { get; set; }
         public string Header => "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + AppId + "/header.jpg";
     }
 
@@ -184,6 +185,7 @@ namespace Nagi.Core
                     Url = url.Replace(" ", "%20"),
                     Date = DateTimeOffset.FromUnixTimeSeconds((long)SteamWeb.Number(SteamWeb.At(item, "date"))).LocalDateTime,
                     Text = Plain(body),
+                    Body = Article(body),
                     Image = FirstImage(body)
                 });
             }
@@ -198,6 +200,20 @@ namespace Nagi.Core
             var match = Regex.Match(body.Replace("{STEAM_CLAN_IMAGE}", ClanImages),
                 "(?:<img[^>]+src=\"|\\[img\\]\\s*|\\[img src=\")(https?://[^\"\\[\\s]+)", RegexOptions.IgnoreCase);
             return match.Success ? match.Groups[1].Value : null;
+        }
+
+        // The whole announcement as plain paragraphs, for reading it here.
+        public static string Article(string body)
+        {
+            var text = Regex.Replace(body ?? "", @"\[img[^\]]*\].*?\[/img\]|\{STEAM_CLAN_IMAGE\}\S*|\[previewyoutube[^\]]*\]", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            text = Regex.Replace(text, @"\[\*\]|<li[^>]*>", "\n\u2022 ", RegexOptions.IgnoreCase);
+            text = Regex.Replace(text, @"\[/(p|h[1-6]|list|olist)\]|</(p|h[1-6]|div|ul|ol)>|<br\s*/?>", "\n\n", RegexOptions.IgnoreCase);
+            text = Regex.Replace(text, @"<[^>]+>|\[/?[a-z0-9]+(?:[= ][^\]]*)?\]|\[/\*\]", " ", RegexOptions.IgnoreCase);
+            text = Regex.Replace(WebUtility.HtmlDecode(text), @"https?://\S+", " ");
+            text = Regex.Replace(text.Replace("\r", ""), @"[^\S\n]+", " ");
+            text = Regex.Replace(text, @" ?\n ?", "\n");
+            text = Regex.Replace(text, @"\n{3,}", "\n\n").Trim();
+            return text.Length > 12000 ? text.Substring(0, 12000) + "\u2026" : text;
         }
 
         public static string Plain(string body)
