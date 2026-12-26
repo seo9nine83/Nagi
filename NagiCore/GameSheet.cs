@@ -78,6 +78,18 @@ namespace Nagi.Core
         private bool playFocused;
 
         public string Name { get; set; }
+
+        // The name as written, with Home's color on its second word and subtitle.
+        internal static string Tail(string name, TitleParts parts)
+        {
+            var full = (name ?? "").Trim();
+            var head = parts.First.Length + parts.Second.Length + parts.Rest.Length;
+            return parts.Subtitle.Length > 0 && full.Length > head ? full.Substring(head) : "";
+        }
+        public TitleParts Title { get; set; }
+        public string TitleTail { get; set; }
+        private Brush accent = Brushes.White;
+        public Brush Accent { get => accent; set => Set(ref accent, value); }
         private bool achievementsOpen;
         public bool AchievementsOpen { get => achievementsOpen; set => Set(ref achievementsOpen, value); }
         public TrophyTabModel Tab { get; set; }
@@ -194,7 +206,7 @@ namespace Nagi.Core
             host = VisualTree.Named<ContentControl>(window, HostName);
             behind = VisualTree.Named<FrameworkElement>(window, HomeScreen.HostName);
             art = VisualTree.Named<FrameworkElement>(window, HomeScreen.ArtHostName);
-            trophyTab = new TrophyTab(icons);
+            trophyTab = new TrophyTab(icons) { ListOnly = true };
             trophyTab.FocusMoved += () => Changed?.Invoke();
             if (host == null) NagiLog.Info($"Sheet: the theme has no {HostName}");
             else host.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((s, e) => e.Handled = true));
@@ -220,6 +232,8 @@ namespace Nagi.Core
                 PlainHeader = T("TITLE INFORMATION", "INFORMACI\u00d3N DEL T\u00cdTULO"),
                 CardsHeader = T("DETAILS & PROGRESS", "FICHA Y PROGRESO"),
                 Name = game.Name,
+                Title = TitleParts.Of(game.Name, false),
+                TitleTail = SheetModel.Tail(game.Name, TitleParts.Of(game.Name, false)),
                 Platform = info.PlatformText?.ToUpperInvariant(),
                 Score = game.CriticScore > 0 ? "\u2605 " + game.CriticScore + " Metacritic" : null,
                 Synopsis = string.IsNullOrEmpty(synopsis) ? T("No description.", "Sin descripci\u00f3n.") : Brief(synopsis),
@@ -348,7 +362,15 @@ namespace Nagi.Core
             Task.Run(() =>
             {
                 var image = ArtLoader.Decode(path, 320);
-                if (image != null) OnUi(opened, () => shown.Cover = image);
+                if (image != null) OnUi(opened, () =>
+                {
+                    shown.Cover = image;
+                    var color = CoverAccent.Of(image);
+                    if (color == null) return;
+                    var brush = new SolidColorBrush(color.Value);
+                    brush.Freeze();
+                    shown.Accent = brush;
+                });
             });
         }
 

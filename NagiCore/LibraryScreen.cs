@@ -749,6 +749,7 @@ namespace Nagi.Core
             info.RefreshMeta(DateTime.Now);
             ReadAddons(info);
             LoadAccent(info);
+            info.LoadLogo();
             Friends?.Apply(info);
             ShowCount(info);
             ShowText(info);

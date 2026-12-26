@@ -22,9 +22,10 @@ namespace Nagi.Core
         public string Second { get; }
         public string Rest { get; }
 
-        public static TitleParts Of(string name)
+        public static TitleParts Of(string name, bool upper = true)
         {
-            var title = (name ?? "").Trim().ToUpper(System.Globalization.CultureInfo.CurrentCulture);
+            var title = (name ?? "").Trim();
+            if (upper) title = title.ToUpper(System.Globalization.CultureInfo.CurrentCulture);
             var subtitle = "";
             var found = Separators.Select(s => new { At = title.IndexOf(s, StringComparison.Ordinal), s.Length })
                 .Where(s => s.At > 0).OrderBy(s => s.At).FirstOrDefault();

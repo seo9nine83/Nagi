@@ -174,6 +174,9 @@ namespace Nagi.Core
 
         public bool Standalone { get; }
 
+        // The sheet's pop-up has no large view of one trophy.
+        public bool ListOnly { get; set; }
+
         public bool InList => Model.InList;
 
         public bool Concealed => FocusedRow?.Concealed == true;
@@ -322,7 +325,7 @@ namespace Nagi.Core
                     return Model.InList;
                 case NagiAction.Confirm:
                     if (!Model.InList) return false;
-                    if (press && FocusedRow != null) Model.Detail = FocusedRow;
+                    if (press && !ListOnly && FocusedRow != null) Model.Detail = FocusedRow;
                     FocusMoved?.Invoke();
                     return true;
                 case NagiAction.Search:
