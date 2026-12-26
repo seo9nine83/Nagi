@@ -93,6 +93,7 @@ namespace Nagi.Core
         private ContentControl host;
         private MediaElement video;
         private SteamTrailerVideo stream;
+        private Grid streamSurface;
         private TrailerModel model;
         private Action closed;
         private Action unblur;
@@ -209,6 +210,7 @@ namespace Nagi.Core
             }
 
             // A black rounded frame for the page. A clip rounds the browser's picture; an opacity mask hid it.
+            streamSurface = surface;
             surface.Background = System.Windows.Media.Brushes.Black;
             surface.Clip = new System.Windows.Media.RectangleGeometry(new Rect(0, 0, surface.ActualWidth, surface.ActualHeight), 18, 18);
 
@@ -298,6 +300,13 @@ namespace Nagi.Core
             }
             stream?.Dispose();
             stream = null;
+            // The theme keeps this layer for the next trailer: left black, it would cover a local file's picture.
+            if (streamSurface != null)
+            {
+                streamSurface.Background = null;
+                streamSurface.Clip = null;
+                streamSurface = null;
+            }
 
             unblur?.Invoke();
             unblur = null;

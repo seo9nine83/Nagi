@@ -21,6 +21,14 @@ function open(url) {
         stream.on(Hls.Events.ERROR, (_event, error) => {
             if (error.fatal) host.postMessage("failed " + error.details);
         });
+        // The sharpest the trailer has, up to 2160p, rather than what the connection guess picks.
+        stream.on(Hls.Events.MANIFEST_PARSED, () => {
+            let best = -1;
+            stream.levels.forEach((level, index) => {
+                if (level.height <= 2160 && (best < 0 || level.height >= stream.levels[best].height)) best = index;
+            });
+            if (best >= 0) stream.currentLevel = best;
+        });
         stream.on(Hls.Events.MEDIA_ATTACHED, () => stream.loadSource(url));
         stream.attachMedia(video);
     } else {
