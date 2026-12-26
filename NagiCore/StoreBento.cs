@@ -94,6 +94,12 @@ namespace Nagi.Core
         private static bool IsSpanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
         public static string Buy => IsSpanish ? "Comprar" : "Buy";
+        public static string BuyNow => IsSpanish ? "Comprar ahora" : "Buy now";
+        public static string GetFree => IsSpanish ? "Obtener gratis" : "Get it free";
+        public static string ViewOnSteam => IsSpanish ? "Ver en Steam" : "View on Steam";
+        public static string Owned => IsSpanish ? "En tu biblioteca" : "In your library";
+        public static string Edition => IsSpanish ? "Edici\u00f3n digital PC / Steam" : "Digital edition PC / Steam";
+        public static string Saving(string discount) => (IsSpanish ? "Ahorro inmediato (" : "You save (") + discount + ")";
         public static string SignInForWishlist => IsSpanish ? "No se pudo leer tu lista de deseados. Hazla pública en Steam o conecta la cuenta en Ajustes de Nagi \u2192 Cuenta de Steam"
             : "Your wishlist couldn't be read. Make it public on Steam or sign in at Nagi Settings \u2192 Steam account";
 

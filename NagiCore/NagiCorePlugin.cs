@@ -509,6 +509,7 @@ namespace Nagi.Core
             // Steam's pages open in Playnite's own browser, so the player stays in Playnite.
             store.Page.SteamRequested += (game, button) => OpenStorePage(game.AppId);
             store.SteamStoreRequested += () => OpenStorePage(null);
+            store.BuyRequested += game => OpenStorePage(game.AppId);
             shell.UseStore(store);
 
             var steamApps = new SteamApps(client);

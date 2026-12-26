@@ -282,6 +282,8 @@ namespace Nagi.Core
 
         public event Action WishlistRefused;
 
+        internal void RefuseWishlist() => WishlistRefused?.Invoke();
+
         public event Action<StorePageModel> AllPricesRequested;
 
         public StorePageModel Model { get; private set; }

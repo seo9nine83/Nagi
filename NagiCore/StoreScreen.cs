@@ -49,7 +49,38 @@ namespace Nagi.Core
         public bool HasOldPrice => !string.IsNullOrEmpty(Game.OldPrice);
         public string DiscountText { get; }
         public bool HasDiscount => DiscountText != null;
-        public bool InLibrary { get => inLibrary; set => Set(ref inLibrary, value); }
+        public bool InLibrary
+        {
+            get => inLibrary;
+            set
+            {
+                Set(ref inLibrary, value);
+                Notify(nameof(BuyLabel));
+            }
+        }
+
+        // The offers page: the focused card, its wide art and what its main button does.
+        private bool isCurrent;
+        private ImageSource heroArt;
+        internal bool HeroAsked { get; set; }
+        public bool IsCurrent { get => isCurrent; set => Set(ref isCurrent, value); }
+        public ImageSource HeroArt { get => heroArt; set => Set(ref heroArt, value); }
+        public string SavingText => HasDiscount ? StoreBentoText.Saving(DiscountText) : null;
+        public string Edition => StoreBentoText.Edition;
+
+        public string BuyLabel
+        {
+            get
+            {
+                switch (StorePageText.Main(Game, InLibrary))
+                {
+                    case StoreMainButton.Play: return StoreBentoText.Owned;
+                    case StoreMainButton.GetItFree: return StoreBentoText.GetFree;
+                    case StoreMainButton.ViewInSteam: return StoreBentoText.ViewOnSteam;
+                    default: return StoreBentoText.BuyNow + (Game.Price != null ? " \u00b7 " + Game.Price : "");
+                }
+            }
+        }
         public string InLibraryText => Words.Say("NagiCoreTextInLibrary");
         public bool IsHistoricalLow { get => isHistoricalLow; set => Set(ref isHistoricalLow, value); }
         public string HistoricalLowText => Words.Say("NagiCoreTextHistoricalLow");
@@ -151,6 +182,26 @@ namespace Nagi.Core
         private bool isBento = true;
 
         public StoreBentoModel Bento { get => bento; set => Set(ref bento, value); }
+
+        private StoreTile feature;
+        private IReadOnlyList<StoreTile> shown = new StoreTile[0];
+        private ImageSource backdrop;
+        private bool buyFocused;
+        private bool heartFocused;
+        private bool onWishlist;
+        private Visibility heartVisibility = Visibility.Collapsed;
+        private string region;
+
+        // The offers page: the focused game large, six cards of the tab under it.
+        public StoreTile Feature { get => feature; set => Set(ref feature, value); }
+        public IReadOnlyList<StoreTile> Shown { get => shown; set => Set(ref shown, value); }
+        // Replaced only once the next game's art has loaded.
+        public ImageSource Backdrop { get => backdrop; set => Set(ref backdrop, value); }
+        public bool BuyFocused { get => buyFocused; set => Set(ref buyFocused, value); }
+        public bool HeartFocused { get => heartFocused; set => Set(ref heartFocused, value); }
+        public bool OnWishlist { get => onWishlist; set => Set(ref onWishlist, value); }
+        public Visibility HeartVisibility { get => heartVisibility; set => Set(ref heartVisibility, value); }
+        public string Region { get => region; set => Set(ref region, value); }
 
         public bool IsBento
         {
@@ -254,10 +305,13 @@ namespace Nagi.Core
         public const string ShotsName = "NagiStoreShots";
         public const string PricesListName = "NagiStorePricesList";
         public const string ResultsName = "NagiStoreResults";
-        public const string TrackName = "NagiStoreTrack";
         private const int TileDecodeWidth = 420;
         private const int CardDecodeWidth = 640;
-        private const int HeroDecodeWidth = 1280;
+        private const int HeroDecodeWidth = 1920;
+        private const int CardsShown = 6;
+        // The focused button over the cards: -1 none, 0 buy, 1 wishlist.
+        private int button = -1;
+        private bool wishing;
         // Focus is on the tab strip, not on a card.
         private bool inTabs;
         private int bentoIndex;
@@ -418,6 +472,9 @@ namespace Nagi.Core
 
         public event Action SteamStoreRequested;
 
+        // The offers page's main button: the game's page on Steam.
+        public event Action<StoreGame> BuyRequested;
+
         public event Action FocusMoved;
 
         public bool IsShown { get; private set; }
@@ -511,7 +568,11 @@ namespace Nagi.Core
             if (IsShown == shown) return;
             IsShown = shown;
             awaitingRefresh = shown;
-            if (shown) inTabs = false;
+            if (shown)
+            {
+                inTabs = false;
+                button = -1;
+            }
             live.StoreVisibility = shown ? Visibility.Visible : Visibility.Hidden;
         }
 
@@ -639,7 +700,10 @@ namespace Nagi.Core
                     if (press) OpenTab(tabIndex + (input.Action == NagiAction.NextTab ? 1 : -1), true);
                     break;
                 case NagiAction.Confirm:
-                    if (press && Focused() is StoreTile tile) Page.Open(tile, Country);
+                    if (!press) break;
+                    if (model.IsBento && !inTabs && button == 0) Buy();
+                    else if (model.IsBento && !inTabs && button == 1) ToggleWish();
+                    else if (Focused() is StoreTile tile) Page.Open(tile, Country);
                     break;
                 case NagiAction.GameMenu:
                     if (press) Search.Open();
@@ -671,19 +735,84 @@ namespace Nagi.Core
             else if (action == NagiAction.MoveDown && model.Rows.Count > 0)
             {
                 inTabs = false;
+                if (model.IsBento) button = 0;
                 ShowFocus();
             }
         }
 
+        // The cards at the foot, the two buttons above them, the tabs above those.
         private void MoveOnCards(NagiAction action)
         {
-            var cards = model.Bento.Cards;
-            var to = StoreBentoGrid.Move(bentoIndex, bentoFirst, cards.Count, action);
-            if (to == StoreBentoGrid.Tabs) inTabs = true;
-            else bentoIndex = to;
+            var count = model.Bento.Cards.Count;
+            if (button >= 0)
+            {
+                if (action == NagiAction.MoveLeft) button = 0;
+                else if (action == NagiAction.MoveRight && model.HeartVisibility == Visibility.Visible) button = 1;
+                else if (action == NagiAction.MoveUp)
+                {
+                    button = -1;
+                    inTabs = true;
+                }
+                else if (action == NagiAction.MoveDown) button = -1;
+            }
+            else if (action == NagiAction.MoveLeft) bentoIndex = Math.Max(0, bentoIndex - 1);
+            else if (action == NagiAction.MoveRight) bentoIndex = Math.Min(count - 1, bentoIndex + 1);
+            else if (action == NagiAction.MoveUp) button = 0;
+
             ShowFocus();
-            if (!inTabs && StoreGrid.WantsMore(bentoIndex, cards.Count) && model.Rows.Count > 0)
+            if (!inTabs && StoreGrid.WantsMore(bentoIndex, count) && model.Rows.Count > 0)
                 _ = More(model.Rows[model.Rows.Count - 1]);
+        }
+
+        private void Buy()
+        {
+            var tile = model.Feature;
+            if (tile == null) return;
+            if (tile.InLibrary) Page.Open(tile, Country);
+            else BuyRequested?.Invoke(tile.Game);
+        }
+
+        private async void ToggleWish()
+        {
+            var tile = model.Feature;
+            if (tile == null || wishing || Wishlist == null || model.HeartVisibility != Visibility.Visible) return;
+            wishing = true;
+            try
+            {
+                var now = await Wishlist.Toggle(tile.Game.AppId);
+                if (now == null) Page.RefuseWishlist();
+                else if (model.Feature == tile) model.OnWishlist = now.Value;
+            }
+            catch (Exception error)
+            {
+                NagiLog.Error("Store: the wishlist didn't change", error);
+            }
+            finally
+            {
+                wishing = false;
+            }
+        }
+
+        private async void ShowHeart(StoreTile tile)
+        {
+            var offered = Wishlist != null && signedIn() && !tile.InLibrary;
+            model.HeartVisibility = offered ? Visibility.Visible : Visibility.Collapsed;
+            model.OnWishlist = false;
+            if (!offered)
+            {
+                if (button == 1) button = 0;
+                return;
+            }
+
+            try
+            {
+                var ids = await Wishlist.Read();
+                if (model.Feature == tile) model.OnWishlist = ids != null && ids.Contains(tile.Game.AppId);
+            }
+            catch (Exception error)
+            {
+                NagiLog.Info("Store: wishlist not read (" + error.GetType().Name + ")");
+            }
         }
 
         // The offers page's cards are the tab's rows one after another, or mixed once every row has answered.
@@ -760,6 +889,7 @@ namespace Nagi.Core
                 tileIndex = 0;
                 bentoIndex = 0;
                 bentoFirst = 0;
+                button = -1;
                 model.Rows.Clear();
                 BuildBento();
                 var scroll = RowsScroll();
@@ -1075,7 +1205,6 @@ namespace Nagi.Core
             {
                 var count = model.Bento.Cards.Count;
                 bentoIndex = Math.Max(0, Math.Min(count - 1, bentoIndex));
-                bentoFirst = StoreBentoGrid.First(bentoFirst, bentoIndex, count);
             }
 
             var tile = Focused();
@@ -1099,30 +1228,41 @@ namespace Nagi.Core
         // The ring shows only while the Store holds the focus.
         private void Ring()
         {
+            model.BuyFocused = model.Active && !inTabs && button == 0;
+            model.HeartFocused = model.Active && !inTabs && button == 1;
             if (focusedTile != null) focusedTile.IsRinged = model.Active;
             for (var i = 0; i < model.Tabs.Count; i++) model.Tabs[i].IsRinged = model.Active && inTabs && i == tabIndex;
         }
 
-        // The track follows the focus, and the cards on screen read their art and facts.
+        // The focused game shows large; the six cards around it read their art.
         private void ShowCards()
         {
+            model.Region = "PLAYNITE STORE \u00b7 " + Currency.Code;
             var bento = model.Bento;
-            if (bento == null || host == null) return;
-            var shown = new List<StoreTile> { bento.Hero, bento.SideTop, bento.SideBottom };
-            shown.AddRange(bento.Track.Skip(bentoFirst).Take(StoreBentoGrid.Visible + 1));
-            foreach (var tile in shown.Where(t => t != null)) ReadCard(tile, tile == bento.Hero);
-
-            host.Dispatcher.BeginInvoke(new Action(() =>
+            if (bento == null)
             {
-                var track = VisualTree.Named<FrameworkElement>(host, TrackName);
-                if (track == null) return;
-                if (!(track.RenderTransform is TranslateTransform move) || move.IsFrozen) track.RenderTransform = move = new TranslateTransform();
-                move.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(-bentoFirst * StoreBentoGrid.Stride,
-                    TimeSpan.FromMilliseconds(260)) { EasingFunction = new System.Windows.Media.Animation.CubicEase() });
-            }), DispatcherPriority.Loaded);
+                model.Feature = null;
+                model.Backdrop = null;
+                model.Shown = new StoreTile[0];
+                return;
+            }
+
+            var cards = bento.Cards;
+            var tile = cards[bentoIndex];
+            if (bentoIndex < bentoFirst) bentoFirst = bentoIndex;
+            else if (bentoIndex >= bentoFirst + CardsShown) bentoFirst = bentoIndex - CardsShown + 1;
+            bentoFirst = Math.Max(0, Math.Min(bentoFirst, Math.Max(0, cards.Count - CardsShown)));
+            foreach (var card in cards) card.IsCurrent = card == tile;
+            var window = cards.Skip(bentoFirst).Take(CardsShown).ToList();
+            if (!window.SequenceEqual(model.Shown)) model.Shown = window;
+            foreach (var card in window) ReadCard(card);
+            if (model.Feature == tile) return;
+            model.Feature = tile;
+            ShowHeart(tile);
+            ReadFeature(tile);
         }
 
-        private async void ReadCard(StoreTile tile, bool hero)
+        private async void ReadCard(StoreTile tile)
         {
             if (tile.ArtAsked) return;
             tile.ArtAsked = true;
@@ -1131,22 +1271,58 @@ namespace Nagi.Core
                 var id = tile.Game.AppId;
                 var region = Country;
                 var listed = (await Task.Run(() => client.Items(new[] { id }, region)))?.FirstOrDefault();
-                var picture = listed?.Picture ?? tile.Game.Picture;
-                var header = listed?.Header ?? "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/header.jpg";
-                if (!hero) await ShowArt(tile, CardDecodeWidth, header, picture);
-
-                var details = await Task.Run(() => client.DetailsIn(id, region, StoreBentoText.SteamLanguage(region)));
-                if (hero) await ShowArt(tile, HeroDecodeWidth, listed?.Hero, "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_hero.jpg",
-                    details?.Background, picture);
-                if (details == null) return;
-                tile.Score = details.Metacritic?.ToString();
-                tile.Description = details.Description;
-                if (tile.IsUpcoming || tile.Game.ComingSoon) tile.Genres = string.Join(" \u00b7 ", details.Genres.Take(2));
+                await ShowArt(tile, CardDecodeWidth, listed?.Header ?? "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/header.jpg",
+                    listed?.Picture, tile.Game.Picture);
             }
             catch (Exception error)
             {
                 tile.ArtAsked = false;
                 NagiLog.Error("Store: could not read the card of " + tile.Name, error);
+            }
+        }
+
+        private async void ReadFeature(StoreTile tile)
+        {
+            if (tile.HeroArt != null) model.Backdrop = tile.HeroArt;
+            if (tile.HeroAsked) return;
+            tile.HeroAsked = true;
+            try
+            {
+                var id = tile.Game.AppId;
+                var region = Country;
+                var details = await Task.Run(() => client.DetailsIn(id, region, StoreBentoText.SteamLanguage(region)));
+                if (details != null)
+                {
+                    tile.Score = details.Metacritic?.ToString();
+                    tile.Description = details.Description;
+                }
+
+                var listed = (await Task.Run(() => client.Items(new[] { id }, region)))?.FirstOrDefault();
+                foreach (var url in new[] { listed?.Hero, "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/library_hero.jpg",
+                    details?.Background, listed?.Picture, tile.Game.Picture })
+                {
+                    if (string.IsNullOrEmpty(url)) continue;
+                    BitmapSource picture;
+                    try
+                    {
+                        picture = await pictures.Decode(url, HeroDecodeWidth);
+                    }
+                    catch (Exception error)
+                    {
+                        NagiLog.Info("Store: no picture at " + url + " (" + error.Message + ")");
+                        continue;
+                    }
+
+                    if (picture == null) continue;
+                    tile.HeroArt = picture;
+                    if (model.Feature == tile) model.Backdrop = picture;
+                    return;
+                }
+            }
+            catch (Exception error)
+            {
+                tile.HeroAsked = false;
+                NagiLog.Error("Store: could not read " + tile.Name, error);
             }
         }
 
