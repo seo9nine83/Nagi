@@ -84,12 +84,12 @@ namespace Nagi.Core
             {
                 try
                 {
-                    var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
-                    var environment = await CoreWebView2Environment.CreateAsync(null, profileFolder, options);
+                    var environment = await CoreWebView2Environment.CreateAsync(null, profileFolder, Adblock.Options());
                     await view.EnsureCoreWebView2Async(environment);
                     var browser = view.CoreWebView2;
                     browser.Settings.AreDevToolsEnabled = false;
                     PassAgeGate(browser);
+                    await Adblock.Add(browser);
                     browser.NewWindowRequested += (sender, args) =>
                     {
                         args.Handled = true;

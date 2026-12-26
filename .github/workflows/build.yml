@@ -49,6 +49,12 @@ jobs:
           (Get-Content "$ext/extension.yaml") -replace '^Version:.*', "Version: $v" | Set-Content "$ext/extension.yaml"
           Copy-Item -Recurse theme/* $thm
           foreach ($junk in 'Theme.csproj','Theme.sln','bin','obj','.vs') { Remove-Item "$thm/$junk" -Recurse -Force -ErrorAction SilentlyContinue }
+          # uBlock Origin Lite (GPL-3.0), as its authors publish it, for the pages shown inside Playnite.
+          gh release download -R uBlockOrigin/uBOL-home -p '*chromium*.zip' -D ubol --clobber
+          if ($LASTEXITCODE) { throw 'uBlock Origin Lite download failed' }
+          Expand-Archive (Get-ChildItem ubol -Filter *.zip | Select-Object -First 1).FullName "$ext/Adblock" -Force
+          if (-not (Test-Path "$ext/Adblock/manifest.json")) { throw 'uBlock Origin Lite has no manifest' }
+          Write-Host "Adblock: $((Get-Content "$ext/Adblock/manifest.json" -Raw | ConvertFrom-Json).version)"
           Copy-Item LICENSE, NOTICE.md $ext
           Copy-Item LICENSE, NOTICE.md $thm
           # Playnite's own packer, as the author's tools/package.ps1 does.

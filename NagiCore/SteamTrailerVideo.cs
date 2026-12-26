@@ -23,6 +23,27 @@ namespace Nagi.Core
         }
     }
 
+    // uBlock Origin Lite, shipped beside the plugin, for the pages shown inside Playnite.
+    internal static class Adblock
+    {
+        public static async Task Add(CoreWebView2 browser)
+        {
+            var folder = Path.Combine(Path.GetDirectoryName(typeof(Adblock).Assembly.Location), "Adblock");
+            if (!File.Exists(Path.Combine(folder, "manifest.json"))) return;
+            try
+            {
+                await browser.Profile.AddBrowserExtensionAsync(folder);
+            }
+            catch (Exception error)
+            {
+                NagiLog.Info("Adblock: not added (" + error.GetBaseException().Message + ")");
+            }
+        }
+
+        public static CoreWebView2EnvironmentOptions Options() =>
+            new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required") { AreBrowserExtensionsEnabled = true };
+    }
+
     internal sealed class SteamTrailerVideo : IDisposable
     {
         private const string PlayerHost = "nagi-trailer.example";
@@ -39,7 +60,8 @@ namespace Nagi.Core
             "'#movie_player{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;background:#000!important}' +" +
             "'#movie_player .html5-video-container,#movie_player video{width:100%!important;height:100%!important;left:0!important;top:0!important;object-fit:contain!important}' +" +
             "'#masthead-container,#secondary,#below,#guide,tp-yt-app-drawer,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-pause-overlay,.ytp-ce-element,.ytp-endscreen-content{display:none!important}';" +
-            "var style=document.createElement('style');style.textContent=css;" +
+            "css+='body *{visibility:hidden!important}#movie_player,#movie_player *{visibility:visible!important}';" +
+            "var style=document.createElement('style');style.textContent=css;if(document.documentElement)document.documentElement.appendChild(style);" +
             "host.addEventListener('message',function(e){var v=document.querySelector('#movie_player video'),c=String(e.data);if(!v)return;" +
             "if(c==='pause'){held=true;v.pause();}else if(c==='play'){held=false;v.play();}else if(c.indexOf('seek ')===0)v.currentTime=Number(c.slice(5));});" +
             "setInterval(function(){var root=document.head||document.documentElement;if(root&&!style.isConnected)root.appendChild(style);" +
@@ -81,13 +103,14 @@ namespace Nagi.Core
             {
                 var youTube = uri.Scheme == "youtube";
                 page = youTube ? YouTubePage : PlayerPage;
-                var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
-                var environment = await CoreWebView2Environment.CreateAsync(null, profileFolder, options);
+                var environment = await CoreWebView2Environment.CreateAsync(null, profileFolder, Adblock.Options());
                 if (disposed) return;
                 await view.EnsureCoreWebView2Async(environment);
                 if (disposed) return;
 
                 var browser = view.CoreWebView2;
+                await Adblock.Add(browser);
+                if (disposed) return;
                 var folder = Path.Combine(Path.GetDirectoryName(typeof(SteamTrailerVideo).Assembly.Location), "Trailer");
                 browser.SetVirtualHostNameToFolderMapping(PlayerHost, folder, CoreWebView2HostResourceAccessKind.Deny);
                 browser.Settings.AreDefaultContextMenusEnabled = false;
@@ -135,7 +158,11 @@ namespace Nagi.Core
         {
             if (disposed || !(watching ? OnYouTube(args.Source) : args.Source == page)) return;
             var message = args.TryGetWebMessageAsString();
-            if (message == "opened") Opened?.Invoke();
+            if (message == "opened")
+            {
+                view.Opacity = 1;
+                Opened?.Invoke();
+            }
             else if (message == "ended") Ended?.Invoke();
             else if (message == "signin") SignInNeeded?.Invoke(video);
             else if (message.StartsWith("failed ", StringComparison.Ordinal))
@@ -144,6 +171,8 @@ namespace Nagi.Core
                 {
                     NagiLog.Info("Trailer: " + message.Substring(7) + "; playing the video's own page");
                     watching = true;
+                    // Black until the player alone is on the page.
+                    view.Opacity = 0;
                     view.CoreWebView2.Navigate(WatchPage + Uri.EscapeDataString(video));
                 }
                 else Failed?.Invoke(message.Substring(7));
