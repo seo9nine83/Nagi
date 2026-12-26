@@ -27,6 +27,17 @@ namespace Nagi.Core
             this.profileFolder = profileFolder;
         }
 
+        // Steam's date-of-birth question, answered once with an adult's date so its pages open straight away.
+        private static void PassAgeGate(CoreWebView2 browser)
+        {
+            foreach (var domain in new[] { "store.steampowered.com", "steamcommunity.com" })
+            {
+                foreach (var pair in new[] { new[] { "birthtime", "410227201" }, new[] { "lastagecheckage", "1-0-1983" },
+                    new[] { "wants_mature_content", "1" }, new[] { "mature_content", "1" } })
+                    browser.CookieManager.AddOrUpdateCookie(browser.CookieManager.CreateCookie(pair[0], pair[1], domain, "/"));
+            }
+        }
+
         // False when this PC has no WebView2, so the caller can use the default browser. Call on the UI thread.
         public bool Show(string url)
         {
@@ -73,10 +84,12 @@ namespace Nagi.Core
             {
                 try
                 {
-                    var environment = await CoreWebView2Environment.CreateAsync(null, profileFolder);
+                    var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
+                    var environment = await CoreWebView2Environment.CreateAsync(null, profileFolder, options);
                     await view.EnsureCoreWebView2Async(environment);
                     var browser = view.CoreWebView2;
                     browser.Settings.AreDevToolsEnabled = false;
+                    PassAgeGate(browser);
                     browser.NewWindowRequested += (sender, args) =>
                     {
                         args.Handled = true;

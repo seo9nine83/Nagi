@@ -487,13 +487,13 @@
             </StackPanel>
 
             <!-- The article, read here: a panel from the right. -->
-            <Grid x:Name="Article" Visibility="Collapsed">
+            <Grid x:Name="Article" Panel.ZIndex="1" Visibility="Collapsed">
                 <Button Command="{Binding Close}" Focusable="False">
                     <Button.Template>
-                        <ControlTemplate TargetType="Button"><Border Background="#9906070A" /></ControlTemplate>
+                        <ControlTemplate TargetType="Button"><Border Background="#5906070A" /></ControlTemplate>
                     </Button.Template>
                 </Button>
-                <Border HorizontalAlignment="Right" Width="680" Background="#F20A0C12" BorderBrush="#24FFFFFF" BorderThickness="1,0,0,0">
+                <Border HorizontalAlignment="Right" Width="680" Background="#C40A0C12" BorderBrush="#24FFFFFF" BorderThickness="1,0,0,0">
                     <DockPanel Margin="40,104,40,84">
                         <StackPanel DockPanel.Dock="Top">
                             <TextBlock FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" Foreground="#FF94A3B8" TextTrimming="CharacterEllipsis"><Run Text="{Binding Story.Tag, Mode=OneWay}" /><Run Text="  &#x00B7;  " /><Run Text="{Binding Story.Game, Mode=OneWay}" /></TextBlock>
@@ -592,7 +592,7 @@
                     </DockPanel>
                 </Border>
             </Grid>
-            <ItemsControl ItemsSource="{DynamicResource NagiHints}" Visibility="{DynamicResource NagiFooterHintsVisibility}" Focusable="False" HorizontalAlignment="Right"
+            <ItemsControl Panel.ZIndex="2" ItemsSource="{DynamicResource NagiHints}" Visibility="{DynamicResource NagiFooterHintsVisibility}" Focusable="False" HorizontalAlignment="Right"
                           VerticalAlignment="Bottom" Margin="{DynamicResource NagiHintsMargin}" ItemsPanel="{DynamicResource NagiHintsPanel}"
                           ItemTemplate="{DynamicResource NagiHintTemplate}" />
         </Grid>
@@ -608,6 +608,16 @@
                 <Setter TargetName="Trailer" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ArticleOpen}" Value="True">
+                <!-- What is behind blurs, as behind the game sheet. -->
+                <Setter TargetName="Backdrop" Property="Effect">
+                    <Setter.Value><BlurEffect Radius="22" RenderingBias="Performance" /></Setter.Value>
+                </Setter>
+                <Setter TargetName="Backdrop" Property="RenderTransform">
+                    <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05" CenterX="960" CenterY="540" /></Setter.Value>
+                </Setter>
+                <Setter TargetName="Page" Property="Effect">
+                    <Setter.Value><BlurEffect Radius="22" RenderingBias="Performance" /></Setter.Value>
+                </Setter>
                 <Setter TargetName="Article" Property="Visibility" Value="Visible" />
             </DataTrigger>
         </DataTemplate.Triggers>

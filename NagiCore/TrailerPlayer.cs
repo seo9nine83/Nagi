@@ -114,6 +114,9 @@ namespace Nagi.Core
 
         public event Action Closed;
 
+        // YouTube keeps some videos (age-restricted ones) to its own site: they open there, where an account can be signed in.
+        public Action<string> OpenYouTube { get; set; }
+
         public bool IsOpen { get; private set; }
 
         public bool Attach(Window mainWindow)
@@ -322,6 +325,13 @@ namespace Nagi.Core
         {
             if (!IsOpen || model.Failed) return;
             NagiLog.Info($"Trailer: could not play {path}: {reason}");
+            if (OpenYouTube != null && path.StartsWith("youtube:", StringComparison.Ordinal))
+            {
+                var id = path.Substring("youtube:".Length).Split(',')[0];
+                Close("only on YouTube");
+                window.Dispatcher.BeginInvoke(new Action(() => OpenYouTube(id)), DispatcherPriority.Background);
+                return;
+            }
             clock.Stop();
             barHide.Stop();
             openWatch.Stop();
