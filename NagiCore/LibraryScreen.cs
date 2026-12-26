@@ -360,7 +360,7 @@ namespace Nagi.Core
         internal event Action NativeFiltersChanged;
 
         // A on a cover plays the game.
-        internal Action<Guid> PlayRequested { get; set; }
+        internal Action<Guid> SheetRequested { get; set; }
 
         internal bool InSortOrRail => model.SortOpen || InRail;
 
@@ -379,8 +379,7 @@ namespace Nagi.Core
                 var focusedId = Keyboard.FocusedElement is DependencyObject focused ? CoverAt(focused) : null;
                 var id = focusedId ?? LibraryFocus.IdOf(list?.SelectedItem) as Guid?;
                 if (!id.HasValue) return null;
-                var game = api.Database.Games.Get(id.Value);
-                return game == null ? null : HomeActions.MainLabelKey(game.IsRunning || game.IsLaunching, game.IsInstalled);
+                return api.Database.Games.Get(id.Value) == null ? null : "NagiCoreTextDetails";
             }
         }
 
@@ -425,8 +424,8 @@ namespace Nagi.Core
                 case NagiAction.Confirm:
                     var focused = Keyboard.FocusedElement is DependencyObject element ? CoverAt(element) : null;
                     var chosen = focused ?? LibraryFocus.IdOf(list.SelectedItem) as Guid?;
-                    if (PlayRequested == null || !chosen.HasValue) return false;
-                    if (input.Kind == InputKind.Press) PlayRequested(chosen.Value);
+                    if (SheetRequested == null || !chosen.HasValue) return false;
+                    if (input.Kind == InputKind.Press) SheetRequested(chosen.Value);
                     return true;
                 case NagiAction.GameMenu:
                     if (input.Kind == InputKind.Press) playnite?.OpenSearch();

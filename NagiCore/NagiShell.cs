@@ -435,7 +435,7 @@ namespace Nagi.Core
             // Playnite's own details page stays only for a theme without the sheet.
             if (!sheetReady) page.Attach(window, playnite, addons, () => TopBar.Name(Current), CoverSection,
                 () => page.DisplayedGameId.HasValue && GameMediaInFront());
-            library.PlayRequested = home.Play;
+            library.SheetRequested = id => OpenSheet(id);
             runningView.Attach(window, playnite);
             sessionCard.Attach(window, addons);
             Trailer?.Attach(window);

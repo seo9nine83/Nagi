@@ -269,15 +269,23 @@ namespace Nagi.Core
             }
         }
 
-        // The post's own picture when it is shaped like one; else the game's header; else the one over the note on Steam.
+        // The note's own picture; else the event's banner or cover; the game's header only when the news has neither.
         private async void LoadPicture(NewsCard card)
         {
             if (card.Picture != null || !loadingPictures.Add(card)) return;
-            var picture = await Picture(card.Post.Image, card, true)
-                ?? await Picture(card.Post.Art, card, false)
-                ?? await Picture(card.Post.Header, card, false)
-                ?? await Picture((await feed.Page(card.Post))?.Header, card, false)
-                ?? await Picture(card.Post.Image, card, false);
+            var picture = await Picture(card.Post.Image, card, true);
+            if (picture == null)
+            {
+                var page = await feed.Page(card.Post);
+                var inNote = NewsFeed.PicturesOf(NewsFeed.Blocks(page?.Body)).Select(b => b.Image).FirstOrDefault();
+                picture = await Picture(inNote, card, true)
+                    ?? await Picture(page?.Banner, card, false)
+                    ?? await Picture(page?.Capsule, card, false)
+                    ?? await Picture(card.Post.Art, card, false)
+                    ?? await Picture(card.Post.Header, card, false)
+                    ?? await Picture(card.Post.Image, card, false);
+            }
+
             card.Picture = picture;
             loadingPictures.Remove(card);
         }
@@ -290,7 +298,7 @@ namespace Nagi.Core
                 var picture = await pictures.Decode(url, 1920);
                 if (picture == null) return null;
                 var shape = picture.Height > 0 ? picture.Width / picture.Height : 0;
-                return shaped && (shape < 1.2 || shape > 3.5) ? null : picture;
+                return shaped && (shape < 0.8 || shape > 3.5) ? null : picture;
             }
             catch (Exception error)
             {
@@ -309,7 +317,7 @@ namespace Nagi.Core
             if (!NewsFeed.PicturesOf(blocks).Any())
             {
                 var page = await feed.Page(card.Post);
-                var full = page?.Html == null ? null : NewsFeed.Blocks(page.Html);
+                var full = page?.Body == null ? null : NewsFeed.Blocks(page.Body);
                 if (model.Story != card) return;
                 if (full != null && NewsFeed.PicturesOf(full).Any()) model.Blocks = blocks = full;
             }
@@ -328,11 +336,11 @@ namespace Nagi.Core
             }
         }
 
+        // What Steam's pop-up shows on top: the event's banner, else its cover; never the game's own art.
         private async void LoadCover(NewsCard card)
         {
-            var picture = await Picture((await feed.Page(card.Post))?.Header, card, false)
-                ?? await Picture(card.Post.Art, card, false)
-                ?? await Picture(card.Post.Header, card, false);
+            var page = await feed.Page(card.Post);
+            var picture = await Picture(page?.Banner, card, false) ?? await Picture(page?.Capsule, card, false);
             if (model.Story == card) model.Cover = picture;
         }
 

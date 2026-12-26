@@ -60,13 +60,15 @@ namespace Nagi.Core
         public List<NewsBlock> Blocks { get; set; }
     }
 
-    // What a game's news feed says about one announcement: the picture over it on Steam, and its page.
+    // Steam's event behind one announcement: the banner over its pop-up, its cover, and its text.
     public sealed class NewsPage
     {
         public DateTime Date { get; set; }
         public string Title { get; set; }
-        public string Header { get; set; }
-        public string Html { get; set; }
+        public string Headline { get; set; }
+        public string Banner { get; set; }
+        public string Capsule { get; set; }
+        public string Body { get; set; }
     }
 
     // Steam's news of the account's games, each game's own announcements.
@@ -344,7 +346,7 @@ namespace Nagi.Core
         private const int Pictures = 30;
         private readonly Dictionary<int, Task<List<NewsPage>>> pages = new Dictionary<int, Task<List<NewsPage>>>();
 
-        // The announcement's page in the game's store feed, asked for once per game; null when it isn't there.
+        // The announcement's event, asked for once per game; null when Steam doesn't list it.
         public async Task<NewsPage> Page(NewsPost post)
         {
             Task<List<NewsPage>> asked;
@@ -355,38 +357,59 @@ namespace Nagi.Core
 
             var list = await asked.ConfigureAwait(false);
             var title = (post.Title ?? "").Trim();
-            return list.FirstOrDefault(p => string.Equals(p.Title, title, StringComparison.OrdinalIgnoreCase))
+            Func<string, bool> same = name => string.Equals(name, title, StringComparison.OrdinalIgnoreCase);
+            var page = list.FirstOrDefault(p => same(p.Title) || same(p.Headline))
                 ?? list.FirstOrDefault(p => Math.Abs((p.Date - post.Date).TotalMinutes) < 2);
+            if (page == null) NagiLog.Info($"News: no event for \"{title}\" of {post.AppId} among {list.Count}");
+            return page;
         }
 
         private async Task<List<NewsPage>> Pages(int app)
         {
             try
             {
-                return ParsePages(await web.GetStringAsync("https://store.steampowered.com/feeds/news/app/" + app + "/?l=english").ConfigureAwait(false));
+                var json = await web.GetStringAsync("https://store.steampowered.com/events/ajaxgetpartnereventspageable/?clan_accountid=0&appid="
+                    + app + "&offset=0&count=20&l=english").ConfigureAwait(false);
+                return ParseEvents(json, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es");
             }
             catch (Exception error)
             {
-                NagiLog.Info($"News: no store feed for {app} ({error.GetType().Name})");
+                NagiLog.Info($"News: no events for {app} ({error.GetType().Name})");
                 return new List<NewsPage>();
             }
         }
 
-        public static List<NewsPage> ParsePages(string xml)
+        public static List<NewsPage> ParseEvents(string json, bool spanish)
         {
-            return System.Xml.Linq.XDocument.Parse(xml).Descendants("item").Select(item =>
+            var events = SteamWeb.At(SteamWeb.Parse(json), "events") as IEnumerable;
+            var list = new List<NewsPage>();
+            foreach (var item in events?.Cast<object>() ?? Enumerable.Empty<object>())
             {
-                var header = (string)item.Element("enclosure")?.Attribute("url");
-                if (header != null && header.IndexOf("youtube_16x9_placeholder", StringComparison.OrdinalIgnoreCase) >= 0) header = null;
-                return new NewsPage
+                var note = SteamWeb.At(item, "announcement_body");
+                var clan = SteamWeb.Number(SteamWeb.At(note, "clanid"));
+                var data = SteamWeb.At(item, "jsondata") is string extra && extra.Length > 0 ? SteamWeb.Parse(extra) : null;
+                // One entry per Steam language: Spanish (Spain, then Latin America), then English.
+                Func<string, string> image = key =>
                 {
-                    Title = ((string)item.Element("title") ?? "").Trim(),
-                    Date = DateTimeOffset.TryParse((string)item.Element("pubDate"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-                        ? date.LocalDateTime : DateTime.MinValue,
-                    Header = IsWeb(header) ? header : null,
-                    Html = (string)item.Element("description")
+                    var names = (SteamWeb.At(data, key) as IEnumerable)?.Cast<object>().Select(n => n as string).ToList();
+                    if (clan == 0 || names == null) return null;
+                    var order = spanish ? new[] { 5, 28, 0 } : new[] { 0 };
+                    var file = order.Where(i => i < names.Count).Select(i => names[i]).FirstOrDefault(n => !string.IsNullOrEmpty(n))
+                        ?? names.FirstOrDefault(n => !string.IsNullOrEmpty(n));
+                    return file == null ? null : ClanImages + "/" + clan.ToString(CultureInfo.InvariantCulture) + "/" + file;
                 };
-            }).ToList();
+                list.Add(new NewsPage
+                {
+                    Title = (SteamWeb.At(item, "event_name") as string ?? "").Trim(),
+                    Headline = (SteamWeb.At(note, "headline") as string ?? "").Trim(),
+                    Date = DateTimeOffset.FromUnixTimeSeconds(SteamWeb.Number(SteamWeb.At(note, "posttime"))).LocalDateTime,
+                    Banner = image("localized_title_image"),
+                    Capsule = image("localized_capsule_image"),
+                    Body = SteamWeb.At(note, "body") as string
+                });
+            }
+
+            return list;
         }
 
         // The announcement in order: paragraphs, pictures and tables.
