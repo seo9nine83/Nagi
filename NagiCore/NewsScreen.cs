@@ -90,6 +90,9 @@ namespace Nagi.Core
         private List<NewsBlock> blocks;
         // The open article, paragraph and picture by picture.
         public List<NewsBlock> Blocks { get => blocks; set => Set(ref blocks, value); }
+        private ImageSource cover;
+        // The picture over the open article: the one Steam's own pop-up shows.
+        public ImageSource Cover { get => cover; set => Set(ref cover, value); }
         public bool HasStory => story != null;
         public string Message => loading ? (Spanish ? "Cargando noticias\u2026" : "Loading news\u2026")
             : (Spanish ? "No hay noticias disponibles" : "No news available");
@@ -266,13 +269,14 @@ namespace Nagi.Core
             }
         }
 
-        // The post's own picture when it is shaped like one; else the one over the note on Steam; else the game's header.
+        // The post's own picture when it is shaped like one; else the game's header; else the one over the note on Steam.
         private async void LoadPicture(NewsCard card)
         {
             if (card.Picture != null || !loadingPictures.Add(card)) return;
             var picture = await Picture(card.Post.Image, card, true)
+                ?? await Picture(card.Post.Art, card, false)
+                ?? await Picture(card.Post.Header, card, false)
                 ?? await Picture((await feed.Page(card.Post))?.Header, card, false)
-                ?? await Picture(card.Post.Art ?? card.Post.Header, card, false)
                 ?? await Picture(card.Post.Image, card, false);
             card.Picture = picture;
             loadingPictures.Remove(card);
@@ -300,15 +304,17 @@ namespace Nagi.Core
         {
             var blocks = NewsFeed.Blocks(card.Post.Raw);
             model.Blocks = blocks;
-            if (!blocks.Any(b => b.Image != null))
+            model.Cover = null;
+            LoadCover(card);
+            if (!NewsFeed.PicturesOf(blocks).Any())
             {
                 var page = await feed.Page(card.Post);
                 var full = page?.Html == null ? null : NewsFeed.Blocks(page.Html);
-                if (model.Blocks != blocks) return;
-                if (full != null && full.Any(b => b.Image != null)) model.Blocks = blocks = full;
+                if (model.Story != card) return;
+                if (full != null && NewsFeed.PicturesOf(full).Any()) model.Blocks = blocks = full;
             }
 
-            foreach (var block in blocks.Where(b => b.Image != null))
+            foreach (var block in NewsFeed.PicturesOf(blocks).ToList())
             {
                 if (model.Blocks != blocks) return;
                 try
@@ -320,6 +326,14 @@ namespace Nagi.Core
                     NagiLog.Info($"News: a picture of {card.Game}'s note did not load ({error.GetType().Name})");
                 }
             }
+        }
+
+        private async void LoadCover(NewsCard card)
+        {
+            var picture = await Picture((await feed.Page(card.Post))?.Header, card, false)
+                ?? await Picture(card.Post.Art, card, false)
+                ?? await Picture(card.Post.Header, card, false);
+            if (model.Story == card) model.Cover = picture;
         }
 
         private void FindTrailer()

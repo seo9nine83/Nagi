@@ -45,6 +45,19 @@ namespace Nagi.Core
         public string Text { get; set; }
         public string Image { get; set; }
         public System.Windows.Media.ImageSource Picture { get => picture; set => Set(ref picture, value); }
+        // A table of the announcement, instead of a paragraph or a picture.
+        public List<NewsTableRow> Rows { get; set; }
+    }
+
+    public sealed class NewsTableRow
+    {
+        public List<NewsCell> Cells { get; set; }
+    }
+
+    public sealed class NewsCell
+    {
+        public bool Head { get; set; }
+        public List<NewsBlock> Blocks { get; set; }
     }
 
     // What a game's news feed says about one announcement: the picture over it on Steam, and its page.
@@ -186,6 +199,7 @@ namespace Nagi.Core
         }
 
         // The wishlist and the followed games: Steam's own news page shows them too.
+        // The followed games; those on the wishlist are left out.
         private async Task<List<int>> Interests()
         {
             var ids = new List<int>();
@@ -194,12 +208,13 @@ namespace Nagi.Core
             var steamId = account.SteamId.ToString(CultureInfo.InvariantCulture);
             var wished = await account.WebGetAsync(token => SteamWeb.Api + "IWishlistService/GetWishlist/v1/?access_token=" + Uri.EscapeDataString(token)
                 + "&steamid=" + steamId, "news wishlist").ConfigureAwait(false);
+            var left = new HashSet<int>();
             if (wished.Answered && SteamWeb.At(SteamWeb.Parse(wished.Text), "response", "items") is IEnumerable items)
-                ids.AddRange(items.Cast<object>().Select(i => (int)SteamWeb.Number(SteamWeb.At(i, "appid"))));
+                left.UnionWith(items.Cast<object>().Select(i => (int)SteamWeb.Number(SteamWeb.At(i, "appid"))));
             var followed = await account.WebGetAsync(token => SteamWeb.Api + "IStoreService/GetGamesFollowed/v1/?access_token=" + Uri.EscapeDataString(token)
                 + "&steamid=" + steamId, "news followed").ConfigureAwait(false);
             if (followed.Answered && SteamWeb.At(SteamWeb.Parse(followed.Text), "response", "appids") is IEnumerable appids)
-                ids.AddRange(appids.Cast<object>().Select(i => (int)SteamWeb.Number(i)));
+                ids.AddRange(appids.Cast<object>().Select(i => (int)SteamWeb.Number(i)).Where(i => !left.Contains(i)));
             return ids;
         }
 
@@ -374,14 +389,54 @@ namespace Nagi.Core
             }).ToList();
         }
 
-        // The announcement in order, its pictures between its paragraphs.
+        // The announcement in order: paragraphs, pictures and tables.
         public static List<NewsBlock> Blocks(string body)
         {
             var source = (body ?? "").Replace("{STEAM_CLAN_IMAGE}", ClanImages).Replace("{STEAM_CLAN_LOC_IMAGE}", ClanImages);
-            var picture = new Regex("\\[img\\]\\s*(?<url>[^\\[\\]]+?)\\s*\\[/img\\]|\\[img\\s+src=\"(?<url>[^\"]+)\"[^\\]]*\\](?:\\s*\\[/img\\])?|<img[^>]+?src=\"(?<url>[^\"]+)\"[^>]*>", RegexOptions.IgnoreCase);
+            var options = RegexOptions.IgnoreCase | RegexOptions.Singleline;
             var blocks = new List<NewsBlock>();
             var at = 0;
             var pictures = 0;
+            foreach (Match table in Regex.Matches(source, @"\[table[^\]]*\](?<in>.*?)\[/table\]|<table[^>]*>(?<in>.*?)</table>", options))
+            {
+                Pieces(source.Substring(at, table.Index - at), blocks, ref pictures);
+                var rows = new List<NewsTableRow>();
+                foreach (Match row in Regex.Matches(table.Groups["in"].Value, @"\[tr[^\]]*\](?<in>.*?)\[/tr\]|<tr[^>]*>(?<in>.*?)</tr>", options))
+                {
+                    var cells = new List<NewsCell>();
+                    foreach (Match cell in Regex.Matches(row.Groups["in"].Value, @"\[t(?<kind>[dh])[^\]]*\](?<in>.*?)\[/t[dh]\]|<t(?<kind>[dh])(?:\s[^>]*)?>(?<in>.*?)</t[dh]>", options))
+                    {
+                        var inside = new List<NewsBlock>();
+                        Pieces(cell.Groups["in"].Value, inside, ref pictures);
+                        cells.Add(new NewsCell { Head = string.Equals(cell.Groups["kind"].Value, "h", StringComparison.OrdinalIgnoreCase), Blocks = inside });
+                    }
+
+                    if (cells.Count > 0) rows.Add(new NewsTableRow { Cells = cells });
+                }
+
+                if (rows.Count > 0) blocks.Add(new NewsBlock { Rows = rows });
+                at = table.Index + table.Length;
+            }
+
+            Pieces(source.Substring(at), blocks, ref pictures);
+            return blocks;
+        }
+
+        // Every picture of the announcement, those inside tables too.
+        public static IEnumerable<NewsBlock> PicturesOf(IEnumerable<NewsBlock> blocks)
+        {
+            foreach (var block in blocks)
+            {
+                if (block.Image != null) yield return block;
+                if (block.Rows == null) continue;
+                foreach (var inside in PicturesOf(block.Rows.SelectMany(r => r.Cells).SelectMany(c => c.Blocks))) yield return inside;
+            }
+        }
+
+        private static void Pieces(string source, List<NewsBlock> blocks, ref int pictures)
+        {
+            var picture = new Regex("\\[img\\]\\s*(?<url>[^\\[\\]]+?)\\s*\\[/img\\]|\\[img\\s+src=\"(?<url>[^\"]+)\"[^\\]]*\\](?:\\s*\\[/img\\])?|<img[^>]+?src=\"(?<url>[^\"]+)\"[^>]*>", RegexOptions.IgnoreCase);
+            var at = 0;
             void Words(string part)
             {
                 var text = Article(part);
@@ -399,7 +454,6 @@ namespace Nagi.Core
             }
 
             Words(source.Substring(at));
-            return blocks;
         }
 
         public static string Plain(string body)

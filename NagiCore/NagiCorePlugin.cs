@@ -514,7 +514,7 @@ namespace Nagi.Core
             var news = new NewsScreen(api, live, new NewsFeed(steamApps) { Account = steam?.Connection }, pictures)
             {
                 Trailers = online,
-                OpenPage = OpenPage,
+                OpenPage = url => OpenPage(url, true),
                 PlayTrailer = trailer.OpenStream
             };
             steam.Connection.LoginChanged += () => app.Dispatcher.BeginInvoke(new Action(news.Forget));
@@ -540,11 +540,11 @@ namespace Nagi.Core
         // Without WebView2 the default browser opens the page.
         private void OpenStorePage(int? appId) => OpenPage(BigPicture.WebLink(appId));
 
-        private void OpenPage(string url)
+        private void OpenPage(string url, bool popup = false)
         {
             try
             {
-                if (new StoreBrowser(Input, Path.Combine(DataDir, "store-browser")).Show(url)) return;
+                if (new StoreBrowser(Input, Path.Combine(DataDir, "store-browser")).Show(url, popup)) return;
             }
             catch (Exception error)
             {
