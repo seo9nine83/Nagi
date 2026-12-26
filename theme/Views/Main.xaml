@@ -431,22 +431,6 @@
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
-                        <Button x:Name="Trailer" Command="{Binding Trailer}" Focusable="False" Cursor="Hand" Margin="6,0,0,0" Visibility="Collapsed">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="Ring" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
-                                        <Border Width="50" Height="50" CornerRadius="25" Background="#1FFFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1">
-                                            <Path Data="M 0,0 L 0,14 L 11,7 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding TrailerFocused}" Value="True">
-                                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource NagiAccentBrush}" />
-                                        </DataTrigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
                     </StackPanel>
                 </StackPanel>
                 <Border Height="1" Background="#33FFFFFF" />
@@ -603,9 +587,6 @@
             <DataTrigger Binding="{Binding HasStory}" Value="False">
                 <Setter TargetName="Page" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="Backdrop" Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding HasTrailer}" Value="True">
-                <Setter TargetName="Trailer" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ArticleOpen}" Value="True">
                 <!-- What is behind blurs, as behind the game sheet. -->
@@ -3246,43 +3227,50 @@
     <!-- The trailer over the whole window. Nagi Core finds NagiTrailerVideo by name and plays it. -->
     <DataTemplate x:Key="NagiTrailerTemplate">
         <Grid Background="#8006070A">
-            <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="160,70,160,150" IsHitTestVisible="False">
-                <Border x:Name="VideoMask" CornerRadius="18" Background="Black" />
-                <MediaElement x:Name="NagiTrailerVideo" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Uniform">
-                    <MediaElement.OpacityMask><VisualBrush Visual="{Binding ElementName=VideoMask}" /></MediaElement.OpacityMask>
-                </MediaElement>
-            </Grid>
-            <Grid x:Name="NagiStreamSurface" Width="1520" Height="855" VerticalAlignment="Center" Margin="0,0,0,80" IsHitTestVisible="False" />
-            <Grid VerticalAlignment="Bottom" Visibility="{Binding BarVisibility}">
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding BarShown}" Value="True">
-                                <DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource NagiTrailerBarIn}" /></DataTrigger.EnterActions>
-                                <DataTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource NagiTrailerBarOut}" /></DataTrigger.ExitActions>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-                <Border Background="{StaticResource NagiMediaFooterShade}" IsHitTestVisible="False" />
-                <StackPanel Margin="{StaticResource NagiMediaFooterMargin}">
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" Style="{DynamicResource NagiBodyText}" Foreground="White"
-                                   VerticalAlignment="Bottom" />
-                        <TextBlock Text="{Binding Name}" Style="{DynamicResource NagiHeadingText}" Foreground="White" TextTrimming="CharacterEllipsis"
-                                   Margin="0,0,32,0" />
-                    </DockPanel>
-                    <Grid Height="4" Margin="0,16,0,0">
-                        <Rectangle Fill="White" Opacity="0.25" RadiusX="2" RadiusY="2" />
-                        <Rectangle Fill="{DynamicResource NagiAccentBrush}" RadiusX="2" RadiusY="2" RenderTransformOrigin="0,0.5">
-                            <Rectangle.RenderTransform>
-                                <ScaleTransform ScaleX="{Binding Progress}" />
-                            </Rectangle.RenderTransform>
-                        </Rectangle>
-                    </Grid>
-                    <ItemsControl ItemsSource="{Binding Hints}" ItemsPanel="{DynamicResource NagiHintsPanel}" ItemTemplate="{DynamicResource NagiHintTemplate}"
-                                  HorizontalAlignment="Right" Focusable="False" Margin="0,24,0,0" Visibility="{DynamicResource NagiFooterHintsVisibility}" />
-                </StackPanel>
+            <!-- The viewer: the video, and over its foot the bar with the title, time and controls. -->
+            <Grid Width="1520" Height="855" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Black">
+                <Grid.Clip>
+                    <RectangleGeometry Rect="0,0,1520,855" RadiusX="18" RadiusY="18" />
+                </Grid.Clip>
+                <MediaElement x:Name="NagiTrailerVideo" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Uniform" IsHitTestVisible="False" />
+                <Grid x:Name="NagiStreamSurface" IsHitTestVisible="False" />
+                <Grid VerticalAlignment="Bottom" Visibility="{Binding BarVisibility}" TextElement.FontFamily="{DynamicResource NagiUiFont}">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding BarShown}" Value="True">
+                                    <DataTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource NagiTrailerBarIn}" /></DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource NagiTrailerBarOut}" /></DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Border Background="{StaticResource NagiMediaFooterShade}" IsHitTestVisible="False" />
+                    <StackPanel Margin="40,72,40,22">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" FontFamily="{DynamicResource NagiUiFont}" FontSize="14" FontWeight="SemiBold"
+                                       Foreground="#FFE2E8F0" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                            <StackPanel Margin="0,0,32,0">
+                                <TextBlock Text="{Binding Title.Subtitle}" Foreground="{Binding Accent}" FontFamily="{DynamicResource NagiDisplayFont}"
+                                           FontSize="12" FontWeight="Bold" Margin="2,0,0,2" Visibility="{Binding SubtitleVisibility}" />
+                                <TextBlock FontFamily="{DynamicResource NagiDisplayFont}" FontSize="40" FontWeight="ExtraBold" Foreground="#FFFFFFFF" TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Effect>
+                                        <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="0" Opacity="0.7" />
+                                    </TextBlock.Effect><Run Text="{Binding Title.First, Mode=OneWay}" /><Run Text="{Binding Title.Second, Mode=OneWay}" Foreground="{Binding Accent}" /><Run Text="{Binding Title.Rest, Mode=OneWay}" /></TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Height="3" Margin="0,12,0,0">
+                            <Rectangle Fill="White" Opacity="0.25" RadiusX="1.5" RadiusY="1.5" />
+                            <Rectangle Fill="{Binding Accent}" RadiusX="1.5" RadiusY="1.5" RenderTransformOrigin="0,0.5">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform ScaleX="{Binding Progress}" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Hints}" ItemsPanel="{DynamicResource NagiHintsPanel}" ItemTemplate="{DynamicResource NagiHintTemplate}"
+                                      HorizontalAlignment="Right" Focusable="False" Margin="0,16,0,0" Visibility="{DynamicResource NagiFooterHintsVisibility}" />
+                    </StackPanel>
+                </Grid>
             </Grid>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding FailedVisibility}">
                 <TextBlock Text="{Binding FailedText}" Style="{DynamicResource NagiHeadingText}" Foreground="White" HorizontalAlignment="Center" />

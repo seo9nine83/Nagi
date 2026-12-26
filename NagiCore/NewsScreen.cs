@@ -74,7 +74,6 @@ namespace Nagi.Core
         private bool loading = true;
         private bool hasTrailer;
         private bool readFocused;
-        private bool trailerFocused;
         private bool articleOpen;
 
         public static bool Spanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
@@ -85,7 +84,6 @@ namespace Nagi.Core
         public List<NewsCard> Shown { get => shown; set => Set(ref shown, value); }
         public bool HasTrailer { get => hasTrailer; set => Set(ref hasTrailer, value); }
         public bool ReadFocused { get => readFocused; set => Set(ref readFocused, value); }
-        public bool TrailerFocused { get => trailerFocused; set => Set(ref trailerFocused, value); }
         public bool ArticleOpen { get => articleOpen; set => Set(ref articleOpen, value); }
         private List<NewsBlock> blocks;
         // The open article, paragraph and picture by picture.
@@ -99,7 +97,6 @@ namespace Nagi.Core
         public string Latest => Spanish ? "NOTICIAS" : "NEWS";
         public string ReadLabel => Spanish ? "Leer art\u00edculo completo" : "Read full article";
         public ICommand Read { get; set; }
-        public ICommand Trailer { get; set; }
         public ICommand Close { get; set; }
 
         public void Show(List<NewsCard> cards)
@@ -138,7 +135,6 @@ namespace Nagi.Core
         private int at;
         private int first;
         private bool onButtons;
-        private bool onTrailer;
         // Entered before the news arrived: focus goes to it once it does.
         private bool waiting;
 
@@ -149,7 +145,6 @@ namespace Nagi.Core
             this.feed = feed;
             this.pictures = pictures;
             model.Read = new ActionCommand(Browse);
-            model.Trailer = new ActionCommand(Watch);
             model.Close = new ActionCommand(CloseArticle);
         }
 
@@ -164,7 +159,7 @@ namespace Nagi.Core
         public bool HasNews => model.Story != null;
         public HintPlace HintPlace => model.ArticleOpen
             ? (model.Blocks?.Any(b => b.Video != null) == true ? HintPlace.NewsArticleVideo : HintPlace.NewsArticle)
-            : onButtons ? (onTrailer ? HintPlace.NewsTrailer : HintPlace.NewsButtons)
+            : onButtons ? HintPlace.NewsButtons
             : model.HasTrailer ? HintPlace.NewsRowTrailer : HintPlace.NewsRow;
 
         // The Steam account changed: the news shown belongs to the old one.
@@ -236,12 +231,10 @@ namespace Nagi.Core
             var keep = moved && kept != null ? cards.FindIndex(c => c.Post.Url == kept.Post.Url) : -1;
             if (keep >= 0) cards[keep].Picture = kept.Picture;
             var buttons = keep >= 0 && onButtons;
-            var trailerSide = keep >= 0 && onTrailer;
             var reading = keep >= 0 && model.ArticleOpen;
             at = 0;
             first = 0;
             onButtons = false;
-            onTrailer = false;
             loadingPictures.Clear();
             model.ArticleOpen = false;
             for (var i = 0; i < cards.Count; i++)
@@ -250,12 +243,12 @@ namespace Nagi.Core
                 cards[i].Pick = new ActionCommand(() =>
                 {
                     if (at == index) OpenArticle();
-                    else Select(index, false, false);
+                    else Select(index, false);
                 });
             }
 
             model.Show(cards);
-            Select(Math.Max(0, keep), buttons, trailerSide);
+            Select(Math.Max(0, keep), buttons);
             model.ArticleOpen = reading;
         }
 
@@ -432,11 +425,10 @@ namespace Nagi.Core
 
         private void Mark()
         {
-            model.ReadFocused = onButtons && !onTrailer;
-            model.TrailerFocused = onButtons && onTrailer && model.HasTrailer;
+            model.ReadFocused = onButtons;
         }
 
-        private void Select(int index, bool buttons, bool trailerSide)
+        private void Select(int index, bool buttons)
         {
             var count = model.All.Count;
             if (count == 0) return;
@@ -444,7 +436,6 @@ namespace Nagi.Core
             var changed = model.Story != model.All[index] || !model.All[index].IsCurrent;
             at = index;
             onButtons = buttons;
-            onTrailer = trailerSide && model.HasTrailer;
             if (changed)
             {
                 foreach (var card in model.All) card.IsCurrent = false;
@@ -508,26 +499,25 @@ namespace Nagi.Core
             switch (input.Action)
             {
                 case NagiAction.MoveLeft:
-                    if (!onButtons) Select(at - 1, false, false);
-                    else Select(at, true, false);
+                    if (!onButtons) Select(at - 1, false);
+                    else Select(at, true);
                     break;
                 case NagiAction.MoveRight:
-                    if (!onButtons) Select(at + 1, false, false);
-                    else Select(at, true, true);
+                    if (!onButtons) Select(at + 1, false);
+                    else Select(at, true);
                     break;
                 case NagiAction.MoveDown:
-                    Select(at, false, false);
+                    Select(at, false);
                     break;
                 case NagiAction.MoveUp:
-                    Select(at, true, false);
+                    Select(at, true);
                     break;
                 case NagiAction.JumpToFirst:
-                    Select(0, false, false);
+                    Select(0, false);
                     break;
                 case NagiAction.Confirm:
                     if (!press) break;
                     if (!onButtons) OpenArticle();
-                    else if (onTrailer) Watch();
                     else Browse();
                     break;
                 case NagiAction.GameMenu:

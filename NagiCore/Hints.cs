@@ -270,7 +270,7 @@ namespace Nagi.Core
                 case HintPlace.NewsArticleVideo: return new List<Hint> { new Hint(UpDown, "NagiCoreTextScroll"), On(PadButton.Y, "NagiCoreTextTrailer"), On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.B, "NagiCoreTextClose") };
                 case HintPlace.NewsRow: return new List<Hint> { new Hint(LeftRight, "NagiCoreTextBrowse"), On(PadButton.A, "NagiCoreTextDetails"), On(PadButton.View, "NagiCoreTextHome") };
                 case HintPlace.NewsRowTrailer: return new List<Hint> { new Hint(LeftRight, "NagiCoreTextBrowse"), On(PadButton.A, "NagiCoreTextDetails"), On(PadButton.Y, "NagiCoreTextTrailer"), On(PadButton.View, "NagiCoreTextHome") };
-                case HintPlace.NewsButtons: return new List<Hint> { new Hint(LeftRight, "NagiCoreTextSelect"), On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.View, "NagiCoreTextHome") };
+                case HintPlace.NewsButtons: return new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.View, "NagiCoreTextHome") };
                 case HintPlace.NewsTrailer: return new List<Hint> { new Hint(LeftRight, "NagiCoreTextSelect"), On(PadButton.A, "NagiCoreTextPlay"), On(PadButton.View, "NagiCoreTextHome") };
                 case HintPlace.Activity: return new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.View, "NagiCoreTextHome") };
                 case HintPlace.ActivityEmpty: return new List<Hint> { On(PadButton.View, "NagiCoreTextHome") };

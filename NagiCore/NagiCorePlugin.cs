@@ -257,6 +257,11 @@ namespace Nagi.Core
                     () => StoreCurrencies.For(Settings.Current.StoreCountry, StoreCurrencies.WindowsRegion()).Country, page.RefreshScreenshots, motion);
                 trailer = new TrailerPlayer(live, () => hoverMusic?.Silence(), () => hints.Style, Path.Combine(DataDir, "TrailerBrowser"));
                 trailer.SignedInProfile = Path.Combine(DataDir, "store-browser");
+                trailer.CoverOf = name =>
+                {
+                    var cover = api.Database.Games.FirstOrDefault(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase))?.CoverImage;
+                    return string.IsNullOrEmpty(cover) ? null : api.Database.GetFullFilePath(cover);
+                };
                 trailer.SignInToYouTube = id => OpenPage("https://www.youtube.com/watch?v=" + id);
                 hints.StyleChanged += trailer.RefreshHints;
                 shell.Trailer = trailer;

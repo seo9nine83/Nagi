@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Nagi.Core
@@ -41,9 +42,22 @@ namespace Nagi.Core
         private bool failed;
         private IList<Hint> hints = new Hint[0];
 
-        public TrailerModel(string name) => Name = name;
+        private Brush accent = Brushes.White;
+
+        public TrailerModel(string name)
+        {
+            Name = name;
+            Title = TitleParts.Of(name);
+        }
 
         public string Name { get; }
+
+        // The name as the library writes it: its second word in the cover's color, the subtitle above.
+        public TitleParts Title { get; }
+
+        public Brush Accent { get => accent; set => Set(ref accent, value); }
+
+        public Visibility SubtitleVisibility => Title.Subtitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         public string Time { get => time; set => Set(ref time, value); }
 
@@ -123,6 +137,29 @@ namespace Nagi.Core
 
         public bool IsOpen { get; private set; }
 
+        // The cover file of the library game with that name, for the title's color.
+        public Func<string, string> CoverOf { get; set; }
+
+        private void Tint(TrailerModel shown)
+        {
+            var path = CoverOf?.Invoke(shown.Name);
+            if (string.IsNullOrEmpty(path)) return;
+            var dispatcher = window.Dispatcher;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                var image = ArtLoader.Decode(path, 160);
+                if (image == null) return;
+                dispatcher.BeginInvoke(new Action(() =>
+                {
+                    var color = CoverAccent.Of(image);
+                    if (color == null) return;
+                    var brush = new SolidColorBrush(color.Value);
+                    brush.Freeze();
+                    shown.Accent = brush;
+                }));
+            });
+        }
+
         public bool Attach(Window mainWindow)
         {
             window = mainWindow;
@@ -162,6 +199,7 @@ namespace Nagi.Core
             opened = false;
             paused = false;
             model = new TrailerModel(gameName);
+            Tint(model);
             host.Content = model;
             live.TrailerVisibility = Visibility.Visible;
             IsOpen = true;
