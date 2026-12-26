@@ -4002,8 +4002,6 @@
                             <DropShadowEffect Color="{DynamicResource NagiBackgroundColor}" BlurRadius="32" ShadowDepth="0" Opacity="0.7" />
                         </TextBlock.Effect><Run Text="{Binding Title.First, Mode=OneWay}" /><Run Text="{Binding Title.Second, Mode=OneWay}" Foreground="{Binding Accent}" /><Run Text="{Binding Title.Rest, Mode=OneWay}" /></TextBlock>
                 </StackPanel>
-                <Image x:Name="NagiHomeLogo" Style="{DynamicResource NagiGameLogoStyle}" Source="{Binding Logo}" Visibility="Collapsed" HorizontalAlignment="Left"
-                       Width="{Binding LogoWidth}" Height="{Binding LogoHeight}" Stretch="Uniform" Margin="3,0,0,6" RenderOptions.BitmapScalingMode="HighQuality" />
                 <WrapPanel MaxWidth="1360" Margin="3,10,0,0" TextElement.FontFamily="{DynamicResource NagiUiFont}" TextElement.FontSize="14" TextElement.Foreground="#F2CBD5E1">
                     <TextBlock Text="{Binding PlatformText}" FontWeight="SemiBold" Foreground="#FFFFFFFF" VerticalAlignment="Center" />
                     <StackPanel x:Name="Genres" Orientation="Horizontal" VerticalAlignment="Center">
@@ -4067,10 +4065,6 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding Title.Subtitle}" Value="">
                 <Setter TargetName="Subtitle" Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding HasLogo}" Value="True">
-                <Setter TargetName="NagiInfoTitle" Property="Visibility" Value="Collapsed" />
-                <Setter TargetName="NagiHomeLogo" Property="Visibility" Value="Visible" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
@@ -4303,8 +4297,6 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="1" x:Name="NagiLibraryInfo" Margin="0,104,0,0" VerticalAlignment="Top">
                 <Grid x:Name="NagiInfoTitle" Height="112" HorizontalAlignment="Left">
-                    <Image x:Name="BandLogo" Style="{DynamicResource NagiGameLogoStyle}" Source="{Binding Info.Logo}" Visibility="Collapsed" Width="{Binding Info.BandLogoWidth}" Height="{Binding Info.BandLogoHeight}"
-                           Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Bottom" RenderOptions.BitmapScalingMode="HighQuality" />
                     <StackPanel x:Name="BandName" MaxWidth="1200" VerticalAlignment="Bottom" ToolTip="{Binding Info.Name}">
                         <TextBlock x:Name="BandSubtitle" Text="{Binding Info.Title.Subtitle}" Foreground="{Binding Info.Accent}" FontFamily="{DynamicResource NagiDisplayFont}"
                                    FontSize="12" FontWeight="Bold" Margin="3,0,0,2" />
@@ -4445,10 +4437,6 @@
             </Border>
         </Grid>
         <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Info.HasLogo}" Value="True">
-                <Setter TargetName="BandName" Property="Visibility" Value="Collapsed" />
-                <Setter TargetName="BandLogo" Property="Visibility" Value="Visible" />
-            </DataTrigger>
             <DataTrigger Binding="{Binding Info}" Value="{x:Null}">
                 <Setter TargetName="NagiLibraryInfo" Property="Visibility" Value="Hidden" />
                 <Setter TargetName="LibraryBandDivider" Property="Visibility" Value="Collapsed" />
