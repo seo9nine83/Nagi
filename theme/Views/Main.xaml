@@ -7053,9 +7053,21 @@
                                             Visibility="{Binding Tag.StoreVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
                                             ContentTemplate="{DynamicResource NagiStoreTemplate}" />
 
-                            <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiNewsHost" Grid.RowSpan="3" Panel.ZIndex="1" Focusable="False" IsTabStop="False"
-                                            Visibility="{Binding Tag.NewsVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
-                                            ContentTemplate="{DynamicResource NagiNewsTemplate}" />
+                            <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiNewsHost" Grid.RowSpan="3" Focusable="False" IsTabStop="False"
+                                                                        Visibility="{Binding Tag.NewsVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
+                                                                        ContentTemplate="{DynamicResource NagiNewsTemplate}">
+                                <ContentControl.Style>
+                                    <Style TargetType="ContentControl">
+                                        <Setter Property="Panel.ZIndex" Value="1" />
+                                        <Style.Triggers>
+                                            <!-- The open article covers the top bar too. -->
+                                            <DataTrigger Binding="{Binding Content.ArticleOpen, RelativeSource={RelativeSource Self}}" Value="True">
+                                                <Setter Property="Panel.ZIndex" Value="55" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContentControl.Style>
+                            </ContentControl>
 
                             <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiActivityHost" Grid.RowSpan="3" Panel.ZIndex="1" Focusable="False" IsTabStop="False"
                                             Visibility="{Binding Tag.ActivityVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"

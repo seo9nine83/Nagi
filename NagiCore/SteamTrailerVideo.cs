@@ -29,6 +29,29 @@ namespace Nagi.Core
         private const string PlayerPage = "https://" + PlayerHost + "/player.html";
         private const string YouTubePage = "https://" + PlayerHost + "/youtube.html";
         private string page = PlayerPage;
+        private const string WatchPage = "https://www.youtube.com/watch?v=";
+        // YouTube's own watch page with only its player showing: for videos it won't let others embed (age-restricted
+        // ones), played with the account signed in to this profile. Talks to the player page's messages.
+        private const string OnlyThePlayer =
+            "(function(){if(!/(^|\\.)youtube\\.com$/.test(location.hostname)||location.pathname!=='/watch'||window.top!==window)return;" +
+            "var host=window.chrome.webview,opened=false,held=false,asked=false,waited=0;" +
+            "var css='html,body{overflow:hidden!important;background:#000!important}' +" +
+            "'#movie_player{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;background:#000!important}' +" +
+            "'#movie_player .html5-video-container,#movie_player video{width:100%!important;height:100%!important;left:0!important;top:0!important;object-fit:contain!important}' +" +
+            "'#masthead-container,#secondary,#below,#guide,tp-yt-app-drawer,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-pause-overlay,.ytp-ce-element,.ytp-endscreen-content{display:none!important}';" +
+            "var style=document.createElement('style');style.textContent=css;" +
+            "host.addEventListener('message',function(e){var v=document.querySelector('#movie_player video'),c=String(e.data);if(!v)return;" +
+            "if(c==='pause'){held=true;v.pause();}else if(c==='play'){held=false;v.play();}else if(c.indexOf('seek ')===0)v.currentTime=Number(c.slice(5));});" +
+            "setInterval(function(){var root=document.head||document.documentElement;if(root&&!style.isConnected)root.appendChild(style);" +
+            "var p=document.querySelector('#movie_player'),v=p&&p.querySelector('video');waited++;" +
+            "if(!opened&&!asked&&waited>12&&document.querySelector('yt-playability-error-supported-renderers a[href*=\"accounts.google.com\"],ytd-player-error-message-renderer a[href*=\"accounts.google.com\"]')){asked=true;host.postMessage('signin');}" +
+            "if(!v)return;var ad=p.classList.contains('ad-showing');" +
+            "if(!v.dataset.nagi){v.dataset.nagi='1';v.addEventListener('ended',function(){if(!p.classList.contains('ad-showing'))host.postMessage('ended');});window.dispatchEvent(new Event('resize'));}" +
+            "if(v.paused&&!held&&!v.ended)v.play().catch(function(){});" +
+            "if(!v.paused&&v.currentTime>0&&!opened){opened=true;host.postMessage('opened');window.dispatchEvent(new Event('resize'));}" +
+            "if(opened&&!ad)host.postMessage('time '+v.currentTime+' '+(isFinite(v.duration)?v.duration:'-'));},250);})();";
+        private string video;
+        private bool watching;
 
         private readonly Panel surface;
         private readonly WebView2CompositionControl view;
@@ -46,6 +69,8 @@ namespace Nagi.Core
         public event Action Opened;
         public event Action Ended;
         public event Action<string> Failed;
+        // YouTube asks for an account before it will play the video.
+        public event Action<string> SignInNeeded;
 
         public TimeSpan Position { get; private set; }
         public TimeSpan? Duration { get; private set; }
@@ -68,14 +93,20 @@ namespace Nagi.Core
                 browser.Settings.AreDefaultContextMenusEnabled = false;
                 browser.Settings.AreDevToolsEnabled = false;
                 browser.Settings.IsStatusBarEnabled = false;
-                browser.NavigationStarting += (sender, args) => args.Cancel = args.Uri != page;
+                browser.NavigationStarting += (sender, args) => args.Cancel = watching ? !OnYouTube(args.Uri) : args.Uri != page;
+                if (youTube)
+                {
+                    video = uri.AbsolutePath.Split(',')[0];
+                    await browser.AddScriptToExecuteOnDocumentCreatedAsync(OnlyThePlayer);
+                    if (disposed) return;
+                }
                 browser.NewWindowRequested += (sender, args) => args.Handled = true;
                 browser.PermissionRequested += (sender, args) => args.State = CoreWebView2PermissionState.Deny;
                 browser.WebMessageReceived += Receive;
                 browser.ProcessFailed += (sender, args) => Failed?.Invoke(args.ProcessFailedKind.ToString());
                 browser.NavigationCompleted += (sender, args) =>
                 {
-                    if (disposed) return;
+                    if (disposed || watching) return;
                     if (args.IsSuccess) Send("open " + (youTube ? uri.AbsolutePath : uri.AbsoluteUri));
                     else Failed?.Invoke(args.WebErrorStatus.ToString());
                 };
@@ -96,13 +127,27 @@ namespace Nagi.Core
             Send("seek " + target.TotalSeconds.ToString(CultureInfo.InvariantCulture));
         }
 
+        private static bool OnYouTube(string address) =>
+            Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
+            && (uri.Host == "youtube.com" || uri.Host.EndsWith(".youtube.com", StringComparison.OrdinalIgnoreCase));
+
         private void Receive(object sender, CoreWebView2WebMessageReceivedEventArgs args)
         {
-            if (disposed || args.Source != page) return;
+            if (disposed || !(watching ? OnYouTube(args.Source) : args.Source == page)) return;
             var message = args.TryGetWebMessageAsString();
             if (message == "opened") Opened?.Invoke();
             else if (message == "ended") Ended?.Invoke();
-            else if (message.StartsWith("failed ", StringComparison.Ordinal)) Failed?.Invoke(message.Substring(7));
+            else if (message == "signin") SignInNeeded?.Invoke(video);
+            else if (message.StartsWith("failed ", StringComparison.Ordinal))
+            {
+                if (video != null && !watching)
+                {
+                    NagiLog.Info("Trailer: " + message.Substring(7) + "; playing the video's own page");
+                    watching = true;
+                    view.CoreWebView2.Navigate(WatchPage + Uri.EscapeDataString(video));
+                }
+                else Failed?.Invoke(message.Substring(7));
+            }
             else if (message.StartsWith("time ", StringComparison.Ordinal))
             {
                 var times = message.Split(' ');

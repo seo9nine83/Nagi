@@ -114,8 +114,11 @@ namespace Nagi.Core
 
         public event Action Closed;
 
-        // YouTube keeps some videos (age-restricted ones) to its own site: they open there, where an account can be signed in.
-        public Action<string> OpenYouTube { get; set; }
+        // YouTube videos play with the account signed in to this profile, the one Playnite's browser here uses.
+        public string SignedInProfile { get; set; }
+
+        // Only when YouTube asks for an account: its page opens to sign in, once.
+        public Action<string> SignInToYouTube { get; set; }
 
         public bool IsOpen { get; private set; }
 
@@ -211,7 +214,13 @@ namespace Nagi.Core
 
             try
             {
-                stream = new SteamTrailerVideo(surface, streamProfileFolder);
+                stream = new SteamTrailerVideo(surface, uri.Scheme == "youtube" ? SignedInProfile ?? streamProfileFolder : streamProfileFolder);
+                stream.SignInNeeded += id =>
+                {
+                    if (SignInToYouTube == null) return;
+                    Close("YouTube asks to sign in");
+                    window.Dispatcher.BeginInvoke(new Action(() => SignInToYouTube(id)), DispatcherPriority.Background);
+                };
                 stream.Opened += MediaOpened;
                 stream.Ended += () => Close("the trailer ended");
                 stream.Failed += Fail;
@@ -325,13 +334,6 @@ namespace Nagi.Core
         {
             if (!IsOpen || model.Failed) return;
             NagiLog.Info($"Trailer: could not play {path}: {reason}");
-            if (OpenYouTube != null && path.StartsWith("youtube:", StringComparison.Ordinal))
-            {
-                var id = path.Substring("youtube:".Length).Split(',')[0];
-                Close("only on YouTube");
-                window.Dispatcher.BeginInvoke(new Action(() => OpenYouTube(id)), DispatcherPriority.Background);
-                return;
-            }
             clock.Stop();
             barHide.Stop();
             openWatch.Stop();

@@ -256,7 +256,8 @@ namespace Nagi.Core
                     api.Database.Games.Get(id), screenshotSources,
                     () => StoreCurrencies.For(Settings.Current.StoreCountry, StoreCurrencies.WindowsRegion()).Country, page.RefreshScreenshots, motion);
                 trailer = new TrailerPlayer(live, () => hoverMusic?.Silence(), () => hints.Style, Path.Combine(DataDir, "TrailerBrowser"));
-                trailer.OpenYouTube = id => OpenPage("https://www.youtube.com/watch?v=" + id);
+                trailer.SignedInProfile = Path.Combine(DataDir, "store-browser");
+                trailer.SignInToYouTube = id => OpenPage("https://www.youtube.com/watch?v=" + id);
                 hints.StyleChanged += trailer.RefreshHints;
                 shell.Trailer = trailer;
                 running.InstallFolder = id => api.Database.Games.Get(id)?.InstallDirectory;
