@@ -501,6 +501,7 @@ namespace Nagi.Core
                 prices, shops, () => Settings.Current.KeyshopPrices);
             store.Page.WishlistRefused += () => popUps?.Show(new PopUp("store:wishlist", null, Words.Say("NagiCoreTextWishlist"), Words.Say("NagiCoreTextSteamDidntChangeYourWishlist")));
             store.Page.TrailerRequested += trailer.OpenStream;
+            trailer.AccentOf = name => store.Page.Model?.Name == name ? store.Page.Model.Accent : null;
             steam.Connection.LoginChanged += () => app.Dispatcher.BeginInvoke(new Action(() =>
             {
                 store.Wishlist.Forget();

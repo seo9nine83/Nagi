@@ -137,7 +137,25 @@ namespace Nagi.Core
         public ObservableCollection<StoreShot> Shots { get; } = new ObservableCollection<StoreShot>();
         public ImageSource Logo { get => logo; set => Set(ref logo, value); }
         public bool LogoNeedsLightShadow { get => logoNeedsLightShadow; internal set => Set(ref logoNeedsLightShadow, value); }
-        public ImageSource Background { get => background; set => Set(ref background, value); }
+        public ImageSource Background
+        {
+            get => background;
+            set
+            {
+                Set(ref background, value);
+                // The viewer writes the name as the library does, its second word in the art's color.
+                var color = CoverAccent.Of(Tile.Picture ?? value);
+                if (color == null) return;
+                var brush = new SolidColorBrush(color.Value);
+                brush.Freeze();
+                Accent = brush;
+            }
+        }
+
+        private Brush accent = Brushes.White;
+        public Brush Accent { get => accent; private set => Set(ref accent, value); }
+        public TitleParts Title => TitleParts.Of(Name);
+        public Visibility SubtitleVisibility => Title.Subtitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         public string Facts { get => facts; set => Set(ref facts, value); }
         public string Reviews { get => reviews; set => Set(ref reviews, value); }
         public string Metacritic { get => metacritic; set => Set(ref metacritic, value); }

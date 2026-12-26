@@ -184,7 +184,7 @@ namespace Nagi.Core.Tests
         }
 
         [Fact]
-        public void ScreenshotViewerFitsTheImageToTheWholeScreen()
+        public void ScreenshotViewerShowsTheImageInTheViewerFrame()
         {
             WallpaperTests.OnDispatcher(async () =>
             {
@@ -207,10 +207,11 @@ namespace Nagi.Core.Tests
                 var screen = new Size(1920, 1080);
                 viewer.Measure(screen);
                 viewer.Arrange(new Rect(screen));
-                var image = Assert.IsType<Image>(viewer.Children[0]);
-                Assert.Equal(Colors.Black, Assert.IsType<SolidColorBrush>(viewer.Background).Color);
+                var frame = Assert.IsType<Grid>(viewer.Children[0]);
+                var image = Assert.IsType<Image>(frame.Children[0]);
+                Assert.Equal(Colors.Black, Assert.IsType<SolidColorBrush>(frame.Background).Color);
                 Assert.Equal(Stretch.Uniform, image.Stretch);
-                Assert.Equal(screen, image.RenderSize);
+                Assert.Equal(new Size(1520, 855), image.RenderSize);
 
                 var storeViewer = main.Descendants(wpf + "ContentPresenter")
                     .Single(element => (string)element.Attribute(x + "Name") == "NagiStoreScreenshotViewer");

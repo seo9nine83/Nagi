@@ -140,8 +140,18 @@ namespace Nagi.Core
         // The cover file of the library game with that name, for the title's color.
         public Func<string, string> CoverOf { get; set; }
 
+        // The color a screen already shows that game in, for games the library has no cover of.
+        public Func<string, Brush> AccentOf { get; set; }
+
         private void Tint(TrailerModel shown)
         {
+            var known = AccentOf?.Invoke(shown.Name);
+            if (known != null)
+            {
+                shown.Accent = known;
+                return;
+            }
+
             var path = CoverOf?.Invoke(shown.Name);
             if (string.IsNullOrEmpty(path)) return;
             var dispatcher = window.Dispatcher;
