@@ -33,7 +33,27 @@ namespace Nagi.Core
         public string Hero { get; set; }
         public string Art { get; set; }
         public string Body { get; set; }
+        public string Raw { get; set; }
         public string Header => "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + AppId + "/header.jpg";
+    }
+
+    // One piece of an announcement: a paragraph, or one of its pictures.
+    public sealed class NewsBlock : Observable
+    {
+        private System.Windows.Media.ImageSource picture;
+
+        public string Text { get; set; }
+        public string Image { get; set; }
+        public System.Windows.Media.ImageSource Picture { get => picture; set => Set(ref picture, value); }
+    }
+
+    // What a game's news feed says about one announcement: the picture over it on Steam, and its page.
+    public sealed class NewsPage
+    {
+        public DateTime Date { get; set; }
+        public string Title { get; set; }
+        public string Header { get; set; }
+        public string Html { get; set; }
     }
 
     // Steam's news of the account's games, each game's own announcements.
@@ -275,6 +295,7 @@ namespace Nagi.Core
                     Date = DateTimeOffset.FromUnixTimeSeconds((long)SteamWeb.Number(SteamWeb.At(item, "date"))).LocalDateTime,
                     Text = Plain(body),
                     Body = Article(body),
+                    Raw = body,
                     Image = FirstImage(body)
                 });
             }
@@ -303,6 +324,82 @@ namespace Nagi.Core
             text = Regex.Replace(text, @" ?\n ?", "\n");
             text = Regex.Replace(text, @"\n{3,}", "\n\n").Trim();
             return text.Length > 12000 ? text.Substring(0, 12000) + "\u2026" : text;
+        }
+
+        private const int Pictures = 30;
+        private readonly Dictionary<int, Task<List<NewsPage>>> pages = new Dictionary<int, Task<List<NewsPage>>>();
+
+        // The announcement's page in the game's store feed, asked for once per game; null when it isn't there.
+        public async Task<NewsPage> Page(NewsPost post)
+        {
+            Task<List<NewsPage>> asked;
+            lock (pages)
+            {
+                if (!pages.TryGetValue(post.AppId, out asked) || asked.IsFaulted) pages[post.AppId] = asked = Pages(post.AppId);
+            }
+
+            var list = await asked.ConfigureAwait(false);
+            var title = (post.Title ?? "").Trim();
+            return list.FirstOrDefault(p => string.Equals(p.Title, title, StringComparison.OrdinalIgnoreCase))
+                ?? list.FirstOrDefault(p => Math.Abs((p.Date - post.Date).TotalMinutes) < 2);
+        }
+
+        private async Task<List<NewsPage>> Pages(int app)
+        {
+            try
+            {
+                return ParsePages(await web.GetStringAsync("https://store.steampowered.com/feeds/news/app/" + app + "/?l=english").ConfigureAwait(false));
+            }
+            catch (Exception error)
+            {
+                NagiLog.Info($"News: no store feed for {app} ({error.GetType().Name})");
+                return new List<NewsPage>();
+            }
+        }
+
+        public static List<NewsPage> ParsePages(string xml)
+        {
+            return System.Xml.Linq.XDocument.Parse(xml).Descendants("item").Select(item =>
+            {
+                var header = (string)item.Element("enclosure")?.Attribute("url");
+                if (header != null && header.IndexOf("youtube_16x9_placeholder", StringComparison.OrdinalIgnoreCase) >= 0) header = null;
+                return new NewsPage
+                {
+                    Title = ((string)item.Element("title") ?? "").Trim(),
+                    Date = DateTimeOffset.TryParse((string)item.Element("pubDate"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+                        ? date.LocalDateTime : DateTime.MinValue,
+                    Header = IsWeb(header) ? header : null,
+                    Html = (string)item.Element("description")
+                };
+            }).ToList();
+        }
+
+        // The announcement in order, its pictures between its paragraphs.
+        public static List<NewsBlock> Blocks(string body)
+        {
+            var source = (body ?? "").Replace("{STEAM_CLAN_IMAGE}", ClanImages).Replace("{STEAM_CLAN_LOC_IMAGE}", ClanImages);
+            var picture = new Regex("\\[img\\]\\s*(?<url>[^\\[\\]]+?)\\s*\\[/img\\]|\\[img\\s+src=\"(?<url>[^\"]+)\"[^\\]]*\\](?:\\s*\\[/img\\])?|<img[^>]+?src=\"(?<url>[^\"]+)\"[^>]*>", RegexOptions.IgnoreCase);
+            var blocks = new List<NewsBlock>();
+            var at = 0;
+            var pictures = 0;
+            void Words(string part)
+            {
+                var text = Article(part);
+                if (text.Length > 0) blocks.Add(new NewsBlock { Text = text });
+            }
+
+            foreach (Match match in picture.Matches(source))
+            {
+                var url = match.Groups["url"].Value.Trim().Replace(" ", "%20");
+                if (!IsWeb(url) || url.IndexOf("youtube_16x9_placeholder", StringComparison.OrdinalIgnoreCase) >= 0 || pictures >= Pictures) continue;
+                Words(source.Substring(at, match.Index - at));
+                blocks.Add(new NewsBlock { Image = url });
+                pictures++;
+                at = match.Index + match.Length;
+            }
+
+            Words(source.Substring(at));
+            return blocks;
         }
 
         public static string Plain(string body)

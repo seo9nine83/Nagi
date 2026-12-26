@@ -87,6 +87,9 @@ namespace Nagi.Core
         public bool ReadFocused { get => readFocused; set => Set(ref readFocused, value); }
         public bool TrailerFocused { get => trailerFocused; set => Set(ref trailerFocused, value); }
         public bool ArticleOpen { get => articleOpen; set => Set(ref articleOpen, value); }
+        private List<NewsBlock> blocks;
+        // The open article, paragraph and picture by picture.
+        public List<NewsBlock> Blocks { get => blocks; set => Set(ref blocks, value); }
         public bool HasStory => story != null;
         public string Message => loading ? (Spanish ? "Cargando noticias\u2026" : "Loading news\u2026")
             : (Spanish ? "No hay noticias disponibles" : "No news available");
@@ -263,36 +266,60 @@ namespace Nagi.Core
             }
         }
 
-        // The post's own picture when it is shaped like one; section banners and failures give way to the store's art.
+        // The post's own picture when it is shaped like one; else the one over the note on Steam; else the game's header.
         private async void LoadPicture(NewsCard card)
         {
             if (card.Picture != null || !loadingPictures.Add(card)) return;
-            ImageSource odd = null;
-            foreach (var url in new[] { card.Post.Image, card.Post.Hero, card.Post.Art, card.Post.Header })
+            var picture = await Picture(card.Post.Image, card, true)
+                ?? await Picture((await feed.Page(card.Post))?.Header, card, false)
+                ?? await Picture(card.Post.Art ?? card.Post.Header, card, false)
+                ?? await Picture(card.Post.Image, card, false);
+            card.Picture = picture;
+            loadingPictures.Remove(card);
+        }
+
+        private async Task<ImageSource> Picture(string url, NewsCard card, bool shaped)
+        {
+            if (url == null) return null;
+            try
             {
-                if (url == null) continue;
+                var picture = await pictures.Decode(url, 1920);
+                if (picture == null) return null;
+                var shape = picture.Height > 0 ? picture.Width / picture.Height : 0;
+                return shaped && (shape < 1.2 || shape > 3.5) ? null : picture;
+            }
+            catch (Exception error)
+            {
+                NagiLog.Info($"News: no picture for {card.Game} ({error.GetType().Name})");
+                return null;
+            }
+        }
+
+        // The body's pictures; when the news service's copy has none, the store feed's page may.
+        private async void LoadBlocks(NewsCard card)
+        {
+            var blocks = NewsFeed.Blocks(card.Post.Raw);
+            model.Blocks = blocks;
+            if (!blocks.Any(b => b.Image != null))
+            {
+                var page = await feed.Page(card.Post);
+                var full = page?.Html == null ? null : NewsFeed.Blocks(page.Html);
+                if (model.Blocks != blocks) return;
+                if (full != null && full.Any(b => b.Image != null)) model.Blocks = blocks = full;
+            }
+
+            foreach (var block in blocks.Where(b => b.Image != null))
+            {
+                if (model.Blocks != blocks) return;
                 try
                 {
-                    var picture = await pictures.Decode(url, 1920);
-                    if (picture == null) continue;
-                    var shape = picture.Height > 0 ? picture.Width / picture.Height : 0;
-                    if (url == card.Post.Image && (shape < 1.2 || shape > 3.5))
-                    {
-                        odd = picture;
-                        continue;
-                    }
-
-                    card.Picture = picture;
-                    break;
+                    block.Picture = await pictures.Decode(block.Image, 599);
                 }
                 catch (Exception error)
                 {
-                    NagiLog.Info($"News: no picture for {card.Game} ({error.GetType().Name})");
+                    NagiLog.Info($"News: a picture of {card.Game}'s note did not load ({error.GetType().Name})");
                 }
             }
-
-            if (card.Picture == null) card.Picture = odd;
-            loadingPictures.Remove(card);
         }
 
         private void FindTrailer()
@@ -391,6 +418,7 @@ namespace Nagi.Core
         private void OpenArticle()
         {
             if (!HasNews) return;
+            LoadBlocks(model.Story);
             model.ArticleOpen = true;
             (Part("NagiNewsArticle") as ScrollViewer)?.ScrollToTop();
             FocusMoved?.Invoke();

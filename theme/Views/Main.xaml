@@ -508,7 +508,21 @@
                                         <ImageBrush ImageSource="{Binding Story.Picture}" Stretch="UniformToFill" />
                                     </Border.Background>
                                 </Border>
-                                <TextBlock Text="{Binding Story.Body}" FontSize="17" LineHeight="27" Foreground="#FFE2E8F0" TextWrapping="Wrap" Margin="0,22,0,0" />
+                                <ItemsControl ItemsSource="{Binding Blocks}" Focusable="False" Margin="0,8,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,14,0,0">
+                                                <TextBlock x:Name="Words" Text="{Binding Text}" FontSize="17" LineHeight="27" Foreground="#FFE2E8F0" TextWrapping="Wrap" />
+                                                <Image Source="{Binding Picture}" Stretch="Uniform" MaxWidth="599" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            </Grid>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Text}" Value="{x:Null}">
+                                                    <Setter TargetName="Words" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                         </ScrollViewer>
                     </DockPanel>
