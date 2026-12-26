@@ -390,26 +390,7 @@
                         </EventTrigger>
                     </Image.Triggers>
                 </Image>
-                <Border>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#E606070A" Offset="0" />
-                            <GradientStop Color="#9906070A" Offset="0.44" />
-                            <GradientStop Color="#2606070A" Offset="0.75" />
-                            <GradientStop Color="#8006070A" Offset="1" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
-                <Border>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#C006070A" Offset="0" />
-                            <GradientStop Color="#1A06070A" Offset="0.36" />
-                            <GradientStop Color="#C706070A" Offset="0.72" />
-                            <GradientStop Color="#FA06070A" Offset="1" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
+                <ContentControl Content="{Binding}" ContentTemplate="{DynamicResource NagiSeleneScrimTemplate}" Focusable="False" IsHitTestVisible="False" />
             </Grid>
             <TextBlock x:Name="Message" Text="{Binding Message}" FontSize="24" Opacity=".7" Margin="56,440,0,0" />
             <Border x:Name="NagiNewsFocus" Focusable="True" FocusVisualStyle="{x:Null}" Width="1" Height="1" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top" />
@@ -533,6 +514,9 @@
                     </DockPanel>
                 </Border>
             </Grid>
+            <ItemsControl ItemsSource="{DynamicResource NagiHints}" Visibility="{DynamicResource NagiFooterHintsVisibility}" Focusable="False" HorizontalAlignment="Right"
+                          VerticalAlignment="Bottom" Margin="{DynamicResource NagiHintsMargin}" ItemsPanel="{DynamicResource NagiHintsPanel}"
+                          ItemTemplate="{DynamicResource NagiHintTemplate}" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding HasStory}" Value="True">

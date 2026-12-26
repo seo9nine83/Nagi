@@ -17,6 +17,7 @@ namespace Nagi.Core
         public Guid PluginId { get; set; }
         public string GameId { get; set; }
         public string Name { get; set; }
+        public bool Installed { get; set; }
     }
 
     public sealed class NewsPost
@@ -29,6 +30,8 @@ namespace Nagi.Core
         public DateTime Date { get; set; }
         public string Text { get; set; }
         public string Image { get; set; }
+        public string Hero { get; set; }
+        public string Art { get; set; }
         public string Body { get; set; }
         public string Header => "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + AppId + "/header.jpg";
     }
@@ -36,9 +39,11 @@ namespace Nagi.Core
     // Steam's news of the account's games, each game's own announcements.
     public sealed class NewsFeed
     {
-        private const int Games = 60;
-        private const int PerGame = 4;
-        private const int Posts = 40;
+        private const int Games = 600;
+        private const int FirstGames = 60;
+        private const int OtherStores = 120;
+        private const int PerGame = 5;
+        private const int Posts = 200;
         private const string ClanImages = "https://clan.fastly.steamstatic.com/images";
         private readonly SteamApps apps;
         private readonly HttpClient web;
@@ -57,8 +62,9 @@ namespace Nagi.Core
         // The account couldn't be read, so the last answer should be asked for again.
         public bool Provisional { get; private set; }
 
-        // The library games come most recently played first; without an account they stand in for it.
-        public async Task<List<NewsPost>> Read(IList<NewsGame> library)
+        // Every game of the account and of the library, what it wishes for and follows; the games at hand are read first
+        // and handed over early, the rest follows. The library comes most recently played first.
+        public async Task<List<NewsPost>> Read(IList<NewsGame> library, Action<List<NewsPost>> early = null)
         {
             Provisional = false;
             var owned = await Owned().ConfigureAwait(false);
@@ -68,30 +74,113 @@ namespace Nagi.Core
                 if (int.TryParse(game.GameId, out var id) && !mine.ContainsKey(id)) mine[id] = game;
             }
 
-            var chosen = owned != null
-                ? owned.Take(Games).Select(o => new KeyValuePair<int, NewsGame>(o.Key,
-                    new NewsGame { Id = mine.TryGetValue(o.Key, out var local) ? local.Id : Guid.Empty, Name = o.Value })).ToList()
-                : await FromLibrary(library).ConfigureAwait(false);
-
-            using (var gate = new SemaphoreSlim(4))
+            var chosen = new Dictionary<int, NewsGame>();
+            var order = new List<int>();
+            void Add(int app, NewsGame game)
             {
-                var all = await Task.WhenAll(chosen.Select(async pair =>
-                {
-                    await gate.WaitAsync().ConfigureAwait(false);
-                    try
-                    {
-                        return await ForGame(pair.Key, pair.Value).ConfigureAwait(false);
-                    }
-                    finally
-                    {
-                        gate.Release();
-                    }
-                })).ConfigureAwait(false);
-                var posts = all.SelectMany(p => p).OrderByDescending(p => p.Date).ToList();
-                var recent = posts.Where(p => p.Date > DateTime.Now.AddDays(-60)).ToList();
-                NagiLog.Info($"News: {posts.Count} posts from {chosen.Count} games" + (owned != null ? " of the Steam account" : " of the library (no account)"));
-                return (recent.Count >= 5 ? recent : posts).Take(Posts).ToList();
+                if (app <= 0 || chosen.ContainsKey(app) || chosen.Count >= Games) return;
+                chosen[app] = game;
+                order.Add(app);
             }
+
+            NewsGame Named(int app, string name) =>
+                mine.TryGetValue(app, out var local) ? local : new NewsGame { Id = Guid.Empty, Name = name };
+
+            foreach (var pair in mine.Where(m => m.Value.Installed)) Add(pair.Key, pair.Value);
+            foreach (var game in owned?.Take(FirstGames) ?? Enumerable.Empty<KeyValuePair<int, string>>()) Add(game.Key, Named(game.Key, game.Value));
+            foreach (var pair in await FromLibrary(library.Where(g => g.Installed && g.PluginId != SteamApps.SteamLibrary).Take(OtherStores)).ConfigureAwait(false))
+                Add(pair.Key, pair.Value);
+            foreach (var game in owned ?? Enumerable.Empty<KeyValuePair<int, string>>()) Add(game.Key, Named(game.Key, game.Value));
+            foreach (var pair in mine) Add(pair.Key, pair.Value);
+            foreach (var app in await Interests().ConfigureAwait(false)) Add(app, Named(app, null));
+            if (owned == null)
+            {
+                foreach (var pair in await FromLibrary(library.Where(g => g.PluginId != SteamApps.SteamLibrary).Take(OtherStores)).ConfigureAwait(false))
+                    Add(pair.Key, pair.Value);
+            }
+
+            var all = new List<NewsPost>();
+            using (var gate = new SemaphoreSlim(8))
+            {
+                Func<IEnumerable<int>, Task> fetch = async apps_ =>
+                {
+                    var found = await Task.WhenAll(apps_.Select(async app =>
+                    {
+                        await gate.WaitAsync().ConfigureAwait(false);
+                        try
+                        {
+                            return await ForGame(app, chosen[app]).ConfigureAwait(false);
+                        }
+                        finally
+                        {
+                            gate.Release();
+                        }
+                    })).ConfigureAwait(false);
+                    all.AddRange(found.SelectMany(p => p));
+                };
+
+                await fetch(order.Take(FirstGames)).ConfigureAwait(false);
+                if (early != null && order.Count > FirstGames && all.Count > 0) early(await Finish(all).ConfigureAwait(false));
+                await fetch(order.Skip(FirstGames)).ConfigureAwait(false);
+            }
+
+            var posts = await Finish(all).ConfigureAwait(false);
+            NagiLog.Info($"News: {posts.Count} posts from {chosen.Count} games" + (owned != null ? " with the Steam account" : " of the library (no account)"));
+            return posts;
+        }
+
+        private async Task<List<NewsPost>> Finish(List<NewsPost> all)
+        {
+            var posts = all.OrderByDescending(p => p.Date).ToList();
+            var recent = posts.Where(p => p.Date > DateTime.Now.AddDays(-90)).ToList();
+            var kept = (recent.Count >= 20 ? recent : posts).Take(Posts).ToList();
+            await AddArt(kept).ConfigureAwait(false);
+            return kept;
+        }
+
+        // The store's own addresses of each game's art (newer games don't keep it under the old names), and missing names.
+        private async Task AddArt(List<NewsPost> posts)
+        {
+            var ids = posts.Select(p => p.AppId).Distinct().ToList();
+            for (var at = 0; at < ids.Count; at += 50)
+            {
+                var input = "{\"ids\":[" + string.Join(",", ids.Skip(at).Take(50).Select(id => "{\"appid\":" + id + "}"))
+                    + "],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},\"data_request\":{\"include_assets\":true}}";
+                try
+                {
+                    var json = await web.GetStringAsync(SteamWeb.Api + "IStoreBrowseService/GetItems/v1/?input_json=" + Uri.EscapeDataString(input)).ConfigureAwait(false);
+                    var items = StoreItems.Parse(json).GroupBy(g => g.AppId).ToDictionary(g => g.Key, g => g.First());
+                    foreach (var post in posts)
+                    {
+                        if (!items.TryGetValue(post.AppId, out var item)) continue;
+                        post.Hero = item.Hero;
+                        post.Art = item.Header;
+                        if (string.IsNullOrEmpty(post.Game)) post.Game = item.Name;
+                    }
+                }
+                catch (Exception error)
+                {
+                    NagiLog.Info($"News: no store art ({error.GetType().Name})");
+                }
+            }
+        }
+
+        // The wishlist and the followed games: Steam's own news page shows them too.
+        private async Task<List<int>> Interests()
+        {
+            var ids = new List<int>();
+            var account = Account;
+            if (account == null || !account.SignedIn || account.SteamId == 0) return ids;
+            var steamId = account.SteamId.ToString(CultureInfo.InvariantCulture);
+            var wished = await account.WebGetAsync(token => SteamWeb.Api + "IWishlistService/GetWishlist/v1/?access_token=" + Uri.EscapeDataString(token)
+                + "&steamid=" + steamId, "news wishlist").ConfigureAwait(false);
+            if (wished.Answered && SteamWeb.At(SteamWeb.Parse(wished.Text), "response", "items") is IEnumerable items)
+                ids.AddRange(items.Cast<object>().Select(i => (int)SteamWeb.Number(SteamWeb.At(i, "appid"))));
+            var followed = await account.WebGetAsync(token => SteamWeb.Api + "IStoreService/GetGamesFollowed/v1/?access_token=" + Uri.EscapeDataString(token)
+                + "&steamid=" + steamId, "news followed").ConfigureAwait(false);
+            if (followed.Answered && SteamWeb.At(SteamWeb.Parse(followed.Text), "response", "appids") is IEnumerable appids)
+                ids.AddRange(appids.Cast<object>().Select(i => (int)SteamWeb.Number(i)));
+            return ids;
         }
 
         // The account's games, the ones played last first; null when not signed in or Steam doesn't answer.
@@ -122,12 +211,12 @@ namespace Nagi.Core
                 .ToList();
         }
 
-        private async Task<List<KeyValuePair<int, NewsGame>>> FromLibrary(IList<NewsGame> library)
+        // Games of other stores, matched to Steam by name.
+        private async Task<List<KeyValuePair<int, NewsGame>>> FromLibrary(IEnumerable<NewsGame> library)
         {
             var chosen = new List<KeyValuePair<int, NewsGame>>();
-            foreach (var game in library.Take(Games * 2))
+            foreach (var game in library)
             {
-                if (chosen.Count >= Games) break;
                 int app;
                 try
                 {
@@ -197,7 +286,7 @@ namespace Nagi.Core
 
         private static string FirstImage(string body)
         {
-            var match = Regex.Match(body.Replace("{STEAM_CLAN_IMAGE}", ClanImages),
+            var match = Regex.Match(body.Replace("{STEAM_CLAN_IMAGE}", ClanImages).Replace("{STEAM_CLAN_LOC_IMAGE}", ClanImages),
                 "(?:<img[^>]+src=\"|\\[img\\]\\s*|\\[img src=\")(https?://[^\"\\[\\s]+)", RegexOptions.IgnoreCase);
             return match.Success ? match.Groups[1].Value : null;
         }
@@ -205,7 +294,7 @@ namespace Nagi.Core
         // The whole announcement as plain paragraphs, for reading it here.
         public static string Article(string body)
         {
-            var text = Regex.Replace(body ?? "", @"\[img[^\]]*\].*?\[/img\]|\{STEAM_CLAN_IMAGE\}\S*|\[previewyoutube[^\]]*\]", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var text = Regex.Replace(body ?? "", @"\[img[^\]]*\].*?\[/img\]|\{STEAM_CLAN(?:_LOC)?_IMAGE\}\S*|\[previewyoutube[^\]]*\]", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
             text = Regex.Replace(text, @"\[\*\]|<li[^>]*>", "\n\u2022 ", RegexOptions.IgnoreCase);
             text = Regex.Replace(text, @"\[/(p|h[1-6]|list|olist)\]|</(p|h[1-6]|div|ul|ol)>|<br\s*/?>", "\n\n", RegexOptions.IgnoreCase);
             text = Regex.Replace(text, @"<[^>]+>|\[/?[a-z0-9]+(?:[= ][^\]]*)?\]|\[/\*\]", " ", RegexOptions.IgnoreCase);
@@ -218,7 +307,7 @@ namespace Nagi.Core
 
         public static string Plain(string body)
         {
-            var text = Regex.Replace(body ?? "", @"\[img[^\]]*\].*?\[/img\]|\{STEAM_CLAN_IMAGE\}\S*|\[previewyoutube[^\]]*\]", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var text = Regex.Replace(body ?? "", @"\[img[^\]]*\].*?\[/img\]|\{STEAM_CLAN(?:_LOC)?_IMAGE\}\S*|\[previewyoutube[^\]]*\]", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
             text = Regex.Replace(text, @"<[^>]+>|\[/?[a-z0-9*]+(?:[= ][^\]]*)?\]", " ", RegexOptions.IgnoreCase);
             text = Regex.Replace(WebUtility.HtmlDecode(text), @"https?://\S+", " ");
             text = Regex.Replace(text, @"\s+", " ").Trim();

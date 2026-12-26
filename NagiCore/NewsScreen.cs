@@ -90,7 +90,7 @@ namespace Nagi.Core
         public bool HasStory => story != null;
         public string Message => loading ? (Spanish ? "Cargando noticias\u2026" : "Loading news\u2026")
             : (Spanish ? "No hay noticias disponibles" : "No news available");
-        public string Latest => Spanish ? "DESPACHOS Y EVENTOS ACTIVOS" : "LATEST POSTS";
+        public string Latest => Spanish ? "NOTICIAS" : "NEWS";
         public string ReadLabel => Spanish ? "Leer art\u00edculo completo" : "Read full article";
         public ICommand Read { get; set; }
         public ICommand Trailer { get; set; }
@@ -142,12 +142,13 @@ namespace Nagi.Core
             this.live = live;
             this.feed = feed;
             this.pictures = pictures;
-            model.Read = new ActionCommand(OpenArticle);
+            model.Read = new ActionCommand(Browse);
             model.Trailer = new ActionCommand(Watch);
             model.Close = new ActionCommand(CloseArticle);
         }
 
         public OnlineTrailers Trailers { get; set; }
+        public Action<string> OpenPage { get; set; }
         public Action<Uri, string, Action> PlayTrailer { get; set; }
         public Func<bool> CanFocus { get; set; }
         public event Action FocusMoved;
@@ -155,7 +156,9 @@ namespace Nagi.Core
 
         public bool AtTop => onButtons && !model.ArticleOpen;
         public bool HasNews => model.Story != null;
-        public bool Reading => model.ArticleOpen;
+        public HintPlace HintPlace => model.ArticleOpen ? HintPlace.NewsArticle
+            : onButtons ? (onTrailer ? HintPlace.NewsTrailer : HintPlace.NewsButtons)
+            : model.HasTrailer ? HintPlace.NewsRowTrailer : HintPlace.NewsRow;
 
         // The Steam account changed: the news shown belongs to the old one.
         public void Forget()
@@ -195,23 +198,39 @@ namespace Nagi.Core
             loading = true;
             var games = api.Database.Games.Where(g => !g.Hidden)
                 .OrderByDescending(g => g.LastActivity ?? DateTime.MinValue).ThenByDescending(g => g.Added ?? DateTime.MinValue)
-                .Select(g => new NewsGame { Id = g.Id, PluginId = g.PluginId, GameId = g.GameId, Name = g.Name }).ToList();
+                .Select(g => new NewsGame { Id = g.Id, PluginId = g.PluginId, GameId = g.GameId, Name = g.Name, Installed = g.IsInstalled }).ToList();
             var spanish = NewsModel.Spanish;
             stale = false;
-            Task.Run(() => feed.Read(games)).ContinueWith(task => host.Dispatcher.BeginInvoke(new Action(() =>
+            Action<List<NewsPost>> early = posts => host.Dispatcher.BeginInvoke(new Action(() => Deliver(posts, spanish)));
+            Task.Run(() => feed.Read(games, early)).ContinueWith(task => host.Dispatcher.BeginInvoke(new Action(() =>
             {
                 loading = false;
                 if (task.IsFaulted) NagiLog.Error("News: could not read the news", task.Exception);
                 var posts = task.Status == TaskStatus.RanToCompletion ? task.Result : new List<NewsPost>();
                 loadedAt = feed.Provisional || stale ? DateTime.MinValue : DateTime.Now;
-                var focused = host.IsKeyboardFocusWithin;
-                Publish(posts.Select(p => new NewsCard(p, spanish)).ToList());
-                if ((focused || waiting) && HasNews) Focus();
+                Deliver(posts, spanish);
             })));
         }
 
+        private void Deliver(List<NewsPost> posts, bool spanish)
+        {
+            // A second, fuller answer mustn't throw away what is already on screen for an empty one.
+            if (posts.Count == 0 && HasNews) return;
+            var focused = host.IsKeyboardFocusWithin;
+            Publish(posts.Select(p => new NewsCard(p, spanish)).ToList());
+            if ((focused || waiting) && HasNews) Focus();
+        }
+
+        // A fuller list keeps the news in front, the article being read and where focus is.
         private void Publish(List<NewsCard> cards)
         {
+            var kept = model.Story;
+            var moved = at > 0 || onButtons || model.ArticleOpen;
+            var keep = moved && kept != null ? cards.FindIndex(c => c.Post.Url == kept.Post.Url) : -1;
+            if (keep >= 0) cards[keep].Picture = kept.Picture;
+            var buttons = keep >= 0 && onButtons;
+            var trailerSide = keep >= 0 && onTrailer;
+            var reading = keep >= 0 && model.ArticleOpen;
             at = 0;
             first = 0;
             onButtons = false;
@@ -229,7 +248,8 @@ namespace Nagi.Core
             }
 
             model.Show(cards);
-            Select(0, false, false);
+            Select(Math.Max(0, keep), buttons, trailerSide);
+            model.ArticleOpen = reading;
         }
 
         // The picture behind is the news in front's; the ones far from it are let go.
@@ -243,17 +263,25 @@ namespace Nagi.Core
             }
         }
 
+        // The post's own picture when it is shaped like one; section banners and failures give way to the store's art.
         private async void LoadPicture(NewsCard card)
         {
             if (card.Picture != null || !loadingPictures.Add(card)) return;
-            var hero = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + card.Post.AppId + "/library_hero.jpg";
-            foreach (var url in new[] { card.Post.Image, hero, card.Post.Header })
+            ImageSource odd = null;
+            foreach (var url in new[] { card.Post.Image, card.Post.Hero, card.Post.Art, card.Post.Header })
             {
                 if (url == null) continue;
                 try
                 {
                     var picture = await pictures.Decode(url, 1920);
                     if (picture == null) continue;
+                    var shape = picture.Height > 0 ? picture.Width / picture.Height : 0;
+                    if (url == card.Post.Image && (shape < 1.2 || shape > 3.5))
+                    {
+                        odd = picture;
+                        continue;
+                    }
+
                     card.Picture = picture;
                     break;
                 }
@@ -263,6 +291,7 @@ namespace Nagi.Core
                 }
             }
 
+            if (card.Picture == null) card.Picture = odd;
             loadingPictures.Remove(card);
         }
 
@@ -288,6 +317,7 @@ namespace Nagi.Core
                             if (model.Story != story) return;
                             storyTrailer = task.Result;
                             model.HasTrailer = true;
+                            FocusMoved?.Invoke();
                         }));
                     });
                 };
@@ -372,6 +402,11 @@ namespace Nagi.Core
             FocusMoved?.Invoke();
         }
 
+        private void Browse()
+        {
+            if (model.Story != null) OpenPage?.Invoke(model.Story.Post.Url);
+        }
+
         private void Watch()
         {
             if (storyTrailer != null) PlayTrailer?.Invoke(new Uri(storyTrailer.Url), model.Story.Game, () => Focus());
@@ -387,6 +422,7 @@ namespace Nagi.Core
                 if (input.Action == NagiAction.MoveDown) text?.ScrollToVerticalOffset(text.VerticalOffset + ScrollStep);
                 else if (input.Action == NagiAction.MoveUp) text?.ScrollToVerticalOffset(text.VerticalOffset - ScrollStep);
                 else if (input.Action == NagiAction.Back && press) CloseArticle();
+                else if (input.Action == NagiAction.Confirm && press) Browse();
                 return true;
             }
 
@@ -411,8 +447,15 @@ namespace Nagi.Core
                     break;
                 case NagiAction.Confirm:
                     if (!press) break;
-                    if (onButtons && onTrailer) Watch();
-                    else OpenArticle();
+                    if (!onButtons) OpenArticle();
+                    else if (onTrailer) Watch();
+                    else Browse();
+                    break;
+                case NagiAction.GameMenu:
+                    if (press && !onButtons) OpenArticle();
+                    break;
+                case NagiAction.Search:
+                    if (press) Watch();
                     break;
             }
 
