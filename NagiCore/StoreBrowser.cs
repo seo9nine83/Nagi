@@ -16,13 +16,7 @@ namespace Nagi.Core
             "(function(){function step(){var pads=navigator.getGamepads?navigator.getGamepads():[];" +
             "for(var i=0;i<pads.length;i++){var p=pads[i];if(!p)continue;" +
             "var y=Math.abs(p.axes[3]||0)>Math.abs(p.axes[1]||0)?p.axes[3]:p.axes[1];" +
-            "if(Math.abs(y)>0.25)(window.nagiScroll||window).scrollBy(0,y*28);}requestAnimationFrame(step);}requestAnimationFrame(step);})();";
-
-        // Steam's event pop-up scrolls its own panel, not the window.
-        private const string InnerScroll =
-            "setInterval(function(){var best=null,area=0;document.querySelectorAll('div').forEach(function(d){" +
-            "if(d.scrollHeight<d.clientHeight+40||!/(auto|scroll)/.test(getComputedStyle(d).overflowY))return;" +
-            "var a=d.clientWidth*d.clientHeight;if(a>area){area=a;best=d;}});window.nagiScroll=best;},700);";
+            "if(Math.abs(y)>0.25)window.scrollBy(0,y*28);}requestAnimationFrame(step);}requestAnimationFrame(step);})();";
 
         private readonly InputRouter input;
         private readonly string profileFolder;
@@ -34,7 +28,7 @@ namespace Nagi.Core
         }
 
         // False when this PC has no WebView2, so the caller can use the default browser. Call on the UI thread.
-        public bool Show(string url, bool popup = false)
+        public bool Show(string url)
         {
             try
             {
@@ -57,16 +51,6 @@ namespace Nagi.Core
                 Content = view,
                 Owner = Application.Current?.MainWindow
             };
-            if (popup)
-            {
-                // A window over Playnite, the page behind showing around it.
-                window.WindowState = WindowState.Normal;
-                window.Width = SystemParameters.PrimaryScreenWidth * 0.62;
-                window.Height = SystemParameters.PrimaryScreenHeight * 0.9;
-                window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-                window.BorderBrush = new SolidColorBrush(Color.FromRgb(70, 90, 112));
-                window.BorderThickness = new Thickness(1);
-            }
 
             var failed = false;
             // Closed a moment after the press, so Playnite's own copy of B still lands here and not on the page behind.
@@ -99,7 +83,6 @@ namespace Nagi.Core
                         browser.Navigate(args.Uri);
                     };
                     await browser.AddScriptToExecuteOnDocumentCreatedAsync(PadScroll);
-                    if (popup) await browser.AddScriptToExecuteOnDocumentCreatedAsync(InnerScroll);
                     browser.Navigate(url);
                     view.Focus();
                 }

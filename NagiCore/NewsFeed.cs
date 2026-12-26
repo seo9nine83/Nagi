@@ -44,6 +44,9 @@ namespace Nagi.Core
 
         public string Text { get; set; }
         public string Image { get; set; }
+        // A video of the note: its address for the player; Image is its poster.
+        public string Video { get; set; }
+        public System.Windows.Input.ICommand Play { get; set; }
         public System.Windows.Media.ImageSource Picture { get => picture; set => Set(ref picture, value); }
         // A table of the announcement, instead of a paragraph or a picture.
         public List<NewsTableRow> Rows { get; set; }
@@ -69,6 +72,7 @@ namespace Nagi.Core
         public string Banner { get; set; }
         public string Capsule { get; set; }
         public string Body { get; set; }
+        public int Type { get; set; }
     }
 
     // Steam's news of the account's games, each game's own announcements.
@@ -78,7 +82,15 @@ namespace Nagi.Core
         private const int FirstGames = 60;
         private const int OtherStores = 120;
         private const int PerGame = 5;
-        private const int Posts = 200;
+        private const int PerGameShown = 3;
+        private const int Posts = 100;
+        private const int Days = 60;
+        private const int ActiveDays = 90;
+        private const int ActiveMinutes = 60;
+        private const int FewGames = 15;
+        // Steam's event type of a small update: patch notes and hotfixes.
+        private const int SmallUpdate = 12;
+        private HashSet<int> active = new HashSet<int>();
         private const string ClanImages = "https://clan.fastly.steamstatic.com/images";
         private readonly SteamApps apps;
         private readonly HttpClient web;
@@ -97,7 +109,7 @@ namespace Nagi.Core
         // The account couldn't be read, so the last answer should be asked for again.
         public bool Provisional { get; private set; }
 
-        // Every game of the account and of the library, what it wishes for and follows; the games at hand are read first
+        // The games at hand, those played lately and the followed ones; the games installed are read first
         // and handed over early, the rest follows. The library comes most recently played first.
         public async Task<List<NewsPost>> Read(IList<NewsGame> library, Action<List<NewsPost>> early = null)
         {
@@ -122,14 +134,20 @@ namespace Nagi.Core
                 mine.TryGetValue(app, out var local) ? local : new NewsGame { Id = Guid.Empty, Name = name };
 
             foreach (var pair in mine.Where(m => m.Value.Installed)) Add(pair.Key, pair.Value);
-            foreach (var game in owned?.Take(FirstGames) ?? Enumerable.Empty<KeyValuePair<int, string>>()) Add(game.Key, Named(game.Key, game.Value));
+            foreach (var game in owned?.Where(g => active.Contains(g.Key)) ?? Enumerable.Empty<KeyValuePair<int, string>>()) Add(game.Key, Named(game.Key, game.Value));
             foreach (var pair in await FromLibrary(library.Where(g => g.Installed && g.PluginId != SteamApps.SteamLibrary).Take(OtherStores)).ConfigureAwait(false))
                 Add(pair.Key, pair.Value);
-            foreach (var game in owned ?? Enumerable.Empty<KeyValuePair<int, string>>()) Add(game.Key, Named(game.Key, game.Value));
-            foreach (var pair in mine) Add(pair.Key, pair.Value);
+            // Someone who has played little lately still gets the games played last.
+            foreach (var game in owned ?? Enumerable.Empty<KeyValuePair<int, string>>())
+            {
+                if (chosen.Count >= FewGames) break;
+                Add(game.Key, Named(game.Key, game.Value));
+            }
+
             foreach (var app in await Interests().ConfigureAwait(false)) Add(app, Named(app, null));
             if (owned == null)
             {
+                foreach (var pair in mine) Add(pair.Key, pair.Value);
                 foreach (var pair in await FromLibrary(library.Where(g => g.PluginId != SteamApps.SteamLibrary).Take(OtherStores)).ConfigureAwait(false))
                     Add(pair.Key, pair.Value);
             }
@@ -167,11 +185,40 @@ namespace Nagi.Core
         private async Task<List<NewsPost>> Finish(List<NewsPost> all)
         {
             var posts = all.OrderByDescending(p => p.Date).ToList();
-            var recent = posts.Where(p => p.Date > DateTime.Now.AddDays(-90)).ToList();
-            var kept = (recent.Count >= 20 ? recent : posts).Take(Posts).ToList();
+            var recent = posts.Where(p => p.Date > DateTime.Now.AddDays(-Days)).ToList();
+            var candidates = (recent.Count >= 20 ? recent : posts).Take(Posts * 2).ToList();
+
+            // Small updates are left out, as Steam does; a post whose event isn't found stays.
+            var small = new HashSet<NewsPost>();
+            using (var gate = new SemaphoreSlim(6))
+            {
+                await Task.WhenAll(candidates.Select(async post =>
+                {
+                    await gate.WaitAsync().ConfigureAwait(false);
+                    try
+                    {
+                        if ((await Page(post).ConfigureAwait(false))?.Type == SmallUpdate)
+                        {
+                            lock (small) small.Add(post);
+                        }
+                    }
+                    finally
+                    {
+                        gate.Release();
+                    }
+                })).ConfigureAwait(false);
+            }
+
+            var kept = Balance(candidates.Where(p => !small.Contains(p)), PerGameShown, Posts);
+            NagiLog.Info($"News: {small.Count} small updates left out, {kept.Count} posts kept");
             await AddArt(kept).ConfigureAwait(false);
             return kept;
         }
+
+        // The newest first, no game taking more than its share.
+        public static List<NewsPost> Balance(IEnumerable<NewsPost> posts, int perGame, int most) =>
+            posts.GroupBy(p => p.AppId).SelectMany(g => g.OrderByDescending(p => p.Date).Take(perGame))
+                .OrderByDescending(p => p.Date).Take(most).ToList();
 
         // The store's own addresses of each game's art (newer games don't keep it under the old names), and missing names.
         private async Task AddArt(List<NewsPost> posts)
@@ -232,9 +279,20 @@ namespace Nagi.Core
                 + "&steamid=" + id.ToString(CultureInfo.InvariantCulture) + "&include_appinfo=true&include_played_free_games=true", "news games").ConfigureAwait(false);
             if (!answer.Answered) return null;
             var games = ParseOwned(answer.Text);
+            active = ActiveGames(answer.Text, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             if (games.Count == 0) return null;
             Provisional = false;
             return games;
+        }
+
+        // Played for at least an hour in all, and some of it in the last three months.
+        public static HashSet<int> ActiveGames(string json, long now)
+        {
+            var list = SteamWeb.At(SteamWeb.Parse(json), "response", "games") as IEnumerable;
+            return new HashSet<int>((list?.Cast<object>() ?? Enumerable.Empty<object>())
+                .Where(g => SteamWeb.Number(SteamWeb.At(g, "playtime_forever")) >= ActiveMinutes
+                    && SteamWeb.Number(SteamWeb.At(g, "rtime_last_played")) >= now - ActiveDays * 86400L)
+                .Select(g => (int)SteamWeb.Number(SteamWeb.At(g, "appid"))));
         }
 
         public static List<KeyValuePair<int, string>> ParseOwned(string json)
@@ -355,7 +413,17 @@ namespace Nagi.Core
                 if (!pages.TryGetValue(post.AppId, out asked) || asked.IsFaulted) pages[post.AppId] = asked = Pages(post.AppId);
             }
 
-            var list = await asked.ConfigureAwait(false);
+            List<NewsPage> list;
+            try
+            {
+                list = await asked.ConfigureAwait(false);
+            }
+            catch (Exception error)
+            {
+                NagiLog.Info($"News: no events for {post.AppId} ({error.GetType().Name})");
+                return null;
+            }
+
             var title = (post.Title ?? "").Trim();
             Func<string, bool> same = name => string.Equals(name, title, StringComparison.OrdinalIgnoreCase);
             var page = list.FirstOrDefault(p => same(p.Title) || same(p.Headline))
@@ -366,17 +434,9 @@ namespace Nagi.Core
 
         private async Task<List<NewsPage>> Pages(int app)
         {
-            try
-            {
-                var json = await web.GetStringAsync("https://store.steampowered.com/events/ajaxgetpartnereventspageable/?clan_accountid=0&appid="
-                    + app + "&offset=0&count=20&l=english").ConfigureAwait(false);
-                return ParseEvents(json, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es");
-            }
-            catch (Exception error)
-            {
-                NagiLog.Info($"News: no events for {app} ({error.GetType().Name})");
-                return new List<NewsPage>();
-            }
+            var json = await web.GetStringAsync("https://store.steampowered.com/events/ajaxgetpartnereventspageable/?clan_accountid=0&appid="
+                + app + "&offset=0&count=20&l=english").ConfigureAwait(false);
+            return ParseEvents(json, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es");
         }
 
         public static List<NewsPage> ParseEvents(string json, bool spanish)
@@ -405,7 +465,8 @@ namespace Nagi.Core
                     Date = DateTimeOffset.FromUnixTimeSeconds(SteamWeb.Number(SteamWeb.At(note, "posttime"))).LocalDateTime,
                     Banner = image("localized_title_image"),
                     Capsule = image("localized_capsule_image"),
-                    Body = SteamWeb.At(note, "body") as string
+                    Body = SteamWeb.At(note, "body") as string,
+                    Type = (int)SteamWeb.Number(SteamWeb.At(item, "event_type"))
                 });
             }
 
@@ -460,6 +521,26 @@ namespace Nagi.Core
         {
             var picture = new Regex("\\[img\\]\\s*(?<url>[^\\[\\]]+?)\\s*\\[/img\\]|\\[img\\s+src=\"(?<url>[^\"]+)\"[^\\]]*\\](?:\\s*\\[/img\\])?|<img[^>]+?src=\"(?<url>[^\"]+)\"[^>]*>", RegexOptions.IgnoreCase);
             var at = 0;
+            var videos = new Regex(@"\[previewyoutube=""?(?<yt>[\w-]+)[^\]]*\](?:\s*\[/previewyoutube\])?|\[video(?<attr>\s[^\]]*)\](?:.*?\[/video\])?",
+                RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var video = videos.Match(source);
+            if (video.Success)
+            {
+                Pieces(source.Substring(0, video.Index), blocks, ref pictures);
+                var id = video.Groups["yt"].Value;
+                string Attribute(string name)
+                {
+                    var value = Regex.Match(video.Groups["attr"].Value, name + "=\"?(?<v>[^\"\\s\\]]+)", RegexOptions.IgnoreCase).Groups["v"].Value;
+                    return IsWeb(value) ? value : null;
+                }
+
+                var address = id.Length > 0 ? "youtube:" + id : Attribute("mp4") ?? Attribute("webm");
+                if (address != null)
+                    blocks.Add(new NewsBlock { Video = address, Image = id.Length > 0 ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : Attribute("poster") });
+                Pieces(source.Substring(video.Index + video.Length), blocks, ref pictures);
+                return;
+            }
+
             void Words(string part)
             {
                 var text = Article(part);

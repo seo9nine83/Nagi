@@ -509,9 +509,24 @@
                                         <DataTemplate x:Key="NagiNewsPiece">
                                             <Grid Margin="0,8,0,0">
                                                 <TextBlock x:Name="Words" Text="{Binding Text}" FontSize="15" LineHeight="23" Foreground="#FFE2E8F0" TextWrapping="Wrap" />
-                                                <Image Source="{Binding Picture}" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <Image x:Name="Shot" Visibility="Collapsed" Source="{Binding Picture}" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <Button x:Name="Video" Command="{Binding Play}" Focusable="False" MinHeight="120" Cursor="Hand">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Grid Background="#66000000">
+                                                                <Image Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                                <Ellipse Width="56" Height="56" Fill="#B3000000" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                <Path Data="M0,0 L18,11 L0,22 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0,0,0" />
+                                                            </Grid>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
                                             </Grid>
                                             <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Video}" Value="{x:Null}">
+                                                    <Setter TargetName="Video" Property="Visibility" Value="Collapsed" />
+                                                    <Setter TargetName="Shot" Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
                                                 <DataTrigger Binding="{Binding Text}" Value="{x:Null}">
                                                     <Setter TargetName="Words" Property="Visibility" Value="Collapsed" />
                                                 </DataTrigger>
@@ -522,7 +537,18 @@
                                         <DataTemplate>
                                             <Grid Margin="0,14,0,0">
                                                 <TextBlock x:Name="Words" Text="{Binding Text}" FontSize="17" LineHeight="27" Foreground="#FFE2E8F0" TextWrapping="Wrap" />
-                                                <Image Source="{Binding Picture}" Stretch="Uniform" MaxWidth="599" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <Image x:Name="Shot" Visibility="Collapsed" Source="{Binding Picture}" Stretch="Uniform" MaxWidth="599" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <Button x:Name="Video" Command="{Binding Play}" Focusable="False" MinHeight="120" Cursor="Hand">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Grid Background="#66000000">
+                                                                <Image Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                                <Ellipse Width="56" Height="56" Fill="#B3000000" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                <Path Data="M0,0 L18,11 L0,22 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0,0,0" />
+                                                            </Grid>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
                                                 <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
@@ -550,6 +576,10 @@
                                                 </ItemsControl>
                                             </Grid>
                                             <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Video}" Value="{x:Null}">
+                                                    <Setter TargetName="Video" Property="Visibility" Value="Collapsed" />
+                                                    <Setter TargetName="Shot" Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
                                                 <DataTrigger Binding="{Binding Text}" Value="{x:Null}">
                                                     <Setter TargetName="Words" Property="Visibility" Value="Collapsed" />
                                                 </DataTrigger>

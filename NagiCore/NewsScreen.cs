@@ -162,7 +162,8 @@ namespace Nagi.Core
 
         public bool AtTop => onButtons && !model.ArticleOpen;
         public bool HasNews => model.Story != null;
-        public HintPlace HintPlace => model.ArticleOpen ? HintPlace.NewsArticle
+        public HintPlace HintPlace => model.ArticleOpen
+            ? (model.Blocks?.Any(b => b.Video != null) == true ? HintPlace.NewsArticleVideo : HintPlace.NewsArticle)
             : onButtons ? (onTrailer ? HintPlace.NewsTrailer : HintPlace.NewsButtons)
             : model.HasTrailer ? HintPlace.NewsRowTrailer : HintPlace.NewsRow;
 
@@ -307,19 +308,19 @@ namespace Nagi.Core
             }
         }
 
-        // The body's pictures; when the news service's copy has none, the store feed's page may.
+        // Steam's event carries the note as its pop-up shows it, videos included; the news service's copy stands in until then.
         private async void LoadBlocks(NewsCard card)
         {
-            var blocks = NewsFeed.Blocks(card.Post.Raw);
+            var blocks = WithPlay(NewsFeed.Blocks(card.Post.Raw), card);
             model.Blocks = blocks;
             model.Cover = null;
             LoadCover(card);
-            if (!NewsFeed.PicturesOf(blocks).Any())
+            var page = await feed.Page(card.Post);
+            if (model.Story != card) return;
+            if (!string.IsNullOrWhiteSpace(page?.Body))
             {
-                var page = await feed.Page(card.Post);
-                var full = page?.Body == null ? null : NewsFeed.Blocks(page.Body);
-                if (model.Story != card) return;
-                if (full != null && NewsFeed.PicturesOf(full).Any()) model.Blocks = blocks = full;
+                model.Blocks = blocks = WithPlay(NewsFeed.Blocks(page.Body), card);
+                FocusMoved?.Invoke();
             }
 
             foreach (var block in NewsFeed.PicturesOf(blocks).ToList())
@@ -334,6 +335,33 @@ namespace Nagi.Core
                     NagiLog.Info($"News: a picture of {card.Game}'s note did not load ({error.GetType().Name})");
                 }
             }
+        }
+
+        private List<NewsBlock> WithPlay(List<NewsBlock> blocks, NewsCard card)
+        {
+            foreach (var block in blocks.Where(b => b.Video != null))
+                block.Play = new ActionCommand(() => PlayVideo(block, card));
+            return blocks;
+        }
+
+        private void PlayVideo(NewsBlock block, NewsCard card) => PlayTrailer?.Invoke(new Uri(block.Video), card.Game, () => Focus());
+
+        // The video on screen, else the next one down, else the last.
+        private void PlayNoteVideo()
+        {
+            var scroll = Part("NagiNewsArticle") as ScrollViewer;
+            var videos = model.Blocks?.Where(b => b.Video != null).ToList();
+            if (scroll == null || videos == null || videos.Count == 0) return;
+            var shown = new List<FrameworkElement>();
+            void Walk(DependencyObject node)
+            {
+                if (node is Button button && button.DataContext is NewsBlock block && block.Video != null) shown.Add(button);
+                for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++) Walk(VisualTreeHelper.GetChild(node, i));
+            }
+
+            Walk(scroll);
+            var next = shown.FirstOrDefault(e => e.TransformToAncestor(scroll).Transform(new Point(0, e.ActualHeight)).Y > 40);
+            PlayVideo(next?.DataContext as NewsBlock ?? videos.Last(), model.Story);
         }
 
         // What Steam's pop-up shows on top: the event's banner, else its cover; never the game's own art.
@@ -473,6 +501,7 @@ namespace Nagi.Core
                 else if (input.Action == NagiAction.MoveUp) text?.ScrollToVerticalOffset(text.VerticalOffset - ScrollStep);
                 else if (input.Action == NagiAction.Back && press) CloseArticle();
                 else if (input.Action == NagiAction.Confirm && press) Browse();
+                else if (input.Action == NagiAction.Search && press) PlayNoteVideo();
                 return true;
             }
 
