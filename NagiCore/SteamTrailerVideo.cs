@@ -77,6 +77,8 @@ namespace Nagi.Core
 
         private readonly Panel surface;
         private readonly WebView2CompositionControl view;
+        // Black over the page while YouTube's own loads.
+        private readonly Border curtain = new Border { Background = System.Windows.Media.Brushes.Black, Visibility = System.Windows.Visibility.Collapsed };
         private readonly string profileFolder;
         private bool disposed;
 
@@ -86,6 +88,7 @@ namespace Nagi.Core
             this.profileFolder = profileFolder;
             view = new WebView2CompositionControl { Focusable = false, IsHitTestVisible = false };
             surface.Children.Add(view);
+            surface.Children.Add(curtain);
         }
 
         public event Action Opened;
@@ -160,7 +163,7 @@ namespace Nagi.Core
             var message = args.TryGetWebMessageAsString();
             if (message == "opened")
             {
-                view.Opacity = 1;
+                curtain.Visibility = System.Windows.Visibility.Collapsed;
                 Opened?.Invoke();
             }
             else if (message == "ended") Ended?.Invoke();
@@ -172,7 +175,7 @@ namespace Nagi.Core
                     NagiLog.Info("Trailer: " + message.Substring(7) + "; playing the video's own page");
                     watching = true;
                     // Black until the player alone is on the page.
-                    view.Opacity = 0;
+                    curtain.Visibility = System.Windows.Visibility.Visible;
                     view.CoreWebView2.Navigate(WatchPage + Uri.EscapeDataString(video));
                 }
                 else Failed?.Invoke(message.Substring(7));
@@ -200,6 +203,7 @@ namespace Nagi.Core
             if (disposed) return;
             disposed = true;
             surface.Children.Remove(view);
+            surface.Children.Remove(curtain);
             view.Dispose();
         }
     }
