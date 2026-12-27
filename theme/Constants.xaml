@@ -129,9 +129,9 @@
     <SolidColorBrush x:Key="NagiPopupDarkBrush" Color="#F20A0C12" />
     <!-- The pop-ups over a blurred page: dark, see-through glass with a little light at the top. -->
     <LinearGradientBrush x:Key="NagiPopupGlassBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#B31C202A" Offset="0" />
-        <GradientStop Color="#B30A0C12" Offset="0.4" />
-        <GradientStop Color="#BF0A0C12" Offset="1" />
+        <GradientStop Color="#DB1C202A" Offset="0" />
+        <GradientStop Color="#DB0A0C12" Offset="0.4" />
+        <GradientStop Color="#E00A0C12" Offset="1" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="NagiScrimBrush" Color="{DynamicResource NagiScrimColor}" />
     <SolidColorBrush x:Key="NagiScrimSoftBrush" Color="{DynamicResource NagiScrimSoftColor}" />

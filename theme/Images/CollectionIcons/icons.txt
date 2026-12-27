@@ -1,4 +1,5 @@
-# Icons for Home's platform and category cards. One line per icon: file | color | names that use it.
+# Icons for Home's platform and category cards. One line per icon: file | color | names that use it | box.
+# The box is optional: two colors, top and bottom, instead of a soft tint of the icon's color.
 # A name matches as whole words ("Resident Evil Collection" takes "resident evil"); the longest one wins.
 # To add an icon, put "<category name>.svg" in this folder, or add the .svg and a line here.
 random | #E2E8F0 | al azar, aleatorio
@@ -77,5 +78,5 @@ hitman | #FDA4AF | hitman
 godofwar | #FDBA74 | god of war
 batman | #C4B5FD | batman
 pc | #7DD3FC | pc windows, windows, pc dos, pc linux, linux, macintosh
-steam | #E2E8F0 | steam, pc steam, steam games
-epicgames | #E2E8F0 | epic, epic games, epic games store, pc epic
+steam | #FFFFFF | steam, pc steam, steam games | #111D2E #1A75B8
+epicgames | #FFFFFF | epic, epic games, epic games store, pc epic | #3A3A3A #161616

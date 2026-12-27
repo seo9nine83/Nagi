@@ -34,6 +34,7 @@ namespace Nagi.Core
         private readonly string folder;
         private readonly Dictionary<string, string> names = new Dictionary<string, string>();
         private readonly Dictionary<string, Color> colors = new Dictionary<string, Color>();
+        private readonly Dictionary<string, Brush> boxes = new Dictionary<string, Brush>();
         private readonly Dictionary<string, CollectionIcon> loaded = new Dictionary<string, CollectionIcon>();
 
         public CollectionIcons(string folder)
@@ -66,12 +67,23 @@ namespace Nagi.Core
             var key = parts[0].Trim();
             var color = parts[1].Trim();
             if (Regex.IsMatch(color, "^#[0-9A-Fa-f]{6}$")) colors[key] = (Color)ColorConverter.ConvertFromString(color);
+            if (parts.Length > 3) ReadBox(key, parts[3]);
             if (parts.Length < 3) return;
             foreach (var alias in parts[2].Split(','))
             {
                 var name = Normalize(alias);
                 if (name.Length > 0) names[name] = key;
             }
+        }
+
+        private void ReadBox(string key, string value)
+        {
+            var found = Regex.Matches(value, "#[0-9A-Fa-f]{6}");
+            if (found.Count != 2) return;
+            var box = new LinearGradientBrush((Color)ColorConverter.ConvertFromString(found[0].Value),
+                (Color)ColorConverter.ConvertFromString(found[1].Value), new Point(0, 0), new Point(1, 1));
+            box.Freeze();
+            boxes[key] = box;
         }
 
         // Lower case, no accents or punctuation, and no "saga" or "collection".
@@ -114,7 +126,7 @@ namespace Nagi.Core
                     {
                         Key = key,
                         Image = SvgIcon.Load(File.ReadAllText(file), color),
-                        Fill = Tint(color, 0x26),
+                        Fill = boxes.TryGetValue(key, out var box) ? box : Tint(color, 0x26),
                         Edge = Tint(color, 0x4D)
                     };
                 }

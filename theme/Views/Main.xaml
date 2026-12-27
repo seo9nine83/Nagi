@@ -4020,7 +4020,13 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Face" CornerRadius="14" Background="#B30D0F16" BorderBrush="#29FFFFFF" BorderThickness="1">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0">
-                            <Border Width="40" Height="40" CornerRadius="10" Background="#14FFFFFF" BorderBrush="#29FFFFFF" BorderThickness="1">
+                            <Border Width="40" Height="40" CornerRadius="10" BorderBrush="#29FFFFFF" BorderThickness="1">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#FF8B6CFF" Offset="0" />
+                                        <GradientStop Color="#FF4B2FC4" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
                                 <Grid Width="20" Height="20" RenderTransformOrigin="0.5,0.5">
                                     <Grid.RenderTransform><RotateTransform Angle="-8" /></Grid.RenderTransform>
                                     <Rectangle RadiusX="5" RadiusY="5" Stroke="White" StrokeThickness="1.8" />
@@ -4217,11 +4223,6 @@
                                 <ContentControl Content="{Binding S1}" ContentTemplate="{StaticResource NagiRandomSlotTemplate}" Focusable="False" />
                             </Grid>
                             <Grid Width="250" Height="370" Margin="12,0" VerticalAlignment="Center">
-                                <Border x:Name="Halo" CornerRadius="17" BorderBrush="#FF6C4CF1" BorderThickness="5">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.9" Color="#FF6C4CF1" />
-                                    </Border.Effect>
-                                </Border>
                                 <ContentControl Content="{Binding S2}" ContentTemplate="{StaticResource NagiRandomSlotTemplate}" Focusable="False" Margin="5" />
                                 <Border CornerRadius="12" BorderBrush="White" BorderThickness="4" Margin="5" />
                             </Grid>
@@ -4289,9 +4290,6 @@
             </Grid>
         </Grid>
         <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Spinning}" Value="True">
-                <Setter TargetName="Halo" Property="Opacity" Value="0.35" />
-            </DataTrigger>
             <DataTrigger Binding="{Binding Empty}" Value="True">
                 <Setter TargetName="Reel" Property="Opacity" Value="0.18" />
             </DataTrigger>
