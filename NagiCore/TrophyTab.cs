@@ -109,6 +109,7 @@ namespace Nagi.Core
         private string share;
         private string lastUnlock;
         private DoubleCollection ringDash;
+        private ImageSource ringImage;
         private bool platinum;
         private IReadOnlyList<TrophyGradeCount> grades = new TrophyGradeCount[0];
         private string label;
@@ -123,6 +124,7 @@ namespace Nagi.Core
         public string Share { get => share; set => Set(ref share, value); }
         public string LastUnlock { get => lastUnlock; set => Set(ref lastUnlock, value); }
         public DoubleCollection RingDash { get => ringDash; set => Set(ref ringDash, value); }
+        public ImageSource RingImage { get => ringImage; set => Set(ref ringImage, value); }
         public bool Platinum { get => platinum; set => Set(ref platinum, value); }
         public IReadOnlyList<TrophyGradeCount> Grades { get => grades; set => Set(ref grades, value); }
         public ObservableCollection<TrophyRow> Rows { get; } = new ObservableCollection<TrophyRow>();
@@ -146,9 +148,9 @@ namespace Nagi.Core
         private const int PageSize = 24;
         private const double RowRoom = 8;
 
-        private const int VisibleRows = 7;
-        // The game page's pop-up lists the trophies in two columns; Achievements in one.
-        private int Columns => Standalone ? 1 : 2;
+        // Both the pop-up and Achievements list the trophies in two columns; the page is taller.
+        private const int Columns = 2;
+        private int VisibleRows => Standalone ? 9 : 7;
         private bool open;
         private readonly TrophyPictures icons;
         private readonly HashSet<string> revealed = new HashSet<string>();
@@ -224,6 +226,7 @@ namespace Nagi.Core
                 var count = set.Count;
                 Model.CountText = count.Text;
                 Model.RingDash = TrophyCount.DashFor(count.Fraction, GamePageModel.RingSize, GamePageModel.RingThickness);
+                Model.RingImage = TierColors.Ring(TierColors.Of(set), count.Fraction);
                 Model.Share = Words.Say("NagiCoreTextPercent", set.Share);
                 Model.LastUnlock = TrophyText.LastUnlock(set.LastUnlock, DateTime.Now) ?? Words.Say("NagiCoreTextNoUnlocksYet");
                 Model.Platinum = set.Platinum;

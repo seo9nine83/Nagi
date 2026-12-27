@@ -52,6 +52,8 @@ namespace Nagi.Core
         public string Header { get; set; }
         public string Score { get; set; }
         public double Fraction { get; set; }
+        public int[] Tiers { get; set; } = new int[4];
+        public System.Windows.Media.Brush Bar => TierColors.Bar(Tiers);
         public string Summary { get; set; }
         public string LastName { get; set; }
         public string LastDescription { get; set; }
@@ -470,6 +472,7 @@ namespace Nagi.Core
             var lastLabel = T("LATEST", "\u00daLTIMO LOGRO");
             return new SheetTrophies
             {
+                Tiers = TierColors.Of(set),
                 Last = last == null ? null : new TrophyRow(last, false),
                 Next = next == null ? null : new TrophyRow(next, false),
                 Header = T("ACHIEVEMENTS & TROPHIES", "LOGROS Y TROFEOS"),

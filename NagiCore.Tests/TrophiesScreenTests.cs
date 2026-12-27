@@ -69,7 +69,8 @@ namespace Nagi.Core.Tests
             Assert.Equal(System.Windows.Visibility.Collapsed, live.SectionsVisibility);
             Assert.Equal("Achievements", live.BackLabel);
 
-            if (latest) Press(NagiAction.MoveUp);
+            // Two columns, as in the pop-up.
+            if (latest) Press(NagiAction.MoveLeft);
             Assert.Equal(HintPlace.AchievementsPageHidden, screen.HintPlace);
             Press(NagiAction.Confirm);
             Assert.Equal(HintPlace.TrophyDetailHidden, screen.HintPlace);

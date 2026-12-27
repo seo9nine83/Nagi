@@ -60,7 +60,16 @@ namespace Nagi.Core
             Left = new GridLength(1 - Count.Fraction, GridUnitType.Star);
             LastText = set.LastUnlock.HasValue ? TrophyText.Since(set.LastUnlock.Value, now) : Words.Say("NagiCoreTextNoUnlocksYet");
             Grades = TrophyText.Grades(new[] { set });
+            Title = TitleParts.Of(set.Name);
+            Tail = SheetModel.Tail(set.Name?.ToUpper(System.Globalization.CultureInfo.CurrentCulture), Title);
+            Tiers = TierColors.Of(set);
         }
+
+        private readonly int[] Tiers;
+        public TitleParts Title { get; }
+        public string Tail { get; }
+        public Brush Accent => TitleAccent.Of(cover);
+        public Brush BarBrush => TierColors.Bar(Tiers);
 
         public TrophySet Game { get; }
         public Guid GameId => Game.GameId;
@@ -73,8 +82,20 @@ namespace Nagi.Core
         public IReadOnlyList<TrophyGradeCount> Grades { get; }
         public bool Platinum => Game.Platinum;
         public bool IsLast { get; set; }
-        public ImageSource Cover { get => cover; set => Set(ref cover, value); }
+        public ImageSource Cover { get => cover; set { Set(ref cover, value); Notify(nameof(Accent)); } }
         public bool IsFocused { get => isFocused; set => Set(ref isFocused, value); }
+    }
+
+    internal static class TitleAccent
+    {
+        public static Brush Of(ImageSource cover)
+        {
+            var color = CoverAccent.Of(cover);
+            if (color == null) return Brushes.White;
+            var brush = new SolidColorBrush(color.Value);
+            brush.Freeze();
+            return brush;
+        }
     }
 
     public sealed class TrophyChoice : Observable
@@ -114,10 +135,18 @@ namespace Nagi.Core
             GameId = game.GameId;
             Name = game.Name;
             Tab = tab;
+            Title = TitleParts.Of(Name);
+            Tail = SheetModel.Tail(Name?.ToUpper(System.Globalization.CultureInfo.CurrentCulture), Title);
         }
+
+        private Brush accent = Brushes.White;
+        public TitleParts Title { get; }
+        public string Tail { get; }
+        public Brush Accent { get => accent; set => Set(ref accent, value); }
 
         public Guid GameId { get; }
         public string Name { get; }
+        public string Heading => Words.Say("NagiCoreTextAchievements");
         public TrophyTabModel Tab { get; }
         public ImageSource Art { get => art; set => Set(ref art, value); }
         public bool UseWallpaper { get => useWallpaper; internal set => Set(ref useWallpaper, value); }
@@ -479,12 +508,14 @@ namespace Nagi.Core
             {
                 var art = ArtLoader.Decode(background, 1440);
                 var mark = ArtLoader.DecodeLogo(logo);
+                var cover = ArtLoader.Decode(CoverOf(set.GameId), CoverDecodeWidth);
                 dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (Page != page) return;
                     page.Art = art;
                     page.UseWallpaper = art == null;
                     page.Logo = mark;
+                    page.Accent = TitleAccent.Of(cover);
                 }));
             }).ContinueWith(t => NagiLog.Error("Achievements: page art failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }
