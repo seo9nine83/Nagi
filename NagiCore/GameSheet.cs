@@ -265,7 +265,7 @@ namespace Nagi.Core
             host.UpdateLayout();
             if (behind != null && behind.IsVisible) behind.Effect = new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance };
             // Opened from a platform's or category's pop-up, that blurs too.
-            popup = VisualTree.Named<FrameworkElement>(window, HomeCollections.HostName);
+            popup = VisualTree.Named<FrameworkElement>(Window.GetWindow(host), HomeCollections.HostName);
             if (popup != null && popup.IsVisible) popup.Effect = new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance };
             Blur(true);
             SlideIn();
