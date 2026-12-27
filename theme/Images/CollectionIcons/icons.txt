@@ -1,0 +1,79 @@
+# Icons for Home's platform and category cards. One line per icon: file | color | names that use it.
+# A name matches as whole words ("Resident Evil Collection" takes "resident evil"); the longest one wins.
+# To add an icon, put "<category name>.svg" in this folder, or add the .svg and a line here.
+random | #E2E8F0 | al azar, aleatorio
+recent | #E2E8F0 | recientes, recent
+installed | #7DD3FC | instalados, installed
+platinum | #FCD34D | platinos, platinum, completados, 100
+collections | #E2E8F0 | colecciones, collections
+catalog | #E2E8F0 | biblioteca, library, catalog, todos
+nes | #FDA4AF | nes, nintendo entertainment system, famicom
+snes | #C4B5FD | snes, super nintendo, super nintendo entertainment system, super famicom
+n64 | #6EE7B7 | n64, nintendo 64
+gamecube | #A5B4FC | gamecube, game cube, ngc
+wii | #7DD3FC | wii
+wiiu | #67E8F9 | wii u, wiiu
+switch | #FCA5A5 | switch, nintendo switch
+gb | #BEF264 | game boy, gameboy, game boy color, gbc, gb
+gba | #D8B4FE | game boy advance, gameboy advance, gba
+nds | #CBD5E1 | nintendo ds, nds
+n3ds | #FDA4AF | 3ds, nintendo 3ds, n3ds
+mastersystem | #FCA5A5 | master system, sega mark iii
+genesis | #93C5FD | genesis, mega drive, megadrive, sega cd, mega cd, 32x
+saturn | #67E8F9 | saturn, sega saturn
+dreamcast | #FDBA74 | dreamcast
+gamegear | #FCD34D | game gear, gamegear
+psx | #CBD5E1 | playstation, ps1, psx, ps one, playstation 1
+ps2 | #A5B4FC | playstation 2, ps2
+ps3 | #7DD3FC | playstation 3, ps3
+ps4 | #93C5FD | playstation 4, ps4
+ps5 | #67E8F9 | playstation 5, ps5
+psp | #C4B5FD | psp, playstation portable
+psvita | #5EEAD4 | ps vita, psvita, vita, playstation vita
+xbox | #6EE7B7 | xbox
+xbox360 | #BEF264 | xbox 360
+xboxone | #86EFAC | xbox one
+xboxseries | #6EE7B7 | xbox series, series x, series s
+arcade | #FCD34D | arcade, mame, fbneo, final burn neo, recreativa, recreativas
+cps | #93C5FD | cps, cps1, cps2, cps3, cps 1, cps 2, cps 3, capcom play system, capcom cps
+naomi | #67E8F9 | naomi, sega naomi
+naomi2 | #5EEAD4 | naomi 2, naomi2
+atomiswave | #FDBA74 | atomiswave
+neogeo | #FDE047 | neo geo, neogeo, snk, neo geo aes, neo geo mvs, neo geo cd
+ringedge | #7DD3FC | ringedge, ring edge
+pixelart | #6EE7B7 | pixel art, pixel, 2d, 2d pixel art
+actionshooters | #FDA4AF | action, shooter, shooters, fps, shoot em up, accion, disparos
+adventurerpg | #FCD34D | rpg, jrpg, adventure, role playing, aventura, aventuras, rol, action rpg, action adventure
+freetoplay | #67E8F9 | free to play, f2p, gratis, gratuitos
+fighting | #FCA5A5 | fighting, lucha, peleas
+metroidvania | #C4B5FD | metroidvania
+nsfw | #F9A8D4 | nsfw, adultos, hentai
+soulslike | #FDBA74 | soulslike, souls like, souls
+survivalhorror | #CBD5E1 | survival horror, horror, terror
+finalfantasy | #7DD3FC | final fantasy
+residentevil | #FCA5A5 | resident evil, biohazard
+silenthill | #FCD34D | silent hill
+yakuza | #FDE047 | yakuza, like a dragon
+supermario | #FDA4AF | super mario, mario
+metalgear | #6EE7B7 | metal gear
+castlevania | #D8B4FE | castlevania
+streetfighter | #7DD3FC | street fighter
+kof | #FDBA74 | king of fighters, kof, the king of fighters
+zelda | #FCD34D | zelda, the legend of zelda
+princeofpersia | #FDE047 | prince of persia
+persona | #FDA4AF | persona
+talesof | #67E8F9 | tales of
+fatalframe | #A5B4FC | fatal frame, project zero
+metalslug | #BEF264 | metal slug
+pokemon | #FDE047 | pokemon
+witcher | #6EE7B7 | witcher, the witcher
+dragonquest | #93C5FD | dragon quest
+assassinscreed | #CBD5E1 | assassins creed, assassin creed
+megaman | #7DD3FC | mega man, megaman, rockman
+gearsofwar | #FCA5A5 | gears of war, gears
+uncharted | #FCD34D | uncharted
+tombraider | #5EEAD4 | tomb raider, lara croft
+hitman | #FDA4AF | hitman
+godofwar | #FDBA74 | god of war
+batman | #C4B5FD | batman
+pc | #7DD3FC | pc windows, windows, pc dos, pc linux, linux, macintosh

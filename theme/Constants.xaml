@@ -125,6 +125,8 @@
     <SolidColorBrush x:Key="NagiRingBrush" Color="#F2AFD0FF" />
     <SolidColorBrush x:Key="NagiFocusBrush" Color="{DynamicResource NagiFocusColor}" />
     <SolidColorBrush x:Key="NagiOnFocusBrush" Color="{DynamicResource NagiOnFocusColor}" />
+    <!-- Every pop-up, menu and side panel. -->
+    <SolidColorBrush x:Key="NagiPopupDarkBrush" Color="#F20A0C12" />
     <SolidColorBrush x:Key="NagiScrimBrush" Color="{DynamicResource NagiScrimColor}" />
     <SolidColorBrush x:Key="NagiScrimSoftBrush" Color="{DynamicResource NagiScrimSoftColor}" />
     <SolidColorBrush x:Key="NagiGlassBrush" Color="{DynamicResource NagiGlassColor}" />

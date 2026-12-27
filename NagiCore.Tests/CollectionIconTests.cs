@@ -1,0 +1,48 @@
+using System;
+using System.IO;
+using System.Windows.Media;
+using Xunit;
+
+namespace Nagi.Core.Tests
+{
+    public class CollectionIconTests
+    {
+        private static string Folder()
+        {
+            for (var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                var icons = Path.Combine(dir.FullName, "theme", "Images", "CollectionIcons");
+                if (Directory.Exists(icons)) return icons;
+            }
+
+            throw new DirectoryNotFoundException("No collection icons above the test output.");
+        }
+
+        [Fact]
+        public void EveryIconDraws()
+        {
+            var files = Directory.GetFiles(Folder(), "*.svg");
+            Assert.Equal(76, files.Length);
+            foreach (var file in files) Assert.NotNull(SvgIcon.Load(File.ReadAllText(file), Colors.White));
+        }
+
+        [Theory]
+        [InlineData("Resident Evil Collection", "residentevil")]
+        [InlineData("Colecci\u00f3n Pok\u00e9mon", "pokemon")]
+        [InlineData("Assassin's Creed", "assassinscreed")]
+        [InlineData("Nintendo Super Nintendo Entertainment System", "snes")]
+        [InlineData("Sony PlayStation", "psx")]
+        [InlineData("Sony PlayStation 2", "ps2")]
+        [InlineData("Microsoft Xbox 360", "xbox360")]
+        [InlineData("Nintendo Wii U", "wiiu")]
+        [InlineData("PC (Windows)", "pc")]
+        [InlineData("JRPG & Historia", "adventurerpg")]
+        [InlineData("Algo sin icono", "collections")]
+        public void NamesFindTheirIcon(string name, string key) =>
+            Assert.Equal(key, new CollectionIcons(Folder()).Find(name).Key);
+
+        [Fact]
+        public void ArcFlagsAreReadOneByOne() =>
+            Assert.Equal("a 7 7 0 0 1 0 14", SvgIcon.PathData("a7 7 0 010 14"));
+    }
+}

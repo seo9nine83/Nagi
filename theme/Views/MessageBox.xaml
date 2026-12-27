@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="MessageBoxBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />

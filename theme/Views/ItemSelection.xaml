@@ -41,7 +41,7 @@
     </Style>
 
     <Style x:Key="ItemSelectionBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />

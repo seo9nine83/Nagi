@@ -79,12 +79,12 @@ jobs:
           if ($LASTEXITCODE) { throw 'The theme does not load' }
           $pext = Pack $ext 'NagiCore' 'pext'
           $pthm = Pack $thm 'Nagi' 'pthm'
-          # Toolbox leaves a theme's Fonts folder out.
+          # Toolbox leaves a theme's Fonts folder out, and may leave out other files Playnite's own theme has none like.
           Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
           $zip = [IO.Compression.ZipFile]::Open((Resolve-Path $pthm).Path, 'Update')
           $present = @($zip.Entries | ForEach-Object { $_.FullName })
           $root = (Resolve-Path $thm).Path
-          foreach ($file in Get-ChildItem "$root/Fonts" -File -Recurse -ErrorAction SilentlyContinue) {
+          foreach ($file in Get-ChildItem "$root/Fonts", "$root/Images/CollectionIcons" -File -Recurse -ErrorAction SilentlyContinue) {
             $n = $file.FullName.Substring($root.Length + 1).Replace('\', '/')
             if ($present -notcontains $n) { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $n) | Out-Null }
           }

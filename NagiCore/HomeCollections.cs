@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -18,6 +19,9 @@ namespace Nagi.Core
         public string Name { get; internal set; }
         public string Kind { get; internal set; }
         public string Line { get; internal set; }
+        public ImageSource Icon { get; internal set; }
+        public Brush IconFill { get; internal set; }
+        public Brush IconEdge { get; internal set; }
         internal List<Guid> Games { get; set; }
         internal string Key { get; set; }
     }
@@ -67,6 +71,7 @@ namespace Nagi.Core
         private readonly IPlayniteAPI api;
         private readonly Dictionary<string, ImageSource> pictures = new Dictionary<string, ImageSource>();
         private ContentControl host;
+        private CollectionIcons icons;
         private CollectionModel model;
         private List<CollectionTile> tiles = new List<CollectionTile>();
         private int at;
@@ -105,6 +110,17 @@ namespace Nagi.Core
             var filters = new List<CollectionFilter>();
             filters.AddRange(Group(games, "platform", T("Platform", "Plataforma"), g => g.PlatformIds, id => api.Database.Platforms.Get(id)?.Name));
             filters.AddRange(Group(games, "category", T("Category", "Categor\u00eda"), g => g.CategoryIds, id => api.Database.Categories.Get(id)?.Name));
+            if (icons == null) icons = new CollectionIcons(Path.Combine(api.Paths.ConfigurationPath, "Themes", "Fullscreen",
+                NagiActivation.ThemeId, "Images", "CollectionIcons"));
+            foreach (var filter in filters)
+            {
+                var icon = icons.Find(filter.Name);
+                if (icon == null) continue;
+                filter.Icon = icon.Image;
+                filter.IconFill = icon.Fill;
+                filter.IconEdge = icon.Edge;
+            }
+
             return filters;
         }
 

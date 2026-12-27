@@ -2,11 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="SettingsMenuBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
     </Style>
     
     <Style x:Key="SettingsSectionBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
         <Setter Property="Margin" Value="0,0,16,0" />
     </Style>
