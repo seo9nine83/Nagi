@@ -150,7 +150,7 @@ namespace Nagi.Core
 
         // Both the pop-up and Achievements list the trophies in two columns; the page is taller.
         private const int Columns = 2;
-        private int VisibleRows => Standalone ? 9 : 7;
+        private int VisibleRows => Standalone ? 10 : 7;
         private bool open;
         private readonly TrophyPictures icons;
         private readonly HashSet<string> revealed = new HashSet<string>();

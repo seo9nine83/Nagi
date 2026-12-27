@@ -73,6 +73,24 @@ namespace Nagi.Core
             set => Set(ref friendsVisibility, value);
         }
 
+        // One trophy large over the whole window; everything behind it blurs.
+        private object trophyPopup;
+        public object TrophyPopup
+        {
+            get => trophyPopup;
+            set
+            {
+                if (ReferenceEquals(trophyPopup, value)) return;
+                Set(ref trophyPopup, value);
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TrophyPopupVisibility)));
+            }
+        }
+
+        public Visibility TrophyPopupVisibility => trophyPopup == null ? Visibility.Collapsed : Visibility.Visible;
+
+        private System.Windows.Input.ICommand trophyPopupClose;
+        public System.Windows.Input.ICommand TrophyPopupClose { get => trophyPopupClose; set => Set(ref trophyPopupClose, value); }
+
         public Visibility SectionsVisibility => backLabel == null ? Visibility.Visible : Visibility.Collapsed;
 
         public string BackLabel

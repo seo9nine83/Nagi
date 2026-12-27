@@ -36,6 +36,8 @@ namespace Nagi.Core
         // How full the row's bar is; null hides it.
         public double? Fraction { get; internal set; }
         internal ActivityGame Game { get; set; }
+        // A trophy row's trophy, shown large when pressed.
+        internal Trophy Trophy { get; set; }
 
         // The name in Home's style: capitals, the second word and the subtitle in the cover's color.
         private TitleParts title;
@@ -280,7 +282,7 @@ namespace Nagi.Core
             if (platinum != null)
                 lines.Add(TrophyLine("platinum", platinum.Set, games, string.IsNullOrWhiteSpace(platinum.Cup?.Name)
                         ? Spanish ? "Platino" : "Platinum" : platinum.Cup.Name,
-                    "Platinum", Spanish ? "Platino" : "Platinum", platinum.Cup?.Rarity, platinum.At.Value, now));
+                    "Platinum", Spanish ? "Platino" : "Platinum", platinum.Cup?.Rarity, platinum.At.Value, now, platinum.Cup));
 
             AddLatest(lines, sets, games, TrophyGrade.Gold, "ultra", Spanish ? "Ultra raro" : "Ultra rare", now);
             AddLatest(lines, sets, games, TrophyGrade.Silver, "rare", Spanish ? "Raro" : "Rare", now);
@@ -306,11 +308,11 @@ namespace Nagi.Core
                 }
 
             if (latest != null)
-                lines.Add(TrophyLine(key, found, games, latest.Name, grade.ToString(), tier, latest.Rarity, latest.UnlockedAt.Value, now));
+                lines.Add(TrophyLine(key, found, games, latest.Name, grade.ToString(), tier, latest.Rarity, latest.UnlockedAt.Value, now, latest));
         }
 
         private static ActivityLine TrophyLine(string key, TrophySet set, Dictionary<Guid, ActivityGame> games, string name, string grade,
-            string tier, double? rarity, DateTime at, DateTime now)
+            string tier, double? rarity, DateTime at, DateTime now, Trophy trophy)
         {
             games.TryGetValue(set.GameId, out var game);
             return new ActivityLine
@@ -320,6 +322,7 @@ namespace Nagi.Core
                 Game = game,
                 Name = name,
                 Grade = grade,
+                Trophy = trophy,
                 Meta = (game?.Name ?? set.Name) + " \u2022 " + tier
                     + (rarity.HasValue ? " \u2022 " + rarity.Value.ToString("0.#", CultureInfo.InvariantCulture) + "%" : ""),
                 Stat = Since(at.ToLocalTime(), now)

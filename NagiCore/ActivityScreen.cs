@@ -230,6 +230,8 @@ namespace Nagi.Core
         public event Action FocusEmpty;
 
         public bool AtTop => model.AtTop;
+        public bool PopupOpen { get; private set; }
+        private readonly TrophyPictures pictures = new TrophyPictures();
         public bool HasGames => model.HasGames;
 
         internal ListBoxItem FocusedElement =>
@@ -256,6 +258,7 @@ namespace Nagi.Core
             if (!shown)
             {
                 preloaded = false;
+                ClosePopup();
                 refresh?.Hide();
             }
         }
@@ -341,6 +344,12 @@ namespace Nagi.Core
 
         public bool Handle(NagiInput input)
         {
+            if (PopupOpen)
+            {
+                if (input.Kind == InputKind.Press && (input.Action == NagiAction.Back || input.Action == NagiAction.Confirm)) ClosePopup();
+                return true;
+            }
+
             if (!HasGames || (input.Kind != InputKind.Press && input.Kind != InputKind.Repeat)) return true;
             switch (input.Action)
             {
@@ -423,9 +432,28 @@ namespace Nagi.Core
             return top;
         }
 
+        private void ClosePopup()
+        {
+            if (!PopupOpen) return;
+            PopupOpen = false;
+            live.TrophyPopup = null;
+            FocusMoved?.Invoke();
+        }
+
         private void Open()
         {
             if (FocusedElement?.IsKeyboardFocused != true || !(model.FocusedGame is Guid game)) return;
+            if (FocusedElement.DataContext is ActivityLine line && line.Trophy != null)
+            {
+                var row = new TrophyRow(line.Trophy, false);
+                pictures.Load(new[] { row }, host.Dispatcher);
+                PopupOpen = true;
+                live.TrophyPopupClose = new ActionCommand(ClosePopup);
+                live.TrophyPopup = row;
+                FocusMoved?.Invoke();
+                return;
+            }
+
             if (!ActivityGame.IsVisible(api.Database.Games.Get(game)))
             {
                 Refresh();

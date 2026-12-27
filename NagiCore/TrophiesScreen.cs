@@ -336,6 +336,17 @@ namespace Nagi.Core
             this.live = live;
             this.store = store;
             pageTab.FocusMoved += () => FocusMoved?.Invoke();
+            pageTab.Model.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName != nameof(TrophyTabModel.Detail)) return;
+                if (pageTab.Model.Detail != null)
+                    live.TrophyPopupClose = new ActionCommand(() =>
+                    {
+                        pageTab.Model.Detail = null;
+                        FocusMoved?.Invoke();
+                    });
+                live.TrophyPopup = pageTab.Model.Detail;
+            };
             live.TrophiesVisibility = Visibility.Collapsed;
             store.Changed += () =>
             {

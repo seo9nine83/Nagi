@@ -625,6 +625,7 @@ namespace Nagi.Core
             else if (Current == NagiScreen.Trophies && trophies != null) hints.Show(trophies.HintPlace);
             else if (Current == NagiScreen.Store && store != null) hints.Show(store.HintPlace, false, store.HintAction);
             else if (Current == NagiScreen.News) hints.Show(news?.HasNews == true ? news.HintPlace : HintPlace.ActivityEmpty);
+            else if (Current == NagiScreen.Activity && activity?.PopupOpen == true) hints.Show(HintPlace.TrophyDetail);
             else if (Current == NagiScreen.Activity) hints.Show(playnite?.CanOpenDetails == true && activity?.CanOpenFocusedGame == true
                 ? HintPlace.Activity : HintPlace.ActivityEmpty);
             else
@@ -826,6 +827,7 @@ namespace Nagi.Core
                     || Current == NagiScreen.Library && library.InSortOrRail))
                 input = new NagiInput(input.Button, NagiAction.SortFilter, input.Kind, input.Source);
             if (OnAchievementsPage) return trophies.Handle(input);
+            if (Current == NagiScreen.Activity && activity?.PopupOpen == true) return activity.Handle(input);
             var acts = input.Kind == InputKind.Press || input.Kind == InputKind.Repeat;
             switch (input.Action)
             {

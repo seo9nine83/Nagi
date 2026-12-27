@@ -58,8 +58,6 @@ namespace Nagi.Core
         private readonly LiveState live;
         private readonly SectionItem[] sections;
         private NagiScreen[] visibleOrder = SectionOrder;
-        // A tab that opens nothing yet.
-        private readonly SectionItem collections;
         private readonly DispatcherTimer clock;
         private bool clockOn = true;
         private bool batteryShown;
@@ -68,9 +66,10 @@ namespace Nagi.Core
         private static readonly NagiScreen[] SectionOrder =
             { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Store, NagiScreen.Activity };
 
-        // The sections with a tab. The others have their own button: the profile picture, the trophy and the friends pill.
+        // The sections with a tab, Activity last. The others have their own button: the trophy and the friends pill.
         private static bool HasTab(NagiScreen screen) =>
-            screen == NagiScreen.Home || screen == NagiScreen.Library || screen == NagiScreen.News || screen == NagiScreen.Store;
+            screen == NagiScreen.Home || screen == NagiScreen.Library || screen == NagiScreen.News || screen == NagiScreen.Store
+            || screen == NagiScreen.Activity;
 
         public static string Name(NagiScreen screen) => Words.Say(SectionKey(screen));
 
@@ -94,7 +93,6 @@ namespace Nagi.Core
             this.resources = resources;
             this.live = live;
             sections = SectionOrder.Select(screen => new SectionItem(screen, SectionKey(screen), Pick)).ToArray();
-            collections = new SectionItem((NagiScreen)(-1), "NagiCoreTextCollections", _ => { });
             PublishTabs();
             ResourceWriter.Set(resources, "NagiActivityOpen", new ActionCommand(() => Pick(NagiScreen.Activity)));
             ResourceWriter.Set(resources, "NagiAchievementsOpen", new ActionCommand(() => Pick(NagiScreen.Trophies)));
@@ -162,7 +160,6 @@ namespace Nagi.Core
             }
 
             PublishFriendsVisibility();
-            ResourceWriter.Set(resources, "NagiActivityButtonVisibility", Shown(NagiScreen.Activity));
             ResourceWriter.Set(resources, "NagiAchievementsButtonVisibility", Shown(NagiScreen.Trophies));
             clockOn = settings.Clock;
             live.ClockVisibility = clockOn ? Visibility.Visible : Visibility.Collapsed;
@@ -175,7 +172,6 @@ namespace Nagi.Core
         private void PublishTabs()
         {
             var tabs = sections.Where(section => HasTab(section.Screen) && IsVisible(section.Screen)).ToList();
-            tabs.Insert(Math.Min(2, tabs.Count), collections);
             ResourceWriter.Set(resources, "NagiSections", tabs.ToArray());
         }
 
