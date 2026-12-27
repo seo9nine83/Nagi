@@ -25,7 +25,7 @@
     </Style>
 
     <Style x:Key="GameClientsBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiSurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
@@ -57,7 +57,7 @@
     </Style>
 
     <Style x:Key="SoftwareToolsBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiSurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
@@ -95,7 +95,7 @@
     </Style>
 
     <Style x:Key="ExtensionsBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiSurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />

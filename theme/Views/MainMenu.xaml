@@ -3,7 +3,7 @@
                     xmlns:pmrk="clr-namespace:Playnite.FullscreenApp.Markup;assembly=Playnite.FullscreenApp">
     
     <Style x:Key="MainMenuBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiScrimBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
     </Style>
 
     <Style x:Key="MainMenuButton" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">

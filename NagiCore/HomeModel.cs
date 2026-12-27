@@ -490,6 +490,8 @@ namespace Nagi.Core
         private string emptyMessage;
 
         public ResettableCollection<HomeGame> Games { get; } = new ResettableCollection<HomeGame>();
+        // The platform and category cards in view, after the fixed first card.
+        public ResettableCollection<CollectionFilter> Filters { get; } = new ResettableCollection<CollectionFilter>();
 
         public HomeGame Selected
         {

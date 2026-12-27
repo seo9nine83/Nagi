@@ -47,7 +47,7 @@
                         <TextBlock x:Name="Note" Text="{Binding Text, RelativeSource={RelativeSource AncestorType=Window}, TargetNullValue='', FallbackValue=''}"
                                    Style="{DynamicResource NagiLabelText}" FontWeight="Regular" Foreground="{DynamicResource NagiMutedInkBrush}"
                                    TextWrapping="Wrap" Margin="4,0,0,12" />
-                        <Border x:Name="NagiKeyboardInputSurface" Background="{DynamicResource NagiSurfaceBrush}"
+                        <Border x:Name="NagiKeyboardInputSurface" Background="{DynamicResource NagiPageGradientBrush}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{DynamicResource NagiCornerRadius}" Padding="{TemplateBinding Padding}">
                             <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
@@ -71,7 +71,7 @@
     </Style>
 
     <Style x:Key="TextInputOptionsBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiSurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
@@ -83,7 +83,7 @@
     </Style>
 
     <Style x:Key="TextInputKeysBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiSurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NagiPageGradientBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />

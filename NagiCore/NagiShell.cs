@@ -800,6 +800,7 @@ namespace Nagi.Core
         {
             if (!ScreenInFront()) return false;
             if (SheetOpen) return sheet.Handle(input);
+            if (Current == NagiScreen.Home && home.CollectionOpen) return home.Handle(input);
             if (Current == NagiScreen.Library && library.FiltersOpen)
             {
                 switch (input.Action)
@@ -994,6 +995,7 @@ namespace Nagi.Core
                 ? Visibility.Visible : live.HomeVisibility;
             // Behind the Library it is the art of the game in focus there; elsewhere, Home's.
             if (homeReady) home.ShowArtOf(Current == NagiScreen.Library ? library.ShownGame?.Game : home.SelectedGame);
+            if (Current != NagiScreen.Home) home.CloseCollection();
             friends?.Show(Current == NagiScreen.Friends);
             trophies?.Show(Current == NagiScreen.Trophies);
             store?.Show(Current == NagiScreen.Store);

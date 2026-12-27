@@ -83,6 +83,13 @@ namespace Nagi.Core
         private bool onActions;
         private Guid artOf;
         private int randomAt;
+        // Seven of the filter cards show; the row slides by one as the focus passes its ends.
+        private const int FiltersAcross = 7;
+        private List<CollectionFilter> filters = new List<CollectionFilter>();
+        private int filterTop;
+        private HomeCollections collections;
+        public bool CollectionOpen => collections?.IsOpen == true;
+        public void CloseCollection() => collections?.Close();
         private int firstVisible;
         public const string RandomName = "NagiHomeRandom";
         private const string RandomTag = "NagiRandom";
@@ -160,6 +167,14 @@ namespace Nagi.Core
             artHost.Content = model;
             host.AddHandler(UIElement.GotFocusEvent, new RoutedEventHandler(OnFocused));
             host.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnClicked));
+            collections = new HomeCollections(api)
+            {
+                SheetRequested = id => SheetRequested?.Invoke(id),
+                PlayRequested = Play,
+                IsPlatinum = id => achievements?.For(id)?.Platinum == true
+            };
+            collections.Closed += () => Focus();
+            collections.Attach(window);
             achievements = addons.Achievements;
             hltb = addons.Hltb;
             // The row is 2:3 covers only.
@@ -184,6 +199,7 @@ namespace Nagi.Core
             api.Database.Games.ItemCollectionChanged += (s, e) => QueueRecount();
             api.Database.Games.ItemUpdated += (s, e) => QueueRecount(e.UpdatedItems?.Where(u => u.NewData != null).Select(u => u.NewData.Id).ToList());
             host.Dispatcher.BeginInvoke(new Action(CountTabs), DispatcherPriority.Background);
+            host.Dispatcher.BeginInvoke(new Action(BuildFilters), DispatcherPriority.Background);
             return true;
         }
 
@@ -210,6 +226,7 @@ namespace Nagi.Core
         // Home takes every button while it shows, so nothing reaches Playnite's hidden list behind it.
         public bool Handle(NagiInput input)
         {
+            if (CollectionOpen) return collections.Handle(input);
             // Selene: the shelf is always the recent games; LB and RB no longer change it.
             if (input.Action == NagiAction.PreviousTab || input.Action == NagiAction.NextTab) return true;
 
@@ -268,10 +285,37 @@ namespace Nagi.Core
                 case NagiAction.Back:
                     if (press) FocusCover(index);
                     break;
+                case NagiAction.Confirm:
+                    // The first card waits for its own function.
+                    if (press && randomAt > 0 && randomAt <= filters.Count) collections?.Open(filters[randomAt - 1]);
+                    break;
             }
 
             return true;
         }
+
+        private void BuildFilters()
+        {
+            if (collections == null) return;
+            var focused = onActions && randomAt > 0 && randomAt <= filters.Count ? filters[randomAt - 1].Key : null;
+            var next = collections.Filters();
+            if (next.Select(f => f.Key + f.Name + f.Line).SequenceEqual(filters.Select(f => f.Key + f.Name + f.Line)))
+            {
+                // Same cards; only which games they hold may have moved.
+                for (var i = 0; i < next.Count; i++) filters[i].Games = next[i].Games;
+                return;
+            }
+
+            filters = next;
+            filterTop = Math.Max(0, Math.Min(filterTop, filters.Count - FiltersAcross));
+            ShowFilters();
+            if (focused == null || !host.IsKeyboardFocusWithin || CollectionOpen) return;
+            var at = filters.FindIndex(f => f.Key == focused);
+            host.UpdateLayout();
+            FocusRandom(at < 0 ? 0 : at + 1);
+        }
+
+        private void ShowFilters() => model.Filters.ReplaceAll(filters.Skip(filterTop).Take(FiltersAcross).ToList());
 
         private List<Button> RandomCards()
         {
@@ -279,12 +323,27 @@ namespace Nagi.Core
             return row == null ? new List<Button>() : VisualTree.Descendants(row).OfType<Button>().ToList();
         }
 
+        // 0 is the fixed card; then every filter, of which seven are in view.
         private void FocusRandom(int at)
         {
+            var wanted = Math.Max(0, Math.Min(filters.Count, at));
+            if (wanted > 0)
+            {
+                var from = filterTop;
+                if (wanted - 1 < filterTop) filterTop = wanted - 1;
+                else if (wanted - 1 >= filterTop + FiltersAcross) filterTop = wanted - FiltersAcross;
+                if (from != filterTop)
+                {
+                    ShowFilters();
+                    host.UpdateLayout();
+                }
+            }
+
             var cards = RandomCards();
-            if (cards.Count == 0) return;
-            randomAt = Math.Max(0, Math.Min(cards.Count - 1, at));
-            cards[randomAt].Focus();
+            var view = wanted == 0 ? 0 : wanted - filterTop;
+            if (view >= cards.Count) return;
+            randomAt = wanted;
+            cards[view].Focus();
         }
 
         // Resumes, installs or starts, as the game's state asks. Home's button and Library's covers share it.
@@ -317,8 +376,9 @@ namespace Nagi.Core
         // A click on a cover opens its sheet.
         private void OnClicked(object sender, RoutedEventArgs e)
         {
-            if (e.OriginalSource is FrameworkElement element && element.DataContext is HomeGame game && model.Games.Contains(game))
-                SheetRequested?.Invoke(game.Game.Id);
+            if (!(e.OriginalSource is FrameworkElement element)) return;
+            if (element.DataContext is CollectionFilter filter) collections?.Open(filter);
+            else if (element.DataContext is HomeGame game && model.Games.Contains(game)) SheetRequested?.Invoke(game.Game.Id);
         }
 
         private void EndHeldMove(NagiInput input)
@@ -395,6 +455,7 @@ namespace Nagi.Core
         {
             recount.Stop();
             CountTabs();
+            BuildFilters();
             var games = currentTab.Games(api.Database.Games);
             var changed = games.Any(g => updatedGames.Contains(g.Id)) ||
                 !games.Select(g => g.Id).SequenceEqual(model.Games.Select(g => g.Game.Id));
@@ -697,7 +758,11 @@ namespace Nagi.Core
         {
             if (!(e.OriginalSource is FrameworkElement element)) return;
             onActions = RandomTag.Equals(element.Tag);
-            if (onActions) randomAt = Math.Max(0, RandomCards().IndexOf(element as Button));
+            if (onActions)
+            {
+                var view = Math.Max(0, RandomCards().IndexOf(element as Button));
+                randomAt = view == 0 ? 0 : filterTop + view;
+            }
             if (!(element.DataContext is HomeGame game)) return;
             var focused = model.Games.IndexOf(game);
             if (focused >= 0 && focused != index) Select(focused, false);

@@ -166,6 +166,7 @@ namespace Nagi.Core
         private readonly StorePictures pictures;
         private readonly CapturePictures clips = new CapturePictures();
         private ContentControl host;
+        private FrameworkElement popup;
         private FrameworkElement behind;
         private FrameworkElement art;
         private readonly TrophyPictures icons = new TrophyPictures();
@@ -263,6 +264,9 @@ namespace Nagi.Core
             host.Visibility = Visibility.Visible;
             host.UpdateLayout();
             if (behind != null && behind.IsVisible) behind.Effect = new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance };
+            // Opened from a platform's or category's pop-up, that blurs too.
+            popup = VisualTree.Named<FrameworkElement>(window, HomeCollections.HostName);
+            if (popup != null && popup.IsVisible) popup.Effect = new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance };
             Blur(true);
             SlideIn();
             LoadCover();
@@ -293,7 +297,8 @@ namespace Nagi.Core
             host.Visibility = Visibility.Collapsed;
             host.Content = null;
             model = null;
-            if (behind != null) behind.Effect = null;
+            behind?.ClearValue(UIElement.EffectProperty);
+            popup?.ClearValue(UIElement.EffectProperty);
             Blur(false);
             trophyTab.TabLeft();
             set = null;
