@@ -358,7 +358,9 @@
                         <ControlTemplate TargetType="Button"><Border Background="#5906070A" /></ControlTemplate>
                     </Button.Template>
                 </Button>
-                <Border HorizontalAlignment="Right" Width="680" Background="#C40A0C12" BorderBrush="#24FFFFFF" BorderThickness="1,0,0,0">
+                <Border HorizontalAlignment="Right" Width="680" BorderBrush="#24FFFFFF" BorderThickness="1,0,0,0">
+                    <Grid>
+                    <Border CornerRadius="0" Background="{DynamicResource NagiPageGradientBrush}" Opacity="0.82" />
                     <DockPanel Margin="40,104,40,84">
                         <StackPanel DockPanel.Dock="Top">
                             <TextBlock FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" Foreground="#FF94A3B8" TextTrimming="CharacterEllipsis"><Run Text="{Binding Story.Tag, Mode=OneWay}" /><Run Text="  &#x00B7;  " /><Run Text="{Binding Story.Game, Mode=OneWay}" /></TextBlock>
@@ -455,6 +457,7 @@
                             </StackPanel>
                         </ScrollViewer>
                     </DockPanel>
+                    </Grid>
                 </Border>
             </Grid>
             <ItemsControl Panel.ZIndex="2" ItemsSource="{DynamicResource NagiHints}" Visibility="{DynamicResource NagiFooterHintsVisibility}" Focusable="False" HorizontalAlignment="Right"
@@ -2646,7 +2649,7 @@
     <!-- "Ficha y progreso": Nagi Core's GameSheet fills it and moves through it. -->
     <DataTemplate x:Key="NagiSheetTrophyRowTemplate">
         <Grid Height="72" Margin="0,0,8,8">
-            <Border CornerRadius="14" Background="#17FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" Padding="12,0,16,0">
+            <Border CornerRadius="14" Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" Padding="12,0,16,0">
                 <DockPanel VerticalAlignment="Center">
                     <Grid DockPanel.Dock="Left" Width="52" Height="52">
                         <Border x:Name="Placeholder" CornerRadius="10" Background="#1AFFFFFF">
@@ -2696,12 +2699,13 @@
         <Grid>
             <Grid TextElement.Foreground="White">
                                 <Border Background="#5906070A" />
-                                <Border Background="#C40A0C12" BorderThickness="1" CornerRadius="16" BorderBrush="#1FFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                <Border BorderThickness="1" CornerRadius="16" BorderBrush="#1FFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"
                                         TextElement.Foreground="{DynamicResource NagiInkBrush}" TextElement.FontFamily="{DynamicResource NagiUiFont}" Width="1560" Margin="0,0,0,24">
                                     <Border.Effect>
                                         <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.5" Color="Black" />
                                     </Border.Effect>
                                     <Grid>
+                                        <Border CornerRadius="16" Background="{DynamicResource NagiPageGradientBrush}" Opacity="0.82" />
                                         <Grid Margin="36,28,36,28">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -2732,7 +2736,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock FontFamily="{DynamicResource NagiUiFont}" x:Name="NoTrophies" Grid.ColumnSpan="2" Text="{Binding Tab.Note}" Style="{DynamicResource NagiBodyText}" FontWeight="Regular"
                                                            Foreground="{DynamicResource NagiMutedInkBrush}" />
-                                                <Border x:Name="TrophySummary" Margin="0,0,0,8" CornerRadius="16" BorderBrush="#1FFFFFFF" BorderThickness="1" Background="#14FFFFFF" Padding="24" Visibility="Collapsed">
+                                                <Border x:Name="TrophySummary" Margin="0,0,0,8" CornerRadius="16" BorderBrush="#1AFFFFFF" BorderThickness="1" Background="#0DFFFFFF" Padding="24" Visibility="Collapsed">
                                                     <DockPanel>
                                                         <TextBlock FontFamily="{DynamicResource NagiUiFont}" DockPanel.Dock="Bottom" Text="{Binding Tab.LastUnlock}" Style="{DynamicResource NagiLabelText}" HorizontalAlignment="Center"
                                                                    TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource NagiMutedInkBrush}" />
@@ -2881,7 +2885,7 @@
             </Button>
             <!-- A band across the bottom of the screen: cover and Play, the cards, then the pictures in two rows. -->
             <Grid x:Name="NagiSheetPanel" VerticalAlignment="Bottom" Height="470">
-                <Border Background="#F20A0C12" />
+                <Border CornerRadius="0" Background="{DynamicResource NagiPageGradientBrush}" Opacity="0.9" />
                 <Border BorderBrush="#24FFFFFF" BorderThickness="0,1,0,0" />
                 <StackPanel Margin="56,0,56,0">
                     <Border BorderBrush="#1AFFFFFF" BorderThickness="0,0,0,1" Padding="0,14" Margin="0,0,0,18">
@@ -4693,12 +4697,13 @@
     </DataTemplate>
 
     <DataTemplate x:Key="NagiAchievementChoicesTemplate">
-        <Border Background="#E60A0C12" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="16" Width="340"
+        <Border BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="16" Width="340"
                 TextElement.FontFamily="{DynamicResource NagiUiFont}" TextElement.Foreground="White">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.5" Color="Black" />
             </Border.Effect>
             <Grid>
+            <Border CornerRadius="16" Background="{DynamicResource NagiPageGradientBrush}" Opacity="0.94" />
             <ItemsControl Margin="12" ItemsSource="{Binding Choices}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -4769,7 +4774,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock FontFamily="{DynamicResource NagiUiFont}" x:Name="NoTrophies" Grid.ColumnSpan="2" Text="{Binding Tab.Note}" Style="{DynamicResource NagiBodyText}" FontWeight="Regular"
                                                            Foreground="{DynamicResource NagiMutedInkBrush}" />
-                                                <Border x:Name="TrophySummary" Margin="0,0,0,8" CornerRadius="16" BorderBrush="#1FFFFFFF" BorderThickness="1" Background="#14FFFFFF" Padding="24" Visibility="Collapsed">
+                                                <Border x:Name="TrophySummary" Margin="0,0,0,8" CornerRadius="16" BorderBrush="#1AFFFFFF" BorderThickness="1" Background="#0DFFFFFF" Padding="24" Visibility="Collapsed">
                                                     <DockPanel>
                                                         <TextBlock FontFamily="{DynamicResource NagiUiFont}" DockPanel.Dock="Bottom" Text="{Binding Tab.LastUnlock}" Style="{DynamicResource NagiLabelText}" HorizontalAlignment="Center"
                                                                    TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource NagiMutedInkBrush}" />
@@ -4928,9 +4933,11 @@
                                             Text="{Binding SortPrefix, Mode=OneWay}" /><Run Text="{Binding SortOrder, Mode=OneWay}" Foreground="{DynamicResource NagiInkBrush}" /></TextBlock>
                                     </StackPanel>
                                     <Canvas>
-                                        <Border x:Name="OrderList" Canvas.Top="36" Canvas.Right="0" Style="{DynamicResource NagiGlassStyle}" CornerRadius="{DynamicResource NagiCornerRadius}"
-                                                Padding="12" Width="340" Visibility="Collapsed" Panel.ZIndex="5">
-                                            <ItemsControl ItemsSource="{Binding Orders}" Focusable="False">
+                                        <Border x:Name="OrderList" Canvas.Top="36" Canvas.Right="0" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="16"
+                                                Width="340" Visibility="Collapsed" Panel.ZIndex="5">
+                                            <Grid>
+                                            <Border CornerRadius="16" Background="{DynamicResource NagiPageGradientBrush}" Opacity="0.94" />
+                                            <ItemsControl Margin="12" ItemsSource="{Binding Orders}" Focusable="False">
                                                 <ItemsControl.Template>
                                                     <ControlTemplate TargetType="ItemsControl">
                                                         <StackPanel>
@@ -4962,6 +4969,7 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
+                                            </Grid>
                                         </Border>
                                     </Canvas>
                                 </Grid>
@@ -4985,7 +4993,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Grid x:Name="GameRow" Height="{DynamicResource NagiDenseRowHeight}" Margin="0,0,0,8">
-                                            <Border x:Name="Row" Style="{DynamicResource NagiCardGlassStyle}" CornerRadius="{DynamicResource NagiCornerRadius}" Padding="{DynamicResource NagiDenseRowPadding}">
+                                            <Border x:Name="Row" Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="14" Padding="{DynamicResource NagiDenseRowPadding}">
                                                 <Grid VerticalAlignment="Center">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="32" />
@@ -6717,6 +6725,10 @@
                                             Visibility="{Binding Tag.FriendsVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
                                             ContentTemplate="{DynamicResource NagiFriendsTemplate}" />
 
+                            <Grid x:Name="NagiPopupUnderlay" Grid.RowSpan="3" Visibility="Collapsed" IsHitTestVisible="False">
+                                <ContentControl Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" />
+                            </Grid>
+
                             <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiTrophiesHost" Grid.RowSpan="3" Panel.ZIndex="1" Focusable="False" IsTabStop="False"
                                             Visibility="{Binding Tag.TrophiesVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
                                             ContentTemplate="{DynamicResource NagiTrophiesTemplate}" />
@@ -7357,9 +7369,7 @@
                             <Setter TargetName="BackPillButton" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Tag.TrophyPopupVisibility, ElementName=SectionBar}" Value="Visible">
-                            <Setter TargetName="NagiBackdrop" Property="Effect">
-                                <Setter.Value><BlurEffect Radius="30" RenderingBias="Performance" /></Setter.Value>
-                            </Setter>
+                            <Setter TargetName="NagiPopupUnderlay" Property="Visibility" Value="Visible" />
                             <Setter TargetName="NagiTopBar" Property="Effect">
                                 <Setter.Value><BlurEffect Radius="30" RenderingBias="Performance" /></Setter.Value>
                             </Setter>
