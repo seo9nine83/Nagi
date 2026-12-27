@@ -58,13 +58,8 @@ namespace Nagi.Core
         public Visibility LevelVisibility => identity.Level > 0 ? Visibility.Visible : Visibility.Collapsed;
         public string Level => (Spanish ? "NIVEL " : "LEVEL ") + identity.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);
         public Visibility OnlineVisibility => identity.Online ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility DotVisibility => identity.Online && identity.Level > 0 ? Visibility.Visible : Visibility.Collapsed;
-        public string OnlineText => Spanish ? "EN L\u00cdNEA" : "ONLINE";
-        public string Subtitle => string.Join(" \u2022 ", new[]
-        {
-            string.IsNullOrEmpty(summary.LastGame) ? null : (Spanish ? "\u00daltima actividad: " : "Last played: ") + summary.LastGame,
-            summary.Sources == null ? null : (Spanish ? "Sincronizado con " : "Synced with ") + summary.Sources
-        }.Where(part => part != null));
+        public string Subtitle => string.IsNullOrEmpty(summary.LastGame) ? null
+            : (Spanish ? "\u00daltima actividad: " : "Last played: ") + summary.LastGame;
         public string HoursLabel => Spanish ? "HORAS TOTALES" : "TOTAL HOURS";
         public string GamesLabel => Spanish ? "BIBLIOTECA" : "LIBRARY";
         public string TrophyLabel => Spanish ? "TROFEOS" : "TROPHIES";
@@ -83,7 +78,24 @@ namespace Nagi.Core
         public string Platinums => summary.Platinums;
         public string Average => summary.Average;
         public IReadOnlyList<ActivityDay> Week => summary.Week;
-        public IReadOnlyList<ActivityShare> Shares => summary.Shares;
+        public string Percent => summary.Percent;
+        public string Completed => Spanish ? "Completado" : "Complete";
+        public string Ultra => Count(0);
+        public string Rare => Count(1);
+        public string Uncommon => Count(2);
+        public string Common => Count(3);
+        private string Count(int tier) => summary.Tiers[tier].ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+        public Brush BarBrush
+        {
+            get
+            {
+                var colors = new[] { SoftBar.Theme("NagiGradeGoldBrush", 0xE3, 0xB5, 0x3E), SoftBar.Theme("NagiGradeSilverBrush", 0xB9, 0xBD, 0xC2),
+                    SoftBar.Theme("NagiGradeBronzeBrush", 0xD0, 0x8A, 0x6C), SoftBar.Theme("NagiGradeCommonBrush", 0x7F, 0x88, 0x96) };
+                return SoftBar.Brush(summary.Tiers.Select((n, i) => new KeyValuePair<double, Color>(n, colors[i])));
+            }
+        }
+        public GridLength BarDone => new GridLength(Math.Max(0.0001, summary.Fraction), GridUnitType.Star);
+        public GridLength BarRest => new GridLength(Math.Max(0.0001, 1 - summary.Fraction), GridUnitType.Star);
         public Visibility TrophiesVisibility => summary.HasTrophies ? Visibility.Visible : Visibility.Collapsed;
     }
 

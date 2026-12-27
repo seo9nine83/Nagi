@@ -73,13 +73,6 @@ namespace Nagi.Core
         public bool Busy { get; internal set; }
     }
 
-    // Where the play time comes from: a store, or emulation.
-    public sealed class ActivityShare
-    {
-        public string Name { get; internal set; }
-        public string Percent { get; internal set; }
-    }
-
     // Everything the Activity page shows, worked out from the play history and the trophy sets.
     public sealed class ProfileSummary
     {
@@ -94,11 +87,12 @@ namespace Nagi.Core
         // The mean progress of the games with at least one trophy.
         public string Average { get; private set; } = "0%";
         public bool HasTrophies { get; private set; }
+        // Overall progress, and unlocked trophies per rarity: ultra rare, rare, uncommon, common.
+        public string Percent { get; private set; } = "0%";
+        public double Fraction { get; private set; }
+        public IReadOnlyList<int> Tiers { get; private set; } = new int[4];
         public string LastGame { get; private set; }
-        // "Steam, GOG y Epic": the stores the library comes from.
-        public string Sources { get; private set; }
         public IReadOnlyList<ActivityDay> Week { get; private set; } = Array.Empty<ActivityDay>();
-        public IReadOnlyList<ActivityShare> Shares { get; private set; } = Array.Empty<ActivityShare>();
         public IReadOnlyList<ActivityLine> Recent { get; private set; } = Array.Empty<ActivityLine>();
         public IReadOnlyList<ActivityLine> Top { get; private set; } = Array.Empty<ActivityLine>();
         public IReadOnlyList<ActivityLine> Trophies { get; private set; } = Array.Empty<ActivityLine>();
@@ -146,7 +140,11 @@ namespace Nagi.Core
             var started = sets.Where(s => s.Total > 0 && s.Unlocked > 0).ToList();
             summary.Average = (started.Count == 0 ? 0 : (int)Math.Round(started.Average(s => s.Share))) + "%";
 
-            ReadSources(summary, library);
+            var percent = TrophyCount.CompletionPercent(sets.Sum(s => s.Unlocked), sets.Sum(s => s.Total));
+            summary.Percent = percent + "%";
+            summary.Fraction = percent / 100.0;
+            var tiers = new[] { TrophyGrade.Gold, TrophyGrade.Silver, TrophyGrade.Bronze, TrophyGrade.Common };
+            summary.Tiers = tiers.Select(grade => sets.Sum(s => s.Earned(grade))).ToArray();
             summary.Week = WeekDays(history, now);
             summary.Recent = RecentLines(history, byGame, now);
             summary.LastGame = summary.Recent.FirstOrDefault()?.Name;
@@ -154,9 +152,8 @@ namespace Nagi.Core
             summary.Trophies = TrophyLines(sets, games, now);
             summary.Completed = CompletedLines(sets, games);
             summary.Key = string.Join("|", summary.Hours, summary.Games, summary.Unlocked, summary.Platinums, summary.Average,
-                level, summary.Sources,
+                level, summary.Percent, string.Join(",", summary.Tiers),
                 string.Join(",", summary.Week.Select(d => d.Text)),
-                string.Join(",", summary.Shares.Select(x => x.Name + x.Percent)),
                 string.Join(",", new[] { summary.Recent, summary.Top, summary.Trophies, summary.Completed }
                     .SelectMany(lines => lines).Select(l => l.Key + l.Name + l.Stat + l.Meta)));
             return summary;
@@ -166,22 +163,6 @@ namespace Nagi.Core
             game.Emulated ? Emulation : string.IsNullOrWhiteSpace(game.Source) ? "PC" : game.Source.Trim();
 
         private static string SourceName(string source) => source != Emulation ? source : Spanish ? "Emulaci\u00f3n" : "Emulation";
-
-        private static void ReadSources(ProfileSummary summary, IReadOnlyList<ActivityGame> library)
-        {
-            var groups = library.GroupBy(SourceOf, StringComparer.OrdinalIgnoreCase)
-                .Select(g => new { Source = g.Key, Seconds = g.Aggregate(0UL, (sum, game) => ActivityHistory.AddSeconds(sum, game.Playtime)) })
-                .OrderByDescending(g => g.Seconds).ThenBy(g => g.Source).ToList();
-            var total = groups.Sum(g => (double)g.Seconds);
-            if (total > 0)
-                summary.Shares = groups.Where(g => g.Seconds > 0).Take(4)
-                    .Select(g => new ActivityShare { Name = SourceName(g.Source), Percent = Math.Round(g.Seconds * 100 / total) + "%" }).ToList();
-
-            var stores = groups.Where(g => g.Source != Emulation && g.Source != "PC").Select(g => g.Source).Take(3).ToList();
-            if (stores.Count == 1) summary.Sources = stores[0];
-            else if (stores.Count > 1)
-                summary.Sources = string.Join(", ", stores.Take(stores.Count - 1)) + (Spanish ? " y " : " and ") + stores[stores.Count - 1];
-        }
 
         private static IReadOnlyList<ActivityDay> WeekDays(ActivityHistory history, DateTime now)
         {

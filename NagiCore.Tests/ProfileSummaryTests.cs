@@ -47,6 +47,8 @@ namespace Nagi.Core.Tests
             Assert.Equal("2", summary.Games);
             Assert.Equal(new[] { "3", "1", "83%" }, new[] { summary.Unlocked, summary.Platinums, summary.Average });
             Assert.Equal(7, summary.Week.Count);
+            Assert.Equal("75%", summary.Percent);
+            Assert.Equal(new[] { 1, 1, 0, 1 }, summary.Tiers);
             Assert.Equal(new[] { "First", "Second" }, summary.Top.Select(line => line.Name));
             Assert.Equal(new[] { "platinum", "ultra", "rare", "common" }, summary.Trophies.Select(line => line.Key));
             Assert.Equal("Second", Assert.Single(summary.Completed).Name);
