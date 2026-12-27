@@ -45,10 +45,11 @@ namespace Nagi.Core.Tests
 
             Assert.Equal("3 h", summary.Hours);
             Assert.Equal("2", summary.Games);
-            Assert.Equal("75%", summary.Percent);
-            Assert.Equal(new[] { "1", "1", "0", "1" }, new[] { summary.Ultra, summary.Rare, summary.Uncommon, summary.Common });
+            Assert.Equal(new[] { "3", "1", "84%" }, new[] { summary.Unlocked, summary.Platinums, summary.Average });
+            Assert.Equal(7, summary.Week.Count);
             Assert.Equal(new[] { "First", "Second" }, summary.Top.Select(line => line.Name));
-            Assert.Equal(new[] { "complete", "ultra", "rare" }, summary.Milestones.Select(line => line.Key));
+            Assert.Equal(new[] { "platinum", "ultra", "rare", "common" }, summary.Trophies.Select(line => line.Key));
+            Assert.Equal("Second", Assert.Single(summary.Completed).Name);
             Assert.Equal("Second", summary.Recent[0].Name);
             Assert.Equal("Second", summary.LastGame);
         }
@@ -57,10 +58,10 @@ namespace Nagi.Core.Tests
         public void EmptyDataStillBuilds()
         {
             var empty = ProfileSummary.Build(null, null, 0, Now);
-            Assert.Empty(empty.Milestones);
+            Assert.Empty(empty.Trophies);
             Assert.Empty(empty.Recent);
             Assert.False(empty.HasTrophies);
-            Assert.Equal("0%", empty.Percent);
+            Assert.Equal("0%", empty.Average);
         }
     }
 }

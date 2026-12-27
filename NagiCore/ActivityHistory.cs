@@ -19,8 +19,8 @@ namespace Nagi.Core
             Name = game.Name;
             Playtime = game.Playtime;
             LastActivity = game.LastActivity;
-            var genres = game.Genres;
-            Genres = genres == null || genres.Count == 0 ? null : string.Join(" \u00b7 ", genres.Take(2).Select(genre => genre.Name));
+            Source = game.Source?.Name;
+            Emulated = game.Roms != null && game.Roms.Count > 0;
             CoverPath = string.IsNullOrEmpty(game.CoverImage) ? null : resolve?.Invoke(game.CoverImage);
         }
 
@@ -28,7 +28,8 @@ namespace Nagi.Core
         public string Name { get; }
         internal ulong Playtime { get; }
         internal DateTime? LastActivity { get; }
-        internal string Genres { get; }
+        internal string Source { get; }
+        internal bool Emulated { get; }
         internal string CoverPath { get; }
 
         internal bool SameDisplay(ActivityGame other) =>

@@ -54,27 +54,36 @@ namespace Nagi.Core
         }
 
         public AvatarView Avatar => identity.Avatar;
-        public string Name => identity.Name;
+        public string Name => identity.Name?.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
         public Visibility LevelVisibility => identity.Level > 0 ? Visibility.Visible : Visibility.Collapsed;
-        public string Level => "LV " + identity.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        public string Level => (Spanish ? "NIVEL " : "LEVEL ") + identity.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);
         public Visibility OnlineVisibility => identity.Online ? Visibility.Visible : Visibility.Collapsed;
-        public string OnlineText => Spanish ? "En l\u00ednea" : "Online";
-        public string LastLabel => Spanish ? "\u00daltima sesi\u00f3n: " : "Last session: ";
-        public string LastGame => summary.LastGame;
-        public Visibility LastGameVisibility => string.IsNullOrEmpty(summary.LastGame) ? Visibility.Collapsed : Visibility.Visible;
-        public string HoursLabel => Spanish ? "TIEMPO TOTAL" : "TOTAL TIME";
-        public string GamesLabel => Spanish ? "CAT\u00c1LOGO" : "LIBRARY";
-        public string TrophyLabel => Spanish ? "TROFEOS GLOBAL" : "ALL TROPHIES";
-        public string RecentTitle => Spanish ? "ACTIVIDAD RECIENTE" : "RECENT ACTIVITY";
-        public string TopTitle => Spanish ? "M\u00c1S JUGADOS (HIST\u00d3RICO)" : "MOST PLAYED (ALL TIME)";
-        public string MilestonesTitle => Spanish ? "HITOS DESBLOQUEADOS" : "UNLOCKED MILESTONES";
+        public Visibility DotVisibility => identity.Online && identity.Level > 0 ? Visibility.Visible : Visibility.Collapsed;
+        public string OnlineText => Spanish ? "EN L\u00cdNEA" : "ONLINE";
+        public string Subtitle => string.Join(" \u2022 ", new[]
+        {
+            string.IsNullOrEmpty(summary.LastGame) ? null : (Spanish ? "\u00daltima actividad: " : "Last played: ") + summary.LastGame,
+            summary.Sources == null ? null : (Spanish ? "Sincronizado con " : "Synced with ") + summary.Sources
+        }.Where(part => part != null));
+        public string HoursLabel => Spanish ? "HORAS TOTALES" : "TOTAL HOURS";
+        public string GamesLabel => Spanish ? "BIBLIOTECA" : "LIBRARY";
+        public string TrophyLabel => Spanish ? "TROFEOS" : "TROPHIES";
+        public string PlatinumLabel => Spanish ? "PLATINOS" : "PLATINUMS";
+        public string AverageLabel => Spanish ? "MEDIA LOGROS" : "AVERAGE";
+        public string WeekTitle => Spanish ? "ACTIVIDAD \u00daLTIMOS 7 D\u00cdAS" : "LAST 7 DAYS";
+        public string TopTitle => Spanish ? "JUEGOS M\u00c1S JUGADOS" : "MOST PLAYED";
+        public string TopNote => Spanish ? "Hist\u00f3rico" : "All time";
+        public string RecentTitle => Spanish ? "\u00daLTIMOS JUGADOS Y PROGRESO" : "RECENTLY PLAYED";
+        public string RecentNote => Spanish ? "Sesiones recientes" : "Recent sessions";
+        public string TrophiesTitle => Spanish ? "\u00daLTIMOS TROFEOS OBTENIDOS" : "LATEST TROPHIES";
+        public string CompletedTitle => Spanish ? "\u00daLTIMOS JUEGOS COMPLETADOS AL 100%" : "LATEST GAMES COMPLETED";
         public string Hours => summary.Hours;
-        public string Games => summary.Games;
-        public string Percent => summary.Percent;
-        public string Ultra => summary.Ultra;
-        public string Rare => summary.Rare;
-        public string Uncommon => summary.Uncommon;
-        public string Common => summary.Common;
+        public string Games => summary.Games + (Spanish ? " juegos" : " games");
+        public string Unlocked => summary.Unlocked;
+        public string Platinums => summary.Platinums;
+        public string Average => summary.Average;
+        public IReadOnlyList<ActivityDay> Week => summary.Week;
+        public IReadOnlyList<ActivityShare> Shares => summary.Shares;
         public Visibility TrophiesVisibility => summary.HasTrophies ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -87,16 +96,18 @@ namespace Nagi.Core
 
         public ActivityHeader Header { get; } = new ActivityHeader();
         public string Title => Words.Say("NagiCoreTextActivity");
-        // Left column, then the two blocks of the right column from top to bottom.
-        public ActivityList Recent { get; } = new ActivityList("recent");
+        // The three columns, then the row of completed games under them.
         public ActivityList Top { get; } = new ActivityList("top");
-        public ActivityList Milestones { get; } = new ActivityList("milestones");
+        public ActivityList Recent { get; } = new ActivityList("recent");
+        public ActivityList Trophies { get; } = new ActivityList("trophies");
+        public ActivityList Completed { get; } = new ActivityList("completed");
+        private ActivityList[] Columns => new[] { Top, Recent, Trophies };
 
         internal ActivityList[] AvailableLists { get; private set; } = Array.Empty<ActivityList>();
         public ActivityList FocusedList { get; private set; }
         public int FocusedIndex => FocusedList?.Index ?? -1;
         internal bool HasGames => AvailableLists.Length > 0;
-        internal bool AtTop => !HasGames || (FocusedIndex == 0 && (FocusedList != Milestones || Top.Lines.Count == 0));
+        internal bool AtTop => !HasGames || (FocusedList == Completed ? Columns.All(list => list.Lines.Count == 0) : FocusedIndex == 0);
         internal ListBox FocusedView => FocusedList?.View;
         internal Guid? FocusedGame => FocusedList?.Selected?.GameId;
         public Visibility ListsVisibility => HasGames ? Visibility.Visible : Visibility.Collapsed;
@@ -113,10 +124,11 @@ namespace Nagi.Core
             summary = summary ?? new ProfileSummary();
             summaryKey = summary.Key;
             Header.Update(who, summary);
-            Recent.Update(summary.Recent);
             Top.Update(summary.Top);
-            Milestones.Update(summary.Milestones);
-            AvailableLists = new[] { Recent, Top, Milestones }.Where(list => list.Lines.Count > 0).ToArray();
+            Recent.Update(summary.Recent);
+            Trophies.Update(summary.Trophies);
+            Completed.Update(summary.Completed);
+            AvailableLists = new[] { Top, Recent, Trophies, Completed }.Where(list => list.Lines.Count > 0).ToArray();
             if (FocusedList?.Selected == null) FocusedList = AvailableLists.FirstOrDefault();
             openError = null;
             Notify(null);
@@ -134,18 +146,26 @@ namespace Nagi.Core
         {
             var list = FocusedList;
             if (list == null) return false;
+            var row = list == Completed;
+            var column = Array.IndexOf(Columns, list);
             switch (action)
             {
                 case NagiAction.MoveUp:
-                    if (list.Index > 0) return To(list, list.Index - 1);
-                    return list == Milestones && To(Top, Top.Lines.Count - 1);
+                    if (!row) return list.Index > 0 && To(list, list.Index - 1);
+                    // The column above the card, or the nearest one with rows.
+                    var above = Columns.Select((other, at) => new { other, at }).Where(x => x.other.Lines.Count > 0)
+                        .OrderBy(x => Math.Abs(x.at - list.Index)).FirstOrDefault();
+                    return above != null && To(above.other, above.other.Lines.Count - 1);
                 case NagiAction.MoveDown:
-                    if (list.Index < list.Lines.Count - 1) return To(list, list.Index + 1);
-                    return list == Top && To(Milestones, 0);
-                case NagiAction.MoveRight:
-                    return list == Recent && (To(Top, Top.Index) || To(Milestones, Milestones.Index));
+                    if (row) return false;
+                    return list.Index < list.Lines.Count - 1 ? To(list, list.Index + 1) : To(Completed, column);
                 case NagiAction.MoveLeft:
-                    return list != Recent && To(Recent, Recent.Index);
+                case NagiAction.MoveRight:
+                    var step = action == NagiAction.MoveRight ? 1 : -1;
+                    if (row) return list.Index + step >= 0 && list.Index + step < list.Lines.Count && To(list, list.Index + step);
+                    for (var at = column + step; at >= 0 && at < Columns.Length; at += step)
+                        if (Columns[at].Lines.Count > 0) return To(Columns[at], list.Index);
+                    return false;
                 case NagiAction.JumpToFirst:
                     return (list != AvailableLists[0] || list.Index != 0) && To(AvailableLists[0], 0);
                 default:
@@ -347,9 +367,10 @@ namespace Nagi.Core
 
         private void BindViews()
         {
-            Bind(model.Recent, "NagiActivityRecent");
             Bind(model.Top, "NagiActivityTop");
-            Bind(model.Milestones, "NagiActivityMilestones");
+            Bind(model.Recent, "NagiActivityRecent");
+            Bind(model.Trophies, "NagiActivityTrophies");
+            Bind(model.Completed, "NagiActivityCompleted");
         }
 
         private void Bind(ActivityList list, string name)
