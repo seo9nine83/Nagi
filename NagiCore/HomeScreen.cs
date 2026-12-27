@@ -88,8 +88,15 @@ namespace Nagi.Core
         private List<CollectionFilter> filters = new List<CollectionFilter>();
         private int filterTop;
         private HomeCollections collections;
-        public bool CollectionOpen => collections?.IsOpen == true;
-        public void CloseCollection() => collections?.Close();
+        private RandomPick random;
+        public string DataFolder { get; set; }
+        // Either of Home's pop-ups.
+        public bool CollectionOpen => collections?.IsOpen == true || random?.IsOpen == true;
+        public void CloseCollection()
+        {
+            collections?.Close();
+            random?.Close();
+        }
         private int firstVisible;
         public const string RandomName = "NagiHomeRandom";
         private const string RandomTag = "NagiRandom";
@@ -175,6 +182,16 @@ namespace Nagi.Core
             };
             collections.Closed += () => Focus();
             collections.Attach(window);
+            random = new RandomPick(api)
+            {
+                SheetRequested = id => SheetRequested?.Invoke(id),
+                PlayRequested = Play,
+                Times = () => hltb,
+                Scopes = collections.Filters,
+                DataFolder = DataFolder
+            };
+            random.Closed += () => Focus();
+            random.Attach(window);
             achievements = addons.Achievements;
             hltb = addons.Hltb;
             // The row is 2:3 covers only.
@@ -226,6 +243,7 @@ namespace Nagi.Core
         // Home takes every button while it shows, so nothing reaches Playnite's hidden list behind it.
         public bool Handle(NagiInput input)
         {
+            if (random?.IsOpen == true) return random.Handle(input);
             if (CollectionOpen) return collections.Handle(input);
             // Selene: the shelf is always the recent games; LB and RB no longer change it.
             if (input.Action == NagiAction.PreviousTab || input.Action == NagiAction.NextTab) return true;
@@ -286,8 +304,9 @@ namespace Nagi.Core
                     if (press) FocusCover(index);
                     break;
                 case NagiAction.Confirm:
-                    // The first card waits for its own function.
-                    if (press && randomAt > 0 && randomAt <= filters.Count) collections?.Open(filters[randomAt - 1]);
+                    if (!press) break;
+                    if (randomAt == 0) random?.Open();
+                    else if (randomAt <= filters.Count) collections?.Open(filters[randomAt - 1]);
                     break;
             }
 
@@ -378,6 +397,7 @@ namespace Nagi.Core
         {
             if (!(e.OriginalSource is FrameworkElement element)) return;
             if (element.DataContext is CollectionFilter filter) collections?.Open(filter);
+            else if (element.DataContext is HomeModel && element.Tag as string == "NagiRandom") random?.Open();
             else if (element.DataContext is HomeGame game && model.Games.Contains(game)) SheetRequested?.Invoke(game.Game.Id);
         }
 

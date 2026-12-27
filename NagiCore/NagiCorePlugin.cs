@@ -236,6 +236,7 @@ namespace Nagi.Core
                 shell = new NagiShell(live, Input, home = new HomeScreen(api, app.Resources, glass, motion, running, () => Settings.Current, squares),
                     library = new LibraryScreen(api, app.Resources, motion, () => streams.Effective(Settings.Current), squares), topBar, hints, settingsScreen, quickMenu, motion, page, runningView, sessionCard, profilesScreen, themesScreen, wizardPreferences, glass.Follow);
                 shell.Streams = streams;
+                home.DataFolder = DataDir;
                 sheet = new GameSheet(api, motion, () => Settings.Current, screenshotSources, storePictures);
                 shell.UseSheet(sheet);
                 idle = new IdleScreen(app.Dispatcher, motion, Input,

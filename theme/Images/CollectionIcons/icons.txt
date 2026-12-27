@@ -77,3 +77,5 @@ hitman | #FDA4AF | hitman
 godofwar | #FDBA74 | god of war
 batman | #C4B5FD | batman
 pc | #7DD3FC | pc windows, windows, pc dos, pc linux, linux, macintosh
+steam | #E2E8F0 | steam, pc steam, steam games
+epicgames | #E2E8F0 | epic, epic games, epic games store, pc epic

@@ -360,7 +360,7 @@
                 </Button>
                 <Border HorizontalAlignment="Right" Width="680" BorderBrush="#24FFFFFF" BorderThickness="1,0,0,0">
                     <Grid>
-                    <Border CornerRadius="0" Background="{DynamicResource NagiPopupDarkBrush}" />
+                    <Border CornerRadius="0" Background="{DynamicResource NagiPopupGlassBrush}" />
                     <DockPanel Margin="40,104,40,84">
                         <StackPanel DockPanel.Dock="Top">
                             <TextBlock FontFamily="{DynamicResource NagiMonoFont}" FontSize="12" Foreground="#FF94A3B8" TextTrimming="CharacterEllipsis"><Run Text="{Binding Story.Tag, Mode=OneWay}" /><Run Text="  &#x00B7;  " /><Run Text="{Binding Story.Game, Mode=OneWay}" /></TextBlock>
@@ -2705,7 +2705,7 @@
                                         <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.5" Color="Black" />
                                     </Border.Effect>
                                     <Grid>
-                                        <Border CornerRadius="16" Background="{DynamicResource NagiPopupDarkBrush}" />
+                                        <Border CornerRadius="16" Background="{DynamicResource NagiPopupGlassBrush}" />
                                         <Grid Margin="36,28,36,28">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -4082,16 +4082,232 @@
         </Setter>
     </Style>
 
+    <DataTemplate x:Key="NagiRandomSlotTemplate">
+        <Grid>
+            <Border CornerRadius="12">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FF2A2F45" Offset="0" />
+                        <GradientStop Color="#FF131722" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <TextBlock x:Name="NoCover" Text="{Binding Name}" FontSize="15" FontWeight="ExtraBold" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="14,0" />
+            <Border x:Name="Cover" CornerRadius="12">
+                <Border.Background>
+                    <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
+                </Border.Background>
+            </Border>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Cover}" Value="{x:Null}">
+                <Setter TargetName="Cover" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Home's first card: a reel of five covers, its filters above and the drawn game below. -->
+    <DataTemplate x:Key="NagiRandomTemplate">
+        <Grid TextElement.FontFamily="{DynamicResource NagiUiFont}" TextElement.Foreground="White">
+            <Button Command="{Binding Close}" Focusable="False">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button"><Border Background="#4006070A" /></ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Grid Width="1324" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border CornerRadius="24" Background="{DynamicResource NagiPopupGlassBrush}">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="60" ShadowDepth="0" Opacity="0.6" Color="Black" />
+                    </Border.Effect>
+                </Border>
+                <Border CornerRadius="24" BorderBrush="#38FFFFFF" BorderThickness="1" />
+                <StackPanel>
+                    <Border BorderBrush="#1FFFFFFF" BorderThickness="0,0,0,1" Padding="32,20">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Command="{Binding Close}" Focusable="False" VerticalAlignment="Center" Margin="24,0,0,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button"><Border Background="Transparent" Padding="0,8"><ContentPresenter /></Border></ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyB}" Margin="0,0,0,0" />
+                                    <TextBlock Text="{Binding CloseText}" FontSize="11" Foreground="{DynamicResource NagiMutedInkBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" FontSize="13" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="16,0,0,0" />
+                            <Button DockPanel.Dock="Right" Command="{Binding NextScope}" Focusable="False" VerticalAlignment="Center">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Height="40" CornerRadius="20" Background="#14FFFFFF" BorderBrush="#29FFFFFF" BorderThickness="1" Padding="14,0"><ContentPresenter VerticalAlignment="Center" /></Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyLT}" />
+                                    <TextBlock Text="{Binding Scope}" FontSize="14" FontWeight="Bold" Foreground="White" Margin="12,0" MaxWidth="320" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyRT}" />
+                                </StackPanel>
+                            </Button>
+                            <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="24" Margin="0,0,16,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#FF8B6CFF" Offset="0" />
+                                        <GradientStop Color="#FF4B2FC4" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid Width="22" Height="22" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform><RotateTransform Angle="-8" /></Grid.RenderTransform>
+                                    <Rectangle RadiusX="5" RadiusY="5" Stroke="White" StrokeThickness="1.8" />
+                                    <Ellipse Width="3.6" Height="3.6" Fill="White" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5,5,0,0" />
+                                    <Ellipse Width="3.6" Height="3.6" Fill="White" />
+                                    <Ellipse Width="3.6" Height="3.6" Fill="White" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,5,5" />
+                                </Grid>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="24" FontWeight="ExtraBold" />
+                                <TextBlock Text="{Binding Subtitle}" FontSize="13" Foreground="#FF94A3B8" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Chips}" Focusable="False" HorizontalAlignment="Center" Margin="0,18,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="Group" Text="{Binding Group}" FontSize="11" FontWeight="ExtraBold" Foreground="#FF94A3B8" VerticalAlignment="Center" Margin="18,0,6,0" />
+                                    <Button Command="{Binding Pick}" Focusable="False" Margin="3,0">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Face" Height="34" CornerRadius="17" Background="#0FFFFFFF" BorderBrush="Transparent" BorderThickness="2" Padding="12,0">
+                                                    <TextBlock x:Name="Label" Text="{Binding Text}" FontSize="12" FontWeight="Bold" Foreground="#FFCBD5E1" VerticalAlignment="Center" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOn}" Value="True">
+                                                        <Setter TargetName="Face" Property="Background" Value="#FFF8FAFC" />
+                                                        <Setter TargetName="Label" Property="Foreground" Value="#FF06070A" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsFocused}" Value="True">
+                                                        <Setter TargetName="Face" Property="BorderBrush" Value="#FF8B6CFF" />
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Group}" Value="{x:Null}">
+                                        <Setter TargetName="Group" Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid Height="420">
+                        <StackPanel x:Name="Reel" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Grid Width="170" Height="255" Margin="12,0" VerticalAlignment="Center" Opacity="0.35" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TransformGroup><RotateTransform Angle="-6" /><TranslateTransform Y="9" /></TransformGroup>
+                                </Grid.RenderTransform>
+                                <ContentControl Content="{Binding S0}" ContentTemplate="{StaticResource NagiRandomSlotTemplate}" Focusable="False" />
+                            </Grid>
+                            <Grid Width="200" Height="300" Margin="12,0" VerticalAlignment="Center" Opacity="0.6" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TransformGroup><RotateTransform Angle="-3" /><TranslateTransform Y="5" /></TransformGroup>
+                                </Grid.RenderTransform>
+                                <ContentControl Content="{Binding S1}" ContentTemplate="{StaticResource NagiRandomSlotTemplate}" Focusable="False" />
+                            </Grid>
+                            <Grid Width="250" Height="370" Margin="12,0" VerticalAlignment="Center">
+                                <Border x:Name="Halo" CornerRadius="17" BorderBrush="#FF6C4CF1" BorderThickness="5">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.9" Color="#FF6C4CF1" />
+                                    </Border.Effect>
+                                </Border>
+                                <ContentControl Content="{Binding S2}" ContentTemplate="{StaticResource NagiRandomSlotTemplate}" Focusable="False" Margin="5" />
+                                <Border CornerRadius="12" BorderBrush="White" BorderThickness="4" Margin="5" />
+                            </Grid>
+                            <Grid Width="200" Height="300" Margin="12,0" VerticalAlignment="Center" Opacity="0.6" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TransformGroup><RotateTransform Angle="3" /><TranslateTransform Y="5" /></TransformGroup>
+                                </Grid.RenderTransform>
+                                <ContentControl Content="{Binding S3}" ContentTemplate="{StaticResource NagiRandomSlotTemplate}" Focusable="False" />
+                            </Grid>
+                            <Grid Width="170" Height="255" Margin="12,0" VerticalAlignment="Center" Opacity="0.35" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TransformGroup><RotateTransform Angle="6" /><TranslateTransform Y="9" /></TransformGroup>
+                                </Grid.RenderTransform>
+                                <ContentControl Content="{Binding S4}" ContentTemplate="{StaticResource NagiRandomSlotTemplate}" Focusable="False" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                    <Border BorderBrush="#1FFFFFFF" BorderThickness="0,1,0,0" Padding="32,18">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Command="{Binding Play}" Focusable="False" VerticalAlignment="Center" Margin="20,0,0,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button"><Border Background="Transparent" Padding="0,8"><ContentPresenter /></Border></ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyA}" Margin="0,0,0,0" />
+                                    <TextBlock Text="{Binding PlayText}" FontSize="11" Foreground="{DynamicResource NagiMutedInkBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <Button DockPanel.Dock="Right" Command="{Binding Sheet}" Focusable="False" VerticalAlignment="Center" Margin="20,0,0,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button"><Border Background="Transparent" Padding="0,8"><ContentPresenter /></Border></ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyX}" Margin="0,0,0,0" />
+                                    <TextBlock Text="{Binding SheetText}" FontSize="11" Foreground="{DynamicResource NagiMutedInkBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <Button DockPanel.Dock="Right" Command="{Binding Again}" Focusable="False" VerticalAlignment="Center" Margin="20,0,0,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button"><Border Background="Transparent" Padding="0,8"><ContentPresenter /></Border></ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyY}" Margin="0,0,0,0" />
+                                    <TextBlock Text="{Binding AgainText}" FontSize="11" Foreground="{DynamicResource NagiMutedInkBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel VerticalAlignment="Center" Height="56">
+                                <TextBlock Text="{Binding Result}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="20" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
+                                <ItemsControl ItemsSource="{Binding Tags}" Focusable="False" Margin="0,7,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="10" Background="#14FFFFFF" Padding="9,2" Margin="0,0,6,0">
+                                                <TextBlock Text="{Binding}" FontSize="11" Foreground="#FFCBD5E1" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Spinning}" Value="True">
+                <Setter TargetName="Halo" Property="Opacity" Value="0.35" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Empty}" Value="True">
+                <Setter TargetName="Reel" Property="Opacity" Value="0.18" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
     <!-- A platform's or category's games: two rows of six, and the focused one's line under them. -->
     <DataTemplate x:Key="NagiCollectionTemplate">
         <Grid TextElement.FontFamily="{DynamicResource NagiUiFont}" TextElement.Foreground="White">
             <Button Command="{Binding Close}" Focusable="False">
                 <Button.Template>
-                    <ControlTemplate TargetType="Button"><Border Background="#7306070A" /></ControlTemplate>
+                    <ControlTemplate TargetType="Button"><Border Background="#4006070A" /></ControlTemplate>
                 </Button.Template>
             </Button>
             <Grid Width="1324" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Border CornerRadius="24" Background="{DynamicResource NagiPopupDarkBrush}">
+                <Border CornerRadius="24" Background="{DynamicResource NagiPopupGlassBrush}">
                     <Border.Effect>
                         <DropShadowEffect BlurRadius="60" ShadowDepth="0" Opacity="0.6" Color="Black" />
                     </Border.Effect>
@@ -4796,7 +5012,7 @@
                     <DropShadowEffect BlurRadius="60" ShadowDepth="0" Opacity="0.6" Color="Black" />
                 </Border.Effect>
                 <Grid>
-                <Border CornerRadius="24" Background="{DynamicResource NagiPopupDarkBrush}" />
+                <Border CornerRadius="24" Background="{DynamicResource NagiPopupGlassBrush}" />
                 <Border CornerRadius="24" BorderThickness="1" BorderBrush="#38FFFFFF">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -7217,6 +7433,9 @@
                         <ContentControl x:Name="NagiCollectionHost" Grid.RowSpan="3" Panel.ZIndex="40" Focusable="False" IsTabStop="False" Visibility="Collapsed"
                                         ContentTemplate="{DynamicResource NagiCollectionTemplate}" />
 
+                        <ContentControl x:Name="NagiRandomHost" Grid.RowSpan="3" Panel.ZIndex="40" Focusable="False" IsTabStop="False" Visibility="Collapsed"
+                                        ContentTemplate="{DynamicResource NagiRandomTemplate}" />
+
                         <ContentControl x:Name="NagiSheetHost" Grid.RowSpan="3" Panel.ZIndex="55" Focusable="False" IsTabStop="False" Visibility="Collapsed"
                                         ContentTemplate="{DynamicResource NagiSheetTemplate}" />
 
@@ -7528,6 +7747,18 @@
                             <Setter TargetName="BackPillButton" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding Visibility, ElementName=NagiCollectionHost}" Value="Visible">
+                            <Setter TargetName="PART_ViewHost" Property="Background" Value="{DynamicResource NagiBackgroundBrush}" />
+                            <Setter TargetName="NagiBackdrop" Property="Effect">
+                                <Setter.Value><BlurEffect Radius="30" RenderingBias="Performance" /></Setter.Value>
+                            </Setter>
+                            <Setter TargetName="NagiHomeHost" Property="Effect">
+                                <Setter.Value><BlurEffect Radius="30" RenderingBias="Performance" /></Setter.Value>
+                            </Setter>
+                            <Setter TargetName="NagiTopBar" Property="Effect">
+                                <Setter.Value><BlurEffect Radius="30" RenderingBias="Performance" /></Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Visibility, ElementName=NagiRandomHost}" Value="Visible">
                             <Setter TargetName="PART_ViewHost" Property="Background" Value="{DynamicResource NagiBackgroundBrush}" />
                             <Setter TargetName="NagiBackdrop" Property="Effect">
                                 <Setter.Value><BlurEffect Radius="30" RenderingBias="Performance" /></Setter.Value>
