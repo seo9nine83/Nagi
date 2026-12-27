@@ -12,88 +12,6 @@ using Playnite.SDK;
 
 namespace Nagi.Core
 {
-    public sealed class ActivityShelf : Observable
-    {
-        private Visibility visibility = Visibility.Collapsed;
-        private IReadOnlyList<ActivityTile> tiles = Array.Empty<ActivityTile>();
-
-        private string focusName;
-        private string focusDetail;
-
-        public string FocusName { get => focusName; internal set => Set(ref focusName, value); }
-        public string FocusDetail { get => focusDetail; internal set => Set(ref focusDetail, value); }
-
-        internal ActivityShelf(string title) => Title = title;
-
-        public string Title { get; }
-        public IReadOnlyList<ActivityTile> Tiles { get => tiles; internal set => Set(ref tiles, value); }
-        public Visibility Visibility { get => visibility; internal set => Set(ref visibility, value); }
-
-        internal ListBox List { get; set; }
-        internal int Index { get; set; }
-        internal double? TileOffset { get; set; }
-        private Duration? slideDuration;
-        internal ActivityTile Selected => Tiles.ElementAtOrDefault(Index);
-
-        internal ScrollViewer Scroll { get; set; }
-        internal TranslateTransform Slide { get; } = new TranslateTransform();
-        internal double Stride => Tiles.Count > 0 && Scroll != null ? Scroll.ExtentWidth / Tiles.Count : 0;
-
-        internal void SaveScroll()
-        {
-            if (TileOffset.HasValue || List?.SelectedItem == null) return;
-            var scroll = Scroll;
-            if (scroll != null && Stride > 0) TileOffset = List.SelectedIndex * Stride - scroll.HorizontalOffset;
-        }
-
-        internal void Position(MotionPublisher motion, bool animate, bool repeating)
-        {
-            var scroll = Scroll;
-            var stride = Stride;
-            if (scroll == null || stride <= 0) return;
-            var target = Math.Max(0, Math.Min(scroll.ScrollableWidth, Index * stride - (TileOffset ?? stride)));
-            TileOffset = null;
-            slideDuration = null;
-            if (Math.Abs(target - scroll.HorizontalOffset) < 0.5) return;
-            if (animate && motion.Profile.Slide)
-                slideDuration = repeating ? new Duration(TimeSpan.FromTicks(motion.Profile.Focus.TimeSpan.Ticks / 2)) : motion.Profile.Move;
-            scroll.ScrollToHorizontalOffset(target);
-        }
-
-        internal void Scrolled(double distance, MotionPublisher motion)
-        {
-            if (distance == 0) return;
-            var duration = slideDuration;
-            slideDuration = null;
-            var from = Slide.X + distance;
-            Slide.BeginAnimation(TranslateTransform.XProperty, null);
-            if (!duration.HasValue || !motion.Profile.Slide || Math.Abs(distance) > Scroll.ViewportWidth) return;
-            // Compensate for the new virtualized viewport, then ease the track back into position.
-            Slide.BeginAnimation(TranslateTransform.XProperty, motion.Paced(new DoubleAnimation(from, 0, duration.Value)
-            {
-                EasingFunction = motion.MoveEase
-            }));
-        }
-
-        internal void Update(IReadOnlyList<ActivityTile> contents)
-        {
-            var previous = Selected;
-            Tiles = contents ?? Array.Empty<ActivityTile>();
-            if (previous != null)
-            {
-                for (var index = 0; index < Tiles.Count; index++)
-                {
-                    if (previous.GameId != Tiles[index].GameId) continue;
-                    Index = index;
-                    return;
-                }
-            }
-
-            Index = Math.Max(0, Math.Min(Index, Tiles.Count - 1));
-            if (Tiles.Count == 0) TileOffset = null;
-        }
-    }
-
     public sealed class ActivityList : Observable
     {
         private ActivityLine[] lines = Array.Empty<ActivityLine>();
@@ -126,7 +44,7 @@ namespace Nagi.Core
 
         private static bool Spanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
 
-        internal bool OnlineMatches(ProfileIdentity who) => identity.Online == (who?.Online == true);
+        internal bool SameAccount(ProfileIdentity who) => identity.Online == (who?.Online == true) && identity.AvatarKey == who?.AvatarKey;
 
         internal void Update(ProfileIdentity who, ProfileSummary what)
         {
@@ -138,19 +56,18 @@ namespace Nagi.Core
         public AvatarView Avatar => identity.Avatar;
         public string Name => identity.Name;
         public Visibility LevelVisibility => identity.Level > 0 ? Visibility.Visible : Visibility.Collapsed;
-        public string Level => identity.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        public string Level => "LV " + identity.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);
         public Visibility OnlineVisibility => identity.Online ? Visibility.Visible : Visibility.Collapsed;
         public string OnlineText => Spanish ? "En l\u00ednea" : "Online";
-        public string LastGame => string.IsNullOrEmpty(summary.LastGame) ? null
-            : (Spanish ? "\u00daltimo juego: " : "Last game: ") + summary.LastGame;
+        public string LastLabel => Spanish ? "\u00daltima sesi\u00f3n: " : "Last session: ";
+        public string LastGame => summary.LastGame;
         public Visibility LastGameVisibility => string.IsNullOrEmpty(summary.LastGame) ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility DotVisibility => identity.Online && !string.IsNullOrEmpty(summary.LastGame) ? Visibility.Visible : Visibility.Collapsed;
-        public string HoursLabel => Spanish ? "TOTAL HORAS JUGADAS" : "TOTAL HOURS PLAYED";
-        public string GamesLabel => Spanish ? "JUEGOS EN BIBLIOTECA" : "GAMES IN LIBRARY";
-        public string TrophyLabel => Spanish ? "PROGRESO GLOBAL DE TROFEOS" : "OVERALL TROPHY PROGRESS";
-        public string Completed => Spanish ? "Completado" : "Complete";
+        public string HoursLabel => Spanish ? "TIEMPO TOTAL" : "TOTAL TIME";
+        public string GamesLabel => Spanish ? "CAT\u00c1LOGO" : "LIBRARY";
+        public string TrophyLabel => Spanish ? "TROFEOS GLOBAL" : "ALL TROPHIES";
         public string RecentTitle => Spanish ? "ACTIVIDAD RECIENTE" : "RECENT ACTIVITY";
-        public string HistoryTitle => Spanish ? "M\u00c1S JUGADOS Y ESTAD\u00cdSTICAS HIST\u00d3RICAS" : "MOST PLAYED AND ALL-TIME STATS";
+        public string TopTitle => Spanish ? "M\u00c1S JUGADOS (HIST\u00d3RICO)" : "MOST PLAYED (ALL TIME)";
+        public string MilestonesTitle => Spanish ? "HITOS DESBLOQUEADOS" : "UNLOCKED MILESTONES";
         public string Hours => summary.Hours;
         public string Games => summary.Games;
         public string Percent => summary.Percent;
@@ -159,17 +76,6 @@ namespace Nagi.Core
         public string Uncommon => summary.Uncommon;
         public string Common => summary.Common;
         public Visibility TrophiesVisibility => summary.HasTrophies ? Visibility.Visible : Visibility.Collapsed;
-        public Brush BarBrush
-        {
-            get
-            {
-                var colors = new[] { SoftBar.Theme("NagiGradeGoldBrush", 0xE3, 0xB5, 0x3E), SoftBar.Theme("NagiGradeSilverBrush", 0xB9, 0xBD, 0xC2),
-                    SoftBar.Theme("NagiGradeBronzeBrush", 0xD0, 0x8A, 0x6C), SoftBar.Theme("NagiGradeCommonBrush", 0x7F, 0x88, 0x96) };
-                return SoftBar.Brush(summary.Tiers.Select((n, i) => new KeyValuePair<double, Color>(n, colors[i])));
-            }
-        }
-        public GridLength BarDone => new GridLength(Math.Max(0.0001, summary.Fraction), GridUnitType.Star);
-        public GridLength BarRest => new GridLength(Math.Max(0.0001, 1 - summary.Fraction), GridUnitType.Star);
     }
 
     public sealed class ActivityModel : Observable
@@ -181,155 +87,76 @@ namespace Nagi.Core
 
         public ActivityHeader Header { get; } = new ActivityHeader();
         public string Title => Words.Say("NagiCoreTextActivity");
-        public IReadOnlyList<ActivityShelf> Shelves { get; } = new[] { new ActivityShelf("") };
-        public IReadOnlyList<ActivityShelf> Rows => Shelves;
-        public IReadOnlyList<ActivityList> Lists { get; } = new[]
-        {
-            new ActivityList(Spanish() ? "LOS M\u00c1S JUGADOS (HIST\u00d3RICO)" : "MOST PLAYED (ALL TIME)"),
-            new ActivityList(Spanish() ? "LOGROS DESTACADOS" : "TOP ACHIEVEMENTS")
-        };
+        // Left column, then the two blocks of the right column from top to bottom.
+        public ActivityList Recent { get; } = new ActivityList("recent");
+        public ActivityList Top { get; } = new ActivityList("top");
+        public ActivityList Milestones { get; } = new ActivityList("milestones");
 
-        private static bool Spanish() => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
-
-        internal ActivityShelf[] AvailableRows { get; private set; } = Array.Empty<ActivityShelf>();
         internal ActivityList[] AvailableLists { get; private set; } = Array.Empty<ActivityList>();
-        public ActivityShelf FocusedRow { get; private set; }
         public ActivityList FocusedList { get; private set; }
-        public int FocusedIndex => FocusedRow?.Index ?? FocusedList?.Index ?? -1;
-        internal bool HasGames => AvailableRows.Length > 0 || AvailableLists.Length > 0;
-        internal bool AtTop => !HasGames || (FocusedList == null && FocusedRow == AvailableRows.FirstOrDefault())
-            || (AvailableRows.Length == 0 && FocusedIndex == 0);
-        internal ListBox FocusedView => FocusedRow?.List ?? FocusedList?.View;
-        internal Guid? FocusedGame => FocusedRow != null ? FocusedRow.Selected?.GameId : FocusedList?.Selected?.GameId;
-        public Visibility ShelfVisibility => AvailableRows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility ListsVisibility => AvailableLists.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        public int FocusedIndex => FocusedList?.Index ?? -1;
+        internal bool HasGames => AvailableLists.Length > 0;
+        internal bool AtTop => !HasGames || (FocusedIndex == 0 && (FocusedList != Milestones || Top.Lines.Count == 0));
+        internal ListBox FocusedView => FocusedList?.View;
+        internal Guid? FocusedGame => FocusedList?.Selected?.GameId;
+        public Visibility ListsVisibility => HasGames ? Visibility.Visible : Visibility.Collapsed;
         public string Note => openError;
         public Visibility NoteVisibility => string.IsNullOrEmpty(Note) ? Visibility.Collapsed : Visibility.Visible;
-
-        public void ShowFocus(ActivityShelf active)
-        {
-            foreach (var shelf in Shelves)
-            {
-                var tile = shelf == active ? shelf.Selected : null;
-                shelf.FocusName = tile?.Name;
-                shelf.FocusDetail = tile?.Detail;
-            }
-        }
 
         internal bool AlreadyShowing(ActivityHistory snapshot, DateTime day, string key = "") =>
             openError == null && historyDay == day && summaryKey == key && snapshot?.SameDisplay(history) == true;
 
         internal void Show(ActivityHistory snapshot, DateTime now, ProfileSummary summary = null, ProfileIdentity who = null)
         {
-            var previous = FocusedList != null ? AvailableRows.Length + Array.IndexOf(AvailableLists, FocusedList)
-                : Array.IndexOf(AvailableRows, FocusedRow);
             history = snapshot;
             historyDay = now.Date;
             summary = summary ?? new ProfileSummary();
             summaryKey = summary.Key;
             Header.Update(who, summary);
-            Rows[0].Update(summary.Recent);
-            Lists[0].Update(summary.Top);
-            Lists[1].Update(summary.Milestones);
-            AvailableRows = Rows.Where(row => row.Tiles.Count > 0).ToArray();
-            AvailableLists = Lists.Where(list => list.Lines.Count > 0).ToArray();
-            foreach (var row in Rows)
-                row.Visibility = row.Tiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-            if (FocusedRow?.Selected == null && FocusedList?.Selected == null)
-            {
-                var at = Math.Max(0, Math.Min(previous, AvailableRows.Length + AvailableLists.Length - 1));
-                FocusedRow = AvailableRows.ElementAtOrDefault(at);
-                FocusedList = AvailableLists.ElementAtOrDefault(at - AvailableRows.Length);
-            }
-
+            Recent.Update(summary.Recent);
+            Top.Update(summary.Top);
+            Milestones.Update(summary.Milestones);
+            AvailableLists = new[] { Recent, Top, Milestones }.Where(list => list.Lines.Count > 0).ToArray();
+            if (FocusedList?.Selected == null) FocusedList = AvailableLists.FirstOrDefault();
             openError = null;
             Notify(null);
         }
 
-        internal void Select(ActivityShelf row, int index)
-        {
-            FocusedRow = row;
-            FocusedList = null;
-            row.Index = index;
-            NotifyPlace();
-        }
-
         internal void Select(ActivityList list, int index)
         {
-            FocusedRow = null;
             FocusedList = list;
             list.Index = index;
-            NotifyPlace();
-        }
-
-        private void NotifyPlace()
-        {
-            Notify(nameof(FocusedRow));
             Notify(nameof(FocusedList));
             Notify(nameof(FocusedIndex));
         }
 
         internal bool Move(NagiAction action)
         {
-            if (FocusedRow is ActivityShelf row)
+            var list = FocusedList;
+            if (list == null) return false;
+            switch (action)
             {
-                switch (action)
-                {
-                    case NagiAction.MoveLeft: return MoveWithin(row.Index - 1);
-                    case NagiAction.MoveRight: return MoveWithin(row.Index + 1);
-                    case NagiAction.JumpToFirst: return MoveWithin(0);
-                    case NagiAction.MoveUp: return MoveToRow(Array.IndexOf(AvailableRows, row) - 1);
-                    case NagiAction.MoveDown:
-                        var next = Array.IndexOf(AvailableRows, row) + 1;
-                        if (next < AvailableRows.Length) return MoveToRow(next);
-                        if (AvailableLists.Length == 0) return false;
-                        Select(AvailableLists[0], 0);
-                        return true;
-                }
+                case NagiAction.MoveUp:
+                    if (list.Index > 0) return To(list, list.Index - 1);
+                    return list == Milestones && To(Top, Top.Lines.Count - 1);
+                case NagiAction.MoveDown:
+                    if (list.Index < list.Lines.Count - 1) return To(list, list.Index + 1);
+                    return list == Top && To(Milestones, 0);
+                case NagiAction.MoveRight:
+                    return list == Recent && (To(Top, Top.Index) || To(Milestones, Milestones.Index));
+                case NagiAction.MoveLeft:
+                    return list != Recent && To(Recent, Recent.Index);
+                case NagiAction.JumpToFirst:
+                    return (list != AvailableLists[0] || list.Index != 0) && To(AvailableLists[0], 0);
+                default:
+                    return false;
             }
-
-            if (FocusedList is ActivityList list)
-            {
-                switch (action)
-                {
-                    case NagiAction.MoveUp:
-                        return list.Index > 0 ? MoveWithin(list.Index - 1) : MoveToRow(AvailableRows.Length - 1);
-                    case NagiAction.MoveDown: return MoveWithin(list.Index + 1);
-                    case NagiAction.MoveLeft:
-                    case NagiAction.MoveRight:
-                        var side = Array.IndexOf(Lists.ToArray(), list) + (action == NagiAction.MoveRight ? 1 : -1);
-                        var other = Lists.ElementAtOrDefault(side);
-                        if (other == null || other.Lines.Count == 0) return false;
-                        Select(other, Math.Min(list.Index, other.Lines.Count - 1));
-                        return true;
-                    case NagiAction.JumpToFirst: return MoveWithin(0);
-                }
-            }
-
-            return false;
         }
 
-        private bool MoveWithin(int index)
+        private bool To(ActivityList list, int index)
         {
-            var count = FocusedRow?.Tiles.Count ?? FocusedList.Lines.Count;
-            index = Math.Max(0, Math.Min(index, count - 1));
-            if (index == FocusedIndex) return false;
-            if (FocusedRow is ActivityShelf row)
-            {
-                row.TileOffset = null;
-                Select(row, index);
-            }
-            else Select(FocusedList, index);
-            return true;
-        }
-
-        private bool MoveToRow(int index)
-        {
-            if (index < 0 || index >= AvailableRows.Length) return false;
-            var row = AvailableRows[index];
-            row.TileOffset = null;
-            Select(row, 0);
+            if (list.Lines.Count == 0) return false;
+            Select(list, Math.Max(0, Math.Min(index, list.Lines.Count - 1)));
             return true;
         }
 
@@ -349,12 +176,6 @@ namespace Nagi.Core
         private readonly LiveState live;
         private readonly ActivityModel model = new ActivityModel();
         private ContentControl host;
-        private ItemsControl shelves;
-        private ItemsControl lists;
-        private double scrollOffset;
-        private readonly TranslateTransform shelfShift = new TranslateTransform();
-        private FrameworkElement viewport;
-        private FrameworkElement content;
         private ActivityRefresh refresh;
         private bool shown;
         private bool preloaded;
@@ -398,14 +219,12 @@ namespace Nagi.Core
         public void Show(bool visible)
         {
             if (visible == shown) return;
-            if (!visible) model.FocusedRow?.SaveScroll();
             shown = visible;
             live.ActivityVisibility = shown ? Visibility.Visible : Visibility.Hidden;
             if (!shown)
             {
                 preloaded = false;
                 refresh?.Hide();
-                model.ShowFocus(null);
             }
         }
 
@@ -442,17 +261,17 @@ namespace Nagi.Core
             if (!shown) return;
             if (!HasGames || model.FocusedView != null)
             {
-                Focus(null, false);
+                FocusLine(false);
                 return;
             }
 
             host.Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (shown && CanFocus?.Invoke() != false) Focus(null, false);
+                if (shown && CanFocus?.Invoke() != false) FocusLine(false);
             }), DispatcherPriority.Loaded);
         }
 
-        private void Focus(NagiAction? move, bool repeating)
+        private void FocusLine(bool moved)
         {
             if (!shown) return;
             if (!HasGames)
@@ -462,33 +281,23 @@ namespace Nagi.Core
             }
 
             BindViews();
-
             var view = model.FocusedView;
             if (view != null)
             {
-                if (model.FocusedRow is ActivityShelf row)
-                {
-                    if (row.Stride <= 0 && move.HasValue) view.UpdateLayout();
-                    row.Position(motion, move.HasValue && move != NagiAction.MoveUp && move != NagiAction.MoveDown, repeating);
-                }
-
                 view.SelectedIndex = model.FocusedIndex;
-                if (FocusedElement == null)
-                {
-                    view.ScrollIntoView(view.SelectedItem);
-                    if (move.HasValue) view.UpdateLayout();
-                    else RestoreTileWhenReady(view, model.FocusedIndex);
-                }
+                if (FocusedElement == null) view.UpdateLayout();
                 if (FocusedElement is ListBoxItem item) item.Focus();
-                else view.Focus();
+                else
+                {
+                    view.Focus();
+                    if (!moved) FocusLineWhenReady(view, model.FocusedIndex);
+                }
             }
 
-            UpdateFocus();
-            PositionPanel(move.HasValue, move == NagiAction.MoveUp);
             FocusMoved?.Invoke();
         }
 
-        private void RestoreTileWhenReady(ListBox view, int index)
+        private void FocusLineWhenReady(ListBox view, int index)
         {
             view.Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -508,7 +317,7 @@ namespace Nagi.Core
                 case NagiAction.MoveLeft:
                 case NagiAction.MoveRight:
                 case NagiAction.JumpToFirst:
-                    Move(input.Action, input.Kind == InputKind.Repeat);
+                    if (model.Move(input.Action)) FocusLine(true);
                     break;
                 case NagiAction.Confirm:
                     if (input.Kind == InputKind.Press) Open();
@@ -530,82 +339,35 @@ namespace Nagi.Core
             var now = DateTime.Now;
             var who = Identity?.Invoke();
             var summary = ProfileSummary.Build(history, Trophies?.Invoke(), who?.Level ?? 0, now);
-            if (model.AlreadyShowing(history, now.Date, summary.Key) && model.Header.OnlineMatches(who)) return;
+            if (model.AlreadyShowing(history, now.Date, summary.Key) && model.Header.SameAccount(who)) return;
             var focusContent = !HasGames || host.IsKeyboardFocusWithin;
-            foreach (var row in model.AvailableRows) row.SaveScroll();
             model.Show(history, now, summary, who);
-            PositionPanel();
-            UpdateFocus();
             if (shown && focusContent && CanFocus?.Invoke() == true) Focus();
         }
 
         private void BindViews()
         {
-            if (shelves == null)
-            {
-                shelves = VisualTree.Named<ItemsControl>(host, "NagiActivityShelves");
-                viewport = VisualTree.Named<FrameworkElement>(host, "NagiActivityViewport");
-                content = VisualTree.Named<FrameworkElement>(host, "NagiActivityContent");
-                if (content != null && viewport != null)
-                {
-                    content.RenderTransform = shelfShift;
-                    viewport.SizeChanged += (s, e) => PositionPanel();
-                    viewport.PreviewMouseWheel += (sender, args) =>
-                    {
-                        Move(args.Delta > 0 ? NagiAction.MoveUp : NagiAction.MoveDown);
-                        args.Handled = true;
-                    };
-                }
-            }
-
-            if (shelves != null)
-                foreach (var row in model.AvailableRows) Bind(row);
-            if (lists == null) lists = VisualTree.Named<ItemsControl>(host, "NagiActivityLists");
-            if (lists == null) return;
-            foreach (var list in model.AvailableLists)
-            {
-                if (list.View != null) continue;
-                var container = lists.ItemContainerGenerator.ContainerFromItem(list);
-                if (container == null) continue;
-                list.View = VisualTree.Named<ListBox>(container, "NagiActivityList");
-                if (list.View != null) BindFocus(list.View, index => model.Select(list, index));
-            }
+            Bind(model.Recent, "NagiActivityRecent");
+            Bind(model.Top, "NagiActivityTop");
+            Bind(model.Milestones, "NagiActivityMilestones");
         }
 
-        private void Bind(ActivityShelf shelf)
+        private void Bind(ActivityList list, string name)
         {
-            if (shelf.List != null) return;
-            var container = shelves.ItemContainerGenerator.ContainerFromItem(shelf);
-            if (container == null) return;
-            shelf.List = VisualTree.Named<ListBox>(container, "NagiActivityShelf");
-            if (shelf.List == null) return;
-
-            shelf.List.ApplyTemplate();
-            shelf.Scroll = shelf.List.Template.FindName("NagiActivityScroll", shelf.List) as ScrollViewer;
-            if (shelf.Scroll != null)
-                shelf.Scroll.ScrollChanged += (s, e) => shelf.Scrolled(e.HorizontalChange, motion);
-            if (shelf.List.Template.FindName("NagiActivityTrack", shelf.List) is ItemsPresenter track)
-                track.RenderTransform = shelf.Slide;
-
-            BindFocus(shelf.List, index => model.Select(shelf, index));
+            if (list.View != null || host == null) return;
+            list.View = VisualTree.Named<ListBox>(host, name);
+            if (list.View != null) BindFocus(list.View, index => model.Select(list, index));
         }
 
         private void BindFocus(ListBox view, Action<int> select)
         {
-            view.IsKeyboardFocusWithinChanged += (sender, args) =>
-            {
-                if (model.FocusedView == view && !view.IsKeyboardFocusWithin) model.ShowFocus(null);
-            };
             view.GotKeyboardFocus += (sender, args) =>
             {
                 if (!(args.NewFocus is ListBoxItem item)) return;
                 var index = view.ItemContainerGenerator.IndexFromContainer(item);
                 if (index < 0) return;
-                var changed = model.FocusedView != view || model.FocusedIndex != index;
                 select(index);
-                if (changed) PositionPanel(true);
                 view.SelectedIndex = index;
-                UpdateFocus();
                 FocusMoved?.Invoke();
             };
             view.MouseDoubleClick += (sender, args) =>
@@ -618,44 +380,6 @@ namespace Nagi.Core
             };
         }
 
-        private void PositionPanel(bool animate = false, bool moveUp = false)
-        {
-            if (content == null) return;
-            var row = model.FocusedRow;
-            var list = model.FocusedList;
-            var index = model.FocusedIndex;
-            host.Dispatcher.BeginInvoke(new Action(() =>
-            {
-                if (!shown || viewport.ActualHeight <= 0 || row != model.FocusedRow || list != model.FocusedList
-                    || (list != null && index != list.Index)) return;
-
-                var focused = row != null ? shelves.ItemContainerGenerator.ContainerFromItem(row) as FrameworkElement
-                    : list?.View?.ItemContainerGenerator.ContainerFromIndex(index) as FrameworkElement;
-                if (focused == null) return;
-                var start = StartOf(focused);
-                // The first shelf sits under the profile header, so reaching it shows the whole page from the top.
-                var top = row != null && row == model.AvailableRows.FirstOrDefault() ? 0 : start;
-                var target = SnapOffset(StartsThrough(list, index), scrollOffset, top, start + focused.ActualHeight,
-                    viewport.ActualHeight, moveUp);
-                SlideTo(target, animate);
-            }), DispatcherPriority.Loaded);
-        }
-
-        private double StartOf(FrameworkElement item) => item.TranslatePoint(new Point(), content).Y;
-
-        private IEnumerable<double> StartsThrough(ActivityList list, int index)
-        {
-            yield return 0;
-            foreach (var row in model.AvailableRows)
-                if (shelves.ItemContainerGenerator.ContainerFromItem(row) is FrameworkElement item)
-                    yield return StartOf(item);
-            if (list == null) yield break;
-            yield return StartOf(lists);
-            for (var i = 0; i <= index; i++)
-                if (list.View.ItemContainerGenerator.ContainerFromIndex(i) is FrameworkElement line)
-                    yield return StartOf(line);
-        }
-
         internal static double SnapOffset(IEnumerable<double> starts, double offset, double top, double bottom,
             double visibleHeight, bool moveUp)
         {
@@ -664,34 +388,6 @@ namespace Nagi.Core
             foreach (var start in starts)
                 if (start >= minimum) return Math.Min(start, top);
             return top;
-        }
-
-        private void SlideTo(double offset, bool animate)
-        {
-            var target = -offset;
-            if (offset == scrollOffset && (animate || !shelfShift.HasAnimatedProperties)) return;
-            scrollOffset = offset;
-            var current = shelfShift.Y;
-            shelfShift.BeginAnimation(TranslateTransform.YProperty, null);
-            shelfShift.Y = target;
-            var slide = animate && motion.Profile.Slide && Math.Abs(current - target) > 0.5;
-            if (slide)
-                shelfShift.BeginAnimation(TranslateTransform.YProperty, motion.Paced(new DoubleAnimation(current, target, motion.Profile.Move)
-                {
-                    EasingFunction = motion.MoveEase, FillBehavior = FillBehavior.Stop
-                }));
-            follow?.Invoke(slide ? motion.Profile.Move.TimeSpan : TimeSpan.Zero);
-        }
-
-        private void Move(NagiAction action, bool repeating = false)
-        {
-            if (!model.Move(action)) return;
-            Focus(action, repeating);
-        }
-
-        private void UpdateFocus()
-        {
-            model.ShowFocus(model.FocusedView?.IsKeyboardFocusWithin == true ? model.FocusedRow : null);
         }
 
         private void Open()
@@ -703,7 +399,6 @@ namespace Nagi.Core
                 return;
             }
 
-            model.FocusedRow?.SaveScroll();
             if (OpenGame?.Invoke(game) == true) return;
             if (!ActivityGame.IsVisible(api.Database.Games.Get(game)))
             {

@@ -315,10 +315,22 @@ namespace Nagi.Core
                         level = steam.Profiles.For(steam.Connection.SteamId)?.Level ?? 0;
                     }
 
+                    // Steam's own picture when the account is connected.
+                    var avatar = live.ProfileAvatar;
+                    var url = linked ? steam.Friends.Self()?.AvatarUrl : null;
+                    if (url != null)
+                    {
+                        var face = new AvatarView(avatar?.Letter, avatar?.Background, avatar?.Picture);
+                        var cached = steam.Avatars.Get(url, image => face.Picture = image);
+                        if (cached != null) face.Picture = cached;
+                        avatar = face;
+                    }
+
                     return new ProfileIdentity
                     {
                         Name = profiles.SignedIn?.Name ?? profiles.DisplayName,
-                        Avatar = live.ProfileAvatar,
+                        Avatar = avatar,
+                        AvatarKey = url,
                         Level = level,
                         Online = linked && steam.Connection.IsOnline
                     };
@@ -330,7 +342,7 @@ namespace Nagi.Core
                 steam.Connection.Changed += () =>
                 {
                     var account = steam.SignedIn && steam.Connection.SteamId != 0
-                        ? steam.Profiles.For(steam.Connection.SteamId)?.Level + "|" + steam.Connection.IsOnline : "";
+                        ? steam.Profiles.For(steam.Connection.SteamId)?.Level + "|" + steam.Connection.IsOnline + "|" + steam.Friends.Self()?.AvatarUrl : "";
                     if (account == shownAccount) return;
                     shownAccount = account;
                     activityScreen.Refresh();

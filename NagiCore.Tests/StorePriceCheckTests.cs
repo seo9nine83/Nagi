@@ -94,37 +94,6 @@ namespace Nagi.Core.Tests
         }
 
         [Fact]
-        public void BackPillFollowsTheStorePageAndAllPrices()
-        {
-            OnSta(() =>
-            {
-                var live = new LiveState();
-                var client = new StoreClient(url => Task.FromResult("{}"));
-                var pictures = new StorePictures(Path.GetTempPath(), url => Task.FromException<byte[]>(new IOException()));
-                var store = new StoreScreen(null, live, client, null, pictures, () => "CA", () => false, null, null, null);
-                var page = store.Page;
-                NagiInput Press(NagiAction action) => new NagiInput(PadButton.A, action, InputKind.Press, InputSource.Controller);
-
-                page.Open(new StoreTile(Hades, false), "CA");
-                Assert.Equal("Store", live.BackLabel);
-                Assert.Equal(Visibility.Collapsed, live.SectionsVisibility);
-                page.Model.Check = new PriceCheck { Source = PriceSource.GgDeals, Currency = "CAD", LowRetail = 10m };
-                page.ShowPrices();
-                store.Handle(Press(NagiAction.MoveRight));
-                store.Handle(Press(NagiAction.Confirm));
-                Assert.Equal("Hades", live.BackLabel);
-                Assert.Equal("Prices from GG.deals", store.AllPrices.Model.Credit);
-
-                store.Handle(Press(NagiAction.Back));
-                Assert.Equal("Store", live.BackLabel);
-                Assert.True(page.Model.AllPricesFocused);
-                store.Handle(Press(NagiAction.Back));
-                Assert.Null(live.BackLabel);
-                Assert.Equal(Visibility.Visible, live.SectionsVisibility);
-            });
-        }
-
-        [Fact]
         public void ALateCheckForAClosedPageIsDropped()
         {
             OnSta(() =>
@@ -153,7 +122,6 @@ namespace Nagi.Core.Tests
                 Answer(answers, "steamAppID=570", "[{\"gameID\":\"2\"}]");
                 Answer(answers, "games?id=2", "{\"cheapestPriceEver\":{\"price\":\"4.99\"},\"deals\":[{\"storeID\":\"7\",\"dealID\":\"y\",\"price\":\"8\"}]}");
                 Pump(() => page.Model.Prices != null, 3000);
-                Assert.True(page.Model.ShowAllPrices);
                 Assert.Equal("8.00 USD", page.Model.Prices.Tiles[0].Price);
             });
         }
@@ -175,7 +143,6 @@ namespace Nagi.Core.Tests
                 Pump(() => false, 200);
 
                 Assert.Equal(0, asked);
-                Assert.False(page.Model.ShowAllPrices);
             });
         }
 

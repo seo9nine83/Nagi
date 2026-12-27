@@ -14,34 +14,28 @@ namespace Nagi.Core
         public AvatarView Avatar { get; set; }
         public int Level { get; set; }
         public bool Online { get; set; }
+        // The Steam picture's address, so a picture that arrives later redraws the page.
+        public string AvatarKey { get; set; }
     }
 
-    // One row of the two panels: a most-played game or a milestone.
+    // One row of the page: a recent game, a most-played game or a milestone.
     public sealed class ActivityLine
     {
         public string Key { get; internal set; }
         public Guid? GameId { get; internal set; }
         public string Name { get; internal set; }
-        public string Label { get; internal set; }
         public string Rank { get; internal set; }
+        // Second line under the name, and the two figures at the right.
+        public string Label { get; internal set; }
         public string Stat { get; internal set; }
-        public string Percent { get; internal set; }
-        public string LevelText { get; internal set; }
-        // "Gold" (ultra rare) or "Complete" for the milestone's cup; null for none.
+        public string When { get; internal set; }
+        // Milestones: the tag at the right and its tier ("Ultra", "Rare" or "Complete").
+        public string Tag { get; internal set; }
         public string Grade { get; internal set; }
-        public bool Platinum { get; internal set; }
         internal ActivityGame Game { get; set; }
 
-        public BitmapSource Cover => Game == null ? null : ActivityTile.ReadCover(Game, 64);
-        public Visibility RankVisibility => Rank == null ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility CoverVisibility => Game != null ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility LevelVisibility => LevelText == null ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility CupVisibility => Grade == null || Rank != null ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility LabelVisibility => Label == null ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility StatVisibility => Stat == null ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility PercentVisibility => Percent == null ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility PlatinumVisibility => Platinum ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility IconVisibility => Game != null || Rank != null ? Visibility.Collapsed : Visibility.Visible;
+        public BitmapSource Cover => Game == null ? null : ActivityTile.ReadCover(Game, 128);
+        public Visibility LabelVisibility => string.IsNullOrEmpty(Label) ? Visibility.Collapsed : Visibility.Visible;
 
         internal bool SameLine(ActivityLine other) => other != null && Key == other.Key;
     }
@@ -64,7 +58,7 @@ namespace Nagi.Core
         public IReadOnlyList<int> Tiers { get; private set; } = new int[4];
         public bool HasTrophies { get; private set; }
         public string LastGame { get; private set; }
-        public IReadOnlyList<ActivityTile> Recent { get; private set; } = Array.Empty<ActivityTile>();
+        public IReadOnlyList<ActivityLine> Recent { get; private set; } = Array.Empty<ActivityLine>();
         public IReadOnlyList<ActivityLine> Top { get; private set; } = Array.Empty<ActivityLine>();
         public IReadOnlyList<ActivityLine> Milestones { get; private set; } = Array.Empty<ActivityLine>();
 
@@ -120,14 +114,14 @@ namespace Nagi.Core
             summary.Uncommon = tiers[2].ToString("N0", CultureInfo.InvariantCulture);
             summary.Common = tiers[3].ToString("N0", CultureInfo.InvariantCulture);
 
-            summary.Recent = RecentCards(history, byGame, now);
+            summary.Recent = RecentLines(history, byGame, now);
             summary.LastGame = summary.Recent.FirstOrDefault()?.Name;
-            summary.Top = TopLines(history, byGame);
+            summary.Top = TopLines(history);
             summary.Milestones = MilestoneLines(sets);
             summary.Key = string.Join("|", summary.Hours, summary.Games, summary.Percent, summary.Ultra, summary.Rare, summary.Uncommon,
-                summary.Common, level, string.Join(",", summary.Recent.Select(t => t.GameId + t.Sub + t.Trophy)),
-                string.Join(",", summary.Top.Select(l => l.Key + l.Stat + l.Percent)),
-                string.Join(",", summary.Milestones.Select(l => l.Key + l.Name)));
+                summary.Common, level, string.Join(",", summary.Recent.Select(t => t.Key + t.Label + t.Stat + t.When)),
+                string.Join(",", summary.Top.Select(l => l.Key + l.Stat)),
+                string.Join(",", summary.Milestones.Select(l => l.Key + l.Name + l.Label + l.Tag)));
             return summary;
         }
 
@@ -142,77 +136,69 @@ namespace Nagi.Core
             }
         }
 
-        private static IReadOnlyList<ActivityTile> RecentCards(ActivityHistory history, Dictionary<Guid, TrophySet> byGame, DateTime now)
+        private static string Ago(DateTime date, DateTime now)
         {
-            if (history == null) return Array.Empty<ActivityTile>();
-            var cutoff = now.Date.AddDays(-13);
+            var days = (now.Date - date.Date).Days;
+            return days <= 0 ? Words.Say("NagiCoreTextToday") : days == 1 ? Words.Say("NagiCoreTextYesterday") : DateText(date);
+        }
+
+        private static IReadOnlyList<ActivityLine> RecentLines(ActivityHistory history, Dictionary<Guid, TrophySet> byGame, DateTime now)
+        {
+            if (history == null) return Array.Empty<ActivityLine>();
             var order = new List<ActivityGame>();
-            var seconds = new Dictionary<Guid, ulong>();
+            var last = new Dictionary<Guid, DateTime>();
             foreach (var session in history.Sessions)
             {
-                if (!seconds.ContainsKey(session.GameId))
-                {
-                    order.Add(session.Game);
-                    seconds[session.GameId] = 0;
-                }
-
-                if (session.Start >= cutoff) seconds[session.GameId] = ActivityHistory.AddSeconds(seconds[session.GameId], session.Seconds);
+                if (last.ContainsKey(session.GameId)) continue;
+                order.Add(session.Game);
+                last[session.GameId] = session.Start;
             }
 
-            foreach (var game in history.Library.Where(g => g.LastActivity.HasValue && !seconds.ContainsKey(g.Id))
+            foreach (var game in history.Library.Where(g => g.LastActivity.HasValue && !last.ContainsKey(g.Id))
                          .OrderByDescending(g => g.LastActivity.Value).Take(RecentCount))
             {
                 order.Add(game);
-                seconds[game.Id] = 0;
+                last[game.Id] = game.LastActivity.Value.ToLocalTime();
             }
 
-            var cards = new List<ActivityTile>();
+            var lines = new List<ActivityLine>();
             foreach (var game in order.Take(RecentCount))
             {
-                var parts = new List<string>();
-                if (seconds[game.Id] > 0) parts.Add(HoursText(seconds[game.Id]) + (Spanish ? " en 2 semanas" : " in 2 weeks"));
-                else if (game.LastActivity.HasValue)
-                    parts.Add((Spanish ? "\u00daltima partida: " : "Last played: ") + DateText(game.LastActivity.Value.ToLocalTime()));
-                string trophy = null;
+                var label = game.Genres;
                 if (byGame.TryGetValue(game.Id, out var set) && set.Total > 0)
                 {
-                    parts.Add((Spanish ? "Progreso: " : "Progress: ") + set.Share + "%");
-                    var last = set.Trophies.Where(t => t.Unlocked).OrderByDescending(t => t.UnlockedAt ?? DateTime.MinValue).FirstOrDefault();
-                    if (last != null && !string.IsNullOrWhiteSpace(last.Name))
-                        trophy = (Spanish ? "\u00daltimo trofeo conseguido: \u201c" : "Latest trophy earned: \u201c") + last.Name + "\u201d";
+                    var trophy = set.Trophies.Where(t => t.Unlocked).OrderByDescending(t => t.UnlockedAt ?? DateTime.MinValue).FirstOrDefault();
+                    if (trophy != null && !string.IsNullOrWhiteSpace(trophy.Name))
+                        label = (Spanish ? "\u00daltimo logro: " : "Latest trophy: ") + trophy.Name;
                 }
 
-                cards.Add(new ActivityTile(game, seconds[game.Id], string.Join(" \u2022 ", parts), trophy));
-            }
-
-            return cards;
-        }
-
-        private static IReadOnlyList<ActivityLine> TopLines(ActivityHistory history, Dictionary<Guid, TrophySet> byGame)
-        {
-            if (history == null) return Array.Empty<ActivityLine>();
-            var lines = new List<ActivityLine>();
-            foreach (var tile in history.AllTime.Take(TopCount))
-            {
-                var line = new ActivityLine
+                lines.Add(new ActivityLine
                 {
-                    Key = "top" + tile.GameId,
-                    GameId = tile.GameId,
-                    Game = tile.Game,
-                    Name = tile.Name,
-                    Rank = (lines.Count + 1).ToString(CultureInfo.InvariantCulture),
-                    Stat = HoursText(tile.Seconds) + (Spanish ? " jugadas" : " played")
-                };
-                if (byGame.TryGetValue(tile.GameId, out var set) && set.Total > 0)
-                {
-                    line.Percent = set.Share + (Spanish ? "% completado" : "% complete");
-                    line.Grade = "Gold";
-                }
-
-                lines.Add(line);
+                    Key = "recent" + game.Id,
+                    GameId = game.Id,
+                    Game = game,
+                    Name = game.Name,
+                    Label = label,
+                    Stat = HoursText(game.Playtime),
+                    When = Ago(last[game.Id], now)
+                });
             }
 
             return lines;
+        }
+
+        private static IReadOnlyList<ActivityLine> TopLines(ActivityHistory history)
+        {
+            if (history == null) return Array.Empty<ActivityLine>();
+            return history.AllTime.Take(TopCount).Select((tile, index) => new ActivityLine
+            {
+                Key = "top" + tile.GameId,
+                GameId = tile.GameId,
+                Game = tile.Game,
+                Name = tile.Name,
+                Rank = (index + 1).ToString("00", CultureInfo.InvariantCulture),
+                Stat = HoursText(tile.Seconds)
+            }).ToList();
         }
 
         private static IReadOnlyList<ActivityLine> MilestoneLines(IReadOnlyList<TrophySet> sets)
@@ -225,20 +211,21 @@ namespace Nagi.Core
                 {
                     Key = "complete",
                     GameId = done.GameId,
-                    Label = Spanish ? "\u00daltimo juego completado al 100%" : "Latest game completed at 100%",
-                    Name = done.Name + " \u2022 " + DateText(done.LastUnlock.Value.ToLocalTime()),
-                    Grade = "Complete",
-                    Platinum = true
+                    Name = done.Name,
+                    Label = (Spanish ? "Completado al 100%" : "Completed at 100%") + " \u00b7 " + DateText(done.LastUnlock.Value.ToLocalTime()),
+                    Tag = Spanish ? "PLATINO" : "PLATINUM",
+                    Grade = "Complete"
                 });
 
-            AddLatest(lines, sets, TrophyGrade.Gold, "ultra", "Gold",
-                Spanish ? "\u00daltimo trofeo ultra raro" : "Latest ultra rare trophy");
-            AddLatest(lines, sets, TrophyGrade.Silver, "rare", "Silver",
-                Spanish ? "\u00daltimo trofeo raro" : "Latest rare trophy");
+            AddLatest(lines, sets, TrophyGrade.Gold, "ultra", "Ultra",
+                Spanish ? "\u00daltimo logro ultra raro" : "Latest ultra rare trophy", Spanish ? "ULTRA RARO" : "ULTRA RARE");
+            AddLatest(lines, sets, TrophyGrade.Silver, "rare", "Rare",
+                Spanish ? "\u00daltimo logro raro" : "Latest rare trophy", Spanish ? "RARO" : "RARE");
             return lines;
         }
 
-        private static void AddLatest(List<ActivityLine> lines, IReadOnlyList<TrophySet> sets, TrophyGrade grade, string key, string cup, string label)
+        private static void AddLatest(List<ActivityLine> lines, IReadOnlyList<TrophySet> sets, TrophyGrade grade, string key, string tier, string label,
+            string tag)
         {
             TrophySet found = null;
             Trophy latest = null;
@@ -258,9 +245,10 @@ namespace Nagi.Core
             {
                 Key = key,
                 GameId = found.GameId,
-                Label = label,
-                Name = latest.Name + " \u2022 " + found.Name + " \u2022 " + DateText(latest.UnlockedAt.Value.ToLocalTime()),
-                Grade = cup
+                Name = latest.Name,
+                Label = label + " \u00b7 " + found.Name + " \u00b7 " + DateText(latest.UnlockedAt.Value.ToLocalTime()),
+                Tag = latest.Rarity.HasValue ? tag + " \u00b7 " + latest.Rarity.Value.ToString("0.#", CultureInfo.InvariantCulture) + "%" : tag,
+                Grade = tier
             });
         }
     }

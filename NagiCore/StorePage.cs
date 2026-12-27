@@ -595,9 +595,6 @@ namespace Nagi.Core
             var model = Model;
             if (model == null) return;
             model.Prices = StorePriceView.Build(model.Check, model.Game, currency, keyshops());
-            var focused = model.FocusedButton;
-            model.ShowAllPrices = model.Prices != null;
-            if (focused == StorePageButton.AllPrices && !model.ShowAllPrices) model.ButtonIndex = 0;
             Changed?.Invoke();
         }
 

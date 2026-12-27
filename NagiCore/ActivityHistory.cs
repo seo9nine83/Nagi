@@ -19,6 +19,8 @@ namespace Nagi.Core
             Name = game.Name;
             Playtime = game.Playtime;
             LastActivity = game.LastActivity;
+            var genres = game.Genres;
+            Genres = genres == null || genres.Count == 0 ? null : string.Join(" \u00b7 ", genres.Take(2).Select(genre => genre.Name));
             CoverPath = string.IsNullOrEmpty(game.CoverImage) ? null : resolve?.Invoke(game.CoverImage);
         }
 
@@ -26,6 +28,7 @@ namespace Nagi.Core
         public string Name { get; }
         internal ulong Playtime { get; }
         internal DateTime? LastActivity { get; }
+        internal string Genres { get; }
         internal string CoverPath { get; }
 
         internal bool SameDisplay(ActivityGame other) =>
@@ -106,20 +109,7 @@ namespace Nagi.Core
             Kind = ActivityShelfKind.AllTime;
         }
 
-        internal ActivityTile(ActivityGame game, ulong seconds, string sub, string trophy)
-        {
-            this.game = game;
-            Seconds = seconds;
-            Kind = ActivityShelfKind.ThisWeek;
-            Sub = sub;
-            Trophy = trophy;
-        }
-
         internal ActivityGame Game => game;
-        // The profile cards: "5.5 h en 2 semanas · Progreso: 45%" and the last trophy earned, when there is one.
-        public string Sub { get; }
-        public string Trophy { get; }
-        public Visibility TrophyVisibility => string.IsNullOrEmpty(Trophy) ? Visibility.Collapsed : Visibility.Visible;
         public Guid GameId => game.Id;
         public string Name => game.Name;
         public string Title => game.Name?.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
