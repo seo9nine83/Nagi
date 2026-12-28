@@ -9,7 +9,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using Playnite.SDK;
 using Playnite.SDK.Models;
 
@@ -25,6 +24,39 @@ namespace Nagi.Core
         public ImageSource Picture { get => picture; set => Set(ref picture, value); }
         public bool IsFocused { get => isFocused; set => Set(ref isFocused, value); }
         public ICommand Open { get; set; }
+    }
+
+    public sealed class SheetRelated : Observable
+    {
+        private ImageSource cover;
+        private bool isFocused;
+
+        internal Guid Id { get; set; }
+        internal string CoverPath { get; set; }
+        internal bool CoverAsked { get; set; }
+        public string Name { get; set; }
+        public ImageSource Cover { get => cover; set => Set(ref cover, value); }
+        public bool IsFocused { get => isFocused; set => Set(ref isFocused, value); }
+        public ICommand Open { get; set; }
+    }
+
+    // One group of related games; three of them are in sight at a time.
+    public sealed class SheetRelatedRow : Observable
+    {
+        internal const int Across = 3;
+        private int first;
+
+        internal IList<SheetRelated> All { get; set; }
+        public string Title { get; set; }
+        public IList<SheetRelated> Shown => All.Skip(first).Take(Across).ToList();
+
+        internal void Reveal(int at)
+        {
+            var next = Math.Max(at - Across + 1, Math.Min(first, at));
+            if (next == first) return;
+            first = next;
+            Notify(nameof(Shown));
+        }
     }
 
     public sealed class SheetBeatTime
@@ -104,6 +136,11 @@ namespace Nagi.Core
         public string BeatTitle { get; set; }
         public IList<LibraryFact> Features { get; set; }
         public ObservableCollection<SheetMedia> Media { get; } = new ObservableCollection<SheetMedia>();
+        internal IList<SheetRelatedRow> Related { get; set; } = new List<SheetRelatedRow>();
+        internal int FirstRow { get; set; }
+        // Two groups in sight; a third comes up from below.
+        public IList<SheetRelatedRow> ShownRelated => Related.Skip(FirstRow).Take(2).ToList();
+        public bool HasRelated => Plain && Related.Count > 0;
         public ICommand Close { get; set; }
         public ICommand CloseViewer { get; set; }
         public ICommand OpenTrophies { get; set; }
@@ -139,7 +176,8 @@ namespace Nagi.Core
         public void Layout()
         {
             foreach (var name in new[] { nameof(Header), nameof(Plain), nameof(HasBeat), nameof(HasTrophies), nameof(ShownFeatures),
-                nameof(FeaturesFirst), nameof(FeaturesSecond), nameof(HasMedia) })
+                nameof(FeaturesFirst), nameof(FeaturesSecond), nameof(HasMedia),
+                nameof(ShownRelated), nameof(HasRelated) })
                 Notify(name);
         }
     }
@@ -157,6 +195,7 @@ namespace Nagi.Core
         private const int Nothing = -1;
         private const int Card = -2;
         private const int PlayAt = -3;
+        private const int RelatedAt = -4;
         private const int MostShots = 8;
 
         private readonly IPlayniteAPI api;
@@ -166,9 +205,9 @@ namespace Nagi.Core
         private readonly StorePictures pictures;
         private readonly CapturePictures clips = new CapturePictures();
         private ContentControl host;
-        private FrameworkElement popup;
-        private FrameworkElement behind;
-        private FrameworkElement art;
+        private Action unblurBehind;
+        private int row;
+        private int column;
         private readonly TrophyPictures icons = new TrophyPictures();
         private TrophyTab trophyTab;
         private TrophySet set;
@@ -207,8 +246,6 @@ namespace Nagi.Core
         public bool Attach(Window window)
         {
             host = VisualTree.Named<ContentControl>(window, HostName);
-            behind = VisualTree.Named<FrameworkElement>(window, HomeScreen.HostName);
-            art = VisualTree.Named<FrameworkElement>(window, HomeScreen.ArtHostName);
             trophyTab = new TrophyTab(icons) { ListOnly = true };
             trophyTab.FocusMoved += () => Changed?.Invoke();
             if (host == null) NagiLog.Info($"Sheet: the theme has no {HostName}");
@@ -260,14 +297,13 @@ namespace Nagi.Core
             model.PlayFocused = true;
             lastShot = 0;
             firstColumn = 0;
+            row = 0;
+            column = 0;
             host.Content = model;
             host.Visibility = Visibility.Visible;
             host.UpdateLayout();
-            if (behind != null && behind.IsVisible) behind.Effect = new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance };
-            // Opened from a platform's or category's pop-up, that blurs too.
-            popup = VisualTree.Named<FrameworkElement>(Window.GetWindow(host), HomeCollections.HostName);
-            if (popup != null && popup.IsVisible) popup.Effect = new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance };
-            Blur(true);
+            // Whatever screen or pop-up it was opened from.
+            unblurBehind = Backdrop.Blur(host);
             SlideIn();
             LoadCover();
             LoadData(opened);
@@ -297,24 +333,14 @@ namespace Nagi.Core
             host.Visibility = Visibility.Collapsed;
             host.Content = null;
             model = null;
-            behind?.ClearValue(UIElement.EffectProperty);
-            popup?.ClearValue(UIElement.EffectProperty);
-            Blur(false);
+            unblurBehind?.Invoke();
+            unblurBehind = null;
             trophyTab.TabLeft();
             set = null;
             var then = closed;
             closed = null;
             then?.Invoke();
             Changed?.Invoke();
-        }
-
-        // The game's art behind blurs too, drawn a little larger so its edges stay off the screen.
-        private void Blur(bool on)
-        {
-            if (art == null) return;
-            art.Effect = on ? new BlurEffect { Radius = 22, RenderingBias = RenderingBias.Performance } : null;
-            art.RenderTransformOrigin = new Point(0.5, 0.5);
-            art.RenderTransform = on ? new ScaleTransform(1.05, 1.05) : Transform.Identity;
         }
 
         private void SlideIn()
@@ -360,6 +386,67 @@ namespace Nagi.Core
             if (Current(opened)) action();
         }));
 
+        private void LoadRelated()
+        {
+            model.Related = RelatedGames.Of(game, api.Database.Games).Select(group => new SheetRelatedRow
+            {
+                Title = (group.Key == RelatedKind.Series ? T("SAME SERIES", "MISMA SERIE")
+                    : group.Key == RelatedKind.Developer ? T("SAME DEVELOPER", "MISMO DESARROLLADOR")
+                    : T("SIMILAR", "SIMILARES")) + " \u00b7 " + group.Value.Count,
+                All = group.Value.Select(Related).ToList()
+            }).ToList();
+            model.Layout();
+            LoadRelatedCovers();
+        }
+
+        private SheetRelated Related(Game other)
+        {
+            var id = other.Id;
+            return new SheetRelated
+            {
+                Id = id,
+                Name = other.Name,
+                CoverPath = string.IsNullOrEmpty(other.CoverImage) ? null : api.Database.GetFullFilePath(other.CoverImage),
+                Open = new ActionCommand(() => OpenRelated(id))
+            };
+        }
+
+        // Only the covers in sight are read.
+        private void LoadRelatedCovers()
+        {
+            var opened = ticket;
+            foreach (var item in model.ShownRelated.SelectMany(r => r.Shown).Where(i => !i.CoverAsked && i.CoverPath != null))
+            {
+                item.CoverAsked = true;
+                var wanted = item;
+                Task.Run(() =>
+                {
+                    var image = ArtLoader.Decode(wanted.CoverPath, 220);
+                    if (image != null) OnUi(opened, () => wanted.Cover = image);
+                });
+            }
+        }
+
+        // The other game's sheet takes this one's place, and closing it goes where this one would have.
+        private void OpenRelated(Guid id)
+        {
+            var then = closed;
+            closed = null;
+            if (!Open(id, then)) closed = then;
+        }
+
+        private void FocusRelated(int atRow, int atColumn)
+        {
+            if (model.Related.Count == 0) return;
+            row = Math.Max(0, Math.Min(model.Related.Count - 1, atRow));
+            column = Math.Max(0, Math.Min(model.Related[row].All.Count - 1, atColumn));
+            model.FirstRow = Math.Max(row - 1, Math.Min(model.FirstRow, row));
+            model.Related[row].Reveal(column);
+            model.Layout();
+            Focus(RelatedAt, false);
+            LoadRelatedCovers();
+        }
+
         private void LoadCover()
         {
             var path = string.IsNullOrEmpty(game.CoverImage) ? null : api.Database.GetFullFilePath(game.CoverImage);
@@ -401,6 +488,7 @@ namespace Nagi.Core
                     if (pictured.Count > 0) icons.Load(pictured, host.Dispatcher);
                     model.Trophies = shown;
                     model.Loaded = true;
+                    if (model.Plain) LoadRelated();
                 });
             }).ContinueWith(t => NagiLog.Error("Sheet: add-on data failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }
@@ -579,11 +667,13 @@ namespace Nagi.Core
 
         private void Focus(int at, bool reveal = true)
         {
-            focus = at == Card || at == PlayAt ? at : Math.Max(Nothing, Math.Min(model.Media.Count - 1, at));
+            focus = at == Card || at == PlayAt || at == RelatedAt ? at : Math.Max(Nothing, Math.Min(model.Media.Count - 1, at));
             if (focus >= 0) lastShot = focus;
             for (var i = 0; i < model.Media.Count; i++) model.Media[i].IsFocused = i == focus;
             model.TrophiesFocused = focus == Card;
             model.PlayFocused = focus == PlayAt;
+            for (var i = 0; i < model.Related.Count; i++)
+                for (var j = 0; j < model.Related[i].All.Count; j++) model.Related[i].All[j].IsFocused = focus == RelatedAt && i == row && j == column;
             if (reveal) Reveal();
         }
 
@@ -599,10 +689,16 @@ namespace Nagi.Core
             VisualTree.Named<ScrollViewer>(host, "NagiSheetShotsScroll")?.ScrollToHorizontalOffset(firstColumn * ColumnStride);
         }
 
-        // Left to right: Play, the trophy card, then the pictures, which run in columns of two.
+        // Left to right: Play, the trophy card, the pictures in columns of two, then the related games.
         private void Left()
         {
-            if (focus >= 2) Focus(focus - 2);
+            if (focus == RelatedAt)
+            {
+                if (column > 0) FocusRelated(row, column - 1);
+                else if (model.HasMedia) Focus(Math.Min(lastShot, model.Media.Count - 1));
+                else Focus(PlayAt);
+            }
+            else if (focus >= 2) Focus(focus - 2);
             else if (focus >= 0) Focus(model.HasTrophies ? Card : PlayAt);
             else if (focus == Card) Focus(PlayAt);
         }
@@ -610,23 +706,28 @@ namespace Nagi.Core
         private void Right()
         {
             var last = model.Media.Count - 1;
-            if (focus == PlayAt && model.HasTrophies) Focus(Card);
+            if (focus == RelatedAt) FocusRelated(row, column + 1);
+            else if (focus == PlayAt && model.HasTrophies) Focus(Card);
             else if (focus == PlayAt || focus == Card)
             {
                 if (model.HasMedia) Focus(Math.Min(lastShot, last));
+                else if (model.HasRelated) FocusRelated(row, column);
             }
             // The last column may hold only its top picture.
             else if (focus >= 0 && focus / 2 < last / 2) Focus(Math.Min(focus + 2, last));
+            else if (focus >= 0 && model.HasRelated) FocusRelated(row, 0);
         }
 
         private void Down()
         {
-            if (focus >= 0 && focus % 2 == 0 && focus + 1 < model.Media.Count) Focus(focus + 1);
+            if (focus == RelatedAt) FocusRelated(row + 1, column);
+            else if (focus >= 0 && focus % 2 == 0 && focus + 1 < model.Media.Count) Focus(focus + 1);
         }
 
         private void Up()
         {
-            if (focus >= 0 && focus % 2 == 1) Focus(focus - 1);
+            if (focus == RelatedAt) FocusRelated(row - 1, column);
+            else if (focus >= 0 && focus % 2 == 1) Focus(focus - 1);
         }
 
         private void Activate()
@@ -640,6 +741,12 @@ namespace Nagi.Core
             if (focus == PlayAt)
             {
                 Play();
+                return;
+            }
+
+            if (focus == RelatedAt)
+            {
+                OpenRelated(model.Related[row].All[column].Id);
                 return;
             }
 

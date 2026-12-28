@@ -2876,6 +2876,32 @@
         </DockPanel>
     </DataTemplate>
 
+    <DataTemplate x:Key="NagiSheetRelatedTemplate">
+        <Button Command="{Binding Open}" Focusable="False" ToolTip="{Binding Name}" Width="106" Height="156" Margin="0,0,8,0">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Edge" CornerRadius="12" BorderThickness="2" BorderBrush="Transparent" Padding="1" Background="Transparent">
+                        <Grid>
+                            <Border CornerRadius="10" Background="#14FFFFFF" />
+                            <!-- The name stands in for a cover that is missing. -->
+                            <TextBlock Text="{Binding Name}" FontSize="11" Foreground="#FFCBD5E1" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="6" />
+                            <Border CornerRadius="10">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsFocused}" Value="True">
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="White" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+    </DataTemplate>
+
     <DataTemplate x:Key="NagiSheetTemplate">
         <Grid TextElement.FontFamily="{DynamicResource NagiUiFont}" TextElement.Foreground="White">
             <Button Command="{Binding Close}" Focusable="False">
@@ -3118,7 +3144,8 @@
                                 </Border>
                             </Grid>
                         </Border>
-                        <DockPanel x:Name="Media" Grid.Column="3" VerticalAlignment="Top" Visibility="Collapsed">
+                        <StackPanel Grid.Column="3" Orientation="Horizontal">
+                        <DockPanel x:Name="Media" VerticalAlignment="Top" Margin="0,0,24,0" Visibility="Collapsed">
                             <TextBlock DockPanel.Dock="Top" Text="{Binding MediaTitle}" Style="{StaticResource NagiSheetCapsStyle}" Height="26" />
                             <!-- Two rows and two whole columns in sight; Nagi Core scrolls a column at a time. -->
                             <ScrollViewer x:Name="NagiSheetShotsScroll" Width="522" Height="334" Margin="0,0,0,-10" HorizontalAlignment="Left"
@@ -3130,6 +3157,22 @@
                                 </ItemsControl>
                             </ScrollViewer>
                         </DockPanel>
+                        <!-- Without achievements or times, games of the library that go with this one. -->
+                        <ItemsControl x:Name="Related" ItemsSource="{Binding ShownRelated}" VerticalAlignment="Top" Focusable="False" Visibility="Collapsed">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Height="175">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource NagiSheetCapsStyle}" Height="19" />
+                                        <ItemsControl ItemsSource="{Binding Shown}" ItemTemplate="{StaticResource NagiSheetRelatedTemplate}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </StackPanel>
                     </Grid>
                 </StackPanel>
             </Grid>
@@ -3164,6 +3207,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding FeaturesSecond}" Value="True">
                 <Setter TargetName="FeaturesSecond" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasRelated}" Value="True">
+                <Setter TargetName="Related" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding HasMedia}" Value="True">
                 <Setter TargetName="Media" Property="Visibility" Value="Visible" />
