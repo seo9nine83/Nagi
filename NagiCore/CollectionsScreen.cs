@@ -188,7 +188,7 @@ namespace Nagi.Core
         {
             if (host == null || !shown || CanFocus?.Invoke() == false) return;
             host.UpdateLayout();
-            var target = VisualTree.Named<UIElement>(host, FocusName);
+            var target = VisualTree.Named<FrameworkElement>(host, FocusName);
             if (target == null || !target.Focus()) FocusEmpty?.Invoke();
         }
 
