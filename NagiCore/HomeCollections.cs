@@ -13,7 +13,7 @@ using Playnite.SDK.Models;
 
 namespace Nagi.Core
 {
-    // One card under Home's covers: a platform or a category of the library.
+    // One filter of the library as a card: a platform, a source, a series or a category.
     public sealed class CollectionFilter
     {
         public string Name { get; internal set; }
@@ -103,13 +103,29 @@ namespace Nagi.Core
             };
         }
 
-        // Platforms first, then categories, each by name; hidden games count for neither.
-        public List<CollectionFilter> Filters()
+        // The library's filters of the kinds asked for, each kind by name; hidden games count for none.
+        public List<CollectionFilter> Filters(params string[] kinds)
         {
             var games = api.Database.Games.Where(g => !g.Hidden).ToList();
             var filters = new List<CollectionFilter>();
-            filters.AddRange(Group(games, "platform", T("Platform", "Plataforma"), g => g.PlatformIds, id => api.Database.Platforms.Get(id)?.Name));
-            filters.AddRange(Group(games, "category", T("Category", "Categor\u00eda"), g => g.CategoryIds, id => api.Database.Categories.Get(id)?.Name));
+            foreach (var kind in kinds)
+                switch (kind)
+                {
+                    case "platform":
+                        filters.AddRange(Group(games, kind, T("Platform", "Plataforma"), g => g.PlatformIds, id => api.Database.Platforms.Get(id)?.Name));
+                        break;
+                    case "source":
+                        filters.AddRange(Group(games, kind, T("Source", "Origen"),
+                            g => g.SourceId == Guid.Empty ? null : new List<Guid> { g.SourceId }, id => api.Database.Sources.Get(id)?.Name));
+                        break;
+                    case "series":
+                        filters.AddRange(Group(games, kind, T("Series", "Serie"), g => g.SeriesIds, id => api.Database.Series.Get(id)?.Name));
+                        break;
+                    case "category":
+                        filters.AddRange(Group(games, kind, T("Category", "Categor\u00eda"), g => g.CategoryIds, id => api.Database.Categories.Get(id)?.Name));
+                        break;
+                }
+
             if (icons == null) icons = new CollectionIcons(Path.Combine(api.Paths.ConfigurationPath, "Themes", "Fullscreen",
                 NagiActivation.ThemeId, "Images", "CollectionIcons"));
             foreach (var filter in filters)

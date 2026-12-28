@@ -40,7 +40,7 @@ namespace Nagi.Core
         }
     }
 
-    public enum HintPlace { None, HomeShelf, HomeActions, TopBar, TopBarCard, Library, LibraryEmpty, LibrarySort, LibraryRail, SettingsGroups, SettingsSwitch, SettingsValue, SettingsLink, SettingsEntry, QuickMenu, QuickVolume, QuickOutput, QuickMusic, QuickConfirm, GamePage, GamePageAbout, GamePagePopup, RunningGame, SessionCard, WhoIsPlaying, WhoIsPlayingAdd, FirstProfileName, ProfileName, ProfileAvatar, ProfileAvatarPages, QuickMenuProfile, WizardTheme, WizardPreferences, ThemesList, ThemesTile, ThemesEditing, Friends, FriendsMe, FriendsSignIn, FriendStatus, FriendProfile, FriendProfileGame, FriendProfileStoreGame, FriendProfileFailed, SteamSignIn, SteamSignInFailed, ChatKeys, ChatReplies, ChatMessages, ChatRetry, ChatLoadAgain, Trophies, TrophiesEmpty, TrophiesOrder, GamePageTrophies, GamePageTrophiesHidden, GamePageTimeline, GamePageTimelineTrophy, GamePageTimelineTrophies, TrophyDetail, TrophyDetailHidden, Store, StorePage, StorePageWishlist, StoreShot, StoreSearchKeys, StoreSearchResults, StorePrices, StorePricesGgDeals, Activity, ActivityEmpty, SettingsInfo, SettingsOpen, AchievementsPage, AchievementsPageHidden, GamePageShot, WallpaperPicker, Trailer, TrailerPaused, TrailerFailed, GamePageCapture, CaptureViewer, CaptureViewerClip, GamePageTimelineCapture, StorePricesEmpty, StorePricesEmptyGgDeals, LibraryFilters, ProfileNameWithDelete, Confirmation, GameMenu, GameMenuList, Keyboard, LibraryFiltersList, NewsArticle, NewsRow, NewsRowTrailer, NewsButtons, NewsTrailer, NewsArticleVideo }
+    public enum HintPlace { None, HomeShelf, HomeActions, TopBar, TopBarCard, Library, LibraryEmpty, LibrarySort, LibraryRail, SettingsGroups, SettingsSwitch, SettingsValue, SettingsLink, SettingsEntry, QuickMenu, QuickVolume, QuickOutput, QuickMusic, QuickConfirm, GamePage, GamePageAbout, GamePagePopup, RunningGame, SessionCard, WhoIsPlaying, WhoIsPlayingAdd, FirstProfileName, ProfileName, ProfileAvatar, ProfileAvatarPages, QuickMenuProfile, WizardTheme, WizardPreferences, ThemesList, ThemesTile, ThemesEditing, Friends, FriendsMe, FriendsSignIn, FriendStatus, FriendProfile, FriendProfileGame, FriendProfileStoreGame, FriendProfileFailed, SteamSignIn, SteamSignInFailed, ChatKeys, ChatReplies, ChatMessages, ChatRetry, ChatLoadAgain, Trophies, TrophiesEmpty, TrophiesOrder, GamePageTrophies, GamePageTrophiesHidden, GamePageTimeline, GamePageTimelineTrophy, GamePageTimelineTrophies, TrophyDetail, TrophyDetailHidden, Store, StorePage, StorePageWishlist, StoreShot, StoreSearchKeys, StoreSearchResults, StorePrices, StorePricesGgDeals, Activity, ActivityEmpty, SettingsInfo, SettingsOpen, AchievementsPage, AchievementsPageHidden, GamePageShot, WallpaperPicker, Trailer, TrailerPaused, TrailerFailed, GamePageCapture, CaptureViewer, CaptureViewerClip, GamePageTimelineCapture, StorePricesEmpty, StorePricesEmptyGgDeals, LibraryFilters, ProfileNameWithDelete, Confirmation, GameMenu, GameMenuList, Keyboard, LibraryFiltersList, NewsArticle, NewsRow, NewsRowTrailer, NewsButtons, NewsTrailer, NewsArticleVideo, Collections }
 
     public static class ButtonLabels
     {
@@ -151,6 +151,7 @@ namespace Nagi.Core
                 case HintPlace.TrophiesEmpty:
                 case HintPlace.Activity:
                 case HintPlace.ActivityEmpty:
+                case HintPlace.Collections:
                 case HintPlace.Store:
                 case HintPlace.NewsRow:
                 case HintPlace.NewsRowTrailer:
@@ -274,6 +275,7 @@ namespace Nagi.Core
                 case HintPlace.NewsTrailer: return new List<Hint> { new Hint(LeftRight, "NagiCoreTextSelect"), On(PadButton.A, "NagiCoreTextPlay"), On(PadButton.View, "NagiCoreTextHome") };
                 case HintPlace.Activity: return new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.View, "NagiCoreTextHome") };
                 case HintPlace.ActivityEmpty: return new List<Hint> { On(PadButton.View, "NagiCoreTextHome") };
+                case HintPlace.Collections: return new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.View, "NagiCoreTextHome") };
                 case HintPlace.TrophiesOrder: return new List<Hint> { On(PadButton.A, "NagiCoreTextSelect"), On(PadButton.B, "NagiCoreTextClose") };
                 case HintPlace.AchievementsPage:
                 case HintPlace.AchievementsPageHidden:

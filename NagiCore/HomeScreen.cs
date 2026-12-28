@@ -187,7 +187,7 @@ namespace Nagi.Core
                 SheetRequested = id => SheetRequested?.Invoke(id),
                 PlayRequested = Play,
                 Times = () => hltb,
-                Scopes = collections.Filters,
+                Scopes = () => collections.Filters("platform", "category"),
                 DataFolder = DataFolder
             };
             random.Closed += () => Focus();
@@ -317,7 +317,7 @@ namespace Nagi.Core
         {
             if (collections == null) return;
             var focused = onActions && randomAt > 0 && randomAt <= filters.Count ? filters[randomAt - 1].Key : null;
-            var next = collections.Filters();
+            var next = collections.Filters("platform", "source");
             if (next.Select(f => f.Key + f.Name + f.Line).SequenceEqual(filters.Select(f => f.Key + f.Name + f.Line)))
             {
                 // Same cards; only which games they hold may have moved.

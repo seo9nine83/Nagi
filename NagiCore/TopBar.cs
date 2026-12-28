@@ -64,11 +64,11 @@ namespace Nagi.Core
         private int? friendsOnline;
 
         private static readonly NagiScreen[] SectionOrder =
-            { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Store, NagiScreen.Activity };
+            { NagiScreen.Home, NagiScreen.Library, NagiScreen.Collections, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Store, NagiScreen.Activity };
 
         // The sections with a tab, Activity last. The others have their own button: the trophy and the friends pill.
         private static bool HasTab(NagiScreen screen) =>
-            screen == NagiScreen.Home || screen == NagiScreen.Library || screen == NagiScreen.News || screen == NagiScreen.Store
+            screen == NagiScreen.Home || screen == NagiScreen.Library || screen == NagiScreen.Collections || screen == NagiScreen.News || screen == NagiScreen.Store
             || screen == NagiScreen.Activity;
 
         public static string Name(NagiScreen screen) => Words.Say(SectionKey(screen));
@@ -84,6 +84,7 @@ namespace Nagi.Core
                 case NagiScreen.Store: return "NagiCoreTextStore";
                 case NagiScreen.Activity: return "NagiCoreTextActivity";
                 case NagiScreen.News: return "NagiCoreTextNews";
+                case NagiScreen.Collections: return "NagiCoreTextCollections";
                 default: return screen.ToString();
             }
         }

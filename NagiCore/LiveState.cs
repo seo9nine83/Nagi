@@ -15,6 +15,7 @@ namespace Nagi.Core
         private Visibility storeVisibility = Visibility.Collapsed;
         private Visibility activityVisibility = Visibility.Collapsed;
         private Visibility newsVisibility = Visibility.Collapsed;
+        private Visibility collectionsVisibility = Visibility.Collapsed;
         private Visibility quickMenuVisibility = Visibility.Collapsed;
         private bool quickMenuActive;
         private Visibility settingsVisibility = Visibility.Collapsed;
@@ -120,6 +121,12 @@ namespace Nagi.Core
         {
             get => activityVisibility;
             set => Set(ref activityVisibility, value);
+        }
+
+        public Visibility CollectionsVisibility
+        {
+            get => collectionsVisibility;
+            set => Set(ref collectionsVisibility, value);
         }
 
         public Visibility NewsVisibility

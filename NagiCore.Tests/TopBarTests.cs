@@ -10,7 +10,7 @@ namespace Nagi.Core.Tests
         [Fact]
         public void AllSectionsAreVisibleInTheirDefaultOrder()
         {
-            Assert.Equal(new[] { NagiScreen.Home, NagiScreen.Library, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Store, NagiScreen.Activity },
+            Assert.Equal(new[] { NagiScreen.Home, NagiScreen.Library, NagiScreen.Collections, NagiScreen.Friends, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Store, NagiScreen.Activity },
                 TopBar.VisibleOrder(new NagiSettings()));
         }
 
@@ -19,18 +19,18 @@ namespace Nagi.Core.Tests
         {
             var order = TopBar.VisibleOrder(new NagiSettings { ShowFriendsSection = false, ShowStoreSection = false });
 
-            Assert.Equal(new[] { NagiScreen.Home, NagiScreen.Library, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Activity }, order);
-            Assert.Equal(NagiScreen.Trophies, TopBar.StepIn(order, NagiScreen.Library, 1));
+            Assert.Equal(new[] { NagiScreen.Home, NagiScreen.Library, NagiScreen.Collections, NagiScreen.Trophies, NagiScreen.News, NagiScreen.Activity }, order);
+            Assert.Equal(NagiScreen.Trophies, TopBar.StepIn(order, NagiScreen.Collections, 1));
             Assert.Equal(NagiScreen.News, TopBar.StepIn(order, NagiScreen.Trophies, 1));
             Assert.Equal(NagiScreen.Trophies, TopBar.StepIn(order, NagiScreen.News, -1));
-            Assert.Equal(NagiScreen.Library, TopBar.StepIn(order, NagiScreen.Trophies, -1));
+            Assert.Equal(NagiScreen.Collections, TopBar.StepIn(order, NagiScreen.Trophies, -1));
         }
 
         [Theory]
         [InlineData(NagiScreen.Home, 1, NagiScreen.Library)]
         [InlineData(NagiScreen.Library, -1, NagiScreen.Home)]
         [InlineData(NagiScreen.Home, -1, NagiScreen.Home)]
-        [InlineData(NagiScreen.Library, 1, NagiScreen.Library)]
+        [InlineData(NagiScreen.Library, 1, NagiScreen.Collections)]
         public void SectionsStepInOrderWithoutWrapping(NagiScreen from, int by, NagiScreen expected)
         {
             var order = TopBar.VisibleOrder(new NagiSettings
@@ -42,7 +42,7 @@ namespace Nagi.Core.Tests
                 ShowNewsSection = false
             });
 
-            Assert.Equal(new[] { NagiScreen.Home, NagiScreen.Library }, order);
+            Assert.Equal(new[] { NagiScreen.Home, NagiScreen.Library, NagiScreen.Collections }, order);
             Assert.Equal(expected, TopBar.StepIn(order, from, by));
         }
 

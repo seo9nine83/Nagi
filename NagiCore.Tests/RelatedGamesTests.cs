@@ -24,42 +24,38 @@ namespace Nagi.Core.Tests
                 Hidden = hidden
             };
 
-        private static string[] Names(IList<KeyValuePair<RelatedKind, IList<Game>>> groups, RelatedKind kind) =>
-            groups.Where(g => g.Key == kind).SelectMany(g => g.Value).Select(g => g.Name).ToArray();
-
         [Fact]
-        public void SeriesAndDeveloperGoByTitleAndMayRepeatAGame()
+        public void TheDeveloperGoesFirstThenTheSeriesThenTheGenreEachGameOnce()
         {
-            var shown = Game("Shown", Saga, Studio);
-            var groups = RelatedGames.Of(shown, new[] { shown, Game("B", Saga, Studio), Game("A", Saga), Game("C", developer: Studio), Game("Hidden", Saga, hidden: true) });
-
-            Assert.Equal(new[] { "A", "B" }, Names(groups, RelatedKind.Series));
-            Assert.Equal(new[] { "B", "C" }, Names(groups, RelatedKind.Developer));
-        }
-
-        [Fact]
-        public void SimilarTakesTwoSharedMostFirstAndLeavesOutTheOtherGroups()
-        {
-            var shown = Game("Shown", Saga, Studio, new[] { Rpg, Action }, new[] { Open });
-            var groups = RelatedGames.Of(shown, new[]
+            var shown = Game("Shown", Saga, Studio, new[] { Rpg });
+            var related = RelatedGames.Of(shown, new[]
             {
-                Game("One", genres: new[] { Rpg }),
-                Game("Two", genres: new[] { Rpg }, tags: new[] { Open }),
-                Game("Three", genres: new[] { Rpg, Action }, tags: new[] { Open }),
-                Game("Kin", Saga, genres: new[] { Rpg, Action })
+                shown, Game("A genre", genres: new[] { Rpg }), Game("B series", Saga), Game("C studio", Saga, Studio),
+                Game("D studio", developer: Studio), Game("Hidden", developer: Studio, hidden: true), Game("Nothing")
             });
 
-            Assert.Equal(new[] { "Three", "Two" }, Names(groups, RelatedKind.Similar));
+            Assert.Equal(new[] { "C studio", "D studio", "B series", "A genre" }, related.Select(g => g.Name));
         }
 
         [Fact]
-        public void EmptyGroupsAreLeftOutAndEachHoldsSixteen()
+        public void MoreInCommonComesFirstAndOneTagIsNotEnough()
+        {
+            var shown = Game("Shown", genres: new[] { Rpg, Action }, tags: new[] { Open });
+            var related = RelatedGames.Of(shown, new[]
+            {
+                Game("One", genres: new[] { Rpg }), Game("Tag", tags: new[] { Open }),
+                Game("Three", genres: new[] { Rpg, Action }, tags: new[] { Open })
+            });
+
+            Assert.Equal(new[] { "Three", "One" }, related.Select(g => g.Name));
+        }
+
+        [Fact]
+        public void SixteenAtMost()
         {
             var shown = Game("Shown", Saga);
-            var groups = RelatedGames.Of(shown, Enumerable.Range(0, 20).Select(i => Game("G" + i.ToString("00"), Saga)));
 
-            Assert.Single(groups);
-            Assert.Equal(RelatedGames.Most, groups[0].Value.Count);
+            Assert.Equal(RelatedGames.Most, RelatedGames.Of(shown, Enumerable.Range(0, 20).Select(i => Game("G" + i, Saga))).Count);
         }
     }
 }

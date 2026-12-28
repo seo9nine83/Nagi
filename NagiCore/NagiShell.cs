@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 namespace Nagi.Core
 {
-    public enum NagiScreen { Home, Library, Friends, Trophies, Store, Activity, News }
+    public enum NagiScreen { Home, Library, Friends, Trophies, Store, Activity, News, Collections }
 
     // Which screen shows, and the top bar above it. Library uses Playnite's own game list with Nagi's shortcuts.
     public sealed class NagiShell
@@ -25,6 +25,7 @@ namespace Nagi.Core
         private static readonly string[] StoreParts = { StoreScreen.HostName };
         private static readonly string[] ActivityParts = { ActivityScreen.HostName };
         private static readonly string[] NewsParts = { NewsScreen.HostName };
+        private static readonly string[] CollectionsParts = { CollectionsScreen.HostName };
         private static readonly TimeSpan QuietRefresh = TimeSpan.FromMilliseconds(80);
 
         private readonly LiveState live;
@@ -68,6 +69,7 @@ namespace Nagi.Core
         private StoreScreen store;
         private ActivityScreen activity;
         private NewsScreen news;
+        private CollectionsScreen collections;
 
         public NagiShell(LiveState live, InputRouter input, HomeScreen home, LibraryScreen library, TopBar topBar, HintBar hints,
             SettingsScreen settings, QuickMenu quickMenu, MotionPublisher motion, GamePage page, RunningView runningView, SessionCard sessionCard, ProfilesScreen profiles,
@@ -319,6 +321,16 @@ namespace Nagi.Core
             activity.OpenGame = OpenSheet;
         }
 
+        public void UseCollections(CollectionsScreen screen)
+        {
+            collections = screen;
+            collections.SheetRequested = id => OpenSheet(id);
+            collections.PlayRequested = home.Play;
+            collections.FocusEmpty += FocusTopBar;
+            collections.CanFocus = () => Current == NagiScreen.Collections && ChatInFront && !page.IsOpen && !RunningViewOpen
+                && !sessionCard.IsOpen && !SheetOpen && (chat == null || !chat.IsOpen);
+        }
+
         public void UseNews(NewsScreen newsScreen)
         {
             news = newsScreen;
@@ -448,6 +460,8 @@ namespace Nagi.Core
             store?.Attach(window, motion);
             activity?.Attach(window);
             news?.Attach(window);
+            collections?.Attach(window);
+            if (collections != null) collections.IsPlatinum = id => addons?.Achievements?.For(id)?.Platinum == true;
             foreach (NagiScreen screen in Enum.GetValues(typeof(NagiScreen)))
                 sectionParts[screen] = FindSectionParts(screen).ToArray();
             if (Battery != null)
@@ -601,6 +615,7 @@ namespace Nagi.Core
                 case NagiScreen.Store: live.StoreVisibility = visibility; break;
                 case NagiScreen.Activity: live.ActivityVisibility = visibility; break;
                 case NagiScreen.News: live.NewsVisibility = visibility; break;
+                case NagiScreen.Collections: live.CollectionsVisibility = visibility; break;
             }
         }
 
@@ -625,6 +640,7 @@ namespace Nagi.Core
             else if (Current == NagiScreen.Trophies && trophies != null) hints.Show(trophies.HintPlace);
             else if (Current == NagiScreen.Store && store != null) hints.Show(store.HintPlace, false, store.HintAction);
             else if (Current == NagiScreen.News) hints.Show(news?.HasNews == true ? news.HintPlace : HintPlace.ActivityEmpty);
+            else if (Current == NagiScreen.Collections) hints.Show(HintPlace.Collections);
             else if (Current == NagiScreen.Activity && activity?.PopupOpen == true) hints.Show(HintPlace.TrophyDetail);
             else if (Current == NagiScreen.Activity) hints.Show(playnite?.CanOpenDetails == true && activity?.CanOpenFocusedGame == true
                 ? HintPlace.Activity : HintPlace.ActivityEmpty);
@@ -720,6 +736,7 @@ namespace Nagi.Core
             else if (Current == NagiScreen.Store) store?.Focus();
             else if (Current == NagiScreen.Activity) activity?.Focus();
             else if (Current == NagiScreen.News) news?.Focus();
+            else if (Current == NagiScreen.Collections) collections?.Focus();
             else FocusLibrary();
         }
 
@@ -785,6 +802,7 @@ namespace Nagi.Core
             Trailer?.Close("Guide");
             signIn?.Close(false);
             sheet?.Close();
+            collections?.ClosePopup();
             themes.Close(false);
             settings.Close();
             profiles.Close();
@@ -801,6 +819,7 @@ namespace Nagi.Core
             if (!ScreenInFront()) return false;
             if (SheetOpen) return sheet.Handle(input);
             if (Current == NagiScreen.Home && home.CollectionOpen) return home.Handle(input);
+            if (Current == NagiScreen.Collections && collections?.PopupOpen == true) return collections.Handle(input);
             if (Current == NagiScreen.Library && library.FiltersOpen)
             {
                 switch (input.Action)
@@ -853,6 +872,7 @@ namespace Nagi.Core
             if (Current == NagiScreen.Store) return store == null || store.Handle(input);
             if (Current == NagiScreen.Activity) return activity == null || activity.Handle(input);
             if (Current == NagiScreen.News) return news == null || news.Handle(input);
+            if (Current == NagiScreen.Collections) return collections == null || collections.Handle(input);
             return Current == NagiScreen.Home ? home.Handle(input) : library.Handle(input);
         }
 
@@ -924,7 +944,8 @@ namespace Nagi.Core
         private bool AtTopOfContent() => Current == NagiScreen.Home ? home.AtTop : Current == NagiScreen.Friends ? friends == null || friends.AtTop
             : Current == NagiScreen.Trophies ? trophies == null || trophies.AtTop : Current == NagiScreen.Store ? store == null || store.AtTop
             : Current == NagiScreen.Activity ? activity == null || activity.AtTop
-            : Current == NagiScreen.News ? news == null || news.AtTop : library.AtTop;
+            : Current == NagiScreen.News ? news == null || news.AtTop
+            : Current == NagiScreen.Collections ? collections == null || collections.AtTop : library.AtTop;
 
         private Control[] TopBarButtons() =>
             VisualTree.Descendants(topBarElement).OfType<ButtonBase>()
@@ -979,7 +1000,7 @@ namespace Nagi.Core
             }
             foreach (var name in screen == NagiScreen.Home ? HomeParts : screen == NagiScreen.Friends ? FriendsParts : screen == NagiScreen.Trophies ? TrophiesParts
                 : screen == NagiScreen.Store ? StoreParts : screen == NagiScreen.Activity ? ActivityParts
-                : screen == NagiScreen.News ? NewsParts : LibraryParts)
+                : screen == NagiScreen.News ? NewsParts : screen == NagiScreen.Collections ? CollectionsParts : LibraryParts)
             {
                 var part = VisualTree.Named<FrameworkElement>(window, name);
                 if (part != null) yield return part;
@@ -1001,6 +1022,7 @@ namespace Nagi.Core
             store?.Show(Current == NagiScreen.Store);
             activity?.Show(Current == NagiScreen.Activity);
             news?.Show(Current == NagiScreen.News);
+            collections?.Show(Current == NagiScreen.Collections);
             topBar.SetCurrent(Current);
         }
 
