@@ -37,7 +37,24 @@ namespace Nagi.Core
         public string Meta { get; internal set; }
         public bool Installed { get; internal set; }
         internal string CoverPath { get; set; }
-        public ImageSource Cover { get => cover; set => Set(ref cover, value); }
+        public TitleParts Title => TitleParts.Of(Name, false);
+        public string TitleTail => SheetModel.Tail(Name, Title);
+        public Brush Accent { get; private set; } = Brushes.White;
+        public ImageSource Cover
+        {
+            get => cover;
+            set
+            {
+                if (ReferenceEquals(cover, value)) return;
+                Set(ref cover, value);
+                var color = CoverAccent.Of(value);
+                if (color == null) return;
+                var brush = new SolidColorBrush(color.Value);
+                brush.Freeze();
+                Accent = brush;
+                Notify(nameof(Accent));
+            }
+        }
         public bool Platinum { get => platinum; set => Set(ref platinum, value); }
         public bool IsFocused { get => isFocused; set => Set(ref isFocused, value); }
         public ICommand Pick { get; internal set; }
@@ -163,8 +180,7 @@ namespace Nagi.Core
         {
             if (host == null || filter == null) return;
             var games = filter.Games.Select(id => api.Database.Games.Get(id)).Where(g => g != null)
-                .OrderByDescending(g => g.LastActivity ?? DateTime.MinValue)
-                .ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+                .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             if (games.Count == 0) return;
 
             tiles = games.Select((game, index) => new CollectionTile

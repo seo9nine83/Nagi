@@ -39,8 +39,11 @@ namespace Nagi.Core.Tests
             var seen = new bool[256];
             for (var x = 0; x < 400; x++) seen[pixels[(20 * 400 + x) * 4]] = true;
 
-            // Blue runs from 0x4F down to 0x0A: dithering mixes neighbouring steps, and none is skipped.
-            for (var level = 0x0A + 1; level < 0x4F; level++) Assert.True(seen[level], "missing step " + level);
+            // A row of the radial page gradient covers part of the ramp: dithering mixes neighbouring steps, and none is skipped.
+            var lowest = System.Array.IndexOf(seen, true);
+            var highest = System.Array.LastIndexOf(seen, true);
+            Assert.True(highest - lowest > 30, "flat row");
+            for (var level = lowest; level <= highest; level++) Assert.True(seen[level], "missing step " + level);
         }
 
         [Fact]

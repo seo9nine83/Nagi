@@ -220,11 +220,9 @@ namespace Nagi.Core
                 case HintPlace.GamePageAbout: return WithTrailerAudio(new List<Hint> { new Hint(UpDown, "NagiCoreTextScroll"), On(PadButton.B, "NagiCoreTextClose") });
                 case HintPlace.GamePage:
                     var confirmAction = action ?? "NagiCoreTextSelect";
-                    if (place == HintPlace.GamePageShot)
-                        confirmAction = action == "NagiCoreTextTrailer" || action == "Trailer" ? "NagiCoreTextTrailer" : "NagiCoreTextView";
                     hints = new List<Hint>();
                     if (action != Nothing) hints.Add(On(PadButton.A, confirmAction));
-                    if (action != GameSettings || place == HintPlace.GamePageShot) hints.Add(On(PadButton.Y, GameSettings));
+                    if (action != GameSettings) hints.Add(On(PadButton.Y, GameSettings));
                     hints.Add(On(PadButton.B, "NagiCoreTextBack"));
                     return WithTrailerAudio(hints);
                 case HintPlace.RunningGame:

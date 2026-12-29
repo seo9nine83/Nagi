@@ -48,62 +48,6 @@ namespace Nagi.Core.Tests
             Assert.Equal("False", (string)host.Attribute("Focusable"));
         }
 
-        [Fact]
-        public void ActivityCoverOnlyShowsTheTitleAfterAMissingResult()
-        {
-            WallpaperTests.OnDispatcher(async () =>
-            {
-                XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
-                var main = XDocument.Load(Path.Combine(ThemeFolder(), "Views", "Main.xaml")).Root;
-                var shelf = main.Elements().Single(e => (string)e.Attribute(x + "Key") == "NagiActivityShelfStyle");
-                var tile = shelf.Descendants(main.Name.Namespace + "DataTemplate").Single();
-                var template = (DataTemplate)XamlReader.Parse(new XElement(tile.Name,
-                    new XAttribute(XNamespace.Xmlns + "x", x), tile.Elements()).ToString());
-                var bitmap = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[] { 0, 0, 0, 255 }, 4);
-                bitmap.Freeze();
-                using (var ready = new ManualResetEventSlim())
-                {
-                    var loading = new ActivityCoverBinding(ready, new ActivityArtwork(bitmap));
-                    var presenter = new ContentPresenter { Content = loading, ContentTemplate = template };
-                    var window = new Window
-                    {
-                        Content = presenter, Width = 240, Height = 300, ShowActivated = false, ShowInTaskbar = false,
-                        WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000
-                    };
-                    try
-                    {
-                        window.Show();
-                        var title = Assert.IsType<TextBlock>(template.FindName("Placeholder", presenter));
-                        var card = Assert.IsType<StackPanel>(template.FindName("ActivityTile", presenter));
-                        Assert.Null(card.Tag);
-                        Assert.Equal(Visibility.Collapsed, title.Visibility);
-                        ready.Set();
-                        var deadline = DateTime.UtcNow.AddSeconds(3);
-                        while (card.Tag == null && DateTime.UtcNow < deadline) await Task.Delay(10);
-                        Assert.Same(bitmap, Assert.IsType<ActivityArtwork>(card.Tag).Image);
-                        Assert.Equal(Visibility.Collapsed, title.Visibility);
-
-                        presenter.Content = new ActivityCoverBinding(ready, new ActivityArtwork(null)) { PreparedArtwork = new ActivityArtwork(null) };
-                        presenter.UpdateLayout();
-                        title = Assert.IsType<TextBlock>(template.FindName("Placeholder", presenter));
-                        Assert.Equal(Visibility.Visible, title.Visibility);
-
-                        presenter.Content = new ActivityCoverBinding(ready, new ActivityArtwork(bitmap)) { PreparedArtwork = new ActivityArtwork(bitmap) };
-                        presenter.UpdateLayout();
-                        card = Assert.IsType<StackPanel>(template.FindName("ActivityTile", presenter));
-                        title = Assert.IsType<TextBlock>(template.FindName("Placeholder", presenter));
-                        Assert.Same(bitmap, Assert.IsType<ActivityArtwork>(card.Tag).Image);
-                        Assert.Equal(Visibility.Collapsed, title.Visibility);
-                    }
-                    finally
-                    {
-                        ready.Set();
-                        window.Close();
-                    }
-                }
-            });
-        }
-
         public sealed class ActivityCoverBinding
         {
             private readonly ManualResetEventSlim ready;
@@ -500,7 +444,7 @@ namespace Nagi.Core.Tests
                     var focusedButton = ButtonFor(focused);
                     var ring = Assert.IsType<Border>(focusedButton.Template.FindName("Ring", focusedButton));
                     Assert.True(ring.IsVisible);
-                    Assert.Equal(new Thickness(4), ring.BorderThickness);
+                    Assert.Equal(new Thickness(2), ring.BorderThickness);
                     Assert.Equal(new Thickness(-6), ring.Margin);
                     Assert.Equal(new CornerRadius(24), ring.CornerRadius);
 

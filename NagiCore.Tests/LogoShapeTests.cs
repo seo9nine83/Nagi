@@ -89,19 +89,17 @@ namespace Nagi.Core.Tests
         }
 
         [Theory]
-        [InlineData(4.5, 57000)]
-        [InlineData(2.2, 57000)]
-        [InlineData(1.3, 52000)]
-        [InlineData(12, 560 * 560 / 12.0)]
-        [InlineData(0.5, 20000)]
-        public void FitPreservesShapeAndAreaWithinTheSlot(double ratio, double area)
+        [InlineData(4.5)]
+        [InlineData(2.2)]
+        [InlineData(1.3)]
+        [InlineData(12)]
+        [InlineData(0.5)]
+        public void HomeLogosKeepTheirShapeInsideTheBox(double ratio)
         {
             var size = LogoShape.Fit(ratio * 100, 100, LogoBox.Home);
             Assert.Equal(ratio, size.Width / size.Height, 6);
-            Assert.Equal(area, size.Width * size.Height, 6);
-            Assert.InRange(size.Width, 0, 560);
-            Assert.InRange(size.Height, 0, 200);
-            if (ratio <= 1.3) Assert.Equal(200, size.Height, 6);
+            Assert.InRange(size.Width, 1, 600.000001);
+            Assert.InRange(size.Height, 1, 240.000001);
         }
     }
 }

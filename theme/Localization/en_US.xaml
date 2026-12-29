@@ -46,7 +46,6 @@
     <sys:String x:Key="NagiSayThemePreviewNote">Moving previews a theme; choose one, then customize it.</sys:String>
     <sys:String x:Key="NagiSayTotal">Total</sys:String>
     <sys:String x:Key="NagiSayTrailer">Trailer</sys:String>
-    <sys:String x:Key="NagiSayTrophies">ACHIEVEMENTS</sys:String>
     <sys:String x:Key="NagiSayWhoIsPlaying">Who’s playing?</sys:String>
     <sys:String x:Key="NagiSayYouPlayed">YOU PLAYED</sys:String>
     <sys:String x:Key="NagiSayCoreSetupTitle">Set up Nagi Core</sys:String>
