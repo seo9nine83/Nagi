@@ -494,8 +494,8 @@
             <ContentControl Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" IsHitTestVisible="False" />
             <Border x:Name="NagiCollectionsFocus" Focusable="True" FocusVisualStyle="{x:Null}" Width="1" Height="1" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top" />
             <DockPanel Margin="56,112,56,84">
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,22">
-                    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Tabs}" Focusable="False" VerticalAlignment="Bottom">
+                <DockPanel DockPanel.Dock="Top" Height="96">
+                    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Tabs}" Focusable="False" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
@@ -506,7 +506,7 @@
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="Ring" CornerRadius="20" BorderThickness="2" BorderBrush="Transparent" Padding="2">
                                                 <Border x:Name="Face" CornerRadius="16" Padding="18,7" Background="#12FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
-                                                    <TextBlock x:Name="Text" Text="{Binding Label}" FontSize="14" FontWeight="SemiBold" Foreground="#BFFFFFFF" />
+                                                    <TextBlock x:Name="Text" Text="{Binding Label}" FontSize="12" FontWeight="Bold" Foreground="#BFFFFFFF" />
                                                 </Border>
                                             </Border>
                                             <ControlTemplate.Triggers>
@@ -524,7 +524,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="46" FontWeight="Black" />
+                    <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="36" FontWeight="ExtraBold" VerticalAlignment="Center" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding Shown}" Focusable="False" VerticalAlignment="Bottom" Margin="-7,0,-7,-14">
                     <ItemsControl.ItemsPanel>
@@ -537,13 +537,27 @@
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="Card" CornerRadius="14" Background="#DB0E121B" BorderBrush="#1CFFFFFF" BorderThickness="2" Padding="18,0">
                                             <DockPanel>
-                                                <Border DockPanel.Dock="Left" Width="62" Height="62" CornerRadius="16" BorderThickness="1" Background="{Binding Filter.IconFill}" BorderBrush="{Binding Filter.IconEdge}" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                <Grid DockPanel.Dock="Left" Width="88" Margin="0,0,16,0" Visibility="{Binding FanVisibility}">
+                                                    <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding SecondVisibility}">
+                                                        <Border.Background><ImageBrush ImageSource="{Binding Second}" Stretch="UniformToFill" /></Border.Background>
+                                                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="-12" /><TranslateTransform X="-17" Y="1" /></TransformGroup></Border.RenderTransform>
+                                                    </Border>
+                                                    <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding ThirdVisibility}">
+                                                        <Border.Background><ImageBrush ImageSource="{Binding Third}" Stretch="UniformToFill" /></Border.Background>
+                                                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="12" /><TranslateTransform X="17" Y="1" /></TransformGroup></Border.RenderTransform>
+                                                    </Border>
+                                                    <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality">
+                                                        <Border.Background><ImageBrush ImageSource="{Binding First}" Stretch="UniformToFill" /></Border.Background>
+                                                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="0" /><TranslateTransform X="0" Y="0" /></TransformGroup></Border.RenderTransform>
+                                                    </Border>
+                                                </Grid>
+                                                <Border DockPanel.Dock="Left" Width="62" Height="62" CornerRadius="16" BorderThickness="1" Background="{Binding Filter.IconFill}" BorderBrush="{Binding Filter.IconEdge}" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="{Binding IconVisibility}">
                                                     <Image Source="{Binding Filter.Icon}" Width="34" Height="34" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Count}" FontSize="11" FontWeight="ExtraBold" Foreground="#73FFFFFF" />
-                                                    <TextBlock Text="{Binding Filter.Name}" FontSize="17" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
-                                                    <TextBlock Text="{Binding Filter.Kind}" FontSize="12" Foreground="#99FFFFFF" Margin="0,3,0,0" />
+                                                    <TextBlock Text="{Binding Count}" FontSize="11" FontWeight="Bold" Foreground="#73FFFFFF" />
+                                                    <TextBlock Text="{Binding Filter.Name}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="16" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                                    <TextBlock Text="{Binding Filter.Kind}" FontSize="13" Foreground="#80FFFFFF" Margin="0,3,0,0" />
                                                 </StackPanel>
                                             </DockPanel>
                                         </Border>
