@@ -134,7 +134,7 @@ namespace Nagi.Core.Tests
 
             var complete = new TrophySet(set.GameId, "Game", new[] { trophies[0] });
             tab.Use(complete);
-            Assert.Equal("1 platinum · 1 bronze", GameTrophyText.Grades(complete));
+            Assert.Equal("1 platinum · 1 uncommon", GameTrophyText.Grades(complete));
             Assert.True(tab.Model.Platinum);
             Assert.Equal(TrophyGrade.Bronze, Assert.Single(tab.Model.Grades).Grade);
 

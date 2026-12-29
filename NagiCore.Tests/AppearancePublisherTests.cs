@@ -40,7 +40,7 @@ namespace Nagi.Core.Tests
             var (resources, publisher) = NewPublisher();
             publisher.Apply(new NagiSettings { Palette = "nagi" });
             Assert.Equal(ColorOf("#730C1016"), resources["NagiCardGlassColor"]);
-            Assert.Equal(ColorOf("#64141820"), resources["NagiLightGlassColor"]);
+            Assert.Equal(ColorOf("#6402040A"), resources["NagiLightGlassColor"]);
             Assert.Equal(resources["NagiBackgroundColor"], resources["NagiGameLogoShadowColor"]);
             Assert.Equal(32d, resources["NagiGameLogoShadowRadius"]);
             Assert.Equal(0.7d, resources["NagiGameLogoShadowOpacity"]);
