@@ -10,33 +10,40 @@ namespace Nagi.Core.Tests
         public void TheSongPlaysOnlyWhileTheLaunchScreenWaits()
         {
             var plugin = new MusicAddon();
+            var player = new TestPlayer();
             var waiting = true;
             using (var songs = UniPlaySong.Connect(plugin))
-            using (var music = new LaunchMusic(songs, id => waiting, System.Windows.Threading.Dispatcher.CurrentDispatcher))
+            using (var music = new LaunchMusic(songs, player, id => waiting, System.Windows.Threading.Dispatcher.CurrentDispatcher))
             {
-                music.Apply(new NagiSettings());
-                Assert.False(plugin.Player.IsLoaded);
-                Assert.False(plugin.Settings.PauseOnGameStart);
+                music.Apply(new NagiSettings { GameMusicVolume = 40 });
 
                 music.Play(new Game("Game with a song"));
-                Assert.True(plugin.Player.IsLoaded);
+                Assert.Equal(@"C:\Songs\theme.mp3", player.Path);
+                Assert.Equal(0.4, player.Volume);
                 music.Check();
-                Assert.True(plugin.Player.IsLoaded);
+                Assert.NotNull(player.Path);
 
                 waiting = false;
                 music.Check();
-                Assert.False(plugin.Player.IsLoaded);
+                Assert.Null(player.Path);
                 music.Play(new Game("Another game"));
-                Assert.False(plugin.Player.IsLoaded);
+                Assert.Null(player.Path);
             }
         }
 
         [Fact]
-        public void ThePauseAtGameStartComesBackWhenTheThemeLetsGo()
+        public void AGameWithoutASongStaysSilent()
         {
             var plugin = new MusicAddon();
-            UniPlaySong.Connect(plugin).Dispose();
-            Assert.True(plugin.Settings.PauseOnGameStart);
+            plugin.Files.Songs.Clear();
+            var player = new TestPlayer();
+            using (var songs = UniPlaySong.Connect(plugin))
+            using (var music = new LaunchMusic(songs, player, id => true, System.Windows.Threading.Dispatcher.CurrentDispatcher))
+            {
+                music.Apply(new NagiSettings());
+                music.Play(new Game("Game without a song"));
+                Assert.Null(player.Path);
+            }
         }
 
         [Theory]
@@ -44,13 +51,13 @@ namespace Nagi.Core.Tests
         [InlineData(true, 0)]
         public void TheSwitchOrZeroVolumeKeepsTheLaunchScreenSilent(bool enabled, int volume)
         {
-            var plugin = new MusicAddon();
-            using (var songs = UniPlaySong.Connect(plugin))
-            using (var music = new LaunchMusic(songs, id => true, System.Windows.Threading.Dispatcher.CurrentDispatcher))
+            var player = new TestPlayer();
+            using (var songs = UniPlaySong.Connect(new MusicAddon()))
+            using (var music = new LaunchMusic(songs, player, id => true, System.Windows.Threading.Dispatcher.CurrentDispatcher))
             {
                 music.Apply(new NagiSettings { GameMusic = enabled, GameMusicVolume = volume });
                 music.Play(new Game("Game with a song"));
-                Assert.False(plugin.Player.IsLoaded);
+                Assert.Null(player.Path);
             }
         }
 
@@ -67,9 +74,7 @@ namespace Nagi.Core.Tests
                 Assert.Equal(0.35, plugin.Player.Volume);
 
                 songs.Apply(true, 75);
-                songs.Play(new Game("Game with a song"));
-                Assert.True(plugin.Settings.EnableMusic);
-                Assert.Equal(75, plugin.Player.PreviewVolume);
+                                Assert.True(plugin.Settings.EnableMusic);
                 Assert.Equal(0.75, plugin.Player.Volume);
             }
 
@@ -78,8 +83,31 @@ namespace Nagi.Core.Tests
             Assert.Equal(0.65, plugin.Player.Volume);
         }
 
+        private sealed class TestPlayer : ISongPlayer
+        {
+            public string Path { get; private set; }
+            public double Volume { get; private set; }
+
+            public void Play(string path, double volume)
+            {
+                Path = path;
+                Volume = volume;
+            }
+
+            public void Stop() => Path = null;
+        }
+
+        private sealed class SongFiles
+        {
+            public System.Collections.Generic.List<string> Songs { get; } = new System.Collections.Generic.List<string> { @"C:\Songs\theme.mp3" };
+            public string GetPrimarySong(Game game) => null;
+            public System.Collections.Generic.List<string> GetAvailableSongs(Game game) => Songs;
+        }
+
         private sealed class MusicAddon
         {
+            public SongFiles Files { get; } = new SongFiles();
+            public SongFiles GetFileService() => Files;
             public MusicSettings Settings { get; } = new MusicSettings();
             public MusicPlayer Player { get; } = new MusicPlayer();
             public MusicPlayer GetPlaybackService() => Player;
@@ -97,7 +125,6 @@ namespace Nagi.Core.Tests
             public bool EnableDefaultMusic { get; set; }
             public bool RadioModeEnabled { get; set; }
             public bool PlayOnlyOnGameSelect { get; set; }
-            public bool PauseOnGameStart { get; set; } = true;
         }
 
         private sealed class MusicPlayer
