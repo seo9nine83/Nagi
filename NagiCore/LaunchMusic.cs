@@ -54,6 +54,8 @@ namespace Nagi.Core
 
         public void Silence()
         {
+            if (playing != null)
+                NagiLog.Info(songs.Loaded ? "Music: launch song stopped" : "Music: UniPlaySong loaded no song for this game");
             playing = null;
             songs.Silence();
         }

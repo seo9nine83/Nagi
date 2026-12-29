@@ -16,6 +16,7 @@ namespace Nagi.Core.Tests
             {
                 music.Apply(new NagiSettings());
                 Assert.False(plugin.Player.IsLoaded);
+                Assert.False(plugin.Settings.PauseOnGameStart);
 
                 music.Play(new Game("Game with a song"));
                 Assert.True(plugin.Player.IsLoaded);
@@ -28,6 +29,14 @@ namespace Nagi.Core.Tests
                 music.Play(new Game("Another game"));
                 Assert.False(plugin.Player.IsLoaded);
             }
+        }
+
+        [Fact]
+        public void ThePauseAtGameStartComesBackWhenTheThemeLetsGo()
+        {
+            var plugin = new MusicAddon();
+            UniPlaySong.Connect(plugin).Dispose();
+            Assert.True(plugin.Settings.PauseOnGameStart);
         }
 
         [Theory]
@@ -88,6 +97,7 @@ namespace Nagi.Core.Tests
             public bool EnableDefaultMusic { get; set; }
             public bool RadioModeEnabled { get; set; }
             public bool PlayOnlyOnGameSelect { get; set; }
+            public bool PauseOnGameStart { get; set; } = true;
         }
 
         private sealed class MusicPlayer

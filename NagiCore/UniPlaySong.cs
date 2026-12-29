@@ -60,7 +60,11 @@ namespace Nagi.Core
             originalMusicState = musicState.GetValue(settings);
             originalEnableMusic = (bool)enableMusic.GetValue(settings);
             originalMusicVolume = (int)musicVolume.GetValue(settings);
-            disabledOptions = options.Where(option => (bool)option.GetValue(settings)).ToArray();
+            // UniPlaySong pauses itself as a game starts, which is when the launch screen plays its song. Older versions
+            // may not have the option.
+            var pauseOnStart = settingsType.GetProperty("PauseOnGameStart");
+            disabledOptions = options.Concat(pauseOnStart?.CanWrite == true ? new[] { pauseOnStart } : new PropertyInfo[0])
+                .Where(option => (bool)option.GetValue(settings)).ToArray();
         }
 
         public static UniPlaySong Connect(IPlayniteAPI api) =>
