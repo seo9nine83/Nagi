@@ -126,9 +126,9 @@ namespace Nagi.Core.Tests
         }
 
         [Theory]
-        [InlineData(true, false, "A Play", "X Details", "Y Game settings", "LB RB Shelves", "⧉ Library")]
-        [InlineData(true, true, "A Resume", "X Details", "Y Game settings", "LB RB Shelves", "⧉ Library")]
-        [InlineData(false, false, "A Install", "X Details", "Y Game settings", "LB RB Shelves", "⧉ Library")]
+        [InlineData(true, false, "A Play", "X Details", "Y Game settings", "⧉ Library")]
+        [InlineData(true, true, "A Resume", "X Details", "Y Game settings", "⧉ Library")]
+        [InlineData(false, false, "A Install", "X Details", "Y Game settings", "⧉ Library")]
         public void HomeShelfHintsFollowTheSelectedGame(bool installed, bool running, params string[] expected)
         {
             var game = new HomeGame(new Playnite.SDK.Models.Game { IsInstalled = installed, IsRunning = running }, _ => null);
@@ -138,11 +138,11 @@ namespace Nagi.Core.Tests
         }
 
         [Fact]
-        public void EmptyHomeShelfOffersShelvesAndLibrary()
+        public void EmptyHomeShelfOffersLibrary()
         {
             var hints = HintSets.For(HintPlace.HomeShelf, ButtonStyle.Xbox);
 
-            Assert.Equal(new[] { "LB RB Shelves", "⧉ Library" }, hints.Select(h => (h.Key + " " + h.SecondKey).Trim() + " " + h.Label));
+            Assert.Equal(new[] { "⧉ Library" }, hints.Select(h => (h.Key + " " + h.SecondKey).Trim() + " " + h.Label));
         }
 
         [Fact]
@@ -199,7 +199,6 @@ namespace Nagi.Core.Tests
 
         [Theory]
         [InlineData(HintPlace.GamePage)]
-        [InlineData(HintPlace.GamePageShot)]
         [InlineData(HintPlace.GamePageAbout)]
         [InlineData(HintPlace.GamePageTrophies)]
         [InlineData(HintPlace.GamePageTrophiesHidden)]

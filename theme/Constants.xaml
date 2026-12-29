@@ -64,16 +64,16 @@
 
     <!-- Nagi Core replaces these at runtime with the active palette, accent, corners and motion.
          Views use the Nagi*Brush keys: a brush built from a Nagi*Color resource keeps the color it first resolved. -->
-    <Color x:Key="NagiBackgroundColor">#FF0B0D12</Color>
-    <Color x:Key="NagiSurfaceColor">#FF1A1F2B</Color>
-    <Color x:Key="NagiInkColor">#FFF4F5F7</Color>
-    <Color x:Key="NagiMutedInkColor">#9EF4F5F7</Color>
-    <Color x:Key="NagiAccentColor">#FF9CCBFF</Color>
-    <Color x:Key="NagiFocusColor">#FFF4F5F7</Color>
-    <Color x:Key="NagiOnFocusColor">#FF0B0D12</Color>
-    <Color x:Key="NagiScrimColor">#F50B0D12</Color>
-    <Color x:Key="NagiScrimSoftColor">#8C0B0D12</Color>
-    <Color x:Key="NagiGlassColor">#85141820</Color>
+    <Color x:Key="NagiBackgroundColor">#FF02040A</Color>
+    <Color x:Key="NagiSurfaceColor">#FF16274F</Color>
+    <Color x:Key="NagiInkColor">#FFF4F6FA</Color>
+    <Color x:Key="NagiMutedInkColor">#A6F4F6FA</Color>
+    <Color x:Key="NagiAccentColor">#FF7FA7FF</Color>
+    <Color x:Key="NagiFocusColor">#FFF4F6FA</Color>
+    <Color x:Key="NagiOnFocusColor">#FF02040A</Color>
+    <Color x:Key="NagiScrimColor">#F502040A</Color>
+    <Color x:Key="NagiScrimSoftColor">#8C02040A</Color>
+    <Color x:Key="NagiGlassColor">#8502040A</Color>
     <Color x:Key="NagiGlassBorderColor">#17FFFFFF</Color>
     <Color x:Key="NagiSuccessColor">#FF3DDC84</Color>
     <Color x:Key="NagiWarningColor">#FFF2B134</Color>

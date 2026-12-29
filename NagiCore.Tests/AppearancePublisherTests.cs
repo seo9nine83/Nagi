@@ -39,7 +39,7 @@ namespace Nagi.Core.Tests
         {
             var (resources, publisher) = NewPublisher();
             publisher.Apply(new NagiSettings { Palette = "nagi" });
-            Assert.Equal(ColorOf("#85141820"), resources["NagiCardGlassColor"]);
+            Assert.Equal(ColorOf("#730C1016"), resources["NagiCardGlassColor"]);
             Assert.Equal(ColorOf("#64141820"), resources["NagiLightGlassColor"]);
             Assert.Equal(resources["NagiBackgroundColor"], resources["NagiGameLogoShadowColor"]);
             Assert.Equal(32d, resources["NagiGameLogoShadowRadius"]);
@@ -59,8 +59,8 @@ namespace Nagi.Core.Tests
 
             publisher.Apply(new NagiSettings { Palette = "nagi" });
             var dark = (string)resources["NagiReleaseNotesCss"];
-            Assert.Contains("h6 { color: #F4F5F7;", dark);
-            Assert.Contains("a { color: #F4F5F7; text-decoration: underline; }", dark);
+            Assert.Contains("h6 { color: #F4F6FA;", dark);
+            Assert.Contains("a { color: #F4F6FA; text-decoration: underline; }", dark);
 
             publisher.Apply(new NagiSettings { Palette = "catppuccin-latte" });
             var light = (string)resources["NagiReleaseNotesCss"];
@@ -76,7 +76,7 @@ namespace Nagi.Core.Tests
             var palette = publisher.Apply(new NagiSettings { Palette = "gone" });
 
             Assert.Equal("nagi", palette.Id);
-            Assert.Equal(ColorOf("#FF0B0D12"), (Color)resources["NagiBackgroundColor"]);
+            Assert.Equal(ColorOf("#FF02040A"), (Color)resources["NagiBackgroundColor"]);
         }
 
         [Fact]

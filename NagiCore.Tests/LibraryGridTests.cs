@@ -147,27 +147,16 @@ namespace Nagi.Core.Tests
         // On a 1920 x 1080 screen the Library grid is 1750 x 754. Five Large covers sit 33 px apart; a sixth column would
         // close the gaps to 24 px but leave about 150 px empty under the row.
         [Theory]
-        [InlineData(CoverSize.Large, 5)]
-        [InlineData(CoverSize.Medium, 9)]
-        public void AGapJustPastTheLimitBeatsALargeEmptyStrip(CoverSize size, int columns)
+        [InlineData(674)]
+        [InlineData(890)]
+        public void LibraryAlwaysShowsTwoRowsOfNine(double height)
         {
-            var shape = LibraryGrid.FitFlexible(1750, 754, size);
-
-            Assert.Equal(columns, shape.Columns);
-            Assert.InRange(shape.CoverMargin.Left + shape.CoverMargin.Right, LibraryGrid.Gap - 0.01, LibraryGrid.MostGap + 2);
-            Assert.InRange(shape.BottomInset, 0, LibraryGrid.MostBand);
-        }
-
-        [Theory]
-        [InlineData(674, 13, 9, 6)]
-        [InlineData(890, 10, 7, 4)]
-        public void BiggerCoverSizesShowFewerBiggerCovers(double height, int small, int medium, int large)
-        {
-            var sizes = new[] { CoverSize.Small, CoverSize.Medium, CoverSize.Large };
-            var shapes = Array.ConvertAll(sizes, size => LibraryGrid.FitFlexible(1750, height, size));
-
-            Assert.Equal(new[] { small, medium, large }, Array.ConvertAll(shapes, shape => shape.Columns));
-            Assert.True(shapes[0].CoverWidth < shapes[1].CoverWidth && shapes[1].CoverWidth < shapes[2].CoverWidth);
+            foreach (CoverSize size in Enum.GetValues(typeof(CoverSize)))
+            {
+                var shape = LibraryGrid.Fit(1750, height, size);
+                Assert.Equal(LibraryGrid.FixedColumns, shape.Columns);
+                Assert.Equal(LibraryGrid.FixedRows, shape.Rows);
+            }
         }
 
         [Theory]

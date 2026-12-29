@@ -154,7 +154,7 @@ namespace Nagi.Core.Tests
         {
             Words.Use("en");
             Assert.Equal("Ultra rare · 3.2%", TrophyGrades.RarityLine(new Trophy { Tier = "UltraRare", Rarity = 3.2 }));
-            Assert.Equal("0.4%", TrophyGrades.RarityLine(new Trophy { Rarity = 0.43 }));
+            Assert.Equal("Ultra rare · 0.4%", TrophyGrades.RarityLine(new Trophy { Rarity = 0.43 }));
             Assert.Equal("Common · 48%", TrophyGrades.RarityLine(new Trophy { Tier = "Common", Rarity = 47.6 }));
             Assert.Equal("Rare", TrophyGrades.RarityLine(new Trophy { Tier = "Rare" }));
             Assert.Equal("", TrophyGrades.RarityLine(new Trophy()));

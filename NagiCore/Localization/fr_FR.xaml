@@ -13,7 +13,6 @@
     <sys:String x:Key="NagiCoreText0DidntAcceptTheKey">{0} a refusé la clé</sys:String>
     <sys:String x:Key="NagiCoreText0Game">{0} jeu</sys:String>
     <sys:String x:Key="NagiCoreText0Games">{0} jeux</sys:String>
-    <sys:String x:Key="NagiCoreText0GamesPlayedInTheLast30Days">{0} jeux joués au cours des 30 derniers jours</sys:String>
     <sys:String x:Key="NagiCoreText0GB">{0} Go</sys:String>
     <sys:String x:Key="NagiCoreText0H1Min">{0} h {1} min</sys:String>
     <sys:String x:Key="NagiCoreText0HAgo">il y a {0} h</sys:String>
@@ -43,7 +42,6 @@
     <sys:String x:Key="NagiCoreText0YearsAgo">il y a {0} ans</sys:String>
     <sys:String x:Key="NagiCoreText0YearsLater">{0} ans plus tard</sys:String>
     <sys:String x:Key="NagiCoreText10S">10 s</sys:String>
-    <sys:String x:Key="NagiCoreText1GamePlayedInTheLast30Days">1 jeu joué au cours des 30 derniers jours</sys:String>
     <sys:String x:Key="NagiCoreText1WishlistGameOnSale">1 jeu de votre liste de souhaits en solde</sys:String>
     <sys:String x:Key="NagiCoreTextAbout">À propos</sys:String>
     <sys:String x:Key="NagiCoreTextAboutHoursToGoal">≈ {0} h pour {1}</sys:String>
@@ -96,8 +94,6 @@
     <sys:String x:Key="NagiCoreTextBrazilianReal">Réal brésilien</sys:String>
     <sys:String x:Key="NagiCoreTextBrb">Je reviens</sys:String>
     <sys:String x:Key="NagiCoreTextBritishPound">Livre sterling</sys:String>
-    <sys:String x:Key="NagiCoreTextBasic">Basique</sys:String>
-    <sys:String x:Key="NagiCoreTextBronze">Bronze</sys:String>
     <sys:String x:Key="NagiCoreTextBrowse">Parcourir</sys:String>
     <sys:String x:Key="NagiCoreTextBusy">Occupé</sys:String>
     <sys:String x:Key="NagiCoreTextButtonStyle">Style des boutons</sys:String>
@@ -151,7 +147,6 @@
     <sys:String x:Key="NagiCoreTextCorners">Coins</sys:String>
     <sys:String x:Key="NagiCoreTextCornersDescription">Réglez l’arrondi des jaquettes, des panneaux et des boutons.</sys:String>
     <sys:String x:Key="NagiCoreTextCouldNotOpenThisGamesPage">Impossible d’ouvrir la page de ce jeu.</sys:String>
-    <sys:String x:Key="NagiCoreTextCouldNotReadYourSessionHistory">Impossible de lire votre historique de jeu.</sys:String>
     <sys:String x:Key="NagiCoreTextCouldNotSaveTheScreenshotSource">Impossible d’enregistrer la source des captures d’écran.</sys:String>
     <sys:String x:Key="NagiCoreTextCouldntEndTheStream">Impossible d’arrêter la diffusion</sys:String>
     <sys:String x:Key="NagiCoreTextCover">Jaquette</sys:String>
@@ -164,7 +159,6 @@
     <sys:String x:Key="NagiCoreTextCurrencyDescription">Choisissez le pays dont la Boutique affiche les prix Steam.</sys:String>
     <sys:String x:Key="NagiCoreTextCurrent">Actuelle</sys:String>
     <sys:String x:Key="NagiCoreTextCustomize">Personnaliser</sys:String>
-    <sys:String x:Key="NagiCoreTextDailyDealSpecials">Offre du jour et promotions</sys:String>
     <sys:String x:Key="NagiCoreTextDateAndTime">{0} · {1}</sys:String>
     <sys:String x:Key="NagiCoreTextDays">Jours</sys:String>
     <sys:String x:Key="NagiCoreTextDeals">Aubaines</sys:String>
@@ -212,7 +206,6 @@
     <sys:String x:Key="NagiCoreTextExtras">+ Extras</sys:String>
     <sys:String x:Key="NagiCoreTextExtrasPart">extras</sys:String>
     <sys:String x:Key="NagiCoreTextFavorites">Favoris</sys:String>
-    <sys:String x:Key="NagiCoreTextFeatured">En vedette</sys:String>
     <sys:String x:Key="NagiCoreTextFeatures">Fonctionnalités</sys:String>
     <sys:String x:Key="NagiCoreTextFighting">Combat</sys:String>
     <sys:String x:Key="NagiCoreTextFilters">Filtres</sys:String>
@@ -225,7 +218,6 @@
     <sys:String x:Key="NagiCoreTextFirstAchievement">Premier succès</sys:String>
     <sys:String x:Key="NagiCoreTextFirstPlayed">Première partie</sys:String>
     <sys:String x:Key="NagiCoreTextFluid">Fluide</sys:String>
-    <sys:String x:Key="NagiCoreTextForYou0">Pour vous : {0}</sys:String>
     <sys:String x:Key="NagiCoreTextFrance">France</sys:String>
     <sys:String x:Key="NagiCoreTextFree">Gratuit</sys:String>
     <sys:String x:Key="NagiCoreTextFreeToKeep">Gratuits à garder</sys:String>
@@ -255,7 +247,6 @@
     <sys:String x:Key="NagiCoreTextGGDealsKey">Clé GG.deals</sys:String>
     <sys:String x:Key="NagiCoreTextGGDealsKeyDescription">Ajoutez votre clé API gratuite de gg.deals (Settings &gt; API) pour les prix des revendeurs de clés et les prix dans votre devise.</sys:String>
     <sys:String x:Key="NagiCoreTextGiveMe5Minutes">Donne-moi 5 minutes</sys:String>
-    <sys:String x:Key="NagiCoreTextGold">Or</sys:String>
     <sys:String x:Key="NagiCoreTextGoodPrice">Bon prix</sys:String>
     <sys:String x:Key="NagiCoreTextGuideBringsPlayniteUp">Guide affiche Playnite</sys:String>
     <sys:String x:Key="NagiCoreTextGuideOpensFullscreenFromDesktopMode">Guide ouvre le plein écran en mode bureau</sys:String>
@@ -294,7 +285,6 @@
     <sys:String x:Key="NagiCoreTextInstall">Installer</sys:String>
     <sys:String x:Key="NagiCoreTextInstalled0">Installé · {0}</sys:String>
     <sys:String x:Key="NagiCoreTextInstallGameActivityForPlaySessionsAndPlayniteAchievementsForAchievementsToSee">Installez GameActivity pour les sessions de jeu et Playnite Achievements pour les succès afin de voir ici les journées de ce jeu.</sys:String>
-    <sys:String x:Key="NagiCoreTextInstallGameActivityToSeeYourSessionHistory">Installez GameActivity pour voir votre historique de jeu.</sys:String>
     <sys:String x:Key="NagiCoreTextInterfaceSounds">Sons de l’interface</sys:String>
     <sys:String x:Key="NagiCoreTextInterfaceSoundsDescription">Faites jouer des sons lors des déplacements, des sélections et des retours.</sys:String>
     <sys:String x:Key="NagiCoreTextInterfaceSoundVolume">Volume des sons de l’interface</sys:String>
@@ -336,8 +326,6 @@
     <sys:String x:Key="NagiCoreTextLanguage">Langue</sys:String>
     <sys:String x:Key="NagiCoreTextLanguageDisplayAudio">Langue, affichage et audio</sys:String>
     <sys:String x:Key="NagiCoreTextLarge">Grande</sys:String>
-    <sys:String x:Key="NagiCoreTextLast30Days">30 derniers jours</sys:String>
-    <sys:String x:Key="NagiCoreTextLast7Days">7 derniers jours</sys:String>
     <sys:String x:Key="NagiCoreTextLastMonth">le mois dernier</sys:String>
     <sys:String x:Key="NagiCoreTextLastOnline0">Vu en ligne {0}</sys:String>
     <sys:String x:Key="NagiCoreTextLastPlayed">Dernière partie</sys:String>
@@ -360,7 +348,6 @@
     <sys:String x:Key="NagiCoreTextLoadingTheStore">Chargement de la boutique…</sys:String>
     <sys:String x:Key="NagiCoreTextLocked">Verrouillés</sys:String>
     <sys:String x:Key="NagiCoreTextLogo">Logo</sys:String>
-    <sys:String x:Key="NagiCoreTextLongestSessions">Sessions les plus longues</sys:String>
     <sys:String x:Key="NagiCoreTextLook">Apparence</sys:String>
     <sys:String x:Key="NagiCoreTextLook0">Apparence · {0}</sys:String>
     <sys:String x:Key="NagiCoreTextLookingForTheGameOnSteamGridDB">Recherche du jeu sur SteamGridDB…</sys:String>
@@ -396,8 +383,6 @@
     <sys:String x:Key="NagiCoreTextMostlyNegative">Plutôt négatives</sys:String>
     <sys:String x:Key="NagiCoreTextMostlyPositive">Plutôt positives</sys:String>
     <sys:String x:Key="NagiCoreTextMostPlayed">Les plus joués</sys:String>
-    <sys:String x:Key="NagiCoreTextMostPlayedAllTime">Les plus joués · Depuis toujours</sys:String>
-    <sys:String x:Key="NagiCoreTextMostPlayedLast30Days">Les plus joués · 30 derniers jours</sys:String>
     <sys:String x:Key="NagiCoreTextMotion">Mouvement</sys:String>
     <sys:String x:Key="NagiCoreTextMotionDescription">Choisissez comment les choses bougent : Calme est plus lent, Réduit ne fait que des fondus.</sys:String>
     <sys:String x:Key="NagiCoreTextMultipleDevicesConnected">Plusieurs appareils connectés</sys:String>
@@ -447,7 +432,6 @@
     <sys:String x:Key="NagiCoreTextNorway">Norvège</sys:String>
     <sys:String x:Key="NagiCoreTextNorwegianKrone">Couronne norvégienne</sys:String>
     <sys:String x:Key="NagiCoreTextNoScreenshotsAvailableForThisSource">Aucune capture d’écran disponible pour cette source.</sys:String>
-    <sys:String x:Key="NagiCoreTextNoSessionsInTheLast30Days">Aucune session dans les 30 derniers jours.</sys:String>
     <sys:String x:Key="NagiCoreTextNotAPortNumber">Ce n’est pas un numéro de port</sys:String>
     <sys:String x:Key="NagiCoreTextNotASteamGridDBKey">Ce n’est pas une clé SteamGridDB</sys:String>
     <sys:String x:Key="NagiCoreTextNotAvailable">Indisponible</sys:String>
@@ -593,10 +577,8 @@
     <sys:String x:Key="NagiCoreTextRare">Rare</sys:String>
     <sys:String x:Key="NagiCoreTextRarestFirst">Plus rares d’abord</sys:String>
     <sys:String x:Key="NagiCoreTextReadingAchievements">Lecture des succès…</sys:String>
-    <sys:String x:Key="NagiCoreTextReadingSessionHistory">Lecture de l’historique de jeu…</sys:String>
     <sys:String x:Key="NagiCoreTextRecent">Récents</sys:String>
     <sys:String x:Key="NagiCoreTextRecentlyAdded">Ajoutés récemment</sys:String>
-    <sys:String x:Key="NagiCoreTextRecentSessions">Sessions récentes</sys:String>
     <sys:String x:Key="NagiCoreTextReconnectingToSteam">Reconnexion à Steam…</sys:String>
     <sys:String x:Key="NagiCoreTextReduced">Réduit</sys:String>
     <sys:String x:Key="NagiCoreTextRefreshScreenshots">Actualiser les captures d’écran</sys:String>
@@ -646,7 +628,6 @@
     <sys:String x:Key="NagiCoreTextSendAgain">Renvoyer</sys:String>
     <sys:String x:Key="NagiCoreTextSending">Envoi…</sys:String>
     <sys:String x:Key="NagiCoreTextSetupNeeded">Configuration requise</sys:String>
-    <sys:String x:Key="NagiCoreTextShelves">Étagères</sys:String>
     <sys:String x:Key="NagiCoreTextShooter">Tir</sys:String>
     <sys:String x:Key="NagiCoreTextShopLow">Plus bas de la boutique</sys:String>
     <sys:String x:Key="NagiCoreTextShops">Boutiques</sys:String>
@@ -676,7 +657,6 @@
     <sys:String x:Key="NagiCoreTextSignIn">Se connecter</sys:String>
     <sys:String x:Key="NagiCoreTextSignInToSteamToSeeYourFriends">Connectez-vous à Steam pour voir vos amis</sys:String>
     <sys:String x:Key="NagiCoreTextSignOut">Se déconnecter</sys:String>
-    <sys:String x:Key="NagiCoreTextSilver">Argent</sys:String>
     <sys:String x:Key="NagiCoreTextSimulation">Simulation</sys:String>
     <sys:String x:Key="NagiCoreTextSingapore">Singapour</sys:String>
     <sys:String x:Key="NagiCoreTextSingaporeDollar">Dollar de Singapour</sys:String>
@@ -684,7 +664,6 @@
     <sys:String x:Key="NagiCoreTextSleep">Veille</sys:String>
     <sys:String x:Key="NagiCoreTextSmall">Petite</sys:String>
     <sys:String x:Key="NagiCoreTextSnappy">Vif</sys:String>
-    <sys:String x:Key="NagiCoreTextSomeSessionHistoryCouldNotBeRead">Une partie de votre historique de jeu n’a pas pu être lue.</sys:String>
     <sys:String x:Key="NagiCoreTextSort">Trier</sys:String>
     <sys:String x:Key="NagiCoreTextSort0">Tri : {0}</sys:String>
     <sys:String x:Key="NagiCoreTextSortBy">Trier par</sys:String>
@@ -801,7 +780,6 @@
     <sys:String x:Key="NagiCoreTextThisCaptureCantBeShown">Impossible d’afficher cette capture</sys:String>
     <sys:String x:Key="NagiCoreTextThisTrailerCantBePlayed">Impossible de lire cette bande-annonce</sys:String>
     <sys:String x:Key="NagiCoreTextThisVersionOfPlayniteAchievementsIsntSupportedYet">Cette version de Playnite Achievements n’est pas encore prise en charge</sys:String>
-    <sys:String x:Key="NagiCoreTextThisWeek">Cette semaine</sys:String>
     <sys:String x:Key="NagiCoreTextTimeline">Chronologie</sys:String>
     <sys:String x:Key="NagiCoreTextTimelineDescription">Affichez l’historique jour par jour de la page du jeu, tiré de GameActivity et Playnite Achievements.</sys:String>
     <sys:String x:Key="NagiCoreTextToday">Aujourd’hui</sys:String>

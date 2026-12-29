@@ -88,7 +88,7 @@ namespace Nagi.Core.Tests
             Assert.True(row.Concealed);
             Assert.Equal("Hidden achievement", row.Name);
             Assert.Null(row.Description);
-            Assert.Equal("3.2%", row.RarityLine);
+            Assert.Equal("Ultra rare · 3.2%", row.RarityLine);
 
             row.Reveal();
 
@@ -127,7 +127,7 @@ namespace Nagi.Core.Tests
             var tab = new TrophyTab();
             tab.Use(set);
 
-            Assert.Equal("1 silver · 1 bronze", GameTrophyText.Grades(set));
+            Assert.Equal("1 rare · 1 uncommon", GameTrophyText.Grades(set));
             Assert.Equal(new[] { TrophyGrade.Silver, TrophyGrade.Bronze }, tab.Model.Grades.Select(g => g.Grade));
             Assert.False(tab.Model.Platinum);
             Assert.Equal("Last unlock May 1", TrophyText.LastUnlock(set.LastUnlock, new DateTime(2026, 12, 7)));

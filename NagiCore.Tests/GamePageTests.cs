@@ -322,23 +322,21 @@ namespace Nagi.Core.Tests
         public void TabsStepWithoutWrapping()
         {
             var tabs = PageTabs.For(false);
-            Assert.Equal(new[] { GamePageTab.Overview, GamePageTab.About, GamePageTab.Trophies, GamePageTab.Captures }, tabs);
+            Assert.Equal(new[] { GamePageTab.Overview, GamePageTab.About, GamePageTab.Trophies }, tabs);
             Assert.Equal(GamePageTab.About, PageTabs.Step(tabs, GamePageTab.Overview, 1));
             Assert.Equal(GamePageTab.Trophies, PageTabs.Step(tabs, GamePageTab.About, 1));
-            Assert.Equal(GamePageTab.Captures, PageTabs.Step(tabs, GamePageTab.Trophies, 1));
-            Assert.Equal(GamePageTab.Captures, PageTabs.Step(tabs, GamePageTab.Captures, 1));
+            Assert.Equal(GamePageTab.Trophies, PageTabs.Step(tabs, GamePageTab.Trophies, 1));
             Assert.Equal(GamePageTab.Overview, PageTabs.Step(tabs, GamePageTab.Overview, -1));
             Assert.Equal(GamePageTab.Overview, PageTabs.Step(tabs, GamePageTab.About, -1));
         }
 
         [Fact]
-        public void TimelineComesAfterCapturesWhileItsSwitchIsOn()
+        public void TimelineComesAfterTrophiesWhileItsSwitchIsOn()
         {
             var tabs = PageTabs.For(true);
-            Assert.Equal(GamePageTab.Captures, PageTabs.Step(tabs, GamePageTab.Trophies, 1));
-            Assert.Equal(GamePageTab.Timeline, PageTabs.Step(tabs, GamePageTab.Captures, 1));
+            Assert.Equal(GamePageTab.Timeline, PageTabs.Step(tabs, GamePageTab.Trophies, 1));
             Assert.Equal(GamePageTab.Timeline, PageTabs.Step(tabs, GamePageTab.Timeline, 1));
-            Assert.Equal(GamePageTab.Captures, PageTabs.Step(tabs, GamePageTab.Timeline, -1));
+            Assert.Equal(GamePageTab.Trophies, PageTabs.Step(tabs, GamePageTab.Timeline, -1));
             Assert.True(new NagiSettings().Timeline);
         }
 
@@ -365,12 +363,6 @@ namespace Nagi.Core.Tests
             Assert.Equal(new[] { "↑↓ Scroll", "◯ Close" }, Read(HintPlace.GamePageAbout, ButtonStyle.PlayStation, "Play"));
         }
 
-        [Fact]
-        public void ScreenshotHintsOfferViewAndGameSettings()
-        {
-            Assert.Equal(new[] { "A View", "Y Game settings", "B Back" }, Read(HintPlace.GamePageShot, ButtonStyle.Xbox, null));
-            Assert.Equal(new[] { "A Trailer", "Y Game settings", "B Back" }, Read(HintPlace.GamePageShot, ButtonStyle.Xbox, "Trailer"));
-        }
     }
 }
 

@@ -4517,7 +4517,7 @@
                                 </StackPanel>
                             </Button>
                             <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
-                                <TextBlock Text="{Binding Focused.Name}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="18" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock FontFamily="{DynamicResource NagiDisplayFont}" FontSize="18" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis"><Run Text="{Binding Focused.Title.First, Mode=OneWay}" /><Run Text="{Binding Focused.Title.Second, Mode=OneWay}" Foreground="{Binding Focused.Accent}" /><Run Text="{Binding Focused.Title.Rest, Mode=OneWay}" /><Run Text="{Binding Focused.TitleTail, Mode=OneWay}" Foreground="{Binding Focused.Accent}" /></TextBlock>
                                 <TextBlock Text="{Binding Focused.Meta}" FontSize="13" Foreground="#FF94A3B8" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </DockPanel>

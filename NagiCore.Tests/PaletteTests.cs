@@ -31,12 +31,12 @@ namespace Nagi.Core.Tests
         {
             var names = Palette.LoadFolder(PaletteFolder).Select(p => p.Name).ToList();
 
-            Assert.Equal("Nagi", names[0]);
+            Assert.Equal("Ink Navy", names[0]);
             Assert.Equal(
                 new[]
                 {
-                    "Catppuccin Latte", "Catppuccin Mocha", "Ethereal", "Everforest", "Flexoki Light", "Frost", "Gruvbox", "Hackerman",
-                    "Kanagawa", "Last Horizon", "Lupine", "Matte Black", "Miasma", "Nord", "Osaka Jade", "Retro 82", "Ristretto",
+                    "Catppuccin Latte", "Catppuccin Mocha", "Deep Navy", "Ethereal", "Everforest", "Flexoki Light", "Frost", "Gruvbox", "Hackerman",
+                    "Kanagawa", "Last Horizon", "Matte Black", "Miasma", "Nord", "Osaka Jade", "Retro 82", "Ristretto",
                     "Rosé Pine Dawn", "Tokyo Night", "Vantablack", "White"
                 },
                 names.Skip(1).OrderBy(n => n, StringComparer.Ordinal));
@@ -47,7 +47,7 @@ namespace Nagi.Core.Tests
         {
             var light = Palette.LoadFolder(PaletteFolder).Where(p => p.IsLight).Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal);
 
-            Assert.Equal(new[] { "Catppuccin Latte", "Flexoki Light", "Lupine", "Rosé Pine Dawn", "White" }, light);
+            Assert.Equal(new[] { "Catppuccin Latte", "Flexoki Light", "Rosé Pine Dawn", "White" }, light);
         }
 
         [Fact]

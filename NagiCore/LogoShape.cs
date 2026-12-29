@@ -45,7 +45,8 @@ namespace Nagi.Core
                 // Selene's homeLogoFit: a 600 x 240 box, ~120000 px of area, up to 240 px tall.
                 var ratio = width / height;
                 var h = Math.Max(Math.Min(600, 240 * ratio) / ratio, Math.Min(240, Math.Sqrt(120000 / ratio)));
-                return new Size(Math.Min(600, h * ratio) , h);
+                h = Math.Min(h, 600 / ratio);
+                return new Size(h * ratio, h);
             }
 
             var area = box == LogoBox.Band ? 26000 : 57000;
