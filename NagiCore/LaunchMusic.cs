@@ -13,7 +13,7 @@ namespace Nagi.Core
         void Stop();
     }
 
-    // Plays one file on a loop and fades it out. The add-on's own player is not used: it pauses itself while a game starts
+    // Plays one file once, or fades it out if asked first. The add-on's own player is not used: it pauses itself while a game starts
     // or Playnite is out of focus, which is when the launch screen is up.
     internal sealed class SongPlayer : ISongPlayer
     {
@@ -29,11 +29,6 @@ namespace Nagi.Core
         {
             Close();
             var song = new MediaPlayer { Volume = volume };
-            song.MediaEnded += (s, e) =>
-            {
-                song.Position = TimeSpan.Zero;
-                song.Play();
-            };
             song.MediaFailed += (s, e) => NagiLog.Info("Music: Windows could not play " + Path.GetFileName(path) + ": " + e.ErrorException?.Message);
             song.Open(new Uri(path));
             song.Play();
