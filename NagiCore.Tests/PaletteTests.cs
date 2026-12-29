@@ -34,11 +34,7 @@ namespace Nagi.Core.Tests
             Assert.Equal("Ink Navy", names[0]);
             Assert.Equal(
                 new[]
-                {
-                    "Catppuccin Latte", "Catppuccin Mocha", "Deep Navy", "Ethereal", "Everforest", "Flexoki Light", "Frost", "Gruvbox",
-                    "Kanagawa", "Last Horizon", "Matte Black", "Miasma", "Nord", "Osaka Jade", "Retro 82", "Ristretto",
-                    "Rosé Pine Dawn", "Steam Blue", "Tokyo Night", "Vantablack", "White"
-                },
+                { "Catppuccin Latte", "Catppuccin Mocha", "Deep Navy", "Ethereal", "Everforest", "Flexoki Light", "Frost", "Gruvbox", "Kanagawa", "Last Horizon", "Matte Black", "Night Blue", "Night Steel", "Nord", "Obsidian", "Rosé Pine Dawn", "Steam Blue", "Steam Slate", "Tokyo Night", "Vantablack", "White" },
                 names.Skip(1).OrderBy(n => n, StringComparer.Ordinal));
         }
 
