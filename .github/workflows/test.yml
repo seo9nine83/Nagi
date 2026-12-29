@@ -1,0 +1,13 @@
+name: Test
+on:
+  workflow_dispatch:
+  push:
+    branches: ["audit/**"]
+jobs:
+  test:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        shell: pwsh
+        run: dotnet test NagiCore.Tests/NagiCore.Tests.csproj -c Release -nologo --logger "console;verbosity=normal"
