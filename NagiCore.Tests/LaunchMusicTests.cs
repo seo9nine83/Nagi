@@ -74,7 +74,7 @@ namespace Nagi.Core.Tests
                 Assert.Equal(0.35, plugin.Player.Volume);
 
                 songs.Apply(true, 75);
-                                Assert.True(plugin.Settings.EnableMusic);
+                Assert.True(plugin.Settings.EnableMusic);
                 Assert.Equal(0.75, plugin.Player.Volume);
             }
 
