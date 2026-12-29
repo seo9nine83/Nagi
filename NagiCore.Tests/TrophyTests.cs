@@ -85,6 +85,21 @@ namespace Nagi.Core.Tests
         private static TrophyStore Store(object service) =>
             new TrophyStore(() => new TrophySource(service, null, exists: path => false), action => action());
 
+        [Fact]
+        public void A_game_read_alone_stays_when_the_full_read_does_not_list_it()
+        {
+            var service = new AllGamesService();
+            service.Games.Add(Game(Hades, "Hades", 2, 0));
+            var store = Store(service);
+            store.Read(Hades);
+            service.Games.Clear();
+            service.Games.Add(Game(Celeste, "Celeste", 1, 0));
+            store.Refresh();
+            WaitForRead(store);
+
+            Assert.Equal(new[] { Celeste, Hades }, store.All.Select(s => s.GameId));
+        }
+
         private static void WaitForRead(TrophyStore store)
         {
             var clock = Stopwatch.StartNew();

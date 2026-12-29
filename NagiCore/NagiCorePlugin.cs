@@ -306,6 +306,7 @@ namespace Nagi.Core
                 StartStore(api, app, live, storeClient, storePictures, counts);
                 var activityScreen = new ActivityScreen(api, live, motion, glass.Follow);
                 activityScreen.Trophies = () => trophies.All;
+                activityScreen.TrophiesDue = trophies.RefreshIfOld;
                 activityScreen.Identity = () =>
                 {
                     var linked = steam.SignedIn && steam.Connection.SteamId != 0;

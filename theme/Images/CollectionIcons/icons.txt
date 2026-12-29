@@ -43,13 +43,13 @@ atomiswave | #FDBA74 | atomiswave
 neogeo | #FDE047 | neo geo, neogeo, snk, neo geo aes, neo geo mvs, neo geo cd
 ringedge | #7DD3FC | ringedge, ring edge
 pixelart | #6EE7B7 | pixel art, pixel, 2d, 2d pixel art
-actionshooters | #FDA4AF | action, shooter, shooters, fps, shoot em up, accion, disparos
+actionshooters | #FDA4AF | action, shooter, shooters, fps, accion, disparos
 adventurerpg | #FCD34D | rpg, jrpg, adventure, role playing, aventura, aventuras, rol, action rpg, action adventure
 freetoplay | #67E8F9 | free to play, f2p, gratis, gratuitos
 fighting | #FCA5A5 | fighting, lucha, peleas
 metroidvania | #C4B5FD | metroidvania
 nsfw | #F9A8D4 | nsfw, adultos, hentai
-soulslike | #FDBA74 | soulslike, souls like, souls
+soulslike | #FDBA74 | soulslike, souls like
 survivalhorror | #CBD5E1 | survival horror, horror, terror
 finalfantasy | #7DD3FC | final fantasy
 residentevil | #FCA5A5 | resident evil, biohazard
@@ -80,3 +80,18 @@ batman | #C4B5FD | batman
 pc | #7DD3FC | pc windows, windows, pc dos, pc linux, linux, macintosh
 steam | #FFFFFF | steam, pc steam, steam games | #111D2E #1A75B8
 epicgames | #FFFFFF | epic, epic games, epic games store, pc epic | #3A3A3A #161616
+beatemup | #FDBA74 | beat em up, beat em ups, beatemup, brawler, yo contra el barrio
+sports | #6EE7B7 | sports, sport, deportes, deportivos
+shootemup | #7DD3FC | shoot em up, shoot em ups, shootemup, shmup, shmups, matamarcianos
+platform | #A5B4FC | platform, platformer, platformers, plataformas
+racing | #FDA4AF | racing, carreras, conduccion, driving
+runngun | #BEF264 | run n gun, run and gun, runandgun
+ageofempires | #FCD34D | age of empires
+alanwake | #7DD3FC | alan wake
+blazblue | #93C5FD | blazblue, blaz blue
+capcomversus | #FDE047 | capcom versus, capcom vs, marvel vs capcom, capcom vs snk, vs capcom
+soulscollection | #FDBA74 | souls, dark souls, demon souls, demons souls
+dmc | #FDA4AF | dmc, devil may cry
+guiltygear | #FCA5A5 | guilty gear
+marvel | #FCA5A5 | marvel
+metro | #6EE7B7 | metro, metro 2033

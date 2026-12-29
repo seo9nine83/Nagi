@@ -22,7 +22,7 @@ namespace Nagi.Core.Tests
         public void EveryIconDraws()
         {
             var files = Directory.GetFiles(Folder(), "*.svg");
-            Assert.Equal(78, files.Length);
+            Assert.Equal(93, files.Length);
             foreach (var file in files) Assert.NotNull(SvgIcon.Load(File.ReadAllText(file), Colors.White));
         }
 
@@ -39,6 +39,15 @@ namespace Nagi.Core.Tests
         [InlineData("Steam", "steam")]
         [InlineData("Epic Games", "epicgames")]
         [InlineData("JRPG & Historia", "adventurerpg")]
+        [InlineData("Souls Collection", "soulscollection")]
+        [InlineData("Marvel vs. Capcom", "capcomversus")]
+        [InlineData("Marvel Collection", "marvel")]
+        [InlineData("Devil May Cry", "dmc")]
+        [InlineData("Beat 'em Up", "beatemup")]
+        [InlineData("Shoot 'em Up", "shootemup")]
+        [InlineData("Run 'n Gun", "runngun")]
+        [InlineData("Platformer", "platform")]
+        [InlineData("Metroidvania", "metroidvania")]
         [InlineData("Algo sin icono", "collections")]
         public void NamesFindTheirIcon(string name, string key) =>
             Assert.Equal(key, new CollectionIcons(Folder()).Find(name).Key);

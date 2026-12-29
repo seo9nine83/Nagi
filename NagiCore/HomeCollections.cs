@@ -53,6 +53,8 @@ namespace Nagi.Core
         public string CloseText { get; internal set; }
         public string SheetText { get; internal set; }
         public string PlayText { get; internal set; }
+        // Tall enough for one row of covers, or two when the games need it.
+        public double ListHeight { get; internal set; }
         public IReadOnlyList<CollectionTile> Shown { get => shown; internal set => Set(ref shown, value); }
         public CollectionTile Focused { get => focused; internal set => Set(ref focused, value); }
         public ICommand Close { get; internal set; }
@@ -66,6 +68,7 @@ namespace Nagi.Core
         public const string HostName = "NagiCollectionHost";
         private const int Columns = 6;
         private const int Rows = 2;
+        private const double RowHeight = 305;
         private const int CoverDecodeWidth = 320;
 
         private readonly IPlayniteAPI api;
@@ -178,6 +181,7 @@ namespace Nagi.Core
 
             model = new CollectionModel
             {
+                ListHeight = RowHeight * Math.Min(Rows, (games.Count + Columns - 1) / Columns),
                 Kicker = (filter.Kind + " \u2022 " + games.Count + " " + (games.Count == 1 ? T("title", "t\u00edtulo") : T("titles", "t\u00edtulos")))
                     .ToUpper(CultureInfo.CurrentCulture),
                 Name = filter.Name.ToUpper(CultureInfo.CurrentCulture),

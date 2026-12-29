@@ -526,7 +526,7 @@
                     </ItemsControl>
                     <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="46" FontWeight="Black" />
                 </DockPanel>
-                <ItemsControl ItemsSource="{Binding Shown}" Focusable="False" VerticalAlignment="Top" Margin="-7,0">
+                <ItemsControl ItemsSource="{Binding Shown}" Focusable="False" VerticalAlignment="Bottom" Margin="-7,0,-7,-14">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
@@ -4448,7 +4448,7 @@
                             </StackPanel>
                         </DockPanel>
                     </Border>
-                    <ItemsControl ItemsSource="{Binding Shown}" Focusable="False" Width="1260" Height="610" Margin="0,24,0,12">
+                    <ItemsControl ItemsSource="{Binding Shown}" Focusable="False" Width="1260" Height="{Binding ListHeight}" Margin="0,24,0,12">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>

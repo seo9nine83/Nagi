@@ -294,7 +294,18 @@ namespace Nagi.Core
                 games = list;
             }
 
-            foreach (var data in games ?? new object[0]) AddIfAny(sets, ToSet(data, Guid.Empty));
+            foreach (var data in games ?? new object[0])
+            {
+                try
+                {
+                    AddIfAny(sets, ToSet(data, Guid.Empty));
+                }
+                catch (Exception e)
+                {
+                    NagiLog.Error("Trophies: reading one game failed", e.InnerException ?? e);
+                }
+            }
+
             return sets;
         }
 
@@ -388,6 +399,8 @@ namespace Nagi.Core
         private IReadOnlyList<TrophySet> sets = new TrophySet[0];
         private Dictionary<Guid, TrophySet> byGame = new Dictionary<Guid, TrophySet>();
         private int lastLogged = -1;
+        // Games read one by one: kept when the all-games read does not list them.
+        private readonly HashSet<Guid> readAlone = new HashSet<Guid>();
 
         public TrophyStore(Func<TrophySource> find, Action<Action> post, Func<DateTime> now = null)
         {
@@ -529,6 +542,7 @@ namespace Nagi.Core
                 var next = new Dictionary<Guid, TrophySet>(byGame);
                 if (set == null) next.Remove(gameId);
                 else next[gameId] = set;
+                readAlone.Add(gameId);
                 byGame = next;
                 sets = sets.Where(s => s.GameId != gameId).Concat(set == null ? new TrophySet[0] : new[] { set }).ToList().AsReadOnly();
             }
@@ -544,8 +558,11 @@ namespace Nagi.Core
                 reading = false;
                 if (read != null)
                 {
-                    sets = read;
-                    byGame = read.GroupBy(s => s.GameId).ToDictionary(g => g.Key, g => g.First());
+                    var next = read.GroupBy(s => s.GameId).ToDictionary(g => g.Key, g => g.First());
+                    var kept = sets.Where(s => readAlone.Contains(s.GameId) && !next.ContainsKey(s.GameId)).ToList();
+                    foreach (var set in kept) next[set.GameId] = set;
+                    sets = read.Concat(kept).ToList().AsReadOnly();
+                    byGame = next;
                 }
             }
 

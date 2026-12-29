@@ -225,6 +225,8 @@ namespace Nagi.Core
         public Func<Guid, bool> OpenGame { get; set; }
         public Func<ProfileIdentity> Identity { get; set; }
         public Func<IReadOnlyList<TrophySet>> Trophies { get; set; }
+        // Asks for a fresh all-games read on each visit: games read one by one would leave the lists partial.
+        public Action TrophiesDue { get; set; }
         public Func<bool> CanFocus { get; set; }
         public event Action FocusMoved;
         public event Action FocusEmpty;
@@ -272,6 +274,7 @@ namespace Nagi.Core
 
         internal void RefreshAfterEntry()
         {
+            TrophiesDue?.Invoke();
             // Idle preloading already started this visit's initial read.
             if (!preloaded) Refresh();
             preloaded = false;
