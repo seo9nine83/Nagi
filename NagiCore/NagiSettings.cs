@@ -85,9 +85,6 @@ namespace Nagi.Core
         public bool StartupSound { get; set; } = true;
         public string SoundPack { get; set; } = SoundPacks.DefaultId;
         public bool GameMusic { get; set; } = true;
-        public bool GameMusicOnHome { get; set; } = true;
-        public bool GameMusicInLibrary { get; set; } = true;
-        public bool GameMusicInGameInformation { get; set; }
         public int GameMusicVolume { get; set; } = 50;
 
         // Shared by every profile, like the keys.

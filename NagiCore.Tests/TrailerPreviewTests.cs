@@ -63,8 +63,7 @@ namespace Nagi.Core.Tests
                 AutoplayTrailerPreviews = optedIn,
                 PerformanceMode = performance,
                 Motion = motion,
-                GameMusic = music,
-                GameMusicInGameInformation = music
+                GameMusic = music
             };
             Assert.Equal(expected, TrailerPreviewVisit.Enabled(settings));
         }
