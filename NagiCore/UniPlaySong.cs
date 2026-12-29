@@ -90,9 +90,12 @@ namespace Nagi.Core
             }
         }
 
+        // False when the add-on has no song in its player.
+        public bool Loaded => !failed && (bool)loaded.GetValue(player);
+
         public void Play(Game game) => Invoke(() =>
         {
-            cancelSettle?.Invoke(coordinator, new object[] { "Nagi game hover" });
+            cancelSettle?.Invoke(coordinator, new object[] { "Nagi launch screen" });
             if (silenced)
             {
                 // Releasing the overlay normally restarts Playnite's selection, which can be a different game.
@@ -107,7 +110,7 @@ namespace Nagi.Core
             }
 
             play.Invoke(player, new[] { game, settings, (object)false });
-            NagiLog.Info("Music: requested game preview for " + game.Name);
+            NagiLog.Info("Music: launch song for " + game.Name);
         });
 
         public void Silence() => Invoke(StopPlayback);
@@ -125,7 +128,7 @@ namespace Nagi.Core
         {
             if (silenced && !(bool)loaded.GetValue(player)) return;
             overlay.SetValue(settings, true);
-            cancelSettle?.Invoke(coordinator, new object[] { "Nagi left the game covers" });
+            cancelSettle?.Invoke(coordinator, new object[] { "Nagi outside the launch screen" });
             play.Invoke(player, new[] { null, settings, (object)false });
             stop.Invoke(player, null);
             silenced = true;

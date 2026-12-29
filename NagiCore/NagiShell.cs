@@ -685,26 +685,6 @@ namespace Nagi.Core
             && !sessionCard.IsOpen && chat?.IsOpen != true && gameImagePicker?.IsVisible != true && idleOverlay?.IsVisible != true
             && playnite?.GameMenuPending != true && !FilterPresetsPending && Trailer?.IsOpen != true && !page.MediaOpen;
 
-        internal GameMusicTarget? MusicTargetAt(DependencyObject element)
-        {
-            if (!GameMediaInFront() || page.TrailerPreviewAudible) return null;
-
-            if (page.DisplayedGameId is Guid game) return new GameMusicTarget(GameMusicLocation.GameInformation, game);
-            if (playnite?.DetailsOpen == true)
-            {
-                if (page.OpeningGameId is Guid openingGame) return new GameMusicTarget(GameMusicLocation.GameInformation, openingGame, opening: true);
-                return null;
-            }
-
-            if (element == null) return null;
-            if (Current == NagiScreen.Home && home.CoverAt(element) is Guid homeGame)
-                return new GameMusicTarget(GameMusicLocation.Home, homeGame);
-            if (Current == NagiScreen.Library && library.CoverAt(element) is Guid libraryGame)
-                return new GameMusicTarget(GameMusicLocation.Library, libraryGame);
-
-            return null;
-        }
-
         // Playnite focuses its game list as the view closes, even on Home: the screen takes focus back after it.
         private void AfterRunningView()
         {

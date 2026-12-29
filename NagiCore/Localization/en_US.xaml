@@ -289,13 +289,7 @@
     <sys:String x:Key="NagiCoreTextInterfaceSoundsDescription">Play sounds when moving, selecting or going back.</sys:String>
     <sys:String x:Key="NagiCoreTextInterfaceSoundVolume">Interface sound volume</sys:String>
     <sys:String x:Key="NagiCoreTextGameMusic">Game music</sys:String>
-    <sys:String x:Key="NagiCoreTextGameMusicDescription">Play game music in the places you choose below. Requires UniPlaySong.</sys:String>
-    <sys:String x:Key="NagiCoreTextGameMusicOnHome">Play on Home</sys:String>
-    <sys:String x:Key="NagiCoreTextGameMusicOnHomeDescription">Play the song for the highlighted cover on Home.</sys:String>
-    <sys:String x:Key="NagiCoreTextGameMusicInLibrary">Play in Library</sys:String>
-    <sys:String x:Key="NagiCoreTextGameMusicInLibraryDescription">Play the song for the highlighted cover in Library.</sys:String>
-    <sys:String x:Key="NagiCoreTextGameMusicInGameInformation">Play on the game page</sys:String>
-    <sys:String x:Key="NagiCoreTextGameMusicInGameInformationDescription">Play the song for the game whose page is open.</sys:String>
+    <sys:String x:Key="NagiCoreTextGameMusicDescription">Play the game's music on the launch screen. Requires UniPlaySong.</sys:String>
     <sys:String x:Key="NagiCoreTextGameMusicVolume">Game music volume</sys:String>
     <sys:String x:Key="NagiCoreTextGameMusicVolumeDescription">Set how loud game music plays. 0% mutes it.</sys:String>
     <sys:String x:Key="NagiCoreTextInvisible">Invisible</sys:String>
