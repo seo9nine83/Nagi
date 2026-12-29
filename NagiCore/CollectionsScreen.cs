@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Playnite.SDK;
 
 namespace Nagi.Core
@@ -24,6 +27,20 @@ namespace Nagi.Core
     public sealed class CollectionCard : Observable
     {
         private bool isFocused;
+        private ImageSource first;
+        private ImageSource second;
+        private ImageSource third;
+
+        // Series and genres fan out their first covers; platforms and sources keep their icon.
+        internal bool Fans => Filter.Key.StartsWith("series", StringComparison.Ordinal) || Filter.Key.StartsWith("category", StringComparison.Ordinal);
+        internal bool CoversAsked { get; set; }
+        public ImageSource First { get => first; internal set { Set(ref first, value); Notify(nameof(FanVisibility)); Notify(nameof(IconVisibility)); } }
+        public ImageSource Second { get => second; internal set { Set(ref second, value); Notify(nameof(SecondVisibility)); } }
+        public ImageSource Third { get => third; internal set { Set(ref third, value); Notify(nameof(ThirdVisibility)); } }
+        public Visibility FanVisibility => first != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility IconVisibility => first == null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility SecondVisibility => second != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility ThirdVisibility => third != null ? Visibility.Visible : Visibility.Collapsed;
 
         public CollectionFilter Filter { get; internal set; }
         public string Count => Filter.Line.ToUpper(CultureInfo.CurrentCulture);
@@ -49,6 +66,9 @@ namespace Nagi.Core
         private const int Columns = 4;
         private const int Rows = 6;
 
+        private const int FanDecodeWidth = 112;
+
+        private readonly Dictionary<string, BitmapSource> pictures = new Dictionary<string, BitmapSource>();
         private readonly LiveState live;
         private readonly HomeCollections popup;
         private readonly CollectionsModel model = new CollectionsModel();
@@ -108,7 +128,10 @@ namespace Nagi.Core
         {
             var focused = at < cards.Count ? cards[at].Filter.Key : null;
             var kind = tab < model.Tabs.Count ? model.Tabs[tab].Key : null;
-            all = popup.Filters("platform", "source", "series", "category")
+            // Platforms and sources are one group, by name; a name found in both is one card.
+            var platforms = popup.Filters("platform", "source").GroupBy(f => f.Name.Trim(), StringComparer.CurrentCultureIgnoreCase)
+                .Select(Merge).OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase);
+            all = platforms.Concat(popup.Filters("series", "category"))
                 .Select(filter => new CollectionCard { Filter = filter }).ToList();
             foreach (var card in all)
             {
@@ -120,9 +143,8 @@ namespace Nagi.Core
             {
                 new { Key = (string)null, Label = T("All", "Todos") },
                 new { Key = "platform", Label = T("Platforms", "Plataformas") },
-                new { Key = "source", Label = T("Sources", "Or\u00edgenes") },
                 new { Key = "series", Label = T("Series", "Series") },
-                new { Key = "category", Label = T("Categories", "Categor\u00edas") }
+                new { Key = "category", Label = T("Genres", "G\u00e9neros") }
             };
             model.Tabs = names.Select(n => new { n.Key, n.Label, Count = Of(n.Key).Count() })
                 .Where(n => n.Key == null || n.Count > 0)
@@ -132,8 +154,18 @@ namespace Nagi.Core
             Fill(focused);
         }
 
+        private static CollectionFilter Merge(IGrouping<string, CollectionFilter> same)
+        {
+            var filter = same.First();
+            if (same.Count() == 1) return filter;
+            filter.Games = same.SelectMany(f => f.Games).Distinct().ToList();
+            filter.Line = HomeCollections.Count(filter.Games.Count);
+            return filter;
+        }
+
         private IEnumerable<CollectionCard> Of(string kind) =>
-            all.Where(card => kind == null || card.Filter.Key.StartsWith(kind, StringComparison.Ordinal));
+            all.Where(card => kind == null || card.Filter.Key.StartsWith(kind, StringComparison.Ordinal)
+                || kind == "platform" && card.Filter.Key.StartsWith("source", StringComparison.Ordinal));
 
         private void Choose(int index)
         {
@@ -166,6 +198,41 @@ namespace Nagi.Core
             for (var i = 0; i < cards.Count; i++) cards[i].IsFocused = !onTabs && i == at;
             var view = cards.Skip(top * Columns).Take(Rows * Columns).ToList();
             if (!view.SequenceEqual(model.Shown)) model.Shown = view;
+            LoadFans(view);
+        }
+
+        // Only the cards on screen read their covers, small and off the UI thread.
+        private void LoadFans(List<CollectionCard> view)
+        {
+            var wanted = view.Where(card => card.Fans && !card.CoversAsked).ToList();
+            if (wanted.Count == 0 || host == null) return;
+            var asked = wanted.Select(card =>
+            {
+                card.CoversAsked = true;
+                return new { Card = card, Paths = popup.CoverPaths(card.Filter, 3) };
+            }).ToList();
+            var known = new Dictionary<string, BitmapSource>(pictures);
+            var dispatcher = host.Dispatcher;
+            Task.Run(() =>
+            {
+                foreach (var item in asked)
+                {
+                    var found = new List<KeyValuePair<string, BitmapSource>>();
+                    foreach (var path in item.Paths)
+                    {
+                        if (!known.TryGetValue(path, out var picture)) known[path] = picture = ArtLoader.Decode(path, FanDecodeWidth);
+                        if (picture != null) found.Add(new KeyValuePair<string, BitmapSource>(path, picture));
+                    }
+
+                    dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        foreach (var pair in found) pictures[pair.Key] = pair.Value;
+                        if (found.Count > 1) item.Card.Second = found[1].Value;
+                        if (found.Count > 2) item.Card.Third = found[2].Value;
+                        if (found.Count > 0) item.Card.First = found[0].Value;
+                    }));
+                }
+            }).ContinueWith(t => NagiLog.Error("Collections: covers failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }
 
         private void MoveTo(int next)

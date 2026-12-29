@@ -135,14 +135,14 @@ namespace Nagi.Core
                         filters.AddRange(Group(games, kind, T("Platform", "Plataforma"), g => g.PlatformIds, id => api.Database.Platforms.Get(id)?.Name));
                         break;
                     case "source":
-                        filters.AddRange(Group(games, kind, T("Source", "Origen"),
+                        filters.AddRange(Group(games, kind, T("Platform", "Plataforma"),
                             g => g.SourceId == Guid.Empty ? null : new List<Guid> { g.SourceId }, id => api.Database.Sources.Get(id)?.Name));
                         break;
                     case "series":
                         filters.AddRange(Group(games, kind, T("Series", "Serie"), g => g.SeriesIds, id => api.Database.Series.Get(id)?.Name));
                         break;
                     case "category":
-                        filters.AddRange(Group(games, kind, T("Category", "Categor\u00eda"), g => g.CategoryIds, id => api.Database.Categories.Get(id)?.Name));
+                        filters.AddRange(Group(games, kind, T("Genre", "G\u00e9nero"), g => g.CategoryIds, id => api.Database.Categories.Get(id)?.Name));
                         break;
                 }
 
@@ -174,7 +174,13 @@ namespace Nagi.Core
                 .Where(f => !string.IsNullOrWhiteSpace(f.Name))
                 .OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase);
 
-        private static string Count(int games) => games + " " + (games == 1 ? T("game", "juego") : T("games", "juegos"));
+        internal static string Count(int games) => games + " " + (games == 1 ? T("game", "juego") : T("games", "juegos"));
+
+        // The covers of a filter's first games by name, for its card's fan.
+        public List<string> CoverPaths(CollectionFilter filter, int count) =>
+            filter.Games.Select(id => api.Database.Games.Get(id)).Where(g => g != null && !string.IsNullOrEmpty(g.CoverImage))
+                .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).Take(count)
+                .Select(g => api.Database.GetFullFilePath(g.CoverImage)).ToList();
 
         public void Open(CollectionFilter filter)
         {
