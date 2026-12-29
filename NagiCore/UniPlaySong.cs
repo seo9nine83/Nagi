@@ -12,6 +12,7 @@ namespace Nagi.Core
         private readonly object settings;
         private readonly object player;
         private readonly object coordinator;
+        private readonly object files;
         private readonly MethodInfo play;
         private readonly MethodInfo stop;
         private readonly MethodInfo setVolume;
@@ -25,7 +26,6 @@ namespace Nagi.Core
         private readonly bool originalEnableMusic;
         private readonly int originalMusicVolume;
         private readonly object fullscreen;
-        private readonly object never;
         private readonly PropertyInfo[] disabledOptions;
         private bool silenced;
         private bool failed;
@@ -36,6 +36,8 @@ namespace Nagi.Core
             settings = type.GetProperty("Settings")?.GetValue(plugin);
             player = type.GetMethod("GetPlaybackService")?.Invoke(plugin, null);
             coordinator = type.GetMethod("GetCoordinator")?.Invoke(plugin, null);
+            files = type.GetMethod("GetFileService", Type.EmptyTypes)?.Invoke(plugin, null);
+            if (files == null) NagiLog.Info("Music: this UniPlaySong version does not list its songs");
             if (settings == null || player == null || coordinator == null) throw new InvalidOperationException("Playback API unavailable");
 
             var settingsType = settings.GetType();
@@ -55,16 +57,11 @@ namespace Nagi.Core
                 || musicState?.CanWrite != true || enableMusic?.CanWrite != true || musicVolume?.CanWrite != true
                 || options.Any(option => option?.CanWrite != true)) throw new InvalidOperationException("Hover music API unavailable");
 
-            never = Enum.Parse(musicState.PropertyType, "Never");
             fullscreen = Enum.Parse(musicState.PropertyType, "Fullscreen");
             originalMusicState = musicState.GetValue(settings);
             originalEnableMusic = (bool)enableMusic.GetValue(settings);
             originalMusicVolume = (int)musicVolume.GetValue(settings);
-            // UniPlaySong pauses itself as a game starts, which is when the launch screen plays its song. Older versions
-            // may not have the option.
-            var pauseOnStart = settingsType.GetProperty("PauseOnGameStart");
-            disabledOptions = options.Concat(pauseOnStart?.CanWrite == true ? new[] { pauseOnStart } : new PropertyInfo[0])
-                .Where(option => (bool)option.GetValue(settings)).ToArray();
+            disabledOptions = options.Where(option => (bool)option.GetValue(settings)).ToArray();
         }
 
         public static UniPlaySong Connect(IPlayniteAPI api) =>
@@ -94,28 +91,21 @@ namespace Nagi.Core
             }
         }
 
-        // False when the add-on has no song in its player.
-        public bool Loaded => !failed && (bool)loaded.GetValue(player);
-
-        public void Play(Game game) => Invoke(() =>
+        // The file UniPlaySong holds for a game: its chosen main song, else the first one. Null when it has none.
+        public string SongFor(Game game)
         {
-            cancelSettle?.Invoke(coordinator, new object[] { "Nagi launch screen" });
-            if (silenced)
+            string path = null;
+            Invoke(() =>
             {
-                // Releasing the overlay normally restarts Playnite's selection, which can be a different game.
-                var state = musicState.GetValue(settings);
-                try
-                {
-                    musicState.SetValue(settings, never);
-                    overlay.SetValue(settings, false);
-                }
-                finally { musicState.SetValue(settings, state); }
-                silenced = false;
-            }
-
-            play.Invoke(player, new[] { game, settings, (object)false });
-            NagiLog.Info("Music: launch song for " + game.Name);
-        });
+                if (files == null) return;
+                var type = files.GetType();
+                path = type.GetMethod("GetPrimarySong", new[] { typeof(Game) })?.Invoke(files, new object[] { game }) as string;
+                if (!string.IsNullOrEmpty(path)) return;
+                var all = type.GetMethod("GetAvailableSongs", new[] { typeof(Game) })?.Invoke(files, new object[] { game }) as System.Collections.Generic.List<string>;
+                path = all?.FirstOrDefault();
+            });
+            return string.IsNullOrEmpty(path) ? null : path;
+        }
 
         public void Silence() => Invoke(StopPlayback);
 
