@@ -340,7 +340,7 @@ namespace Nagi.Core
                 };
                 trophies.Changed += activityScreen.Refresh;
                 shell.UseActivity(activityScreen);
-                shell.UseCollections(new CollectionsScreen(api, live));
+                shell.UseCollections(new CollectionsScreen(api, live) { Blur = () => Settings.Current.HomeBlur });
                 // The account's level and online state arrive after the page is drawn.
                 var shownAccount = "";
                 steam.Connection.Changed += () =>

@@ -182,6 +182,10 @@ namespace Nagi.Core
                 .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).Take(count)
                 .Select(g => api.Database.GetFullFilePath(g.CoverImage)).ToList();
 
+        public List<string> BackgroundPaths(CollectionFilter filter) =>
+            filter.Games.Select(id => api.Database.Games.Get(id)).Where(g => g != null && !string.IsNullOrEmpty(g.BackgroundImage))
+                .Select(g => api.Database.GetFullFilePath(g.BackgroundImage)).ToList();
+
         public void Open(CollectionFilter filter)
         {
             if (host == null || filter == null) return;
