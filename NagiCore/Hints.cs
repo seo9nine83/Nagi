@@ -144,9 +144,6 @@ namespace Nagi.Core
                 case HintPlace.HomeShelf:
                 case HintPlace.Library:
                 case HintPlace.LibraryEmpty:
-                case HintPlace.Friends:
-                case HintPlace.FriendsMe:
-                case HintPlace.FriendsSignIn:
                 case HintPlace.Trophies:
                 case HintPlace.TrophiesEmpty:
                 case HintPlace.Activity:
@@ -262,7 +259,7 @@ namespace Nagi.Core
                     return new List<Hint> { On(PadButton.A, "NagiCoreTextChange"), On(PadButton.X, "NagiCoreTextDone"), On(PadButton.B, "NagiCoreTextWallpapers") };
                 case HintPlace.WallpaperPicker: return new List<Hint> { On(PadButton.A, "NagiCoreTextUse"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.ThemesEditing: return new List<Hint> { On(PadButton.A, "NagiCoreTextKeep"), On(PadButton.B, "NagiCoreTextCancel") };
-                case HintPlace.Friends: return new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.X, "NagiCoreTextMessage"), On(PadButton.View, "NagiCoreTextHome") };
+                case HintPlace.Friends: return new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.X, "NagiCoreTextMessage"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.Trophies: return new List<Hint> { On(PadButton.A, "NagiCoreTextOpen"), HoldView() };
                 case HintPlace.TrophiesEmpty: return new List<Hint> { On(PadButton.View, "NagiCoreTextHome") };
                 case HintPlace.NewsArticle: return new List<Hint> { new Hint(UpDown, "NagiCoreTextScroll"), On(PadButton.A, "NagiCoreTextOpen"), On(PadButton.B, "NagiCoreTextClose") };
@@ -315,8 +312,8 @@ namespace Nagi.Core
                     return new List<Hint> { new Hint(UpDown, "NagiCoreTextShops"), On(PadButton.A, "NagiCoreTextOpenShop"), On(PadButton.Y, "NagiCoreTextGGDeals"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.TrophyDetail: return new List<Hint> { On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.TrophyDetailHidden: return new List<Hint> { On(PadButton.Y, "NagiCoreTextReveal"), On(PadButton.B, "NagiCoreTextBack") };
-                case HintPlace.FriendsMe: return new List<Hint> { On(PadButton.A, "NagiCoreTextStatus") };
-                case HintPlace.FriendsSignIn: return new List<Hint> { On(PadButton.A, "NagiCoreTextSignIn"), On(PadButton.View, "NagiCoreTextHome") };
+                case HintPlace.FriendsMe: return new List<Hint> { On(PadButton.A, "NagiCoreTextStatus"), On(PadButton.B, "NagiCoreTextBack") };
+                case HintPlace.FriendsSignIn: return new List<Hint> { On(PadButton.A, "NagiCoreTextSignIn"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.FriendStatus: return new List<Hint> { On(PadButton.A, "NagiCoreTextSelect"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.FriendProfile: return new List<Hint> { On(PadButton.X, "NagiCoreTextMessage"), On(PadButton.B, "NagiCoreTextBack") };
                 case HintPlace.FriendProfileGame: return new List<Hint> { On(PadButton.A, "NagiCoreTextOpenGamePage"), On(PadButton.X, "NagiCoreTextMessage"), On(PadButton.B, "NagiCoreTextBack") };

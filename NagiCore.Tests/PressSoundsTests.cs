@@ -135,7 +135,7 @@ namespace Nagi.Core.Tests
         [Theory]
         [InlineData(HintPlace.HomeShelf, true)]
         [InlineData(HintPlace.Library, true)]
-        [InlineData(HintPlace.Friends, true)]
+        [InlineData(HintPlace.Friends, false)]
         [InlineData(HintPlace.Trophies, true)]
         [InlineData(HintPlace.Activity, true)]
         [InlineData(HintPlace.Store, true)]

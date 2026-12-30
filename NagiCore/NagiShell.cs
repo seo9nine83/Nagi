@@ -230,14 +230,43 @@ namespace Nagi.Core
             chat.Closed += ShowHints;
             friends.FocusMoved += ShowHints;
             friends.SignInRequested += signIn.Open;
-            friends.GameRequested += gameId => OpenSheet(gameId);
-            friends.StoreGameRequested += game => store?.OpenFromFriend(game);
+            friends.CloseRequested += CloseFriends;
+            topBar.FriendsRequested += OpenFriends;
+            friends.GameRequested += gameId =>
+            {
+                CloseFriends();
+                OpenSheet(gameId);
+            };
+            friends.StoreGameRequested += game =>
+            {
+                friends.Show(false);
+                store?.OpenFromFriend(game);
+            };
             signIn.FocusMoved += ShowHints;
             signIn.Closed += approved =>
             {
                 if (!settings.IsOpen) FocusContent();
                 ShowHints();
             };
+        }
+
+        private bool FriendsOpen => friends?.IsShown == true;
+
+        private void OpenFriends()
+        {
+            if (FriendsOpen || page.IsOpen || SheetOpen || RunningViewOpen) return;
+            friends.Show(true);
+            friends.RefreshAfterSwitch();
+            friends.Focus();
+            ShowHints();
+        }
+
+        private void CloseFriends()
+        {
+            if (!FriendsOpen) return;
+            friends.Show(false);
+            FocusContent();
+            ShowHints();
         }
 
         public void UseTrophies(TrophiesScreen trophiesScreen)
@@ -298,7 +327,11 @@ namespace Nagi.Core
             store.FriendPageClosed += () =>
             {
                 if (ReconcileSectionVisibility()) return;
-                if (window?.IsActive == true) FocusContent();
+                if (window?.IsActive == true)
+                {
+                    FocusContent();
+                    OpenFriends();
+                }
                 else restoreOnActivate = true;
                 ShowHints();
             };
@@ -453,7 +486,7 @@ namespace Nagi.Core
             Trailer?.Attach(window);
             Pauser?.Attach(window);
             profiles.Attach(window);
-            friends?.Attach(window);
+            friends?.Attach(window, motion);
             signIn?.Attach(window, motion);
             chat?.Attach(window, motion);
             trophies?.Attach(window);
@@ -595,11 +628,11 @@ namespace Nagi.Core
                     return;
                 }
 
-                SetPrewarmVisibility(screen, Visibility.Hidden);
+                if (!(screen == NagiScreen.Friends && FriendsOpen)) SetPrewarmVisibility(screen, Visibility.Hidden);
                 if (screen == NagiScreen.Activity) activity?.Preload();
                 window.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (Current != screen) SetPrewarmVisibility(screen, Visibility.Collapsed);
+                    if (Current != screen && !(screen == NagiScreen.Friends && FriendsOpen)) SetPrewarmVisibility(screen, Visibility.Collapsed);
                     NagiLog.Info($"Shell: prewarmed {screen}");
                     QueuePrewarm();
                 }), DispatcherPriority.Loaded);
@@ -633,10 +666,10 @@ namespace Nagi.Core
             else if (SheetOpen) hints.Show(sheet.HintPlace);
             else if (page.IsOpen) hints.Show(page.HintPlace, nextAction: page.ActionLabel, trailerAudio: page.TrailerAudioHint);
             else if (store?.IsFromFriends == true) hints.Show(store.HintPlace, false, store.HintAction);
+            else if (FriendsOpen) hints.Show(friends.HintPlace);
             else if (!OnAchievementsPage && InTopBar()) hints.Show(Battery != null && Battery.IsOpen ? HintPlace.TopBarCard : HintPlace.TopBar);
             else if (Current == NagiScreen.Home) hints.Show(home.OnActions ? HintPlace.HomeActions : HintPlace.HomeShelf,
                 nextAction: home.OnActions ? null : home.ShelfActionLabel);
-            else if (Current == NagiScreen.Friends && friends != null) hints.Show(friends.HintPlace);
             else if (Current == NagiScreen.Trophies && trophies != null) hints.Show(trophies.HintPlace);
             else if (Current == NagiScreen.Store && store != null) hints.Show(store.HintPlace, false, store.HintAction);
             else if (Current == NagiScreen.News) hints.Show(news?.HasNews == true ? news.HintPlace : HintPlace.ActivityEmpty);
@@ -704,6 +737,7 @@ namespace Nagi.Core
             else if (themes.IsFirstSetupOpen) themes.Focus();
             else if (runningView.IsOpen) runningView.Focus();
             else if (page.IsOpen) page.Focus();
+            else if (FriendsOpen) friends.Focus();
             else FocusScreen();
         }
 
@@ -711,7 +745,6 @@ namespace Nagi.Core
         {
             if (Current == NagiScreen.Home) home.Focus();
             else if (store?.IsFromFriends == true) store.Focus();
-            else if (Current == NagiScreen.Friends) friends?.Focus();
             else if (Current == NagiScreen.Trophies) trophies?.Focus();
             else if (Current == NagiScreen.Store) store?.Focus();
             else if (Current == NagiScreen.Activity) activity?.Focus();
@@ -790,6 +823,7 @@ namespace Nagi.Core
             chat?.Close();
             sessionCard.Close();
             store?.CloseFriendPage();
+            friends?.Show(false);
             page.CloseImmediately();
             if (RunningViewOpen) playnite?.CloseRunningView();
         }
@@ -822,6 +856,7 @@ namespace Nagi.Core
                 }
             }
             if (store?.IsFromFriends == true) return store.Handle(input);
+            if (FriendsOpen) return friends.Handle(input);
             if (input.Action == NagiAction.SwitchScreen && !InTopBar()
                 && (Current == NagiScreen.Trophies && (OnAchievementsPage || trophies?.SortOpen == true)
                     || Current == NagiScreen.Library && library.InSortOrRail))
@@ -847,7 +882,6 @@ namespace Nagi.Core
                 return true;
             }
 
-            if (Current == NagiScreen.Friends) return friends == null || friends.Handle(input);
             if (Current == NagiScreen.Trophies) return trophies == null || trophies.Handle(input);
             if (Current == NagiScreen.Store) return store == null || store.Handle(input);
             if (Current == NagiScreen.Activity) return activity == null || activity.Handle(input);
@@ -997,7 +1031,6 @@ namespace Nagi.Core
             // Behind the Library it is the art of the game in focus there; elsewhere, Home's.
             if (homeReady) home.ShowArtOf(Current == NagiScreen.Library ? library.ShownGame?.Game : home.SelectedGame);
             if (Current != NagiScreen.Home) home.CloseCollection();
-            friends?.Show(Current == NagiScreen.Friends);
             trophies?.Show(Current == NagiScreen.Trophies);
             store?.Show(Current == NagiScreen.Store);
             activity?.Show(Current == NagiScreen.Activity);

@@ -148,6 +148,10 @@ namespace Nagi.Core
         private string notice;
         private bool newBelow;
         private ChatZone zone;
+        private Thickness beside;
+
+        // Room left at the right for the Friends panel while it is open.
+        public Thickness Beside { get => beside; set => Set(ref beside, value); }
 
         public FriendFace Face { get => face; set => Set(ref face, value); }
         public string Name { get => name; set => Set(ref name, value); }
@@ -236,6 +240,8 @@ namespace Nagi.Core
 
         public bool IsOpen { get; private set; }
 
+        public Func<bool> FriendsOpen { get; set; }
+
         public HintPlace HintPlace
         {
             get
@@ -290,7 +296,13 @@ namespace Nagi.Core
             steam.Chat.MarkRead(friend);
             input.TextEntry = this;
             live.ChatVisibility = Visibility.Visible;
-            if (!alreadyOpen) transition.Show();
+            model.Beside = new Thickness(0, 0, FriendsOpen?.Invoke() == true ? 480 : 0, 0);
+            if (!alreadyOpen)
+            {
+                host.UpdateLayout();
+                transition.Show(VisualTree.Named<FrameworkElement>(host, "NagiChatPanel"), x: 780,
+                    shade: VisualTree.Named<FrameworkElement>(host, "NagiChatShade"));
+            }
             Refresh();
             ShowFocus();
             host.Dispatcher.BeginInvoke(new Action(FindScroll), DispatcherPriority.Loaded);
@@ -453,6 +465,7 @@ namespace Nagi.Core
                     if (action == NagiAction.MoveRight) model.Zone = ChatZone.Keys;
                     else if (action == NagiAction.MoveUp && rowIndex > 0) rowIndex--;
                     else if (action == NagiAction.MoveDown && rowIndex < model.Rows.Count - 1) rowIndex++;
+                    else if (action == NagiAction.MoveDown) model.Zone = ChatZone.Replies;
                     BringRowIntoView();
                     break;
             }
@@ -475,6 +488,7 @@ namespace Nagi.Core
                     break;
                 case NagiAction.MoveUp:
                     if (replyIndex >= ReplyColumns) replyIndex -= ReplyColumns;
+                    else ToMessages();
                     break;
                 case NagiAction.MoveDown:
                     if (replyIndex + ReplyColumns < count) replyIndex += ReplyColumns;

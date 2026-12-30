@@ -454,6 +454,7 @@ namespace Nagi.Core
             shell.UseFriends(friendsScreen, signInScreen, chat);
             Input.Listen(signInScreen.Handle, signInScreen.Owns);
             Input.Listen(chat.Handle, chat.Owns);
+            chat.FriendsOpen = () => friendsScreen.IsShown;
             friendsScreen.ChatRequested += chat.Open;
             popUps = new PopUps(app.Dispatcher, motion, () => shell.NagiInFront && playing.Count == 0 && !signInScreen.IsOpen, glass.Follow);
             hints.StyleChanged += popUps.RefreshHint;
