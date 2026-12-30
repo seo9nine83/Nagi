@@ -36,7 +36,6 @@
     <sys:String x:Key="NagiSayProfileFailed">Le profil n’a pas pu être chargé.</sys:String>
     <sys:String x:Key="NagiSayProfileKeeps">Chaque profil garde son apparence et ses favoris</sys:String>
     <sys:String x:Key="NagiSayProfilePrivate">Ce profil est privé</sys:String>
-    <sys:String x:Key="NagiSayQuickReplies">RÉPONSES RAPIDES</sys:String>
     <sys:String x:Key="NagiSayRecentGames">DEUX DERNIÈRES SEMAINES</sys:String>
     <sys:String x:Key="NagiSayRemoveProfileNote">Son apparence et ses favoris sont supprimés. Le temps de jeu reste avec les jeux.</sys:String>
     <sys:String x:Key="NagiSaySignInNote">Steam pourrait vous écrire au sujet d’une connexion depuis un nouvel appareil. C’est celle-ci.</sys:String>
