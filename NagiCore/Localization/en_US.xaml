@@ -92,7 +92,6 @@
     <sys:String x:Key="NagiCoreTextBestReviewedOnSale">Best reviewed on sale</sys:String>
     <sys:String x:Key="NagiCoreTextBrazil">Brazil</sys:String>
     <sys:String x:Key="NagiCoreTextBrazilianReal">Brazilian real</sys:String>
-    <sys:String x:Key="NagiCoreTextBrb">brb</sys:String>
     <sys:String x:Key="NagiCoreTextBritishPound">British pound</sys:String>
     <sys:String x:Key="NagiCoreTextBrowse">Browse</sys:String>
     <sys:String x:Key="NagiCoreTextBusy">Busy</sys:String>
@@ -103,7 +102,6 @@
     <sys:String x:Key="NagiCoreTextCanada">Canada</sys:String>
     <sys:String x:Key="NagiCoreTextCanadianDollar">Canadian dollar</sys:String>
     <sys:String x:Key="NagiCoreTextCancel">Cancel</sys:String>
-    <sys:String x:Key="NagiCoreTextCantRightNowLater">Can’t right now, later?</sys:String>
     <sys:String x:Key="NagiCoreTextCaptures">Captures</sys:String>
     <sys:String x:Key="NagiCoreTextCertificateNotTrusted">Certificate not trusted</sys:String>
     <sys:String x:Key="NagiCoreTextChange">Change</sys:String>
@@ -242,11 +240,9 @@
     <sys:String x:Key="NagiCoreTextGenres">Genres</sys:String>
     <sys:String x:Key="NagiCoreTextGermany">Germany</sys:String>
     <sys:String x:Key="NagiCoreTextGetItFree">Get it free</sys:String>
-    <sys:String x:Key="NagiCoreTextGG">GG!</sys:String>
     <sys:String x:Key="NagiCoreTextGGDeals">GG.deals</sys:String>
     <sys:String x:Key="NagiCoreTextGGDealsKey">GG.deals key</sys:String>
     <sys:String x:Key="NagiCoreTextGGDealsKeyDescription">Add your free API key from gg.deals (Settings &gt; API) for keyshop prices and prices in your currency.</sys:String>
-    <sys:String x:Key="NagiCoreTextGiveMe5Minutes">Give me 5 minutes</sys:String>
     <sys:String x:Key="NagiCoreTextGoodPrice">Good price</sys:String>
     <sys:String x:Key="NagiCoreTextGuideBringsPlayniteUp">Guide brings Playnite up</sys:String>
     <sys:String x:Key="NagiCoreTextGuideOpensFullscreenFromDesktopMode">Guide opens fullscreen from desktop mode</sys:String>
@@ -456,7 +452,6 @@
     <sys:String x:Key="NagiCoreTextOnline">Online</sys:String>
     <sys:String x:Key="NagiCoreTextOnline0">Online · {0}</sys:String>
     <sys:String x:Key="NagiCoreTextOnlyWhenNoGameRuns">Only when no game runs</sys:String>
-    <sys:String x:Key="NagiCoreTextOnMyWay">On my way!</sys:String>
     <sys:String x:Key="NagiCoreTextOnSale">On sale</sys:String>
     <sys:String x:Key="NagiCoreTextOnWishlist">On wishlist</sys:String>
     <sys:String x:Key="NagiCoreTextOpen">Open</sys:String>
@@ -663,7 +658,6 @@
     <sys:String x:Key="NagiCoreTextSortBy">Sort by</sys:String>
     <sys:String x:Key="NagiCoreTextSoulsLike">Souls-like</sys:String>
     <sys:String x:Key="NagiCoreTextSound">Sound</sys:String>
-    <sys:String x:Key="NagiCoreTextSoundsGood">Sounds good!</sys:String>
     <sys:String x:Key="NagiCoreTextSouthAfrica">South Africa</sys:String>
     <sys:String x:Key="NagiCoreTextSouthAfricanRand">South African rand</sys:String>
     <sys:String x:Key="NagiCoreTextSouthKorea">South Korea</sys:String>

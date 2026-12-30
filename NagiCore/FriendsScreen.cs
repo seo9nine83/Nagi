@@ -362,6 +362,7 @@ namespace Nagi.Core
         private bool awaitingRefresh;
         private string shownSignature;
         private OverlayMotion transition;
+        private Action unblur;
         private DispatcherTimer profileDelay;
 
         public FriendsScreen(LiveState live, SteamAccount steam, FriendsOnGames names, SteamLibraryIndex steamLibrary)
@@ -443,11 +444,15 @@ namespace Nagi.Core
             if (shown)
             {
                 live.FriendsVisibility = Visibility.Visible;
+                unblur?.Invoke();
+                unblur = Backdrop.Blur(host);
                 Slide();
                 return;
             }
 
             profileDelay?.Stop();
+            unblur?.Invoke();
+            unblur = null;
             Close();
             if (transition != null) transition.Hide();
             else live.FriendsVisibility = Visibility.Hidden;

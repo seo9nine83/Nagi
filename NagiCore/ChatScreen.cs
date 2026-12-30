@@ -101,16 +101,6 @@ namespace Nagi.Core
         }
     }
 
-    public sealed class ChatReply : Observable
-    {
-        private bool isFocused;
-
-        public ChatReply(string text) => Text = text;
-
-        public string Text { get; }
-        public bool IsFocused { get => isFocused; set => Set(ref isFocused, value); }
-    }
-
     public sealed class ChatRow : Observable
     {
         private string text;
@@ -134,7 +124,7 @@ namespace Nagi.Core
         public bool IsFocused { get => isFocused; set => Set(ref isFocused, value); }
     }
 
-    public enum ChatZone { Keys, Replies, Messages }
+    public enum ChatZone { Keys, Messages }
 
     public sealed class ChatModel : Observable
     {
@@ -161,7 +151,6 @@ namespace Nagi.Core
         public string Status { get => status; set => Set(ref status, value); }
         public string Notice { get => notice; set => Set(ref notice, value); }
         public bool NewBelow { get => newBelow; set => Set(ref newBelow, value); }
-        public IReadOnlyList<ChatReply> Replies { get; } = ChatText.Replies.Select(r => new ChatReply(Words.Say(r))).ToList();
         public IReadOnlyList<ChatKey> Keys { get; } = ChatKeyboard.Build();
         public string Placeholder => Words.Say("NagiCoreTextWriteAMessage");
 
@@ -182,8 +171,6 @@ namespace Nagi.Core
 
     public static class ChatText
     {
-        public static readonly string[] Replies = { "NagiCoreTextOnMyWay", "NagiCoreTextGiveMe5Minutes", "NagiCoreTextSoundsGood", "NagiCoreTextCantRightNowLater", "NagiCoreTextGG", "NagiCoreTextBrb" };
-
         public static string When(DateTime utc, DateTime now)
         {
             var local = utc.ToLocalTime();
@@ -195,14 +182,13 @@ namespace Nagi.Core
     }
 
     // A conversation with a Steam friend (NagiChatHost, shown through NagiLive.ChatVisibility), over whatever was on screen:
-    // the friend at the top, the messages on the left, what is being written under them, quick replies and Nagi's
+    // the friend at the top, the messages, what is being written under them and Nagi's
     // keyboard on the right. It takes every button but Guide while open; a physical keyboard writes into it.
     public sealed class ChatScreen : ITextEntry
     {
         public const string HostName = "NagiChatHost";
         public const string ScrollName = "NagiChatScroll";
         public const string RowsName = "NagiChatRows";
-        private const int ReplyColumns = 2;
 
         private readonly LiveState live;
         private readonly SteamAccount steam;
@@ -215,7 +201,6 @@ namespace Nagi.Core
         private ScrollViewer scroll;
         private ulong friend;
         private int keyIndex;
-        private int replyIndex;
         private int rowIndex;
         private bool caps;
         private double fromBottom;
@@ -242,13 +227,14 @@ namespace Nagi.Core
 
         public Func<bool> FriendsOpen { get; set; }
 
+        private Action unblur;
+
         public HintPlace HintPlace
         {
             get
             {
                 switch (model.Zone)
                 {
-                    case ChatZone.Replies: return HintPlace.ChatReplies;
                     case ChatZone.Messages:
                         if (FocusedRow?.Failed == true) return HintPlace.ChatRetry;
                         return steam.Chat.HistoryState(friend) == ChatHistoryState.Failed ? HintPlace.ChatLoadAgain : HintPlace.ChatMessages;
@@ -290,7 +276,6 @@ namespace Nagi.Core
             model.Rows = new ChatRow[0];
             model.Zone = ChatZone.Keys;
             keyIndex = ChatKeyboard.Under(model.Keys, 1, 0.5, 0);
-            replyIndex = 0;
             steam.Chat.OnScreen = friend;
             if (steam.Chat.HistoryState(friend) != ChatHistoryState.Loaded) steam.Chat.Load(friend);
             steam.Chat.MarkRead(friend);
@@ -299,8 +284,9 @@ namespace Nagi.Core
             model.Beside = new Thickness(0, 0, FriendsOpen?.Invoke() == true ? 480 : 0, 0);
             if (!alreadyOpen)
             {
+                if (FriendsOpen?.Invoke() != true) unblur = Backdrop.Blur(host);
                 host.UpdateLayout();
-                transition.Show(VisualTree.Named<FrameworkElement>(host, "NagiChatPanel"), x: 780,
+                transition.Show(VisualTree.Named<FrameworkElement>(host, "NagiChatPanel"), x: 700,
                     shade: VisualTree.Named<FrameworkElement>(host, "NagiChatShade"));
             }
             Refresh();
@@ -315,6 +301,8 @@ namespace Nagi.Core
             IsOpen = false;
             steam.Chat.OnScreen = 0;
             if (input.TextEntry == this) input.TextEntry = null;
+            unblur?.Invoke();
+            unblur = null;
             transition.Hide();
             model.Draft = "";
             NagiLog.Info("Chat: the conversation closed");
@@ -400,9 +388,6 @@ namespace Nagi.Core
                 case ChatZone.Keys:
                     Press(model.Keys[keyIndex]);
                     break;
-                case ChatZone.Replies:
-                    if (steam.Chat.Send(friend, model.Replies[replyIndex].Text) != null) PinToBottom();
-                    break;
                 case ChatZone.Messages:
                     var row = FocusedRow;
                     if (row != null && row.Failed) steam.Chat.Retry(friend, row.Id);
@@ -450,56 +435,19 @@ namespace Nagi.Core
             {
                 case ChatZone.Keys:
                     var next = ChatKeyboard.Step(model.Keys, keyIndex, action);
-                    if (next == ChatKeyboard.LeaveUp)
-                    {
-                        model.Zone = ChatZone.Replies;
-                        replyIndex = model.Keys[keyIndex].Center < 5 ? model.Replies.Count - ReplyColumns : model.Replies.Count - 1;
-                    }
-                    else if (next == ChatKeyboard.LeaveLeft) ToMessages();
+                    if (next == ChatKeyboard.LeaveUp || next == ChatKeyboard.LeaveLeft) ToMessages();
                     else keyIndex = next;
-                    break;
-                case ChatZone.Replies:
-                    MoveInReplies(action);
                     break;
                 case ChatZone.Messages:
                     if (action == NagiAction.MoveRight) model.Zone = ChatZone.Keys;
                     else if (action == NagiAction.MoveUp && rowIndex > 0) rowIndex--;
                     else if (action == NagiAction.MoveDown && rowIndex < model.Rows.Count - 1) rowIndex++;
-                    else if (action == NagiAction.MoveDown) model.Zone = ChatZone.Replies;
+                    else if (action == NagiAction.MoveDown) model.Zone = ChatZone.Keys;
                     BringRowIntoView();
                     break;
             }
 
             ShowFocus();
-        }
-
-        private void MoveInReplies(NagiAction action)
-        {
-            var column = replyIndex % ReplyColumns;
-            var count = model.Replies.Count;
-            switch (action)
-            {
-                case NagiAction.MoveLeft:
-                    if (column == 0) ToMessages();
-                    else replyIndex--;
-                    break;
-                case NagiAction.MoveRight:
-                    if (column < ReplyColumns - 1 && replyIndex + 1 < count) replyIndex++;
-                    break;
-                case NagiAction.MoveUp:
-                    if (replyIndex >= ReplyColumns) replyIndex -= ReplyColumns;
-                    else ToMessages();
-                    break;
-                case NagiAction.MoveDown:
-                    if (replyIndex + ReplyColumns < count) replyIndex += ReplyColumns;
-                    else
-                    {
-                        model.Zone = ChatZone.Keys;
-                        keyIndex = ChatKeyboard.Under(model.Keys, 0, column == 0 ? 2.5 : 7.5, keyIndex);
-                    }
-
-                    break;
-            }
         }
 
         private void ToMessages()
@@ -512,7 +460,6 @@ namespace Nagi.Core
         private void ShowFocus()
         {
             for (var i = 0; i < model.Keys.Count; i++) model.Keys[i].IsFocused = model.Zone == ChatZone.Keys && i == keyIndex;
-            for (var i = 0; i < model.Replies.Count; i++) model.Replies[i].IsFocused = model.Zone == ChatZone.Replies && i == replyIndex;
             for (var i = 0; i < model.Rows.Count; i++) model.Rows[i].IsFocused = model.Zone == ChatZone.Messages && i == rowIndex;
             FocusMoved?.Invoke();
         }

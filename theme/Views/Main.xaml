@@ -620,6 +620,8 @@
                 </ItemsControl>
                 </StackPanel>
             </Grid>
+            <ItemsControl ItemsSource="{DynamicResource NagiHints}" Focusable="False" Visibility="{DynamicResource NagiFooterHintsVisibility}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                          Margin="{DynamicResource NagiHintsMargin}" ItemsPanel="{StaticResource NagiHintsPanel}" ItemTemplate="{StaticResource NagiHintTemplate}" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding Art}" Value="{x:Null}">
@@ -6908,8 +6910,10 @@
               TextElement.Foreground="{DynamicResource NagiInkBrush}">
             <Grid Margin="{Binding Beside}" ClipToBounds="True">
                 <Border x:Name="NagiChatShade" Background="#59000000" />
-                <Border x:Name="NagiChatPanel" Width="780" HorizontalAlignment="Right" Background="#FA090C13" BorderBrush="#1FFFFFFF" BorderThickness="1,0,0,0" Padding="20,28,20,20">
-            <Grid>
+                <Border x:Name="NagiChatPanel" Width="700" HorizontalAlignment="Right" Background="#F507090F" BorderBrush="#1FFFFFFF" BorderThickness="1,0,0,0">
+                <Grid>
+                <ContentControl Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" IsHitTestVisible="False" Opacity="0.6" />
+            <Grid Margin="20,28,20,20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -6998,48 +7002,25 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="3" Margin="0,12,0,0" Style="{DynamicResource NagiCardGlassStyle}" CornerRadius="{DynamicResource NagiCornerRadius}" Padding="16">
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource NagiSayQuickReplies}" Style="{DynamicResource NagiCaptionText}" Foreground="{DynamicResource NagiMutedInkBrush}"
-                                   Margin="4,0,0,12" />
-                        <ItemsControl ItemsSource="{Binding Replies}" Focusable="False">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Columns="2" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border x:Name="Chip" CornerRadius="{DynamicResource NagiCornerRadiusInner}" Padding="16,8" Margin="0,0,8,8">
-                                        <Border.Background>
-                                            <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.1" />
-                                        </Border.Background>
-                                        <TextBlock x:Name="Label" Text="{Binding Text}" Style="{DynamicResource NagiBodyText}" TextTrimming="CharacterEllipsis" />
-                                    </Border>
-                                    <DataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource NagiFocusBrush}" />
-                                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource NagiOnFocusBrush}" />
-                                        </DataTrigger>
-                                    </DataTemplate.Triggers>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <ItemsControl x:Name="NagiChatKeys" Tag="{DynamicResource NagiCornerRadiusInner}" ItemsSource="{Binding Keys}" Focusable="False" Margin="0,8,0,0" HorizontalAlignment="Center"
+                <Border Grid.Row="3" Margin="0,12,0,0" Style="{DynamicResource NagiCardGlassStyle}" CornerRadius="{DynamicResource NagiCornerRadius}" Padding="12">
+                        <ItemsControl x:Name="NagiChatKeys" Tag="{DynamicResource NagiCornerRadiusInner}" ItemsSource="{Binding Keys}" Focusable="False" HorizontalAlignment="Center"
                                       ItemTemplate="{StaticResource NagiKeyTemplate}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel Width="720" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
+                            <ItemsControl.LayoutTransform>
+                                <ScaleTransform ScaleX="0.82" ScaleY="0.82" />
+                            </ItemsControl.LayoutTransform>
                         </ItemsControl>
-                    </StackPanel>
                 </Border>
                 <Border Grid.Row="4" Margin="0,12,0,0">
                     <ItemsControl ItemsSource="{DynamicResource NagiHints}" Focusable="False" Visibility="{DynamicResource NagiFooterHintsVisibility}"
                                   HorizontalAlignment="Right" ItemsPanel="{StaticResource NagiHintsPanel}" ItemTemplate="{StaticResource NagiHintTemplate}" />
                 </Border>
             </Grid>
+                </Grid>
                 </Border>
             </Grid>
         </Grid>
@@ -7187,9 +7168,6 @@
                                             Visibility="{Binding Tag.HomeVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
                                             ContentTemplate="{DynamicResource NagiHomeTemplate}" />
 
-                            <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiFriendsHost" Grid.RowSpan="3" Panel.ZIndex="1" Focusable="False" IsTabStop="False"
-                                            Visibility="{Binding Tag.FriendsVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
-                                            ContentTemplate="{DynamicResource NagiFriendsTemplate}" />
 
                             <Grid x:Name="NagiPopupUnderlay" Grid.RowSpan="3" Visibility="Collapsed" IsHitTestVisible="False">
                                 <ContentControl Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" />
@@ -7496,7 +7474,11 @@
                                         Visibility="{Binding Tag.SessionCardVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
                                         ContentTemplate="{DynamicResource NagiSessionCardTemplate}" />
 
-                        <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiChatHost" Focusable="False" IsTabStop="False"
+                        <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiFriendsHost" Grid.RowSpan="3" Panel.ZIndex="20" Focusable="False" IsTabStop="False"
+                                            Visibility="{Binding Tag.FriendsVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
+                                            ContentTemplate="{DynamicResource NagiFriendsTemplate}" />
+
+                        <ContentControl Tag="{DynamicResource NagiLive}" x:Name="NagiChatHost" Grid.RowSpan="3" Panel.ZIndex="21" Focusable="False" IsTabStop="False"
                                         Visibility="{Binding Tag.ChatVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
                                         ContentTemplate="{DynamicResource NagiChatTemplate}" />
 

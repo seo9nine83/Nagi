@@ -36,7 +36,6 @@
     <sys:String x:Key="NagiSayProfileFailed">The profile could not be loaded.</sys:String>
     <sys:String x:Key="NagiSayProfileKeeps">Each profile keeps its own look and Favorites</sys:String>
     <sys:String x:Key="NagiSayProfilePrivate">This profile is private</sys:String>
-    <sys:String x:Key="NagiSayQuickReplies">QUICK REPLIES</sys:String>
     <sys:String x:Key="NagiSayRecentGames">LAST TWO WEEKS</sys:String>
     <sys:String x:Key="NagiSayRemoveProfileNote">Its look and Favorites are deleted. Playtime stays with the games.</sys:String>
     <sys:String x:Key="NagiSaySignInNote">Steam may email you about a sign-in from a new device. That is this one.</sys:String>

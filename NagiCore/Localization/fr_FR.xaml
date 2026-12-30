@@ -92,7 +92,6 @@
     <sys:String x:Key="NagiCoreTextBestReviewedOnSale">Les mieux notés en promotion</sys:String>
     <sys:String x:Key="NagiCoreTextBrazil">Brésil</sys:String>
     <sys:String x:Key="NagiCoreTextBrazilianReal">Réal brésilien</sys:String>
-    <sys:String x:Key="NagiCoreTextBrb">Je reviens</sys:String>
     <sys:String x:Key="NagiCoreTextBritishPound">Livre sterling</sys:String>
     <sys:String x:Key="NagiCoreTextBrowse">Parcourir</sys:String>
     <sys:String x:Key="NagiCoreTextBusy">Occupé</sys:String>
@@ -103,7 +102,6 @@
     <sys:String x:Key="NagiCoreTextCanada">Canada</sys:String>
     <sys:String x:Key="NagiCoreTextCanadianDollar">Dollar canadien</sys:String>
     <sys:String x:Key="NagiCoreTextCancel">Annuler</sys:String>
-    <sys:String x:Key="NagiCoreTextCantRightNowLater">Pas maintenant, plus tard?</sys:String>
     <sys:String x:Key="NagiCoreTextCaptures">Captures</sys:String>
     <sys:String x:Key="NagiCoreTextCertificateNotTrusted">Certificat refusé</sys:String>
     <sys:String x:Key="NagiCoreTextChange">Changer</sys:String>
@@ -242,11 +240,9 @@
     <sys:String x:Key="NagiCoreTextGenres">Genres</sys:String>
     <sys:String x:Key="NagiCoreTextGermany">Allemagne</sys:String>
     <sys:String x:Key="NagiCoreTextGetItFree">Obtenir gratuitement</sys:String>
-    <sys:String x:Key="NagiCoreTextGG">GG!</sys:String>
     <sys:String x:Key="NagiCoreTextGGDeals">GG.deals</sys:String>
     <sys:String x:Key="NagiCoreTextGGDealsKey">Clé GG.deals</sys:String>
     <sys:String x:Key="NagiCoreTextGGDealsKeyDescription">Ajoutez votre clé API gratuite de gg.deals (Settings &gt; API) pour les prix des revendeurs de clés et les prix dans votre devise.</sys:String>
-    <sys:String x:Key="NagiCoreTextGiveMe5Minutes">Donne-moi 5 minutes</sys:String>
     <sys:String x:Key="NagiCoreTextGoodPrice">Bon prix</sys:String>
     <sys:String x:Key="NagiCoreTextGuideBringsPlayniteUp">Guide affiche Playnite</sys:String>
     <sys:String x:Key="NagiCoreTextGuideOpensFullscreenFromDesktopMode">Guide ouvre le plein écran en mode bureau</sys:String>
@@ -456,7 +452,6 @@
     <sys:String x:Key="NagiCoreTextOnline">En ligne</sys:String>
     <sys:String x:Key="NagiCoreTextOnline0">En ligne · {0}</sys:String>
     <sys:String x:Key="NagiCoreTextOnlyWhenNoGameRuns">Seulement si aucun jeu ne tourne</sys:String>
-    <sys:String x:Key="NagiCoreTextOnMyWay">J’arrive!</sys:String>
     <sys:String x:Key="NagiCoreTextOnSale">En promotion</sys:String>
     <sys:String x:Key="NagiCoreTextOnWishlist">Dans la liste de souhaits</sys:String>
     <sys:String x:Key="NagiCoreTextOpen">Ouvrir</sys:String>
@@ -663,7 +658,6 @@
     <sys:String x:Key="NagiCoreTextSortBy">Trier par</sys:String>
     <sys:String x:Key="NagiCoreTextSoulsLike">Souls-like</sys:String>
     <sys:String x:Key="NagiCoreTextSound">Son</sys:String>
-    <sys:String x:Key="NagiCoreTextSoundsGood">Ça marche!</sys:String>
     <sys:String x:Key="NagiCoreTextSouthAfrica">Afrique du Sud</sys:String>
     <sys:String x:Key="NagiCoreTextSouthAfricanRand">Rand sud-africain</sys:String>
     <sys:String x:Key="NagiCoreTextSouthKorea">Corée du Sud</sys:String>
