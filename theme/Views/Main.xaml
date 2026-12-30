@@ -621,7 +621,7 @@
                 </StackPanel>
             </Grid>
             <ItemsControl ItemsSource="{DynamicResource NagiHints}" Focusable="False" Visibility="{DynamicResource NagiFooterHintsVisibility}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                          Margin="{DynamicResource NagiHintsMargin}" ItemsPanel="{StaticResource NagiHintsPanel}" ItemTemplate="{StaticResource NagiHintTemplate}" />
+                          Margin="{DynamicResource NagiHintsMargin}" ItemsPanel="{DynamicResource NagiHintsPanel}" ItemTemplate="{DynamicResource NagiHintTemplate}" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding Art}" Value="{x:Null}">
