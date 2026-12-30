@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Playnite.SDK;
 
 namespace Nagi.Core
@@ -53,7 +54,22 @@ namespace Nagi.Core
         private IReadOnlyList<CollectionsTab> tabs = new CollectionsTab[0];
         private IReadOnlyList<CollectionCard> shown = new CollectionCard[0];
 
-        public string Title => "MY COLLECTIONS";
+        private ImageSource art;
+        private ImageSource artUnder;
+        private string kicker;
+        private string total;
+        private string name;
+        private string counter;
+
+        // A picture of one of the focused collection's games, and the one it fades in over.
+        public ImageSource Art { get => art; internal set => Set(ref art, value); }
+        public ImageSource ArtUnder { get => artUnder; internal set => Set(ref artUnder, value); }
+        public string Kicker { get => kicker; internal set => Set(ref kicker, value); }
+        public string Total { get => total; internal set => Set(ref total, value); }
+        public string Name { get => name; internal set => Set(ref name, value); }
+        public string Counter { get => counter; internal set => Set(ref counter, value); }
+        public ICommand Previous { get; internal set; }
+        public ICommand Next { get; internal set; }
         public IReadOnlyList<CollectionsTab> Tabs { get => tabs; internal set => Set(ref tabs, value); }
         public IReadOnlyList<CollectionCard> Shown { get => shown; internal set => Set(ref shown, value); }
     }
@@ -64,7 +80,7 @@ namespace Nagi.Core
         public const string HostName = "NagiCollectionsHost";
         private const string FocusName = "NagiCollectionsFocus";
         private const int Columns = 4;
-        private const int Rows = 6;
+        private const int Rows = 4;
 
         private const int FanDecodeWidth = 112;
 
@@ -80,18 +96,25 @@ namespace Nagi.Core
         private int tab;
         private int at;
         private int top;
+        private readonly Random random = new Random();
+        private DispatcherTimer artDelay;
+        private CollectionFilter artOf;
 
         public CollectionsScreen(IPlayniteAPI api, LiveState live)
         {
             this.live = live;
             popup = new HomeCollections(api);
             popup.Closed += () => Focus();
+            model.Previous = new ActionCommand(() => MoveTo(at - 1));
+            model.Next = new ActionCommand(() => MoveTo(at + 1));
         }
 
         public Action<Guid> SheetRequested { set => popup.SheetRequested = value; }
         public Action<Guid> PlayRequested { set => popup.PlayRequested = value; }
         public Func<Guid, bool> IsPlatinum { set => popup.IsPlatinum = value; }
         public Func<bool> CanFocus { get; set; }
+        // Home's background blur setting, 0 to 100.
+        public Func<int> Blur { get; set; }
         public event Action FocusEmpty;
 
         public bool PopupOpen => popup.IsOpen;
@@ -151,6 +174,7 @@ namespace Nagi.Core
                 .Select((n, i) => new CollectionsTab { Key = n.Key, Label = n.Label + " (" + n.Count + ")", Pick = new ActionCommand(() => Choose(i)) })
                 .ToList();
             tab = Math.Max(0, model.Tabs.ToList().FindIndex(t => t.Key == kind));
+            artOf = null;
             Fill(focused);
         }
 
@@ -183,7 +207,7 @@ namespace Nagi.Core
             Refresh();
         }
 
-        // Six whole rows show; they move by rows to keep the focused card inside.
+        // Four whole rows show; they move by rows to keep the focused card inside.
         private void Refresh()
         {
             var line = at / Columns;
@@ -199,6 +223,63 @@ namespace Nagi.Core
             var view = cards.Skip(top * Columns).Take(Rows * Columns).ToList();
             if (!view.SequenceEqual(model.Shown)) model.Shown = view;
             LoadFans(view);
+            ShowHero();
+        }
+
+        private void ShowHero()
+        {
+            var filter = at < cards.Count ? cards[at].Filter : null;
+            model.Name = filter?.Name.ToUpper(CultureInfo.CurrentCulture);
+            model.Kicker = filter == null ? null : (filter.Kind + " \u2022 " + filter.Line).ToUpper(CultureInfo.CurrentCulture);
+            model.Total = (cards.Count + " " + (cards.Count == 1 ? T("collection", "colecci\u00f3n") : T("collections", "colecciones")))
+                .ToUpper(CultureInfo.CurrentCulture);
+            model.Counter = filter == null ? null : (at + 1).ToString("00") + " / " + cards.Count.ToString("00");
+            if (filter == artOf || host == null) return;
+            artOf = filter;
+            if (artDelay == null)
+            {
+                artDelay = new DispatcherTimer(DispatcherPriority.Background, host.Dispatcher) { Interval = TimeSpan.FromMilliseconds(180) };
+                artDelay.Tick += (s, e) =>
+                {
+                    artDelay.Stop();
+                    LoadArt(artOf);
+                };
+            }
+
+            // Moving through the cards quickly reads only the one it stops on.
+            artDelay.Stop();
+            artDelay.Start();
+        }
+
+        // A background picked at random from the collection's games, softened as Home's is.
+        private void LoadArt(CollectionFilter filter)
+        {
+            if (filter == null)
+            {
+                model.ArtUnder = model.Art = null;
+                return;
+            }
+
+            var paths = popup.BackgroundPaths(filter).OrderBy(_ => random.Next()).ToList();
+            var blur = Math.Max(0, Math.Min(100, Blur?.Invoke() ?? 40));
+            var dispatcher = host.Dispatcher;
+            Task.Run(() =>
+            {
+                BitmapSource picture = null;
+                foreach (var path in paths.Where(ArtLoader.IsLocalFile).Take(5))
+                {
+                    picture = ArtLoader.Decode(path, blur == 0 ? 1920 : 480);
+                    if (picture != null) break;
+                }
+
+                if (picture != null && blur > 0) picture = GradientArt.Soften(picture, blur);
+                dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (artOf != filter) return;
+                    model.ArtUnder = picture == null ? null : model.Art;
+                    model.Art = picture;
+                }));
+            }).ContinueWith(t => NagiLog.Error("Collections: the background failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }
 
         // Only the cards on screen read their covers, small and off the UI thread.

@@ -493,15 +493,38 @@
         <Grid Background="Transparent" TextElement.FontFamily="{DynamicResource NagiUiFont}" TextElement.Foreground="#FFFFFFFF" ClipToBounds="True">
             <ContentControl Content="." ContentTemplate="{DynamicResource NagiPageGradientTemplate}" Focusable="False" IsHitTestVisible="False" />
             <Border x:Name="NagiCollectionsFocus" Focusable="True" FocusVisualStyle="{x:Null}" Width="1" Height="1" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top" />
-            <DockPanel Margin="56,112,56,84">
-                <DockPanel DockPanel.Dock="Top" Height="96">
-                    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Tabs}" Focusable="False" VerticalAlignment="Center">
+            <!-- A game of the focused collection, under Home's gradient. -->
+            <Grid x:Name="Art" IsHitTestVisible="False">
+                <Image Source="{Binding ArtUnder}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Image Source="{Binding Art, NotifyOnTargetUpdated=True}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image.Triggers>
+                        <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                            <BeginStoryboard>
+                                <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4" /></Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Image.Triggers>
+                </Image>
+                <ContentControl x:Name="Scrim" Content="." ContentTemplate="{DynamicResource NagiSeleneScrimTemplate}" Focusable="False" />
+            </Grid>
+            <Grid Margin="56,112,56,84">
+                <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,32,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Kicker}" FontSize="12" FontWeight="ExtraBold" Foreground="{DynamicResource NagiAccentBrush}" />
+                        <Ellipse Width="5" Height="5" Fill="#59FFFFFF" VerticalAlignment="Center" Margin="14,0" />
+                        <TextBlock Text="{Binding Total}" FontSize="12" FontWeight="ExtraBold" Foreground="#73FFFFFF" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="54" FontWeight="ExtraBold" MaxWidth="1400" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Bottom">
+                <DockPanel Margin="0,0,0,14" LastChildFill="False">
+                    <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Tabs}" Focusable="False" VerticalAlignment="Center" Margin="-4,0,0,0">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Command="{Binding Pick}" Focusable="False" Margin="8,0,0,0">
+                                <Button Command="{Binding Pick}" Focusable="False" Margin="0,0,8,0">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="Ring" CornerRadius="20" BorderThickness="2" BorderBrush="Transparent" Padding="2">
@@ -524,9 +547,31 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource NagiDisplayFont}" FontSize="36" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Command="{Binding Previous}" Content="&#x2039;" Focusable="False" Width="24" Height="24">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Ellipse Fill="#14FFFFFF" Stroke="#29FFFFFF" StrokeThickness="1" />
+                                                <TextBlock Text="{TemplateBinding Content}" FontSize="15" Foreground="#E6FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-3,0,0" />
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                        <TextBlock Text="{Binding Counter}" FontSize="12" Foreground="#CCFFFFFF" VerticalAlignment="Center" Margin="12,0" />
+                                <Button Command="{Binding Next}" Content="&#x203A;" Focusable="False" Width="24" Height="24">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Ellipse Fill="#14FFFFFF" Stroke="#29FFFFFF" StrokeThickness="1" />
+                                                <TextBlock Text="{TemplateBinding Content}" FontSize="15" Foreground="#E6FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-3,0,0" />
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                    </StackPanel>
                 </DockPanel>
-                <ItemsControl ItemsSource="{Binding Shown}" Focusable="False" VerticalAlignment="Bottom" Margin="-7,0,-7,-14">
+                <ItemsControl ItemsSource="{Binding Shown}" Focusable="False" Margin="-7,0,-7,-14">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
@@ -573,8 +618,14 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </DockPanel>
+                </StackPanel>
+            </Grid>
         </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Art}" Value="{x:Null}">
+                <Setter TargetName="Scrim" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
     </DataTemplate>
 
     <DataTemplate x:Key="NagiActivityTemplate">
