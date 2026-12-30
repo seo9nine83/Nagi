@@ -98,7 +98,10 @@ namespace Nagi.Core
             ResourceWriter.Set(resources, "NagiActivityOpen", new ActionCommand(() => Pick(NagiScreen.Activity)));
             ResourceWriter.Set(resources, "NagiAchievementsOpen", new ActionCommand(() => Pick(NagiScreen.Trophies)));
             ResourceWriter.Set(resources, "NagiUserInitial", InitialOf(Environment.UserName));
-            ResourceWriter.Set(resources, "NagiFriendsPillOpen", new ActionCommand(() => Pick(NagiScreen.Friends)));
+            ResourceWriter.Set(resources, "NagiFriendsPillOpen", new ActionCommand(() =>
+            {
+                if (IsVisible(NagiScreen.Friends)) FriendsRequested?.Invoke();
+            }));
             ShowFriends(null);
             ShowUnread(0);
             clock = new DispatcherTimer(DispatcherPriority.Background, dispatcher);
@@ -106,6 +109,9 @@ namespace Nagi.Core
         }
 
         public event Action<NagiScreen> Picked;
+
+        // The pill opens Friends over whatever section is showing.
+        public event Action FriendsRequested;
 
         internal IEnumerable<NagiScreen> VisibleSections => visibleOrder;
 

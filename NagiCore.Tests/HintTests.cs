@@ -112,7 +112,7 @@ namespace Nagi.Core.Tests
         [Theory]
         [InlineData(HintPlace.Library, "A Open", "X Search", "Y Game settings", "LB RB Tabs", "LS Filters / hold for quick filters", "⧉ Home / hold to sort")]
         [InlineData(HintPlace.LibraryEmpty, "X Search", "LB RB Tabs", "LS Filters / hold for quick filters", "⧉ Home / hold to sort")]
-        [InlineData(HintPlace.Friends, "A Open", "X Message", "⧉ Home")]
+        [InlineData(HintPlace.Friends, "A Open", "X Message", "B Back")]
         [InlineData(HintPlace.Trophies, "A Open", "⧉ Home / hold to sort")]
         [InlineData(HintPlace.AchievementsPage, "A Details", "X Game page", "⧉ Show", "B Back")]
         [InlineData(HintPlace.AchievementsPageHidden, "A Details", "X Game page", "Y Reveal", "⧉ Show", "B Back")]
