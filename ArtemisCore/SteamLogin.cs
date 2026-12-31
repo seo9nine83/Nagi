@@ -18,7 +18,10 @@ namespace Artemis.Core
     {
         public const string FileName = "steam-login.dat";
         private const string Header = "nagi-steam-login 1";
-        private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("Artemis Steam login");
+        // The name from before the theme was renamed: a saved login only opens with the value it was sealed with.
+        private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("Nagi Steam login");
+        // 1.1.127 sealed with this one.
+        private static readonly byte[] RenamedEntropy = Encoding.UTF8.GetBytes("Artemis Steam login");
 
         private readonly object gate = new object();
         private readonly string path;
@@ -54,7 +57,7 @@ namespace Artemis.Core
             try
             {
                 if (path == null || !File.Exists(path)) return;
-                var text = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(path), Entropy, DataProtectionScope.CurrentUser));
+                var text = Encoding.UTF8.GetString(Open(File.ReadAllBytes(path)));
                 var lines = text.Split('\n');
                 if (lines.Length == 4 && lines[0] == Header && ulong.TryParse(lines[2], out var id) && SteamRules.IsSteamId(id)
                     && lines[1].Length > 0 && SteamRules.LooksLikeToken(lines[3]))
@@ -68,6 +71,18 @@ namespace Artemis.Core
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is CryptographicException)
             {
                 ArtemisLog.Info("Steam: the saved login could not be read (" + e.GetType().Name + ")");
+            }
+        }
+
+        private static byte[] Open(byte[] sealedBytes)
+        {
+            try
+            {
+                return ProtectedData.Unprotect(sealedBytes, Entropy, DataProtectionScope.CurrentUser);
+            }
+            catch (CryptographicException)
+            {
+                return ProtectedData.Unprotect(sealedBytes, RenamedEntropy, DataProtectionScope.CurrentUser);
             }
         }
 

@@ -53,6 +53,19 @@ namespace Artemis.Core.Tests
             Assert.Equal(key, new CollectionIcons(Folder()).Find(name).Key);
 
         [Fact]
+        public void AUsersPngReplacesAnIcon()
+        {
+            var own = Path.Combine(Path.GetTempPath(), "ArtemisIconTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(own);
+            File.WriteAllBytes(Path.Combine(own, "steam.png"), Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpx1wAAAABJRU5ErkJggg=="));
+            var icons = new CollectionIcons(Folder(), own);
+            Assert.IsType<System.Windows.Media.Imaging.BitmapImage>(icons.Find("Steam").Image);
+            Assert.IsType<DrawingImage>(icons.Find("Zelda").Image);
+            Directory.Delete(own, true);
+        }
+
+        [Fact]
         public void ArcFlagsAreReadOneByOne() =>
             Assert.Equal("a 7 7 0 0 1 0 14", SvgIcon.PathData("a7 7 0 010 14"));
     }

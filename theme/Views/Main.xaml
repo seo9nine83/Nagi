@@ -597,7 +597,7 @@
                                                     </Border>
                                                 </Grid>
                                                 <Border DockPanel.Dock="Left" Width="62" Height="62" CornerRadius="16" BorderThickness="1" Background="{Binding Filter.IconFill}" BorderBrush="{Binding Filter.IconEdge}" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="{Binding IconVisibility}">
-                                                    <Image Source="{Binding Filter.Icon}" Width="34" Height="34" />
+                                                    <Image Source="{Binding Filter.Icon}" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Count}" FontSize="11" FontWeight="Bold" Foreground="#73FFFFFF" />
@@ -4248,7 +4248,7 @@
                             <Border x:Name="IconBox" DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" BorderThickness="1" Margin="0,0,12,0"
                                     Background="{Binding DataContext.IconFill, RelativeSource={RelativeSource TemplatedParent}}"
                                     BorderBrush="{Binding DataContext.IconEdge, RelativeSource={RelativeSource TemplatedParent}}">
-                                <Image Source="{Binding DataContext.Icon, RelativeSource={RelativeSource TemplatedParent}}" Width="26" Height="26" />
+                                <Image Source="{Binding DataContext.Icon, RelativeSource={RelativeSource TemplatedParent}}" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality" />
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding DataContext.Name, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="14" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" />

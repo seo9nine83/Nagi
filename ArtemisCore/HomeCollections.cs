@@ -147,7 +147,8 @@ namespace Artemis.Core
                 }
 
             if (icons == null) icons = new CollectionIcons(Path.Combine(api.Paths.ConfigurationPath, "Themes", "Fullscreen",
-                ArtemisActivation.ThemeId, "Images", "CollectionIcons"));
+                ArtemisActivation.ThemeId, "Images", "CollectionIcons"),
+                api.Paths.ExtensionsDataPath is string data ? Path.Combine(data, ArtemisCorePlugin.PluginId.ToString(), "CollectionIcons") : null);
             foreach (var filter in filters)
             {
                 var icon = icons.Find(filter.Name);

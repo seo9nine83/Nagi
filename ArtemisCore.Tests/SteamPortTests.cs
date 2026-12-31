@@ -159,6 +159,28 @@ namespace Artemis.Core.Tests
         }
 
         [Fact]
+        public void ALoginSealedBeforeOrAfterTheRenameStillOpens()
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "artemis-login-" + Guid.NewGuid().ToString("N"));
+            var path = Path.Combine(folder, SteamLogin.FileName);
+            Directory.CreateDirectory(folder);
+            try
+            {
+                foreach (var entropy in new[] { "Nagi Steam login", "Artemis Steam login" })
+                {
+                    var text = "nagi-steam-login 1\nkeven_account\n" + Someone + "\n" + Token;
+                    File.WriteAllBytes(path, System.Security.Cryptography.ProtectedData.Protect(Encoding.UTF8.GetBytes(text),
+                        Encoding.UTF8.GetBytes(entropy), System.Security.Cryptography.DataProtectionScope.CurrentUser));
+                    Assert.True(new SteamLogin(path).SignedIn);
+                }
+            }
+            finally
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+
+        [Fact]
         public void TheLoginIsKeptSealedAndForgotten()
         {
             var folder = Path.Combine(Path.GetTempPath(), "artemis-login-" + Guid.NewGuid().ToString("N"));

@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Xml.Linq;
 
 namespace Artemis.Core
@@ -20,6 +21,7 @@ namespace Artemis.Core
     }
 
     // The theme's Images/CollectionIcons folder: one .svg per icon, and icons.txt with its colour and other names.
+    // A .png with the same name replaces an icon; one in the user's own folder wins and survives theme updates.
     public sealed class CollectionIcons
     {
         private const string Fallback = "collections";
@@ -32,32 +34,63 @@ namespace Artemis.Core
         };
 
         private readonly string folder;
+        private readonly string own;
         private readonly Dictionary<string, string> names = new Dictionary<string, string>();
         private readonly Dictionary<string, Color> colors = new Dictionary<string, Color>();
         private readonly Dictionary<string, Brush> boxes = new Dictionary<string, Brush>();
         private readonly Dictionary<string, CollectionIcon> loaded = new Dictionary<string, CollectionIcon>();
 
-        public CollectionIcons(string folder)
+        public CollectionIcons(string folder, string own = null)
         {
             this.folder = folder;
+            this.own = own;
             try
             {
+                if (own != null)
+                {
+                    Directory.CreateDirectory(own);
+                    Register(own, "*.png");
+                }
+
                 if (!Directory.Exists(folder)) return;
                 var index = Path.Combine(folder, "icons.txt");
                 if (File.Exists(index))
                     foreach (var line in File.ReadAllLines(index)) Read(line);
                 // A file's own name always counts, over another icon's line.
-                foreach (var file in Directory.GetFiles(folder, "*.svg"))
-                {
-                    var key = Path.GetFileNameWithoutExtension(file);
-                    var name = Normalize(key);
-                    if (name.Length > 0) names[name] = key;
-                }
+                Register(folder, "*.svg");
+                Register(folder, "*.png");
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 ArtemisLog.Error("Home: the collection icons could not be read", e);
             }
+        }
+
+        private void Register(string from, string pattern)
+        {
+            foreach (var file in Directory.GetFiles(from, pattern))
+            {
+                var key = Path.GetFileNameWithoutExtension(file);
+                var name = Normalize(key);
+                if (name.Length > 0) names[name] = key;
+            }
+        }
+
+        private string Picture(string key) => new[] { own, folder }.Where(f => f != null)
+            .Select(f => Path.Combine(f, key + ".png")).FirstOrDefault(File.Exists);
+
+        // Decoded small and at once, so the file is not held open.
+        private static ImageSource LoadPicture(string file)
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            image.DecodePixelWidth = 256;
+            image.UriSource = new Uri(Path.GetFullPath(file));
+            image.EndInit();
+            image.Freeze();
+            return image;
         }
 
         private void Read(string line)
@@ -119,13 +152,14 @@ namespace Artemis.Core
             var file = Path.Combine(folder, key + ".svg");
             try
             {
-                if (File.Exists(file))
+                var picture = Picture(key);
+                if (picture != null || File.Exists(file))
                 {
                     var color = colors.TryGetValue(key, out var own) ? own : Plain;
                     icon = new CollectionIcon
                     {
                         Key = key,
-                        Image = SvgIcon.Load(File.ReadAllText(file), color),
+                        Image = picture != null ? LoadPicture(picture) : SvgIcon.Load(File.ReadAllText(file), color),
                         Fill = boxes.TryGetValue(key, out var box) ? box : Tint(color, 0x26),
                         Edge = Tint(color, 0x4D)
                     };
