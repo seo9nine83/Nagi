@@ -71,6 +71,10 @@ namespace Artemis.Core.Tests
             {
                 var wordmark = new Grid { Name = "ArtemisIntroWordmark" };
                 var lockup = new StackPanel { Name = StartupIntro.LockupName, Opacity = 0 };
+                var moon = new Grid { Name = "ArtemisIntroMoon" };
+                var arrow = new Grid { Name = "ArtemisIntroArrow" };
+                lockup.Children.Add(moon);
+                lockup.Children.Add(arrow);
                 lockup.Children.Add(wordmark);
                 var host = new Grid { Name = StartupIntro.HostName };
                 host.Children.Add(lockup);
@@ -82,8 +86,10 @@ namespace Artemis.Core.Tests
                     var intro = new StartupIntro(new LiveState(), motion, true);
                     intro.Play(window);
 
-                    Assert.True(lockup.HasAnimatedProperties);
-                    Assert.IsType<ScaleTransform>(lockup.RenderTransform);
+                    Assert.Equal(1, lockup.Opacity);
+                    Assert.True(moon.HasAnimatedProperties);
+                    Assert.IsType<ScaleTransform>(moon.RenderTransform);
+                    Assert.True(Assert.IsType<TranslateTransform>(arrow.RenderTransform).HasAnimatedProperties);
                     var reveal = Assert.IsType<LinearGradientBrush>(wordmark.OpacityMask);
                     Assert.True(Assert.IsType<TranslateTransform>(reveal.RelativeTransform).HasAnimatedProperties);
                 }

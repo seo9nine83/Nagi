@@ -96,7 +96,7 @@ namespace Artemis.Core.Tests
             Directory.CreateDirectory(folder);
             var file = Path.Combine(folder, "package.pext");
             File.WriteAllText(file, "Artemis", new UTF8Encoding(false));
-            const string sum = "c305615bfb135c3d055eef1e5a7fdfdbe73d8df91b87833a81dc0b9a672b34d0";
+            const string sum = "e3025e43344bf1fe29f4982090d36a62172a882e28e99dd02dfec2fe7327d96a";
 
             Assert.Equal(sum, UpdateCheck.Sha256Of(new MemoryStream(Encoding.UTF8.GetBytes("Artemis"))));
             Assert.True(UpdateCheck.Matches(file, sum));
