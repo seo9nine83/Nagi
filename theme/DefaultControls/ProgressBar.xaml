@@ -8,13 +8,13 @@
 
     <Style TargetType="{x:Type ProgressBar}">
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource NagiBackgroundBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiAccentBrush}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextLabel}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisAccentBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextLabel}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiMutedInkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisMutedInkBrush}" />
     </Style>
 
     <Style x:Key="ProgressWindowProgressBarStyle" TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">

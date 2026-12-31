@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ArtemisCore.Tests/ArtemisCore.Tests.csproj" />
+  <Project Path="ArtemisCore/ArtemisCore.csproj" />
+</Solution>

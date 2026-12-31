@@ -24,6 +24,7 @@
     "CardFocus": "#F5242123",
     "PopupTop": "#DB242123",
     "Popup": "#DB0F0E0F",
-    "Menu": "#F20F0E0F"
+    "Menu": "#F20F0E0F",
+    "Ring": "#F2B59790"
   }
 }

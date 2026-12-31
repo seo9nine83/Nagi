@@ -1,0 +1,618 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Artemis.Core;
+using Xunit;
+
+namespace Artemis.Core.Tests
+{
+    public sealed class SettingsStoreTests : IDisposable
+    {
+        private readonly string folder = Path.Combine(Path.GetTempPath(), "ArtemisSettingsTests", Guid.NewGuid().ToString("N"));
+        private readonly List<string> errors = new List<string>();
+
+        private string FilePath => Path.Combine(folder, "settings.json");
+
+        private SettingsStore NewStore()
+        {
+            var store = new SettingsStore(FilePath, (message, error) => errors.Add(message));
+            store.Load();
+            return store;
+        }
+
+        public void Dispose()
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+
+        [Fact]
+        public void SoundPacksArePerProfileAndMissingChoicesAreKept()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"InterfaceSounds\":false}");
+            var shared = Path.Combine(folder, "shared.json");
+            var otherProfile = Path.Combine(folder, "other.json");
+            var store = new SettingsStore(FilePath, sharedPath: shared);
+            store.Load();
+            Assert.Equal(SoundPacks.DefaultId, store.Current.SoundPack);
+
+            store.Update(settings => { settings.SoundPack = "custom:Absent"; settings.CheckForUpdates = false; });
+            Assert.DoesNotContain(nameof(ArtemisSettings.SoundPack), File.ReadAllText(shared));
+            store.SwitchTo(otherProfile);
+            Assert.Equal(SoundPacks.DefaultId, store.Current.SoundPack);
+            store.Update(settings => settings.SoundPack = "custom:Other");
+
+            var restarted = new SettingsStore(FilePath, sharedPath: shared);
+            restarted.Load();
+            Assert.Equal("custom:absent", restarted.Current.SoundPack);
+            Assert.False(restarted.Current.InterfaceSounds);
+            restarted.SwitchTo(otherProfile);
+            Assert.Equal("custom:other", restarted.Current.SoundPack);
+        }
+
+        [Fact]
+        public void WallpaperChoicesFollowTheProfileAndOlderFilesUseDefaults()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = new SettingsStore(FilePath, sharedPath: Path.Combine(folder, "shared.json"));
+            store.Load();
+            Assert.Equal("", store.Current.Wallpaper);
+            Assert.Equal(WallpaperVeil.Normal, store.Current.WallpaperVeil);
+            Assert.False(store.Current.ShuffleWallpapers);
+            Assert.True(store.Current.WallpaperBehindLogo);
+
+            store.Update(s =>
+            {
+                s.Wallpaper = "file:lake.png";
+                s.WallpaperVeil = WallpaperVeil.High;
+                s.ShuffleWallpapers = true;
+                s.WallpaperBehindLogo = false;
+            });
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.Equal("", store.Current.Wallpaper);
+            Assert.Equal(WallpaperVeil.Normal, store.Current.WallpaperVeil);
+            Assert.False(store.Current.ShuffleWallpapers);
+            Assert.True(store.Current.WallpaperBehindLogo);
+            store.SwitchTo(FilePath);
+            Assert.Equal("file:lake.png", store.Current.Wallpaper);
+            Assert.Equal(WallpaperVeil.High, store.Current.WallpaperVeil);
+            Assert.True(store.Current.ShuffleWallpapers);
+            Assert.False(store.Current.WallpaperBehindLogo);
+        }
+
+        [Fact]
+        public void TheUpdateCheckSwitchIsSharedByEveryProfileAndOnByDefault()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = new SettingsStore(FilePath, sharedPath: Path.Combine(folder, "shared.json"));
+            store.Load();
+            Assert.True(store.Current.CheckForUpdates);
+
+            store.Update(s => s.CheckForUpdates = false);
+            store.SwitchTo(Path.Combine(folder, "mia.json"));
+            Assert.False(store.Current.CheckForUpdates);
+            Assert.DoesNotContain("CheckForUpdates", File.ReadAllText(FilePath));
+        }
+
+        [Fact]
+        public void SectionVisibilityIsSavedPerProfileAndDefaultsToAllVisible()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = new SettingsStore(FilePath, sharedPath: Path.Combine(folder, "shared.json"));
+            store.Load();
+            Assert.All(SectionChoices(store.Current), shown => Assert.True(shown));
+
+            store.Update(settings =>
+            {
+                settings.ShowFriendsSection = false;
+                settings.ShowAchievementsSection = false;
+                settings.ShowStoreSection = false;
+                settings.ShowActivitySection = false;
+            });
+
+            Assert.All(SectionChoices(NewStore().Current), shown => Assert.False(shown));
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.All(SectionChoices(store.Current), shown => Assert.True(shown));
+            store.SwitchTo(FilePath);
+            Assert.All(SectionChoices(store.Current), shown => Assert.False(shown));
+        }
+
+        private static bool[] SectionChoices(ArtemisSettings settings) =>
+            new[] { settings.ShowFriendsSection, settings.ShowAchievementsSection, settings.ShowStoreSection, settings.ShowActivitySection };
+
+        [Fact]
+        public void FirstLookSavesPaletteAndWallpaperTogetherAndCanRetry()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = NewStore();
+            var temp = FilePath + ".tmp";
+            Directory.CreateDirectory(temp);
+            Assert.False(store.SaveAppearance("nord", "file:lake.png"));
+            Assert.Equal("artemis", store.Current.Palette);
+            Assert.Empty(store.Current.Wallpaper);
+
+            Directory.Delete(temp);
+            Assert.True(store.SaveAppearance("nord", "file:lake.png"));
+            var reloaded = NewStore();
+            Assert.Equal("nord", reloaded.Current.Palette);
+            Assert.Equal("file:lake.png", reloaded.Current.Wallpaper);
+            Assert.Equal(12, reloaded.Current.Corners);
+        }
+
+        [Fact]
+        public void WizardPreferencesPreserveTheSelectedPaletteAndWallpaper()
+        {
+            var store = NewStore();
+            Assert.True(store.SaveAppearance("nord", "file:lake.png"));
+            var draft = new ArtemisSettings
+            {
+                FullScreenGameArt = true,
+                Motion = MotionStyle.Reduced,
+                CoverSize = CoverSize.Small,
+                InterfaceSounds = false
+            };
+            var temp = FilePath + ".tmp";
+            Directory.CreateDirectory(temp);
+            Assert.False(store.SaveFirstRunPreferences(draft));
+            Assert.False(store.Current.FullScreenGameArt);
+            Assert.True(store.Current.InterfaceSounds);
+            Directory.Delete(temp);
+
+            Assert.True(store.SaveFirstRunPreferences(draft));
+            var reloaded = NewStore().Current;
+            Assert.True(reloaded.FullScreenGameArt);
+            Assert.Equal(MotionStyle.Reduced, reloaded.Motion);
+            Assert.Equal(CoverSize.Small, reloaded.CoverSize);
+            Assert.False(reloaded.InterfaceSounds);
+            Assert.Equal("nord", reloaded.Palette);
+            Assert.Equal("file:lake.png", reloaded.Wallpaper);
+        }
+
+        [Fact]
+        public void DefaultsMatchTheSpecs()
+        {
+            var settings = new ArtemisSettings();
+
+            Assert.Equal("artemis", settings.Palette);
+            Assert.Equal("", settings.Accent);
+            Assert.Equal(18, settings.Corners);
+            Assert.Equal(MotionStyle.Fluid, settings.Motion);
+            Assert.False(settings.PerformanceMode);
+            Assert.False(settings.FullScreenGameArt);
+            Assert.True(settings.Clock);
+            Assert.Equal(TabSource.Artemis, settings.TabSource);
+            Assert.Equal("JumpBackIn", settings.DefaultShelf);
+            Assert.Equal(CoverSize.Medium, settings.CoverSize);
+            Assert.Equal(LibrarySort.LastPlayed, settings.DefaultSort);
+            Assert.Equal(HltbTimes.MainStory, settings.HltbTimes);
+            Assert.Equal(ButtonStyle.Automatic, settings.ButtonStyle);
+            Assert.True(settings.InterfaceSounds);
+            Assert.True(settings.StartupSound);
+            Assert.True(settings.Timeline);
+        }
+
+        [Fact]
+        public void MusicPreferencesFollowTheProfileAndKeepVolumeInRange()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{}");
+            var other = Path.Combine(folder, "other.json");
+            File.WriteAllText(other, "{\"GameMusicVolume\":130}");
+            var store = NewStore();
+            Assert.True(store.Current.GameMusic);
+            Assert.Equal(50, store.Current.GameMusicVolume);
+
+            store.Update(settings =>
+            {
+                settings.GameMusic = false;
+                settings.GameMusicVolume = 35;
+            });
+            store.SwitchTo(other);
+            Assert.True(store.Current.GameMusic);
+            Assert.Equal(100, store.Current.GameMusicVolume);
+            store.Update(settings => settings.GameMusicVolume = -10);
+            Assert.Equal(0, store.Current.GameMusicVolume);
+
+            store.SwitchTo(FilePath);
+            Assert.False(store.Current.GameMusic);
+            Assert.Equal(35, store.Current.GameMusicVolume);
+        }
+
+        [Fact]
+        public void FullScreenGameArtSwitchUsesTheProfileAndDefaultsToOffInOlderFiles()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = new SettingsStore(FilePath, sharedPath: Path.Combine(folder, "shared.json"));
+            store.Load();
+            var look = SettingsCatalog.Build(new Palette[0]).Single(group => group.Name == "Look");
+            var row = look.Rows.Single(setting => setting.Label == "Display game art full screen");
+            row.Refresh(store.Current);
+
+            Assert.False(store.Current.FullScreenGameArt);
+            Assert.Equal(false, row.DefaultValue);
+            ((ISettingsSource)store).Update(row, row.Stepped(1));
+            Assert.True(store.Current.FullScreenGameArt);
+
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.False(store.Current.FullScreenGameArt);
+            store.SwitchTo(FilePath);
+            Assert.True(store.Current.FullScreenGameArt);
+        }
+
+        [Fact]
+        public void TrailerPreviewSwitchDefaultsOffAndCanBeSavedAndResetPerProfile()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = new SettingsStore(FilePath, sharedPath: Path.Combine(folder, "shared.json"));
+            store.Load();
+            var row = SettingsCatalog.Build(new Palette[0]).Single(group => group.Name == "Games")
+                .Rows.Single(setting => setting.Label == "Autoplay trailer previews");
+            row.Refresh(store.Current);
+
+            Assert.False(store.Current.AutoplayTrailerPreviews);
+            Assert.Equal(false, row.DefaultValue);
+            ((ISettingsSource)store).Update(row, row.Activated());
+            Assert.True(store.Current.AutoplayTrailerPreviews);
+
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.False(store.Current.AutoplayTrailerPreviews);
+            store.SwitchTo(FilePath);
+            Assert.True(store.Current.AutoplayTrailerPreviews);
+
+            ((ISettingsSource)store).Update(row, row.DefaultValue);
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            store.SwitchTo(FilePath);
+            Assert.False(store.Current.AutoplayTrailerPreviews);
+        }
+
+        [Fact]
+        public void AgeRatingSwitchDefaultsOffAndCanBeSavedAndResetPerProfile()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var sharedPath = Path.Combine(folder, "shared.json");
+            var store = new SettingsStore(FilePath, sharedPath: sharedPath);
+            store.Load();
+            var row = SettingsCatalog.Build(new Palette[0]).Single(group => group.Name == "Games")
+                .Rows.Single(setting => setting.Label == "Show age rating");
+            row.Refresh(store.Current);
+
+            Assert.False(store.Current.ShowAgeRating);
+            Assert.Equal(false, row.DefaultValue);
+            ((ISettingsSource)store).Update(row, row.Activated());
+
+            var reopened = new SettingsStore(FilePath, sharedPath: sharedPath);
+            reopened.Load();
+            Assert.True(reopened.Current.ShowAgeRating);
+            reopened.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.False(reopened.Current.ShowAgeRating);
+            reopened.SwitchTo(FilePath);
+            Assert.True(reopened.Current.ShowAgeRating);
+
+            ((ISettingsSource)reopened).Update(row, row.DefaultValue);
+            store.Load();
+            Assert.False(store.Current.ShowAgeRating);
+        }
+
+        [Fact]
+        public void HideLibraryGameHeaderDefaultsToOffAndIsSavedPerProfile()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = new SettingsStore(FilePath, sharedPath: Path.Combine(folder, "shared.json"));
+            store.Load();
+            var library = SettingsCatalog.Build(new Palette[0]).Single(group => group.Name == "Library");
+            var row = library.Rows.Single(setting => setting.Label == "Hide game header");
+            row.Refresh(store.Current);
+
+            Assert.False(store.Current.HideLibraryGameHeader);
+            Assert.Equal(false, row.DefaultValue);
+            ((ISettingsSource)store).Update(row, row.Stepped(1));
+            Assert.True(store.Current.HideLibraryGameHeader);
+
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.False(store.Current.HideLibraryGameHeader);
+            store.SwitchTo(FilePath);
+            Assert.True(store.Current.HideLibraryGameHeader);
+        }
+
+        [Fact]
+        public void ButtonHintsDefaultToOnAndAreSavedPerProfile()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = new SettingsStore(FilePath, sharedPath: Path.Combine(folder, "shared.json"));
+            store.Load();
+            var controls = SettingsCatalog.Build(new Palette[0]).Single(group => group.Key == "Controls");
+            var row = controls.Rows.Single(setting => setting.Key == "Show button hints");
+            row.Refresh(store.Current);
+
+            Assert.True(row.IsOn);
+            Assert.Equal(true, row.DefaultValue);
+            ((ISettingsSource)store).Update(row, row.Activated());
+            Assert.False(store.Current.ShowButtonHints);
+
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.True(store.Current.ShowButtonHints);
+            store.SwitchTo(FilePath);
+            Assert.False(store.Current.ShowButtonHints);
+        }
+
+        [Fact]
+        public void IdleChoicesFollowTheProfileAndResetIndependently()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"Corners\":12}");
+            var store = NewStore();
+            var look = SettingsCatalog.Build(new Palette[0]).Single(group => group.Name == "Look");
+            var after = look.Rows.Single(row => row.Label == "Idle screen after");
+            var style = look.Rows.Single(row => row.Label == "Idle screen style");
+            after.Refresh(store.Current);
+            style.Refresh(store.Current);
+            Assert.Equal(IdleDelay.Off, store.Current.IdleScreenAfter);
+            Assert.Equal(IdleStyle.GameArtwork, store.Current.IdleScreenStyle);
+
+            ((ISettingsSource)store).Update(after, after.Stepped(1));
+            ((ISettingsSource)store).Update(style, style.Stepped(1));
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.Equal(IdleDelay.Off, store.Current.IdleScreenAfter);
+            Assert.Equal(IdleStyle.GameArtwork, store.Current.IdleScreenStyle);
+            store.SwitchTo(FilePath);
+            Assert.Equal(IdleDelay.FiveMinutes, store.Current.IdleScreenAfter);
+            Assert.Equal(IdleStyle.ThemeWallpaper, store.Current.IdleScreenStyle);
+
+            ((ISettingsSource)store).Update(after, after.DefaultValue);
+            Assert.Equal(IdleDelay.Off, store.Current.IdleScreenAfter);
+            Assert.Equal(IdleStyle.ThemeWallpaper, store.Current.IdleScreenStyle);
+            ((ISettingsSource)store).Update(style, style.DefaultValue);
+            Assert.Equal(IdleStyle.GameArtwork, store.Current.IdleScreenStyle);
+        }
+
+        [Fact]
+        public void LibrarySquareTilesPersistAndResetIndependentlyOfHome()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{\"SquareTiles\":true}");
+            var store = NewStore();
+            var groups = SettingsCatalog.Build(new Palette[0]);
+            var library = groups.Single(group => group.Name == "Library");
+            var row = library.Rows.Single(item => item.Label == "Square tiles");
+            Assert.Equal(new[] { "Cover size", "Square tiles", "Hide game header", "Default sort" }, library.Rows.Select(item => item.Label));
+            row.Refresh(store.Current);
+            Assert.False(row.IsOn);
+            Assert.True(store.Current.SquareTiles);
+
+            ((ISettingsSource)store).Update(row, row.Activated());
+            row.Refresh(store.Current);
+            Assert.Equal(SettingsCatalog.SquareTilesNeedAKey, row.Description);
+            store.SwitchTo(Path.Combine(folder, "other.json"));
+            Assert.False(store.Current.LibrarySquareTiles);
+            store.SwitchTo(FilePath);
+            Assert.True(store.Current.LibrarySquareTiles);
+
+            ((ISettingsSource)store).Update(row, row.DefaultValue);
+            Assert.False(NewStore().Current.LibrarySquareTiles);
+            Assert.True(store.Current.SquareTiles);
+        }
+
+        [Fact]
+        public void ASavedFileFromBeforeTheTimelineReadsItAsOn()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
+            File.WriteAllText(FilePath, "{\"Corners\":12,\"PlayersOnline\":false}");
+
+            var current = NewStore().Current;
+
+            Assert.Equal(12, current.Corners);
+            Assert.True(current.Timeline);
+        }
+
+        [Fact]
+        public void AnOlderDefaultShelfValueKeepsItsKeyAndShowsTheNewLabel()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
+            File.WriteAllText(FilePath, "{\"DefaultShelf\":\"NeverPlayed\"}");
+            var current = NewStore().Current;
+            var home = SettingsCatalog.Build(new Palette[0]).Single(g => g.Name == "Home");
+
+            Assert.Equal(TabSource.Artemis, current.TabSource);
+            Assert.Equal("NeverPlayed", current.DefaultShelf);
+            Assert.Equal(new[] { "Tabs", "Default shelf", "Square tiles", "Background blur" }, home.Rows.Select(r => r.Label));
+            home.Rows[0].Refresh(current);
+            home.Rows[1].Refresh(current);
+            Assert.Equal("Artemis’s", home.Rows[0].ValueText);
+            Assert.Equal("Unplayed", home.Rows[1].ValueText);
+
+            var tabs = home.Rows[0];
+            tabs.Write(current, tabs.Stepped(1));
+            tabs.Refresh(current);
+            Assert.Equal("Playnite’s presets", tabs.ValueText);
+            tabs.Write(current, tabs.DefaultValue);
+            Assert.Equal(TabSource.Artemis, current.TabSource);
+        }
+
+        [Fact]
+        public void MissingFileGivesDefaultsAndWritesNothing()
+        {
+            var store = NewStore();
+
+            Assert.Equal(18, store.Current.Corners);
+            Assert.False(File.Exists(FilePath));
+            Assert.Empty(errors);
+        }
+
+        [Fact]
+        public void ChangesAreSavedAtOnceAndSurviveARestart()
+        {
+            var store = NewStore();
+            var changed = 0;
+            store.Changed += (s, e) => changed++;
+
+            store.Update(s =>
+            {
+                s.Palette = "tokyo-night";
+                s.Accent = "#FFB4BEFE";
+                s.Corners = 6;
+                s.Motion = MotionStyle.Snappy;
+                s.PerformanceMode = true;
+                s.Clock = false;
+                s.TabSource = TabSource.Playnite;
+                s.DefaultShelf = "Installed";
+                s.CoverSize = CoverSize.Large;
+                s.DefaultSort = LibrarySort.HowLongToBeat;
+                s.HltbTimes = HltbTimes.Off;
+                s.ButtonStyle = ButtonStyle.PlayStation;
+                s.InterfaceSounds = false;
+                s.StartupSound = false;
+            });
+
+            Assert.Equal(1, changed);
+            Assert.Contains("\"Motion\": \"Snappy\"", File.ReadAllText(FilePath));
+
+            var restarted = NewStore().Current;
+            Assert.Equal("tokyo-night", restarted.Palette);
+            Assert.Equal("#FFB4BEFE", restarted.Accent);
+            Assert.Equal(6, restarted.Corners);
+            Assert.Equal(MotionStyle.Snappy, restarted.Motion);
+            Assert.True(restarted.PerformanceMode);
+            Assert.False(restarted.Clock);
+            Assert.Equal(TabSource.Playnite, restarted.TabSource);
+            Assert.Equal("Installed", restarted.DefaultShelf);
+            Assert.Equal(CoverSize.Large, restarted.CoverSize);
+            Assert.Equal(LibrarySort.HowLongToBeat, restarted.DefaultSort);
+            Assert.Equal(HltbTimes.Off, restarted.HltbTimes);
+            Assert.Equal(ButtonStyle.PlayStation, restarted.ButtonStyle);
+            Assert.False(restarted.InterfaceSounds);
+            Assert.False(restarted.StartupSound);
+            Assert.Empty(errors);
+        }
+
+        [Fact]
+        public void AnUpdateThatChangesNothingDoesNotSave()
+        {
+            var store = NewStore();
+            var changed = 0;
+            store.Changed += (s, e) => changed++;
+
+            store.Update(s => s.Corners = 18);
+
+            Assert.Equal(0, changed);
+            Assert.False(File.Exists(FilePath));
+        }
+
+        [Theory]
+        [InlineData(-4, 0)]
+        [InlineData(40, 28)]
+        public void CornersStayInRange(int requested, int expected)
+        {
+            var store = NewStore();
+
+            store.Update(s => s.Corners = requested);
+
+            Assert.Equal(expected, store.Current.Corners);
+        }
+
+        [Fact]
+        public void InvalidValuesFallBackToTheirDefaultsOnly()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{ \"Motion\": \"Warp\", \"Corners\": \"round\", \"Clock\": false, \"ButtonStyle\": \"nintendo\", \"Future\": 1 }");
+
+            var settings = NewStore().Current;
+
+            Assert.Equal(MotionStyle.Fluid, settings.Motion);
+            Assert.Equal(18, settings.Corners);
+            Assert.False(settings.Clock);
+            Assert.Equal(ButtonStyle.Nintendo, settings.ButtonStyle);
+            Assert.Equal(2, errors.Count);
+        }
+
+        [Fact]
+        public void UnreadableFileGivesDefaults()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{ not json");
+
+            var settings = NewStore().Current;
+
+            Assert.Equal(18, settings.Corners);
+            Assert.Single(errors);
+        }
+
+        [Fact]
+        public void ReloadPicksUpAnOutsideEditOnce()
+        {
+            var store = NewStore();
+            store.Update(s => s.Corners = 10);
+            var changed = 0;
+            store.Changed += (s, e) => changed++;
+
+            File.WriteAllText(FilePath, File.ReadAllText(FilePath).Replace("\"artemis\"", "\"nord\""));
+
+            Assert.True(store.Reload());
+            Assert.False(store.Reload());
+            Assert.Equal("nord", store.Current.Palette);
+            Assert.Equal(10, store.Current.Corners);
+            Assert.Equal(1, changed);
+        }
+
+        [Fact]
+        public void EachProfileKeepsItsSettingsButSharesTheKey()
+        {
+            var shared = Path.Combine(folder, "settings.json");
+            var keven = Path.Combine(folder, "profiles", "keven", "settings.json");
+            var mia = Path.Combine(folder, "profiles", "mia", "settings.json");
+            var store = new SettingsStore(keven, (message, error) => errors.Add(message), shared);
+            store.Load();
+            store.Update(s =>
+            {
+                s.Corners = 0;
+                s.SteamGridDbKey = "sealed-key";
+                s.GgDealsKey = "sealed-gg";
+                s.IsThereAnyDealKey = "sealed-itad";
+                s.KeyshopPrices = false;
+            });
+            var changed = 0;
+            store.Changed += (s, e) => changed++;
+
+            store.SwitchTo(mia);
+
+            Assert.Equal(18, store.Current.Corners);
+            Assert.Equal("sealed-key", store.Current.SteamGridDbKey);
+            Assert.Equal(1, changed);
+            Assert.DoesNotContain("SteamGridDbKey", File.ReadAllText(keven));
+            Assert.Equal("sealed-gg", store.Current.GgDealsKey);
+            Assert.Equal("sealed-itad", store.Current.IsThereAnyDealKey);
+            Assert.True(store.Current.KeyshopPrices);
+            Assert.DoesNotContain("GgDealsKey", File.ReadAllText(keven));
+            Assert.DoesNotContain("IsThereAnyDealKey", File.ReadAllText(keven));
+            Assert.DoesNotContain("KeyshopPrices", File.ReadAllText(shared));
+            Assert.DoesNotContain("Corners", File.ReadAllText(shared));
+
+            store.SwitchTo(keven);
+
+            Assert.Equal(0, store.Current.Corners);
+            Assert.Equal("sealed-key", store.Current.SteamGridDbKey);
+            Assert.Empty(errors);
+        }
+
+        [Fact]
+        public void TheSharedFileKeepsAKeyFromBeforeProfiles()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(FilePath, "{ \"Corners\": 4, \"SteamGridDbKey\": \"old\" }");
+            var store = new SettingsStore(Path.Combine(folder, "profiles", "keven", "settings.json"), null, FilePath);
+            store.Load();
+
+            Assert.Equal("old", store.Current.SteamGridDbKey);
+            Assert.Equal(18, store.Current.Corners);
+        }
+    }
+}

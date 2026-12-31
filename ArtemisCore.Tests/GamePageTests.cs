@@ -1,0 +1,382 @@
+using System;
+using System.Linq;
+using Artemis.Core;
+using Playnite.SDK.Models;
+using Xunit;
+
+namespace Artemis.Core.Tests
+{
+    public class GamePageShotTests
+    {
+        [Fact]
+        public void NoScreenshotsHidesTheRowAndLeavesFocusOnTheActions()
+        {
+            var shots = new GamePageShots { IsLoading = true };
+            shots.Show(Array.Empty<StoreShot>());
+
+            Assert.Empty(shots.Shots);
+            Assert.False(shots.HasShots);
+            Assert.False(shots.IsLoading);
+            Assert.False(Press(shots, ArtemisAction.MoveDown));
+            Assert.Equal(GamePageZone.Actions, shots.Zone);
+        }
+
+        [Fact]
+        public void OverviewMovesBetweenActionsAndShotsAndBackFromTheViewer()
+        {
+            var shots = WithShots();
+            Assert.True(Press(shots, ArtemisAction.MoveDown));
+            Assert.Equal(GamePageZone.Shots, shots.Zone);
+            Assert.True(shots.Shots[0].IsFocused);
+            Press(shots, ArtemisAction.MoveRight);
+            Assert.True(shots.Shots[1].IsFocused);
+            Assert.True(Press(shots, ArtemisAction.Confirm));
+            Assert.True(shots.ViewerOpen);
+            Assert.Equal("2 / 3", shots.ViewedCount);
+            Assert.True(Press(shots, ArtemisAction.Confirm));
+            Assert.True(shots.ViewerOpen);
+            Press(shots, ArtemisAction.MoveRight);
+            Press(shots, ArtemisAction.MoveRight);
+            Assert.Equal("3 / 3", shots.ViewedCount);
+            Press(shots, ArtemisAction.MoveLeft);
+            Assert.True(Press(shots, ArtemisAction.Back));
+            Assert.Equal(GamePageZone.Shots, shots.Zone);
+            Assert.False(shots.ViewerOpen);
+            Assert.True(shots.Shots[1].IsFocused);
+            Assert.False(Press(shots, ArtemisAction.Back));
+            Press(shots, ArtemisAction.MoveUp);
+            Assert.Equal(GamePageZone.Actions, shots.Zone);
+            Assert.All(shots.Shots, shot => Assert.False(shot.IsFocused));
+            Press(shots, ArtemisAction.MoveDown);
+            Assert.True(shots.Shots[0].IsFocused);
+        }
+
+        [Fact]
+        public void TrailerLeadsTheMediaRowAndTheViewerBrowsesOnlyScreenshots()
+        {
+            var shots = WithShots();
+            shots.SetTrailer("VideoTrailer.mp4");
+            var opened = 0;
+
+            Assert.True(Press(shots, ArtemisAction.MoveDown));
+            Assert.True(shots.TrailerFocused);
+            Press(shots, ArtemisAction.Confirm, playTrailer: () => opened++);
+            Assert.Equal(1, opened);
+            Assert.True(shots.TrailerFocused);
+            Assert.False(shots.ViewerOpen);
+
+            Press(shots, ArtemisAction.MoveRight);
+            Assert.True(shots.Shots[0].IsFocused);
+            Press(shots, ArtemisAction.Confirm);
+            Press(shots, ArtemisAction.MoveLeft);
+            Assert.True(shots.ViewerOpen);
+            Assert.Equal("1 / 3", shots.ViewedCount);
+            Press(shots, ArtemisAction.Back);
+            Press(shots, ArtemisAction.MoveLeft);
+            Assert.True(shots.TrailerFocused);
+        }
+
+        [Fact]
+        public void HidingScreenshotsKeepsTheTrailerAvailableAndFocused()
+        {
+            var shots = WithShots();
+            shots.SetTrailer("VideoTrailer.mp4");
+            Press(shots, ArtemisAction.MoveDown);
+
+            Assert.False(shots.BeginLookup(false));
+            Assert.True(shots.TrailerFocused);
+            Assert.True(shots.HasMedia);
+            Assert.False(shots.HasShots);
+            Press(shots, ArtemisAction.MoveRight);
+            Assert.True(shots.TrailerFocused);
+
+            shots.SetTrailer(null);
+            Assert.False(shots.HasMedia);
+            Assert.Equal(GamePageZone.Actions, shots.Zone);
+        }
+
+        [Theory]
+        [InlineData(false, ArtemisAction.NextTab, GamePageTab.About)]
+        [InlineData(false, ArtemisAction.PreviousTab, GamePageTab.Overview)]
+        [InlineData(true, ArtemisAction.NextTab, GamePageTab.About)]
+        [InlineData(true, ArtemisAction.PreviousTab, GamePageTab.Overview)]
+        public void ShouldersLeaveShotsAndTheViewerForTheActions(bool viewer, ArtemisAction shoulder, GamePageTab expected)
+        {
+            var shots = WithShots();
+            var tab = GamePageTab.Overview;
+            Press(shots, ArtemisAction.MoveDown);
+            if (viewer) Press(shots, ArtemisAction.Confirm);
+
+            Assert.True(Press(shots, shoulder, step => tab = PageTabs.Step(PageTabs.For(false), tab, step)));
+            Assert.Equal(expected, tab);
+            Assert.Equal(GamePageZone.Actions, shots.Zone);
+            Assert.False(shots.ViewerOpen);
+            Assert.All(shots.Shots, shot => Assert.False(shot.IsFocused));
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ChangingSourceReturnsFromTheViewerAndClearsTheOldSelection(bool loading)
+        {
+            var shots = WithShots();
+            Press(shots, ArtemisAction.MoveDown);
+            Press(shots, ArtemisAction.MoveRight);
+            Press(shots, ArtemisAction.Confirm);
+            var old = shots.FocusedShot;
+
+            Assert.True(shots.BeginLookup(loading));
+            Assert.False(old.IsFocused);
+            Assert.False(shots.HasShots);
+            Assert.False(shots.ViewerOpen);
+            Assert.Null(shots.Viewed);
+            Assert.Equal(loading, shots.IsLoading);
+            Assert.Equal(GamePageZone.Actions, shots.Zone);
+            Assert.False(Press(shots, ArtemisAction.MoveDown));
+
+            if (loading)
+            {
+                var replacement = new StoreShot("new");
+                shots.Show(new[] { replacement });
+                Assert.True(Press(shots, ArtemisAction.MoveDown));
+                Assert.Same(replacement, shots.FocusedShot);
+            }
+        }
+
+        private static GamePageShots WithShots()
+        {
+            var shots = new GamePageShots();
+            shots.Show(new[] { new StoreShot("one"), new StoreShot("two"), new StoreShot("three") });
+            return shots;
+        }
+
+        private static bool Press(GamePageShots shots, ArtemisAction action, Action<int> stepTab = null, Action playTrailer = null) =>
+            shots.Handle(new ArtemisInput(PadButton.None, action, InputKind.Press, InputSource.Controller), stepTab, playTrailer);
+    }
+
+    public class GamePageTests
+    {
+        private const ulong Mb = 1024UL * 1024;
+        private const ulong Gb = Mb * 1024;
+
+        [Fact]
+        public void InstallChipReadsLikeTheSpec()
+        {
+            Assert.Equal("Installed · 850 MB", InstallText.For(true, 850 * Mb));
+            Assert.Equal("Installed · 4.3 GB", InstallText.For(true, (ulong)(4.25 * Gb)));
+            Assert.Equal("Installed · 18 GB", InstallText.For(true, (ulong)(18.4 * Gb)));
+            Assert.Equal("Installed", InstallText.For(true, null));
+            Assert.Equal("Installed", InstallText.For(true, 0));
+            Assert.Equal("Not installed", InstallText.For(false, 18 * Gb));
+        }
+
+        [Fact]
+        public void CardFactsLeaveOutWhatIsMissing()
+        {
+            var source = new GameFactSource
+            {
+                Developers = new[] { "Supergiant Games" },
+                Released = new ReleaseDate(2025, 9, 25),
+                Genres = new[] { "Action", "Roguelike", "RPG", "Indie" }
+            };
+
+            var facts = GameFacts.Card(source);
+
+            Assert.Equal(new[] { "Developer", "Released", "Genres" }, facts.Select(f => f.Label));
+            Assert.Equal("September 25, 2025", facts[1].Value);
+            Assert.Equal("Action · Roguelike · RPG", facts[2].Value);
+        }
+
+        [Fact]
+        public void NoFactsMeansNoCard()
+        {
+            Assert.Empty(GameFacts.Card(new GameFactSource()));
+        }
+
+        [Fact]
+        public void AboutListsEverything()
+        {
+            var source = new GameFactSource
+            {
+                Developers = new[] { "A", "B", "C" },
+                Genres = new[] { "Action", "Roguelike", "RPG", "Indie" },
+                Platforms = new[] { "PC (Windows)" },
+                Library = "Steam"
+            };
+
+            var facts = GameFacts.About(source);
+
+            Assert.Equal(new[] { "Developers", "Genres", "Platforms", "Library" }, facts.Select(f => f.Label));
+            Assert.Equal("A, B, C", facts[0].Value);
+            Assert.Equal("Action · Roguelike · RPG · Indie", facts[1].Value);
+        }
+
+        [Fact]
+        public void PartialDatesShowWhatIsKnown()
+        {
+            Assert.Equal("May 2024", GameFacts.Date(new ReleaseDate(2024, 5)));
+            Assert.Equal("2024", GameFacts.Date(new ReleaseDate(2024)));
+            Assert.Null(GameFacts.Date(null));
+        }
+    }
+}
+
+namespace Artemis.Core.Tests
+{
+    public class BeatCardTests
+    {
+        private const long Hour = 3600;
+        private static readonly BeatTimes Hades = new BeatTimes(30 * Hour, 45 * Hour, 70 * Hour);
+
+        [Fact]
+        public void BetweenMainAndExtrasReadsLikeTheSpec()
+        {
+            var card = BeatCard.For(Hades, HltbTimes.MainStory, 41 * Hour);
+
+            Assert.Equal(new[] { "30 h", "45 h", "70 h" }, card.Times.Select(t => t.Value));
+            Assert.Equal(new[] { "Main story", "+ Extras", "Completionist" }, card.Times.Select(t => t.Label));
+            Assert.Equal(0.586, card.Fill, 3);
+            Assert.Equal(new[] { 0.429, 0.643 }, card.Marks.Select(m => System.Math.Round(m, 3)));
+            Assert.Equal("You: 41 h · past main", card.You);
+            Assert.Equal("≈ 4 h to finish Extras", card.Next);
+        }
+
+        [Fact]
+        public void BeforeTheFirstTimeOnlyTheHoursShow()
+        {
+            var card = BeatCard.For(Hades, HltbTimes.MainStory, 12 * Hour);
+
+            Assert.Equal("You: 12 h", card.You);
+            Assert.Equal("≈ 18 h to finish the main story", card.Next);
+        }
+
+        [Theory]
+        [InlineData(2700, "You: 45 min")]
+        [InlineData(38700, "You: 10 h 45 min")]
+        public void PlayerTimeShowsTheActualDuration(ulong seconds, string expected)
+        {
+            var card = BeatCard.For(Hades, HltbTimes.MainStory, seconds);
+
+            Assert.Equal(expected, card.You);
+        }
+
+        [Fact]
+        public void PastEveryTime()
+        {
+            var card = BeatCard.For(Hades, HltbTimes.MainStory, 80 * Hour);
+
+            Assert.Equal(1.0, card.Fill);
+            Assert.Equal("You: 80 h · past completionist", card.You);
+            Assert.Equal("Past every time", card.Next);
+        }
+
+        [Fact]
+        public void NeverPlayedShowsTheTimesAlone()
+        {
+            var card = BeatCard.For(Hades, HltbTimes.MainStory, 0);
+
+            Assert.Equal(3, card.Times.Count);
+            Assert.Equal(0, card.Fill);
+            Assert.Null(card.You);
+            Assert.Null(card.Next);
+        }
+
+        [Fact]
+        public void MissingTimesAreLeftOut()
+        {
+            var card = BeatCard.For(new BeatTimes(10 * Hour, 0, 25 * Hour), HltbTimes.MainStory, 0);
+
+            Assert.Equal(new[] { "Main story", "Completionist" }, card.Times.Select(t => t.Label));
+            Assert.Equal(new[] { 0.4 }, card.Marks);
+        }
+
+        [Fact]
+        public void OffOrNoTimesMeansNoCard()
+        {
+            Assert.Null(BeatCard.For(Hades, HltbTimes.Off, 0));
+            Assert.Equal(1.0, BeatCard.For(Hades, HltbTimes.MainStory, 3600, true).Fill);
+            Assert.Null(BeatCard.For(null, HltbTimes.MainStory, 0));
+            Assert.Null(BeatCard.For(new BeatTimes(0, 0, 0), HltbTimes.MainStory, 0));
+        }
+    }
+}
+
+namespace Artemis.Core.Tests
+{
+    public class GamePageTabTests
+    {
+        [Fact]
+        public void TheTrophiesTabIsLabelledAchievements()
+        {
+            Assert.Equal("Achievements", new PageTabItem(GamePageTab.Trophies, _ => { }).Label);
+        }
+
+        [Fact]
+        public void TheTrophiesSectionIsNamedAchievements()
+        {
+            Assert.Equal("Achievements", TopBar.Name(ArtemisScreen.Trophies));
+            Assert.Equal("Store", TopBar.Name(ArtemisScreen.Store));
+        }
+
+        [Fact]
+        public void TabsStepWithoutWrapping()
+        {
+            var tabs = PageTabs.For(false);
+            Assert.Equal(new[] { GamePageTab.Overview, GamePageTab.About, GamePageTab.Trophies }, tabs);
+            Assert.Equal(GamePageTab.About, PageTabs.Step(tabs, GamePageTab.Overview, 1));
+            Assert.Equal(GamePageTab.Trophies, PageTabs.Step(tabs, GamePageTab.About, 1));
+            Assert.Equal(GamePageTab.Trophies, PageTabs.Step(tabs, GamePageTab.Trophies, 1));
+            Assert.Equal(GamePageTab.Overview, PageTabs.Step(tabs, GamePageTab.Overview, -1));
+            Assert.Equal(GamePageTab.Overview, PageTabs.Step(tabs, GamePageTab.About, -1));
+        }
+
+        [Fact]
+        public void TimelineComesAfterTrophiesWhileItsSwitchIsOn()
+        {
+            var tabs = PageTabs.For(true);
+            Assert.Equal(GamePageTab.Timeline, PageTabs.Step(tabs, GamePageTab.Trophies, 1));
+            Assert.Equal(GamePageTab.Timeline, PageTabs.Step(tabs, GamePageTab.Timeline, 1));
+            Assert.Equal(GamePageTab.Trophies, PageTabs.Step(tabs, GamePageTab.Timeline, -1));
+            Assert.True(new ArtemisSettings().Timeline);
+        }
+
+        [Fact]
+        public void TimelineHintsFollowTheFocusedDay()
+        {
+            Assert.Equal(new[] { "A Details", "←→ Achievements", "↑↓ Days", "B Back" }, Read(HintPlace.GamePageTimelineTrophies, ButtonStyle.Xbox, null));
+            Assert.Equal(new[] { "A Details", "↑↓ Days", "B Back" }, Read(HintPlace.GamePageTimelineTrophy, ButtonStyle.Xbox, null));
+            Assert.Equal(new[] { "↑↓ Days", "B Back" }, Read(HintPlace.GamePageTimeline, ButtonStyle.Xbox, null));
+        }
+
+        private static string[] Read(HintPlace place, ButtonStyle style, string action) =>
+            HintSets.For(place, style, false, action).Select(h => (h.Key + " " + h.SecondKey).Trim() + " " + h.Label).ToArray();
+
+        [Fact]
+        public void PageHintsNameTheFocusedAction()
+        {
+            Assert.Equal(new[] { "A Resume", "Y Game settings", "B Back" }, Read(HintPlace.GamePage, ButtonStyle.Xbox, "Resume"));
+        }
+
+        [Fact]
+        public void TheAboutPopupOnlyScrollsAndCloses()
+        {
+            Assert.Equal(new[] { "↑↓ Scroll", "◯ Close" }, Read(HintPlace.GamePageAbout, ButtonStyle.PlayStation, "Play"));
+        }
+
+    }
+}
+
+namespace Artemis.Core.Tests
+{
+    public class GamePageHintTests
+    {
+        [Fact]
+        public void GameSettingsFocusedIsNotNamedTwice()
+        {
+            var hints = HintSets.For(HintPlace.GamePageAbout, ButtonStyle.Xbox, false, HintSets.GameSettings)
+                .Select(h => (h.Key + " " + h.SecondKey).Trim() + " " + h.Label);
+
+            Assert.Equal(new[] { "↑↓ Scroll", "B Close" }, hints);
+        }
+    }
+}

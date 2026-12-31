@@ -1,52 +1,52 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Playnite's prompts, drawn as Nagi key caps. The label comes from Nagi's Button style, not Playnite's. -->
+    <!-- Playnite's prompts, drawn as Artemis key caps. The label comes from Artemis's Button style, not Playnite's. -->
     <DataTemplate x:Key="ButtonPromptA">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyA}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyA}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptB">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyB}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyB}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptX">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyX}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyX}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptY">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyY}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyY}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptLB">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyLB}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyLB}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptRB">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyRB}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyRB}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptLT">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyLT}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyLT}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptRT">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyRT}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyRT}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptBack">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyView}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyView}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptStart">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyStart}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyStart}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptLS">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyL3}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyL3}" />
     </DataTemplate>
 
     <DataTemplate x:Key="ButtonPromptRS">
-        <ContentControl Style="{DynamicResource NagiKeyCapStyle}" Content="{DynamicResource NagiKeyR3}" />
+        <ContentControl Style="{DynamicResource ArtemisKeyCapStyle}" Content="{DynamicResource ArtemisKeyR3}" />
     </DataTemplate>
 </ResourceDictionary>

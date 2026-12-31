@@ -2,9 +2,9 @@ $ErrorActionPreference = 'Stop'
 
 $RepoRoot = Split-Path $PSScriptRoot -Parent
 $ThemeDir = Join-Path $RepoRoot 'theme'
-$CoreProject = Join-Path $RepoRoot 'NagiCore\NagiCore.csproj'
-$CoreBin = Join-Path $RepoRoot 'NagiCore\bin'
-$Solution = Join-Path $RepoRoot 'Nagi.slnx'
+$CoreProject = Join-Path $RepoRoot 'ArtemisCore\ArtemisCore.csproj'
+$CoreBin = Join-Path $RepoRoot 'ArtemisCore\bin'
+$Solution = Join-Path $RepoRoot 'Artemis.slnx'
 $PlayniteDir = Join-Path $env:LOCALAPPDATA 'Playnite'
 $PlayniteData = Join-Path $env:APPDATA 'Playnite'
 

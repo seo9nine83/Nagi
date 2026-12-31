@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["NagiCore/**", "NagiCore.Tests/**", "theme/**", "tools/**", ".github/workflows/build.yml"]
+    paths: ["ArtemisCore/**", "ArtemisCore.Tests/**", "theme/**", "tools/**", ".github/workflows/build.yml"]
 permissions:
   contents: write
 jobs:
@@ -11,17 +11,17 @@ jobs:
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
-      - name: Build Nagi Core
+      - name: Build Artemis Core
         shell: pwsh
         run: |
-          dotnet build NagiCore/NagiCore.csproj -c Release -nologo -v q
+          dotnet build ArtemisCore/ArtemisCore.csproj -c Release -nologo -v q
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: NagiCore
+          name: ArtemisCore
           path: |
-            NagiCore/bin/**
-            !NagiCore/bin/**/*.pdb
+            ArtemisCore/bin/**
+            !ArtemisCore/bin/**/*.pdb
           
       - uses: actions/upload-artifact@v4
         with:
@@ -33,7 +33,7 @@ jobs:
         id: tests
         continue-on-error: true
         shell: pwsh
-        run: dotnet test NagiCore.Tests/NagiCore.Tests.csproj -c Release -nologo -v q
+        run: dotnet test ArtemisCore.Tests/ArtemisCore.Tests.csproj -c Release -nologo -v q
       - name: Package and publish
         shell: pwsh
         env:
@@ -44,7 +44,7 @@ jobs:
           (Get-Content theme/theme.yaml) -replace '^Version:.*', "Version: $v" | Set-Content theme/theme.yaml
           $ext = "stage/ext"; $thm = "stage/theme"
           New-Item -ItemType Directory -Force $ext, $thm | Out-Null
-          Copy-Item -Recurse NagiCore/bin/* $ext
+          Copy-Item -Recurse ArtemisCore/bin/* $ext
           Get-ChildItem $ext -Filter *.pdb -Recurse | Remove-Item
           (Get-Content "$ext/extension.yaml") -replace '^Version:.*', "Version: $v" | Set-Content "$ext/extension.yaml"
           Copy-Item -Recurse theme/* $thm
@@ -77,8 +77,8 @@ jobs:
           # A theme Playnite can't load must not be released.
           powershell -STA -NoProfile -ExecutionPolicy Bypass -File tools/theme-smoke.ps1 -Theme theme -Playnite playnite/app
           if ($LASTEXITCODE) { throw 'The theme does not load' }
-          $pext = Pack $ext 'NagiCore' 'pext'
-          $pthm = Pack $thm 'Nagi' 'pthm'
+          $pext = Pack $ext 'ArtemisCore' 'pext'
+          $pthm = Pack $thm 'Artemis' 'pthm'
           # Toolbox leaves a theme's Fonts folder out, and may leave out other files Playnite's own theme has none like.
           Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
           $zip = [IO.Compression.ZipFile]::Open((Resolve-Path $pthm).Path, 'Update')
@@ -90,4 +90,4 @@ jobs:
           }
           $zip.Dispose()
           foreach ($f in $pext, $pthm) { Write-Host "== $f"; cmake -E tar tf $f | Select-Object -First 8 }
-          gh release create "v$v" $pext $pthm --title "Nagi Selene $v" --notes "Drag both files into Playnite (Desktop mode), confirm, restart."
+          gh release create "v$v" $pext $pthm --title "Artemis $v" --notes "Drag both files into Playnite (Desktop mode), confirm, restart."

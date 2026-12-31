@@ -24,7 +24,7 @@ robocopy $ThemeDir $themeStage /MIR /NFL /NDL /NJH /NJS /NP /XF Theme.csproj The
 if ($LASTEXITCODE -ge 8) { throw 'robocopy failed staging the theme' }
 $coreStage = Join-Path $staging 'core-src'
 robocopy $CoreBin $coreStage /MIR /NFL /NDL /NJH /NJS /NP /XF *.pdb | Out-Null
-if ($LASTEXITCODE -ge 8) { throw 'robocopy failed staging Nagi Core' }
+if ($LASTEXITCODE -ge 8) { throw 'robocopy failed staging Artemis Core' }
 foreach ($stage in $themeStage, $coreStage) {
     Copy-Item (Join-Path $RepoRoot 'LICENSE'), (Join-Path $RepoRoot 'NOTICE.md') $stage
 }
@@ -48,10 +48,10 @@ function Add-MissingFiles([string]$Archive, [string]$Source, [string]$Folder) {
 }
 
 $theme = Read-Manifest (Join-Path $ThemeDir 'theme.yaml')
-$core = Read-Manifest (Join-Path $RepoRoot 'NagiCore\extension.yaml')
-New-Package $themeStage 'Nagi' $theme.Version 'pthm'
+$core = Read-Manifest (Join-Path $RepoRoot 'ArtemisCore\extension.yaml')
+New-Package $themeStage 'Artemis' $theme.Version 'pthm'
 # Toolbox leaves a theme's Fonts folder out, and Playnite's Default theme has none to fall back on.
-Add-MissingFiles (Join-Path $dist "Nagi_$($theme.Version).pthm") $themeStage 'Fonts'
-New-Package $coreStage 'NagiCore' $core.Version 'pext'
+Add-MissingFiles (Join-Path $dist "Artemis_$($theme.Version).pthm") $themeStage 'Fonts'
+New-Package $coreStage 'ArtemisCore' $core.Version 'pext'
 
 Remove-Item $staging -Recurse -Force

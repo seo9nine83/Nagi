@@ -1,0 +1,920 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using Playnite.SDK;
+using Playnite.SDK.Models;
+
+namespace Artemis.Core
+{
+    public sealed class LibraryModel : Observable
+    {
+        private HomeGame info;
+        private string emptyMessage;
+        private string sortOrder;
+        private bool sortOpen;
+
+        public LibraryModel(Action openSort) => OpenSort = new ActionCommand(openSort);
+
+        public ICommand OpenSort { get; }
+
+        public ObservableCollection<FilterChip> Chips { get; } = new ObservableCollection<FilterChip>();
+
+        public ObservableCollection<SortOption> SortOptions { get; } = new ObservableCollection<SortOption>();
+
+        public ResettableCollection<RailLetter> Letters { get; } = new ResettableCollection<RailLetter>();
+
+        public string SortOrder
+        {
+            get => sortOrder;
+            set
+            {
+                if (sortOrder == value) return;
+                Set(ref sortOrder, value);
+                Notify(nameof(SortLabel));
+            }
+        }
+
+        public string SortPrefix => Words.Say("ArtemisCoreTextSort0", "");
+        public string SortLabel => SortOrder == null ? null : Words.Say("ArtemisCoreTextSort0", SortOrder);
+
+        public bool SortOpen
+        {
+            get => sortOpen;
+            set => Set(ref sortOpen, value);
+        }
+
+        public string EmptyMessage
+        {
+            get => emptyMessage;
+            set => Set(ref emptyMessage, value);
+        }
+
+        public HomeGame Info
+        {
+            get => info;
+            set => Set(ref info, value);
+        }
+    }
+
+    public sealed class GridShape
+    {
+        public GridShape(int columns, int rows, int ratioWidth, int ratioHeight, Thickness coverMargin, double coverWidth, double coverHeight,
+            double outset, double sidePadding, double fadeEnd, double topInset, double bottomInset, double topCut = 0, double bottomCut = 0)
+        {
+            TopCut = topCut;
+            BottomCut = bottomCut;
+            Columns = columns;
+            CoverWidth = coverWidth;
+            CoverHeight = coverHeight;
+            Rows = rows;
+            RatioWidth = ratioWidth;
+            RatioHeight = ratioHeight;
+            CoverMargin = coverMargin;
+            Outset = outset;
+            SidePadding = sidePadding;
+            FadeEnd = fadeEnd;
+            TopInset = topInset;
+            BottomInset = bottomInset;
+        }
+
+        public int Columns { get; }
+        public int Rows { get; }
+        public int RatioWidth { get; }
+        public int RatioHeight { get; }
+        public Thickness CoverMargin { get; }
+        public double CoverWidth { get; }
+        public double CoverHeight { get; }
+
+        // How far the tile panel reaches past the width it was shaped for on each side, so the outer covers still line up
+        // with the band when the spare width goes between the covers.
+        public double Outset { get; }
+
+        // Room left and right of the tile panel for the focused cover of the first and last columns.
+        public double SidePadding { get; }
+
+        // Where the list's top fade must be fully opaque so the focused cover of the first row shows whole.
+        public double FadeEnd { get; }
+        public double TopInset { get; }
+        public double BottomInset { get; }
+
+        // Where the list shows covers, from the list's top: halfway between the ring of the first row's focused cover and
+        // the bottom of the row above, and the same below the last row, so no row is ever cut in half.
+        public double TopCut { get; }
+        public double BottomCut { get; }
+    }
+
+    public static class LibraryGrid
+    {
+        public const double Gap = 24;
+
+        // The space between rows. Wider than the column gap so the cut above the first row falls between the row scrolled past and the
+        // lifted cover's ring, with clear pixels on both sides: with 24 a sliver of the hidden row showed.
+        public const double RowGap = 44;
+        public const double LiftScale = 1.05;
+        public const double RingGap = 8.5;
+        public const double RingThickness = 2;
+        private const double QuarterRow = 0.25;
+        private const double FirstCoverGutter = 80;
+
+        // The widest gap between columns before Library considers one more column of narrower covers.
+        public const double MostGap = 32;
+
+        // The tallest strip one more column may leave empty under the last row without being weighed against wider gaps.
+        public const double MostBand = 70;
+
+        // Library always shows two whole rows of nine covers; the cover size setting no longer changes it.
+        public const int FixedRows = 2;
+        public const int FixedColumns = 9;
+
+        public static int Rows(CoverSize size) => FixedRows;
+
+        // Cover size sets how many rows fit, and so how tall the covers are; as many columns as fit go across. When the
+        // spare width would open the gaps past MostGap, one more column of narrower covers keeps them at Gap but leaves
+        // an empty strip under the last row. Library takes whichever overshoots its limit by the smaller share.
+        public static GridShape Fit(double width, double height, CoverSize size, bool square = false) =>
+            Shape(width, height, FixedColumns, FixedRows, square);
+
+        // The earlier fit, which chose rows from the cover size and as many columns as fit.
+        public static GridShape FitFlexible(double width, double height, CoverSize size, bool square = false)
+        {
+            var heightOverWidth = square ? 1.0 : 1.5;
+            var rows = Rows(size);
+            var slotHeight = Math.Min((height - FirstCoverGutter + RowGap / 2) / (rows + 0.5 - QuarterRow), height / (rows + 0.5));
+            var coverWidth = Math.Max(1, (slotHeight - RowGap) / heightOverWidth);
+            var columns = Math.Max(1, (int)Math.Floor(width / (coverWidth + Gap)));
+            var fewer = Shape(width, height, columns, rows, square);
+            var spacing = columns > 1 ? fewer.Outset * 2 + Gap : Gap;
+            if (spacing <= MostGap) return fewer;
+            var more = Shape(width, height, columns + 1, rows, square);
+            var band = more.BottomInset;
+            return band <= MostBand || (band - MostBand) / MostBand < (spacing - MostGap) / MostGap ? more : fewer;
+        }
+
+        // Playnite's tile panel makes each slot viewport height / (Rows + 0.5) tall, as wide as its aspect ratio says, and fits
+        // as many columns as it can, a quarter row above the first. Cap the viewport when width limits cover size so
+        // the row gap stays the same. Offset the viewport to align the first row and stay clear of the footer.
+        public static GridShape Shape(double width, double height, int columns, int rows, bool square = false)
+        {
+            var heightOverWidth = square ? 1.0 : 1.5;
+            var widest = width / columns - Gap;
+            var widestSlotHeight = widest * heightOverWidth + RowGap;
+            var areaBelowGutter = height - FirstCoverGutter + RowGap / 2;
+            var viewportRows = rows + 0.5;
+
+            // Leave room for the gutter after accounting for Playnite's quarter-row offset and our half-gap.
+            var alignedHeight = areaBelowGutter / (1 - QuarterRow / viewportRows);
+            var minimumHeight = (RowGap + heightOverWidth) * viewportRows;
+            var viewportHeight = Math.Min(height, Math.Min(widestSlotHeight * viewportRows, Math.Max(minimumHeight, alignedHeight)));
+            var slotHeight = viewportHeight / viewportRows;
+            var coverWidth = Math.Max(1, Math.Min(widest, (slotHeight - RowGap) / heightOverWidth));
+            var coverHeight = coverWidth * heightOverWidth;
+            var verticalMargin = (slotHeight - coverHeight) / 2;
+            var spacing = columns > 1 ? (width - Gap - columns * coverWidth) / (columns - 1) : Gap;
+            var slotWidth = coverWidth + spacing;
+            var margin = new Thickness(spacing / 2, verticalMargin, spacing / 2, verticalMargin);
+            var past = RingGap * LiftScale;
+            var side = Math.Max(0, Math.Ceiling(coverWidth * (LiftScale - 1) / 2 + past - margin.Left) + 1);
+            var liftedTop = slotHeight * QuarterRow + margin.Top - coverHeight * (LiftScale - 1) - past;
+            var spareHeight = height - viewportHeight;
+            var topInset = Math.Min(spareHeight, FirstCoverGutter - (slotHeight * QuarterRow + margin.Top));
+            var firstTop = slotHeight * QuarterRow + margin.Top;
+            var lastBottom = slotHeight * (QuarterRow + rows) - margin.Top;
+            var ring = past + RingThickness / 2;
+            var between = margin.Top * 2;
+            // The cut sits just clear of the lifted cover's ring, well inside the row gap, so neither neighbouring row's edge shows.
+            var reach = Math.Min(coverHeight * (LiftScale - 1) + ring + 4, between - 8);
+            var topCut = Math.Max(0, firstTop - reach);
+            var bottomCut = lastBottom + reach;
+            return new GridShape(columns, rows, (int)Math.Floor(slotWidth * 1000) - 2, (int)Math.Round(slotHeight * 1000), margin, coverWidth,
+                coverHeight, Math.Max(0, (spacing - Gap) / 2), side, Math.Max(0, Math.Floor(liftedTop) - 2), topInset, spareHeight - topInset, topCut, bottomCut);
+        }
+
+        // The ring's path sits RingGap outside the cover on every side; its stroke is centred on the rectangle.
+        public static Rect RingRect(double coverWidth, double coverHeight)
+        {
+            var inset = RingGap - RingThickness / 2;
+            return new Rect(RingGap - inset, RingGap - inset, coverWidth + 2 * inset, coverHeight + 2 * inset);
+        }
+    }
+
+    public sealed partial class LibraryScreen
+    {
+        public const string HostName = "ArtemisLibraryHost";
+        public const string InfoName = "ArtemisLibraryInfo";
+        public const string ChipsName = "ArtemisLibraryChips";
+        private const string EmptyName = "ArtemisLibraryEmpty";
+        private const string TilePanelType = "FullscreenTilePanel";
+        private const double Edge = 96;
+        private const double FilterClearance = 44;
+        private const double CutSoftness = 2;
+        private static readonly TimeSpan SettleDelay = TimeSpan.FromMilliseconds(150);
+
+        private readonly IPlayniteAPI api;
+        private readonly ResourceDictionary resources;
+        private readonly MotionPublisher motion;
+        private readonly TextEntrance entrance;
+        private readonly Func<ArtemisSettings> settings;
+        private readonly LibraryModel model;
+        private ListBox list;
+        private ContentControl host;
+        private AddonData addons;
+        private DispatcherTimer settle;
+        private DispatcherTimer recount;
+        private DispatcherOperation bringChip;
+        private List<FilterChip> chips;
+        private FilterChip currentChip;
+        private FilterChip requestedChip;
+        private GameResultsMotion categoryResults;
+        internal Action<Game> ArtworkSelected { get; set; }
+        private FilterChip quickPresetChip;
+        private TabSource tabSource;
+        private Guid shownId;
+        private Guid wantedId;
+        private int textVersion;
+        private Panel shapedPanel;
+        private string shapeKey;
+        private int shapedColumns;
+        private bool shapedSquare;
+        private double appliedOutset;
+        private double appliedVerticalInset;
+        private bool awaitingLayout;
+        private FrameworkElement[] filterPanels;
+        private bool filtersWereOpen;
+        private bool nativeFiltersChanged;
+        private bool quickPresetConfirmed;
+        private bool firstResultQueued;
+
+        public LibraryScreen(IPlayniteAPI api, ResourceDictionary resources, MotionPublisher motion, Func<ArtemisSettings> settings, SquareArt squares)
+        {
+            this.api = api;
+            this.resources = resources;
+            this.motion = motion;
+            model = new LibraryModel(OpenSort);
+            entrance = new TextEntrance(motion);
+            this.settings = settings;
+            this.squares = squares;
+        }
+
+        public bool Attach(Window window, PlayniteMain playniteMain, AddonData addonData)
+        {
+            addons = addonData;
+            playnite = playniteMain;
+            list = VisualTree.Named<ListBox>(window, ArtemisShell.LibraryListName);
+            host = VisualTree.Named<ContentControl>(window, HostName);
+            if (list == null || host == null)
+            {
+                ArtemisLog.Info($"Library: the theme has no {(list == null ? ArtemisShell.LibraryListName : HostName)}; Library stays Playnite's");
+                return false;
+            }
+
+            ObserveSquareTiles();
+            host.Content = model;
+            categoryResults = new GameResultsMotion(motion);
+            filterPanels = new[] { "PART_ElemFilters", "PART_ElemFiltersAdditional", "PART_ContentFilterItems" }
+                .Select(name => VisualTree.Named<FrameworkElement>(window, name)).Where(panel => panel != null).ToArray();
+            foreach (var panel in filterPanels) panel.IsVisibleChanged += (s, e) =>
+                list.Dispatcher.BeginInvoke(new Action(FiltersVisibilityChanged), DispatcherPriority.Loaded);
+            ((System.Collections.Specialized.INotifyCollectionChanged)list.Items).CollectionChanged += (s, e) =>
+            {
+                if (!FiltersOpen) return;
+                nativeFiltersChanged = true;
+                model.EmptyMessage = list.Items.Count == 0 ? Words.Say("ArtemisCoreTextNothingMatchesThisFilter") : null;
+            };
+            ResourceWriter.Set(resources, "ArtemisLibraryListMargin", ListMargin(0, 0));
+            ResourceWriter.Set(resources, "ArtemisPlayniteFiltersVisibility", Visibility.Collapsed);
+            settle = new DispatcherTimer(DispatcherPriority.Normal, list.Dispatcher) { Interval = SettleDelay };
+            settle.Tick += (s, e) => ShowWanted();
+            recount = new DispatcherTimer(DispatcherPriority.Background, list.Dispatcher) { Interval = LibraryFilters.RecountDelay };
+            recount.Tick += (s, e) => Recount();
+            list.AddHandler(UIElement.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(OnFocused), true);
+            api.Database.Games.ItemCollectionChanged += (s, e) => QueueRecount();
+            api.Database.Games.ItemUpdated += (s, e) => QueueRecount();
+            BuildChips(settings().TabSource);
+            var active = api.MainView.GetActiveFilterPreset();
+            var savedPreset = active == Guid.Empty ? null : api.Database.FilterPresets.Get(active);
+            SelectChip(ChipForPreset(savedPreset) ?? chips[0]);
+            CountChips();
+            ArtemisLog.Info($"Library: chips {string.Join(", ", model.Chips.Select(c => c.Text))}; opening on {currentChip.Label}");
+            BuildSorts();
+            list.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                ShapeGrid();
+                ApplyFilter(currentChip);
+                Sort(settings().DefaultSort);
+            }), DispatcherPriority.Loaded);
+            return true;
+        }
+
+        // The tile panel spans the screen between the edges, plus half a gap each side so a cover's own margin lines it up
+        // with the band, and by the shape's outset; the list grows past that by the side padding, which its items presenter
+        // gives back as room.
+        private static Thickness ListMargin(double sidePadding, double outset, double topInset = 0, double bottomInset = 0)
+        {
+            var side = Edge - LibraryGrid.Gap / 2 - outset - sidePadding;
+            return new Thickness(side, topInset, side, bottomInset);
+        }
+
+        // Only the two whole rows show: a hard cut (a couple of pixels of softness) above the first row and below the last,
+        // between the rows' covers, so the rows scrolled past or still to come never peek in.
+        private static Brush ListMask(double topCut, double bottomCut)
+        {
+            var end = Math.Max(CutSoftness + 2, bottomCut);
+            var top = Math.Min(topCut, end - CutSoftness - 2);
+            var mask = new LinearGradientBrush
+            {
+                MappingMode = BrushMappingMode.Absolute,
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(0, end)
+            };
+            mask.GradientStops.Add(new GradientStop(Colors.Transparent, 0));
+            mask.GradientStops.Add(new GradientStop(Colors.Transparent, Math.Max(0, top - CutSoftness) / end));
+            mask.GradientStops.Add(new GradientStop(Colors.Black, top / end));
+            mask.GradientStops.Add(new GradientStop(Colors.Black, (end - CutSoftness) / end));
+            mask.GradientStops.Add(new GradientStop(Colors.Transparent, 1));
+            mask.Freeze();
+            return mask;
+        }
+
+        private bool InGrid => list != null && Keyboard.FocusedElement is DependencyObject focused && VisualTree.IsInside(list, focused);
+
+        internal bool CanHoldView => InGrid && !model.SortOpen && !FiltersOpen;
+        internal bool CanOpenFilters => InGrid && !model.SortOpen && playnite?.CanOpenFilters == true;
+        internal bool FiltersOpen => filterPanels?.Any(panel => panel.IsVisible) == true;
+
+        internal Guid? CoverAt(DependencyObject element)
+        {
+            if (list?.IsVisible != true || FiltersOpen || model.SortOpen) return null;
+            if (!(ItemsControl.ContainerFromElement(list, element) is ListBoxItem cover) || !cover.IsVisible) return null;
+            return LibraryFocus.IdOf(list.ItemContainerGenerator.ItemFromContainer(cover)) is Guid id ? id : (Guid?)null;
+        }
+        internal event Action NativeFiltersChanged;
+
+        // A on a cover plays the game.
+        internal Action<Guid> SheetRequested { get; set; }
+
+        internal bool InSortOrRail => model.SortOpen || InRail;
+
+        public bool AtTop => !model.SortOpen && InGrid && (list.Items.Count == 0 || InFirstRow());
+
+        public HintPlace HintPlace =>
+            FiltersOpen ? (filterPanels[0].IsVisible ? HintPlace.LibraryFilters : HintPlace.LibraryFiltersList)
+            : model.SortOpen ? HintPlace.LibrarySort
+            : InRail ? HintPlace.LibraryRail
+            : list.Items.Count > 0 ? HintPlace.Library : HintPlace.LibraryEmpty;
+
+        internal string KeyboardHintAction
+        {
+            get
+            {
+                var focusedId = Keyboard.FocusedElement is DependencyObject focused ? CoverAt(focused) : null;
+                var id = focusedId ?? LibraryFocus.IdOf(list?.SelectedItem) as Guid?;
+                if (!id.HasValue) return null;
+                return api.Database.Games.Get(id.Value) == null ? null : "ArtemisCoreTextDetails";
+            }
+        }
+
+        // Artemis owns input in the sort list and letter rail. In the grid, Playnite keeps the bindings Artemis leaves unhandled.
+        public bool Handle(ArtemisInput input)
+        {
+            if (list == null) return false;
+            var acts = input.Kind == InputKind.Press || input.Kind == InputKind.Repeat;
+            if (model.SortOpen) return HandleSort(input, acts);
+            if (InRail) return HandleRail(input, acts);
+            if (!InGrid) return false;
+            switch (input.Action)
+            {
+                case ArtemisAction.LibraryFilters:
+                case ArtemisAction.JumpToFirst:
+                    if (!CanOpenFilters) return false;
+                    if (input.Kind == InputKind.Press) playnite.ToggleFilters();
+                    return true;
+                case ArtemisAction.LibraryFilterPresets:
+                    if (playnite?.CanOpenFilterPresets != true || !api.Database.FilterPresets.Any()) return true;
+                    if (input.Kind == InputKind.Press)
+                    {
+                        var active = api.MainView.GetActiveFilterPreset();
+                        quickPresetConfirmed = false;
+                        playnite.OpenFilterPresets(() =>
+                        {
+                            var selected = api.MainView.GetActiveFilterPreset();
+                            RestoreAfterNativeFilters(quickPresetConfirmed || selected != active);
+                        });
+                    }
+                    return true;
+                case ArtemisAction.PreviousTab:
+                case ArtemisAction.NextTab:
+                    if (input.Kind == InputKind.Press) StepChip(input.Action == ArtemisAction.NextTab ? 1 : -1);
+                    return true;
+                case ArtemisAction.LetterJump:
+                    if (input.Kind == InputKind.Press) EnterRail();
+                    return true;
+                case ArtemisAction.SortFilter:
+                    if (input.Kind == InputKind.Press) OpenSort();
+                    return true;
+                case ArtemisAction.Confirm:
+                    var focused = Keyboard.FocusedElement is DependencyObject element ? CoverAt(element) : null;
+                    var chosen = focused ?? LibraryFocus.IdOf(list.SelectedItem) as Guid?;
+                    if (SheetRequested == null || !chosen.HasValue) return false;
+                    if (input.Kind == InputKind.Press) SheetRequested(chosen.Value);
+                    return true;
+                case ArtemisAction.GameMenu:
+                    if (input.Kind == InputKind.Press) playnite?.OpenSearch();
+                    return true;
+                case ArtemisAction.Search:
+                    if (input.Kind == InputKind.Press) OpenGameMenu();
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void FiltersVisibilityChanged()
+        {
+            var open = FiltersOpen;
+            if (open && filterPanels[0].IsVisible) TitleSortLabel();
+            if (open == filtersWereOpen)
+            {
+                // Moving between the panel and one of its lists changes B from Close to Back.
+                if (open) NativeFiltersChanged?.Invoke();
+                return;
+            }
+
+            filtersWereOpen = open;
+            if (open)
+            {
+                nativeFiltersChanged = false;
+                NativeFiltersChanged?.Invoke();
+            }
+            else RestoreAfterNativeFilters(nativeFiltersChanged);
+        }
+
+        // Playnite titles its sort block "Sort By"; Artemis writes labels in sentence case.
+        private void TitleSortLabel()
+        {
+            var style = list.TryFindResource("FilterPanelText");
+            var playnite = list.TryFindResource("LOCMenuSortByTitle") as string;
+            foreach (var label in VisualTree.Descendants(filterPanels[0]).OfType<TextBlock>())
+                if (ReferenceEquals(label.Style, style) && label.Text == playnite) label.Text = Words.Say("ArtemisCoreTextSortBy");
+        }
+
+        internal void CloseNativeFilters()
+        {
+            if (FiltersOpen) playnite.ToggleFilters();
+        }
+
+        internal void ObserveFilterPresetDialog(Window dialog)
+        {
+            if (playnite?.FilterPresetsPending != true) return;
+            // Applying the current preset can leave both its ID and the results unchanged.
+            dialog.Closing += (s, e) => quickPresetConfirmed = dialog.DialogResult == true;
+        }
+
+        internal void BackFromNativeFilters()
+        {
+            var openPanel = filterPanels.FirstOrDefault(panel => panel.IsVisible);
+            var dropDown = openPanel == null ? null
+                : VisualTree.Descendants(openPanel).OfType<ComboBox>().FirstOrDefault(combo => combo.IsDropDownOpen);
+            if (dropDown != null)
+            {
+                dropDown.IsDropDownOpen = false;
+                dropDown.Focus();
+            }
+            else if (openPanel != null && openPanel.Name != "PART_ElemFilters"
+                && VisualTree.Named<ButtonBase>(openPanel, "PART_ButtonBack") is ButtonBase back
+                && back.Command?.CanExecute(back.CommandParameter) == true)
+                back.Command.Execute(back.CommandParameter);
+            else CloseNativeFilters();
+        }
+
+        private void RestoreAfterNativeFilters(bool changed)
+        {
+            if (changed)
+            {
+                var active = api.MainView.GetActiveFilterPreset();
+                var matching = active == Guid.Empty ? null : ChipForPreset(api.Database.FilterPresets.Get(active));
+                SelectChip(matching);
+                hltbSorted = false;
+                ShowSort();
+                ShowChip();
+                QueueFirstResult();
+            }
+            else if (list.IsVisible && Window.GetWindow(list)?.IsActive == true) FocusGrid();
+            NativeFiltersChanged?.Invoke();
+        }
+
+        private void StepChip(int by)
+        {
+            var from = requestedChip ?? currentChip;
+            var at = model.Chips.IndexOf(from);
+            var next = quickPresetChip != null && from == quickPresetChip && by > 0
+                ? 0 : LibraryFilters.Step(at, model.Chips.Count, by);
+            if (next == at) return;
+            Pick(model.Chips[next]);
+        }
+
+        // Playnite's game menu is a modal window; when it closes Playnite's list focuses another cover, so the game's own
+        // cover takes focus back.
+        private void OpenGameMenu()
+        {
+            var item = list.SelectedItem;
+            if (!(LibraryFocus.IdOf(item) is Guid id) || playnite == null) return;
+            ArtemisLog.Info("Library: game menu of " + NameOf(item));
+            playnite.OpenGameMenu(id, () =>
+            {
+                if (list.Items.Contains(item)) list.Dispatcher.BeginInvoke(new Action(() => LibraryFocus.Bring(list, item)), DispatcherPriority.ContextIdle);
+            });
+        }
+
+        public void Apply(ArtemisSettings current)
+        {
+            if (list == null || chips == null) return;
+            if (current.TabSource != tabSource)
+            {
+                var key = currentChip?.Key;
+                BuildChips(current.TabSource);
+                var matching = chips.FirstOrDefault(c => c.Key == key);
+                if (quickPresetChip != null)
+                {
+                    matching = LibraryFilters.FindPresetChip(chips, quickPresetChip.Preset, PlayniteWords.For(api));
+                    if (matching == null)
+                    {
+                        matching = quickPresetChip;
+                        chips.Add(matching);
+                    }
+                }
+                SelectChip(matching ?? (key == null ? null : chips[0]));
+                CountChips();
+                if (key != null && matching == null) ApplyFilter(currentChip, first: true);
+                else ShowChip();
+            }
+
+            ShapeGrid();
+            model.Info?.ShowTimes(current.HltbTimes);
+        }
+
+        private void BuildChips(TabSource source)
+        {
+            tabSource = source;
+            chips = LibraryFilters.BuildTabs(api, source, home: false).Select(t => LibraryFilters.Chip(t, chip => Pick(chip))).ToList();
+            model.Chips.Clear();
+        }
+
+        private FilterChip ChipForPreset(FilterPreset preset)
+        {
+            if (preset == null) return null;
+            var matching = LibraryFilters.FindPresetChip(chips, preset, PlayniteWords.For(api));
+            if (matching != null) return matching;
+
+            RemoveQuickPresetChip();
+            quickPresetChip = LibraryFilters.Chip(new GameTab(preset.Id.ToString(), preset.Name, preset), Pick);
+            quickPresetChip.Count = Count(quickPresetChip);
+            chips.Add(quickPresetChip);
+            return quickPresetChip;
+        }
+
+        private void SelectChip(FilterChip chip)
+        {
+            if (currentChip == chip) return;
+            if (currentChip != null) currentChip.IsCurrent = false;
+            if (chip != quickPresetChip) RemoveQuickPresetChip();
+            currentChip = chip;
+            if (currentChip != null) currentChip.IsCurrent = true;
+            UpdateVisibleChips();
+        }
+
+        private void RemoveQuickPresetChip()
+        {
+            if (quickPresetChip == null) return;
+            chips.Remove(quickPresetChip);
+            model.Chips.Remove(quickPresetChip);
+            quickPresetChip = null;
+        }
+
+        private void Pick(FilterChip chip)
+        {
+            if (chip == (requestedChip ?? currentChip) || !model.Chips.Contains(chip)) return;
+            requestedChip = chip;
+            categoryResults.Switch(() =>
+            {
+                requestedChip = null;
+                if (chip == currentChip || !model.Chips.Contains(chip)) return;
+                SelectChip(chip);
+                ApplyFilter(chip, first: true);
+            }, list, VisualTree.Named<FrameworkElement>(host, EmptyName));
+        }
+
+        private void ApplyFilter(FilterChip chip, bool first = false)
+        {
+            try
+            {
+                api.MainView.ApplyFilterPreset(chip.Preset);
+            }
+            catch (Exception e)
+            {
+                ArtemisLog.Error($"Library: filter {chip.Label} could not be applied", e);
+            }
+
+            if (chip.Preset.SortingOrder != null) hltbSorted = false;
+            if (hltbSorted) ApplyHltbOrder();
+            ShowSort();
+            ShowChip();
+            if (first) QueueFirstResult();
+            else RefreshResults();
+            ArtemisLog.Info($"Library: filter {chip.Label}, {list.Items.Count} games");
+        }
+
+        private void RefreshResults(bool first = false)
+        {
+            var count = list.Items.Count;
+            model.EmptyMessage = count == 0
+                ? (currentChip?.EmptyMessage ?? Words.Say("ArtemisCoreTextNothingMatchesThisFilter"))
+                : null;
+            if (count == 0)
+            {
+                settle.Stop();
+                if (wantedId != Guid.Empty || shownId != Guid.Empty || model.Info != null)
+                {
+                    wantedId = shownId = Guid.Empty;
+                    ShowText(null);
+                }
+            }
+            else Want(first ? list.Items[0] : LibraryFocus.Pick(list.Items.Cast<object>(), shownId), true);
+        }
+
+        private void QueueRecount() => list.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            recount.Stop();
+            recount.Start();
+        }));
+
+        private void Recount()
+        {
+            recount.Stop();
+            CountChips();
+            RefreshResults();
+            ShowChip();
+            ShowRail();
+        }
+
+        private void CountChips()
+        {
+            foreach (var chip in chips)
+                chip.Count = Count(chip);
+            UpdateVisibleChips();
+        }
+
+        private int? Count(FilterChip chip) => LibraryFilters.CountGames(chip.Label,
+            () => api.Database.GetFilteredGames(chip.Preset.Settings ?? new FilterPresetSettings()).Count());
+
+        private void UpdateVisibleChips() => LibraryFilters.UpdateVisible(chips, model.Chips, currentChip,
+            chip => chip == quickPresetChip ? null : chip.Count);
+
+        // More chips than fit scroll sideways, so the selected one is brought into view.
+        private void ShowChip()
+        {
+            if (currentChip == null) return;
+            bringChip?.Abort();
+            bringChip = list.Dispatcher.BeginInvoke(new Action(() =>
+                VisualTree.Descendants(host).OfType<ButtonBase>().FirstOrDefault(b => b.DataContext == currentChip)?.BringIntoView()), DispatcherPriority.Loaded);
+        }
+
+        // Playnite refreshes the collection and restores its own selection through the dispatcher.
+        private void QueueFirstResult()
+        {
+            if (firstResultQueued) return;
+            firstResultQueued = true;
+            list.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                firstResultQueued = false;
+                RefreshResults(first: true);
+                if (list.IsVisible && !FiltersOpen && !model.SortOpen && Window.GetWindow(list)?.IsActive == true)
+                    FocusGrid(first: true);
+            }), DispatcherPriority.ContextIdle);
+        }
+
+        private void FocusGrid(bool first = false)
+        {
+            var item = first && list.Items.Count > 0 ? list.Items[0] : LibraryFocus.Pick(list.Items.Cast<object>(), shownId);
+            if (item == null) list.Focus();
+            else LibraryFocus.Bring(list, item, first);
+        }
+
+        private bool InFirstRow()
+        {
+            if (!(Keyboard.FocusedElement is DependencyObject focused) || !VisualTree.IsInside(list, focused)) return false;
+            if (!(ItemsControl.ContainerFromElement(list, focused) is FrameworkElement item)) return true;
+            var index = list.ItemContainerGenerator.IndexFromContainer(item);
+            var top = item.TranslatePoint(new Point(), list).Y;
+            var first = list.ItemContainerGenerator.ContainerFromIndex(0) as FrameworkElement;
+            return index >= 0 && (index == 0 || first != null && Math.Abs(first.TranslatePoint(new Point(), list).Y - top) < 1);
+        }
+
+        private void OnFocused(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            if (!(e.NewFocus is DependencyObject focused) || !(ItemsControl.ContainerFromElement(list, focused) is ListBoxItem container)) return;
+            var entry = list.ItemContainerGenerator.ItemFromContainer(container);
+            MarkLetter(entry);
+            Want(entry, false);
+        }
+
+        // While a direction is held the band waits for the selection to rest, as Home does.
+        private void Want(object entry, bool now)
+        {
+            if (!(LibraryFocus.IdOf(entry) is Guid id) || id == wantedId && id == shownId) return;
+            wantedId = id;
+            settle.Stop();
+            if (now) ShowWanted();
+            else settle.Start();
+        }
+
+        private void ShowWanted()
+        {
+            settle.Stop();
+            if (wantedId == shownId) return;
+            var game = api.Database.Games.Get(wantedId);
+            if (game == null) return;
+            shownId = wantedId;
+            var info = new HomeGame(game, key => host.TryFindResource(key) as Geometry) { LogoPath = HomeGame.LogoPathFor(api, game) };
+            info.RefreshMeta(DateTime.Now);
+            ReadAddons(info);
+            LoadAccent(info);
+            Friends?.Apply(info);
+            ShowCount(info);
+            ShowText(info);
+            ArtworkSelected?.Invoke(game);
+        }
+
+        // The title takes its colour from the cover.
+        private void LoadAccent(HomeGame info)
+        {
+            if (string.IsNullOrEmpty(info.Game.CoverImage)) return;
+            var path = api.Database.GetFullFilePath(info.Game.CoverImage);
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                var image = ArtLoader.Decode(path, 160);
+                if (image != null) host.Dispatcher.BeginInvoke(new Action(() => info.Cover = image));
+            });
+        }
+
+        public PlayerCounts Counts { get; set; }
+
+        public FriendsOnGames Friends { get; set; }
+
+        public HomeGame ShownGame => model.Info;
+
+        // The neighbours that may be fetched ahead are a few covers either way of the shown one.
+        private void ShowCount(HomeGame info)
+        {
+            if (Counts == null) return;
+            var entries = list.Items.Cast<object>().ToList();
+            var at = entries.FindIndex(e => LibraryFocus.IdOf(e) as Guid? == info.Game.Id);
+            if (at < 0)
+            {
+                Counts.Show(PlayerCounts.Library, info);
+                return;
+            }
+
+            var from = Math.Max(0, at - 10);
+            var around = entries.Skip(from).Take(21).Select(e => LibraryFocus.IdOf(e) is Guid id ? api.Database.Games.Get(id) : null).ToList();
+            Counts.Show(PlayerCounts.Library, info, around, at - from);
+        }
+
+        private void ReadAddons(HomeGame info)
+        {
+            var achievements = addons?.Achievements;
+            var hltb = addons?.Hltb;
+            if (achievements == null && hltb == null) return;
+            Task.Run(() =>
+            {
+                var trophies = achievements?.For(info.Game.Id)?.Count;
+                var times = hltb?.Read(info.Game.Id);
+                host.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    info.Trophies = trophies;
+                    info.Beat = times;
+                    info.ShowTimes(settings().HltbTimes);
+                }));
+            }).ContinueWith(t => ArtemisLog.Error("Library: add-on data failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
+        }
+
+        // The art is Playnite's own background, which changes with the selection; the text follows it a moment later.
+        private void ShowText(HomeGame game)
+        {
+            var version = ++textVersion;
+            var info = VisualTree.Named<FrameworkElement>(host, InfoName);
+            if (info == null || model.Info == null)
+            {
+                if (info != null) entrance.Settle(info);
+                model.Info = game;
+                return;
+            }
+
+            var profile = motion.Profile;
+            var fadeOut = motion.Paced(new DoubleAnimation(0, new Duration(profile.TextDelay)) { EasingFunction = motion.MoveEase });
+            fadeOut.Completed += (s, e) =>
+            {
+                if (version != textVersion) return;
+                model.Info = game;
+                entrance.Play(info);
+            };
+            info.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+        }
+
+        // Playnite's tile panel takes its columns, cover shape and spacing from its own settings; Artemis sets them on the
+        // panel only, so Playnite's settings stay as they are.
+        private void ShapeGrid()
+        {
+            var panel = VisualTree.Descendants(list).OfType<Panel>().FirstOrDefault(p => p.GetType().Name == TilePanelType);
+            if (panel == null || panel.ActualWidth <= 0 || panel.ActualHeight <= 0) return;
+            if (shapedPanel != panel)
+            {
+                shapedPanel = panel;
+                panel.SizeChanged += (s, e) => ShapeGrid();
+                QueueSquareTiles();
+            }
+
+            var type = panel.GetType();
+            var current = settings();
+            var square = current.LibrarySquareTiles;
+            // The panel already reaches out by the last outset; the shape is for the width between the band's edges. Until a
+            // new margin is laid out, the panel's width still has the old outset in it.
+            if (!LaidOut(panel))
+            {
+                AwaitLayout(panel);
+                return;
+            }
+
+            var width = panel.ActualWidth - 2 * appliedOutset;
+            var height = panel.ActualHeight + appliedVerticalInset;
+            var shape = LibraryGrid.Fit(width, height, current.CoverSize, square);
+            var columns = shape.Columns;
+            var key = $"{columns}:{square}:{shape.Rows}:{shape.RatioWidth}:{shape.RatioHeight}:{shape.SidePadding}:{shape.Outset:F4}:{shape.TopInset:F4}:{shape.BottomInset:F4}";
+            if (key == shapeKey) return;
+            var shapeChanged = shapedColumns != columns || shapedSquare != square;
+            var focused = shapedColumns != 0 && shapeChanged && InGrid ? list.SelectedItem : null;
+            var focusedId = LibraryFocus.IdOf(focused);
+            shapedColumns = columns;
+            shapedSquare = square;
+            shapeKey = key;
+            appliedOutset = shape.Outset;
+            appliedVerticalInset = shape.TopInset + shape.BottomInset;
+            ResourceWriter.Set(resources, "ArtemisLibraryListMargin", ListMargin(shape.SidePadding, shape.Outset, shape.TopInset, shape.BottomInset));
+            if (VisualTree.Descendants(list).OfType<ItemsPresenter>().FirstOrDefault() is ItemsPresenter presenter)
+                presenter.Margin = new Thickness(shape.SidePadding, 0, shape.SidePadding, 0);
+            ResourceWriter.Set(resources, "ArtemisLibraryListMask", ListMask(shape.TopCut, shape.BottomCut));
+            ResourceWriter.Set(resources, "ArtemisLibraryCoverMargin", shape.CoverMargin);
+            ResourceWriter.Set(resources, "ArtemisLibraryCoverRect", new Rect(0, 0, shape.CoverWidth, shape.CoverHeight));
+            ResourceWriter.Set(resources, "ArtemisLibraryCoverRingRect", LibraryGrid.RingRect(shape.CoverWidth, shape.CoverHeight));
+            ResourceWriter.Set(resources, "ArtemisLibraryCoverAlignment", square ? AlignmentY.Top : AlignmentY.Center);
+            Set(panel, Property(type, "UseHorizontalLayoutProperty"), false);
+            Set(panel, Property(type, "RowsProperty"), shape.Rows);
+            var ratio = type.GetProperty("ItemAspectRatio")?.PropertyType.GetConstructor(new[] { typeof(int), typeof(int) })
+                ?.Invoke(new object[] { shape.RatioWidth, shape.RatioHeight });
+            if (ratio != null) panel.SetValue(Property(type, "ItemAspectRatioProperty"), ratio);
+            if (focused != null)
+                list.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (shapedColumns == columns && shapedSquare == square && InGrid && Equals(LibraryFocus.IdOf(list.SelectedItem), focusedId))
+                        LibraryFocus.Bring(list, list.SelectedItem);
+                }), DispatcherPriority.Loaded);
+            ArtemisLog.Info($"Library: {columns} columns in {width:0}x{height:0}, {shape.Rows} rows, cover {shape.CoverWidth:0} px, margin {shape.CoverMargin}, viewport insets {shape.TopInset:0.#}/{shape.BottomInset:0.#}, fade to {shape.FadeEnd}");
+        }
+
+        private bool LaidOut(UIElement panel) =>
+            panel.IsMeasureValid && !(VisualTreeHelper.GetParent(list) is UIElement holder && !holder.IsMeasureValid);
+
+        // A hidden Library is never measured, so waiting by re-queuing would spin the dispatcher above input priority.
+        private void AwaitLayout(UIElement panel)
+        {
+            if (awaitingLayout) return;
+            awaitingLayout = true;
+            EventHandler done = null;
+            done = (s, e) =>
+            {
+                if (!LaidOut(panel)) return;
+                panel.LayoutUpdated -= done;
+                awaitingLayout = false;
+                ShapeGrid();
+            };
+            panel.LayoutUpdated += done;
+        }
+
+        private static DependencyProperty Property(Type type, string name) =>
+            type.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null) as DependencyProperty;
+
+        private static void Set(DependencyObject target, DependencyProperty property, object value)
+        {
+            if (property != null && !Equals(target.GetValue(property), value)) target.SetValue(property, value);
+        }
+    }
+}

@@ -1,0 +1,273 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.Remoting.Messaging;
+using System.Runtime.Remoting.Proxies;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Windows.Media;
+using Artemis.Core;
+using Playnite.SDK;
+using Playnite.SDK.Models;
+using Xunit;
+
+namespace Artemis.Core.Tests
+{
+    public class QuickMenuTests
+    {
+        private static readonly int[] WithGame = { 2, 2, 5 };
+
+        [Theory]
+        [InlineData(MotionStyle.Fluid, ArtemisScreen.Home, true, 195, 155)]
+        [InlineData(MotionStyle.Calm, ArtemisScreen.Home, true, 312, 248)]
+        [InlineData(MotionStyle.Snappy, ArtemisScreen.Home, true, 107, 85)]
+        [InlineData(MotionStyle.Reduced, ArtemisScreen.Store, false, 110, 95)]
+        [InlineData(MotionStyle.Snappy, ArtemisScreen.Friends, true, 107, 85)]
+        [InlineData(MotionStyle.Snappy, ArtemisScreen.Store, true, 107, 85)]
+        [InlineData(MotionStyle.Snappy, ArtemisScreen.Activity, true, 107, 85)]
+        public void OpeningAndClosingFollowTheSlideDuration(MotionStyle style, ArtemisScreen section, bool slides, int openMs, int closeMs)
+        {
+            WallpaperTests.OnDispatcher(async () =>
+            {
+                var template = (ControlTemplate)XamlReader.Parse(
+                    "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='ContentControl'>" +
+                    "<Border Name='" + QuickMenu.PanelName + "'/></ControlTemplate>");
+                var host = new ContentControl { Name = QuickMenu.HostName, Template = template };
+                var window = new Window
+                {
+                    Content = host, Width = 320, Height = 240, ShowActivated = false, ShowInTaskbar = false,
+                    WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000
+                };
+                var motion = new MotionPublisher(window.Resources);
+                motion.Apply(new ArtemisSettings { Motion = style });
+                var games = new MethodStub<IItemCollection<Game>>("GetEnumerator", () => Enumerable.Empty<Game>().GetEnumerator()).Object;
+                var database = new MethodStub<IGameDatabaseAPI>("get_Games", () => games).Object;
+                var api = new MethodStub<IPlayniteAPI>("get_Database", () => database).Object;
+                var durations = new List<TimeSpan>();
+                var live = new LiveState
+                {
+                    FriendsVisibility = section == ArtemisScreen.Friends ? Visibility.Visible : Visibility.Collapsed,
+                    StoreVisibility = section == ArtemisScreen.Store ? Visibility.Visible : Visibility.Collapsed,
+                    ActivityVisibility = section == ArtemisScreen.Activity ? Visibility.Visible : Visibility.Collapsed
+                };
+                var menu = new QuickMenu(api, live, motion, new RunningGames(), null, () => true, follow: durations.Add);
+                try
+                {
+                    window.Show();
+                    window.UpdateLayout();
+                    Assert.True(menu.Attach(window, null));
+                    var panel = VisualTree.Named<Border>(host, QuickMenu.PanelName);
+                    Assert.NotNull(panel);
+                    Assert.True(menu.Handle(new ArtemisInput(PadButton.Guide, ArtemisAction.QuickMenu, InputKind.Press, InputSource.Controller)));
+                    Assert.True(menu.IsOpen);
+                    var duration = motion.Profile.QuickMenu.TimeSpan;
+                    Assert.Equal(TimeSpan.FromMilliseconds(openMs), duration);
+                    Assert.Equal(TimeSpan.FromMilliseconds(closeMs), motion.Profile.QuickMenuExit.TimeSpan);
+                    Assert.Equal(slides ? new[] { duration } : Array.Empty<TimeSpan>(), durations);
+                    Assert.True(menu.Handle(new ArtemisInput(PadButton.B, ArtemisAction.Back, InputKind.Press, InputSource.Controller)));
+                    Assert.False(menu.IsOpen);
+                    Assert.Equal(slides ? new[] { duration, motion.Profile.QuickMenuExit.TimeSpan } : Array.Empty<TimeSpan>(), durations);
+                    for (var i = 0; i < 30 && live.QuickMenuVisibility == Visibility.Visible; i++) await Task.Delay(25);
+                    Assert.Equal(Visibility.Hidden, live.QuickMenuVisibility);
+                }
+                finally { window.Close(); }
+            });
+        }
+
+        private sealed class MethodStub<T> : RealProxy
+        {
+            private readonly string method;
+            private readonly Func<object> result;
+
+            public MethodStub(string method, Func<object> result) : base(typeof(T))
+            {
+                this.method = method;
+                this.result = result;
+            }
+
+            public T Object => (T)GetTransparentProxy();
+
+            public override IMessage Invoke(IMessage message)
+            {
+                var call = (IMethodCallMessage)message;
+                Assert.Equal(method, call.MethodName);
+                return new ReturnMessage(result(), null, 0, call.LogicalCallContext, call);
+            }
+        }
+
+        private static QuickItem Item(QuickAction action) => new QuickItem(action, action.ToString(), null, _ => { });
+
+        private static QuickMenuModel Panel()
+        {
+            return new QuickMenuModel
+            {
+                ProfileItem = Item(QuickAction.SwitchProfile), EditProfileItem = Item(QuickAction.EditProfile),
+                ReturnItem = Item(QuickAction.ReturnToGame), CloseItem = Item(QuickAction.CloseGame),
+                MusicItem = Item(QuickAction.Music), VolumeItem = Item(QuickAction.Volume), OutputItem = Item(QuickAction.Output),
+                TopTiles = new[] { Item(QuickAction.Themes), Item(QuickAction.UpdateLibrary) },
+                Tiles = new[] { Item(QuickAction.ArtemisSettings), Item(QuickAction.PlayniteSettings) },
+                Power = new[] { Item(QuickAction.Sleep), Item(QuickAction.Restart) }
+            };
+        }
+
+        [Theory]
+        [InlineData(true, QuickAction.ReturnToGame)]
+        [InlineData(false, QuickAction.ArtemisSettings)]
+        public void ExpandedPanelOpensOnTheGameOrArtemisSettings(bool running, QuickAction expected)
+        {
+            var panel = Panel();
+            panel.RunningName = running ? "Game" : null;
+            panel.HasProfile = true;
+            panel.Sound.Show(new AudioState(), null);
+            var rows = panel.Rows(true);
+            var focus = QuickGrid.Start(rows, null, running);
+            Assert.Equal(expected, rows[focus.Item1][focus.Item2].Action);
+            Assert.Equal(new[] { QuickAction.Volume, QuickAction.Output, QuickAction.Music, QuickAction.Themes, QuickAction.ArtemisSettings,
+                QuickAction.Sleep }, rows.Skip(running ? 2 : 1).Select(r => r[0].Action));
+        }
+
+        [Theory]
+        [InlineData(QuickAction.EditProfile, 0, 1)]
+        [InlineData(QuickAction.Themes, 1, 0)]
+        [InlineData(QuickAction.SwitchProfile, 0, 0)]
+        public void ReturningFromAChildRestoresItsItemByAction(QuickAction action, int row, int column)
+        {
+            var panel = Panel();
+            panel.HasProfile = true;
+            Assert.Equal(Tuple.Create(row, column), QuickGrid.Start(panel.Rows(true), action, false));
+            panel.HasProfile = false;
+            Assert.DoesNotContain(panel.Rows(true).SelectMany(r => r), item => item.Action == QuickAction.EditProfile);
+            if (action == QuickAction.EditProfile)
+                Assert.Equal(Tuple.Create(1, 0), QuickGrid.Start(panel.Rows(true), action, false));
+        }
+
+        [Fact]
+        public void OriginalTemplateOnlyFocusesItemsItDraws()
+        {
+            var panel = Panel();
+            panel.HasProfile = true;
+            panel.Sound.Show(new AudioState(), null);
+            Assert.Equal(new[] { QuickAction.SwitchProfile, QuickAction.Volume, QuickAction.Output, QuickAction.ArtemisSettings,
+                QuickAction.PlayniteSettings, QuickAction.Sleep, QuickAction.Restart }, panel.Rows(false).SelectMany(r => r).Select(i => i.Action));
+        }
+
+        [Fact]
+        public void VerticalMovesSkipEmptyRowsAndClampTheColumn()
+        {
+            var rows = new[] { 2, 0, 0, 1, 0 };
+            int row = 0, column = 1;
+            QuickGrid.Step(rows, ref row, ref column, 1, 0);
+            Assert.Equal(3, row);
+            Assert.Equal(0, column);
+            QuickGrid.Step(rows, ref row, ref column, 1, 0);
+            Assert.Equal(3, row);
+            QuickGrid.Step(rows, ref row, ref column, -1, 0);
+            Assert.Equal(0, row);
+        }
+
+        [Fact]
+        public void DownKeepsTheColumnWhereItFits()
+        {
+            int row = 1, column = 1;
+            QuickGrid.Step(WithGame, ref row, ref column, 1, 0);
+            Assert.Equal(2, row);
+            Assert.Equal(1, column);
+        }
+
+        [Fact]
+        public void UpToAShorterRowTakesItsLastItem()
+        {
+            int row = 2, column = 4;
+            QuickGrid.Step(WithGame, ref row, ref column, -1, 0);
+            Assert.Equal(1, row);
+            Assert.Equal(1, column);
+        }
+
+        [Fact]
+        public void MovesStopAtTheEdges()
+        {
+            int row = 0, column = 0;
+            QuickGrid.Step(WithGame, ref row, ref column, -1, 0);
+            QuickGrid.Step(WithGame, ref row, ref column, 0, -1);
+            Assert.Equal(0, row);
+            Assert.Equal(0, column);
+
+            row = 2;
+            column = 4;
+            QuickGrid.Step(WithGame, ref row, ref column, 1, 0);
+            QuickGrid.Step(WithGame, ref row, ref column, 0, 1);
+            Assert.Equal(2, row);
+            Assert.Equal(4, column);
+        }
+
+        [Theory]
+        [InlineData(QuickAction.Sleep, true)]
+        [InlineData(QuickAction.Restart, true)]
+        [InlineData(QuickAction.ShutDown, true)]
+        [InlineData(QuickAction.CloseGame, true)]
+        [InlineData(QuickAction.ReturnToGame, false)]
+        [InlineData(QuickAction.DesktopMode, false)]
+        [InlineData(QuickAction.ExitPlaynite, false)]
+        [InlineData(QuickAction.ArtemisSettings, false)]
+        public void PowerAndCloseGameAskFirst(QuickAction action, bool asks) => Assert.Equal(asks, QuickMenuText.NeedsConfirm(action));
+
+        [Fact]
+        public void ExitStreamAsksFirstOnlyWhileAGameRuns()
+        {
+            Assert.False(QuickMenuText.NeedsConfirm(QuickAction.ExitStream));
+            Assert.True(QuickMenuText.NeedsConfirm(QuickAction.ExitStream, true));
+            Assert.False(QuickMenuText.NeedsConfirm(QuickAction.ExitPlaynite, true));
+        }
+
+        [Fact]
+        public void ExitStreamLeadsThePowerRowOnlyWhileStreaming()
+        {
+            var exit = new QuickItem(QuickAction.ExitStream, "Exit stream", null, item => { });
+            var always = new[] { new QuickItem(QuickAction.Sleep, "Sleep", null, item => { }), new QuickItem(QuickAction.ExitPlaynite, "Exit Playnite", null, item => { }) };
+            Assert.Same(always, QuickMenuText.PowerRow(exit, always, false));
+            var streaming = QuickMenuText.PowerRow(exit, always, true);
+            Assert.Equal(new[] { QuickAction.ExitStream, QuickAction.Sleep, QuickAction.ExitPlaynite }, System.Linq.Enumerable.Select(streaming, item => item.Action));
+        }
+
+        [Theory]
+        [InlineData(CloseResult.TokenRejected, "rejected the token")]
+        [InlineData(CloseResult.NotAllowed, "not allowed to close apps")]
+        [InlineData(CloseResult.CertificateRejected, "certificate changed")]
+        [InlineData(CloseResult.TimedOut, "did not answer in time")]
+        [InlineData(CloseResult.InvalidResponse, "did not close the app")]
+        [InlineData(CloseResult.Unavailable, "could not be reached")]
+        public void SaysWhyTheStreamDidNotEnd(CloseResult result, string reason)
+        {
+            Words.Use("en");
+            Assert.Contains(reason, QuickMenuText.CloseReason(result));
+        }
+
+        [Fact]
+        public void TheDateIsInArtemissLanguageWhateverWindowsUses()
+        {
+            var before = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+                Assert.Equal("Thu December 3", QuickMenuText.DateText(new DateTime(2026, 12, 3)));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = before;
+            }
+        }
+
+        [Theory]
+        [InlineData("Keven Dupont", "keven", "Keven Dupont")]
+        [InlineData(null, "keven", "Keven")]
+        [InlineData("  ", " élise ", "Élise")]
+        [InlineData(null, "", "")]
+        public void TheNameIsTheDisplayNameElseTheUserNameWithACapital(string displayName, string userName, string expected)
+        {
+            Assert.Equal(expected, QuickMenuText.PlayerName(displayName, userName));
+        }
+    }
+}

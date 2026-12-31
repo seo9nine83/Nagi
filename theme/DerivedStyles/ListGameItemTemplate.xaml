@@ -12,14 +12,14 @@
                     <Grid>
                         <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" TextAlignment="Center" Margin="12"
                                    VerticalAlignment="Center"
-                                   Style="{DynamicResource NagiBodyText}" FontWeight="ExtraBold" Foreground="{DynamicResource NagiInkBrush}" />
+                                   Style="{DynamicResource ArtemisBodyText}" FontWeight="ExtraBold" Foreground="{DynamicResource ArtemisInkBrush}" />
                         <Canvas>
                             <Image x:Name="PART_ImageCover" Visibility="Hidden" />
                         </Canvas>
                         <Border>
                             <Border.Background>
                                 <ImageBrush ImageSource="{Binding Source, ElementName=PART_ImageCover}" Stretch="UniformToFill"
-                                            AlignmentY="{DynamicResource NagiLibraryCoverAlignment}"
+                                            AlignmentY="{DynamicResource ArtemisLibraryCoverAlignment}"
                                             RenderOptions.BitmapScalingMode="Fant" />
                             </Border.Background>
                         </Border>

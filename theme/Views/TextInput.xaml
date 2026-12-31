@@ -2,23 +2,23 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="TextInputButton" BasedOn="{StaticResource {x:Type Button}}" TargetType="ButtonEx">
-        <Setter Property="Template" Value="{DynamicResource NagiNativeButtonTemplate}" />
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextBody}" />
+        <Setter Property="Template" Value="{DynamicResource ArtemisNativeButtonTemplate}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextBody}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="24,16,24,16" />
         <Setter Property="Margin" Value="8" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="MinWidth" Value="70" />
         <Setter Property="MinHeight" Value="70" />
     </Style>
 
     <Style x:Key="TextInputCheckbox" BasedOn="{StaticResource {x:Type CheckBoxEx}}" TargetType="CheckBoxEx">
-        <Setter Property="Template" Value="{DynamicResource NagiNativeChoiceTemplate}" />
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextBody}" />
+        <Setter Property="Template" Value="{DynamicResource ArtemisNativeChoiceTemplate}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextBody}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="MinHeight" Value="44" />
         <Setter Property="Padding" Value="16,8" />
@@ -33,30 +33,30 @@
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
         <Setter Property="TextWrapping" Value="NoWrap" />
-        <Setter Property="CaretBrush" Value="{DynamicResource NagiInkBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource ArtemisInkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="16,8" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <!-- Like Nagi's Name card: what is being typed is named above the field, with the window's note. -->
+                    <!-- Like Artemis's Name card: what is being typed is named above the field, with the window's note. -->
                     <StackPanel>
                         <TextBlock x:Name="Caption" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}, TargetNullValue='', FallbackValue=''}"
-                                   Style="{DynamicResource NagiLabelText}" Foreground="{DynamicResource NagiInkBrush}" Margin="4,0,0,4" />
+                                   Style="{DynamicResource ArtemisLabelText}" Foreground="{DynamicResource ArtemisInkBrush}" Margin="4,0,0,4" />
                         <TextBlock x:Name="Note" Text="{Binding Text, RelativeSource={RelativeSource AncestorType=Window}, TargetNullValue='', FallbackValue=''}"
-                                   Style="{DynamicResource NagiLabelText}" FontWeight="Regular" Foreground="{DynamicResource NagiMutedInkBrush}"
+                                   Style="{DynamicResource ArtemisLabelText}" FontWeight="Regular" Foreground="{DynamicResource ArtemisMutedInkBrush}"
                                    TextWrapping="Wrap" Margin="4,0,0,12" />
-                        <Border x:Name="NagiKeyboardInputSurface" Background="{DynamicResource NagiPopupDarkBrush}"
+                        <Border x:Name="ArtemisKeyboardInputSurface" Background="{DynamicResource ArtemisPopupDarkBrush}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{DynamicResource NagiCornerRadius}" Padding="{TemplateBinding Padding}">
+                                CornerRadius="{DynamicResource ArtemisCornerRadius}" Padding="{TemplateBinding Padding}">
                             <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
                                           HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}" />
                         </Border>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter Property="BorderBrush" Value="{DynamicResource NagiAccentBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
                         </Trigger>
                         <Trigger SourceName="Caption" Property="Text" Value="">
                             <Setter TargetName="Caption" Property="Visibility" Value="Collapsed" />
@@ -71,10 +71,10 @@
     </Style>
 
     <Style x:Key="TextInputOptionsBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisPopupDarkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Child.Visibility, RelativeSource={RelativeSource Self}}" Value="Collapsed">
                 <Setter Property="Visibility" Value="Collapsed" />
@@ -83,9 +83,9 @@
     </Style>
 
     <Style x:Key="TextInputKeysBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisPopupDarkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
     </Style>
 </ResourceDictionary>

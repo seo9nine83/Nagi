@@ -1,35 +1,35 @@
 <p align="center">
-  <img src="NagiCore/icon.png" width="96" height="96" alt="Nagi logo">
+  <img src="ArtemisCore/icon.png" width="96" height="96" alt="Artemis logo">
 </p>
 
-<h1 align="center">Nagi 凪</h1>
+<h1 align="center">Artemis 凪</h1>
 
 <p align="center">A feature-packed, controller-first console experience for <a href="https://playnite.link/">Playnite Fullscreen</a>.</p>
 
-![Nagi Home with recently played games, Steam friends, and a live player count](screenshots/home.jpg)
+![Artemis Home with recently played games, Steam friends, and a live player count](screenshots/home.jpg)
 
 ## Installation
 
 Requires Windows and Playnite 10 or later.
 
-1. Open [GitHub Releases](https://github.com/McflurryQc/Nagi/releases) and download **Nagi** (`.pthm`) and **Nagi Core** (`.pext`) from the latest release’s **Assets**.
+1. Open [GitHub Releases](https://github.com/seo9nine83/Nagi/releases) and download **Artemis** (`.pthm`) and **Artemis Core** (`.pext`) from the latest release’s **Assets**.
 2. Drag both files into Playnite in Desktop Mode, confirm the installs, and restart.
-3. Switch to Fullscreen Mode, select **Nagi** under **Settings → Visuals → Theme**, then restart when prompted.
-4. Follow Nagi’s first-run setup. It checks for **Extra Metadata Loader**, **HowLongToBeat**, and **GameActivity**, and offers to install any that are missing.
+3. Switch to Fullscreen Mode, select **Artemis** under **Settings → Visuals → Theme**, then restart when prompted.
+4. Follow Artemis’s first-run setup. It checks for **Extra Metadata Loader**, **HowLongToBeat**, and **GameActivity**, and offers to install any that are missing.
 
 ## Features
 
 - **Home and Library** let you jump back into recent games or browse, search, filter, and sort your collection with a controller. Home supports optional square covers.
-- **Quick menu** opens from anywhere in Nagi. Return to or close a running game, adjust audio, control music, and access profiles, themes, settings, and power controls.
+- **Quick menu** opens from anywhere in Artemis. Return to or close a running game, adjust audio, control music, and access profiles, themes, settings, and power controls.
 - **Steam Friends and chat** show who’s online and what they’re playing. Sign in by QR code, get friend activity and message notifications, and chat with quick replies or the on-screen keyboard.
 - **Steam Store** brings deals, new releases, free games, and your wishlist into fullscreen. Compare Steam prices across PC storefronts with **GG.deals** for current offers, historical lows, and optional keyshop prices. **IsThereAnyDeal** powers the official-shop list in **All prices**, with DRM and platform details where available.
 - **Game details** bring together HowLongToBeat estimates, live Steam player counts, trailers, and screenshots. Browse Steam and Xbox Game Bar captures or revisit your play history in the timeline.
 - **Activity and achievements** show your play sessions, weekly totals, most-played games, and achievement progress. Achievements use the Playnite Achievements add-on.
-- **Launch and session screens** show when a game is starting and summarize playtime, new achievements, and captures after you quit. Use the Guide button to switch between Nagi and a running game.
-- **Personalization** includes local profiles with their own favorites and appearance, live previews for palettes and wallpapers, and an idle screen. Nagi shows controller battery status and can switch button prompts automatically. Edit game artwork through SteamGridDB and preview game music on hover through UniPlaySong.
+- **Launch and session screens** show when a game is starting and summarize playtime, new achievements, and captures after you quit. Use the Guide button to switch between Artemis and a running game.
+- **Personalization** includes local profiles with their own favorites and appearance, live previews for palettes and wallpapers, and an idle screen. Artemis shows controller battery status and can switch button prompts automatically. Edit game artwork through SteamGridDB and preview game music on hover through UniPlaySong.
 - **Vibepollo streaming** adds **Exit stream** to the Quick menu and remembers settings for each Moonlight client. Set a client’s Performance mode, Library cover size, and startup profile.
 
-Nagi is available in English and French.
+Artemis is available in English and French.
 
 ## Screenshots
 
@@ -45,9 +45,9 @@ Nagi is available in English and French.
 | --- | --- |
 | [![Steam Store browsing with game prices and discounts](screenshots/store.jpg)](screenshots/store.jpg) | [![Activity with playtime totals and most-played games](screenshots/activity.jpg)](screenshots/activity.jpg) |
 
-| Themes and wallpapers | Nagi settings |
+| Themes and wallpapers | Artemis settings |
 | --- | --- |
-| [![Nagi theme customization with a wallpaper preview and the Use button hint](screenshots/themes-wallpapers.jpg)](screenshots/themes-wallpapers.jpg) | [![Nagi settings with appearance, controls, sound, and streaming categories](screenshots/nagi-settings.jpg)](screenshots/nagi-settings.jpg) |
+| [![Artemis theme customization with a wallpaper preview and the Use button hint](screenshots/themes-wallpapers.jpg)](screenshots/themes-wallpapers.jpg) | [![Artemis settings with appearance, controls, sound, and streaming categories](screenshots/artemis-settings.jpg)](screenshots/artemis-settings.jpg) |
 
 ### Quick menu
 
@@ -58,18 +58,18 @@ Nagi is available in English and French.
 <details>
 <summary>Sound packs</summary>
 
-Open **Nagi settings → Sound → Browse sound packs** to search or sort DeckThemes packs. Press **X** to preview the highlighted pack and **A** to install and use it. PS4, PS5, Switch, Switch 2, Xbox 360, and Xbox One are featured on the first page.
+Open **Artemis settings → Sound → Browse sound packs** to search or sort DeckThemes packs. Press **X** to preview the highlighted pack and **A** to install and use it. PS4, PS5, Switch, Switch 2, Xbox 360, and Xbox One are featured on the first page.
 
-Downloaded packs appear under **Installed** in the dialog and in **Sound pack**. They work offline, and each profile remembers its selection. Nagi is included with the theme and supplies any missing cues.
+Downloaded packs appear under **Installed** in the dialog and in **Sound pack**. They work offline, and each profile remembers its selection. Artemis is included with the theme and supplies any missing cues.
 
-To delete a download, highlight it under **Installed**, press **Y**, and confirm **Remove**. Profiles using that pack fall back to Nagi until the pack is installed again or a different sound pack is selected.
+To delete a download, highlight it under **Installed**, press **Y**, and confirm **Remove**. Profiles using that pack fall back to Artemis until the pack is installed again or a different sound pack is selected.
 
 </details>
 
 <details>
 <summary>Store price comparisons</summary>
 
-Add your **GG.deals key** and **IsThereAnyDeal key** in **Nagi settings → Store**. If a key is missing or rejected, the corresponding price check or shop list uses CheapShark in US dollars. Steam prices use your selected Store currency. [Get a GG.deals API key](https://gg.deals/api/) · [Get an IsThereAnyDeal API key](https://isthereanydeal.com/apps/)
+Add your **GG.deals key** and **IsThereAnyDeal key** in **Artemis settings → Store**. If a key is missing or rejected, the corresponding price check or shop list uses CheapShark in US dollars. Steam prices use your selected Store currency. [Get a GG.deals API key](https://gg.deals/api/) · [Get an IsThereAnyDeal API key](https://isthereanydeal.com/apps/)
 
 </details>
 
@@ -79,9 +79,9 @@ Add your **GG.deals key** and **IsThereAnyDeal key** in **Nagi settings → Stor
 Verified with Vibepollo 2.18.9.
 
 1. In Vibepollo’s web UI, create an API token with `GET /api/clients/list` to detect clients and `POST /api/apps/close` to end the stream. [Vibepollo API documentation](https://github.com/Xenthio/Vibepollo/blob/master/docs/api.md)
-2. In fullscreen, open **Nagi settings → Streaming**. Set **HTTPS port** if it differs from the default of `47990`, then enter the **Vibepollo token**. If Nagi asks you to trust the host certificate, confirm only if the displayed SHA-256 fingerprint matches your host certificate.
-3. Connect from Moonlight to register the client. Select it under **Streaming** to set **Stream look** for Performance mode and **Cover size** for Library. With multiple Nagi profiles, you can also choose which **Profile** signs in when Playnite starts from that client. These client settings apply when Vibepollo identifies it as the only connected client.
-4. While streaming, choose **Exit stream** in the Quick menu’s power row. Nagi asks for confirmation if a game is running. When Vibepollo closes the streamed app, Playnite quits.
+2. In fullscreen, open **Artemis settings → Streaming**. Set **HTTPS port** if it differs from the default of `47990`, then enter the **Vibepollo token**. If Artemis asks you to trust the host certificate, confirm only if the displayed SHA-256 fingerprint matches your host certificate.
+3. Connect from Moonlight to register the client. Select it under **Streaming** to set **Stream look** for Performance mode and **Cover size** for Library. With multiple Artemis profiles, you can also choose which **Profile** signs in when Playnite starts from that client. These client settings apply when Vibepollo identifies it as the only connected client.
+4. While streaming, choose **Exit stream** in the Quick menu’s power row. Artemis asks for confirmation if a game is running. When Vibepollo closes the streamed app, Playnite quits.
 
 </details>
 

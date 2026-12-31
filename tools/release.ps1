@@ -1,5 +1,5 @@
 <#
-Release Nagi and Nagi Core together under one version.
+Release Artemis and Artemis Core together under one version.
 
   .\tools\release.ps1 -Version 0.2.0                      # bump, test, package, commit and tag locally
   .\tools\release.ps1 -Version 0.2.0 -Publish             # ...then push and create the GitHub release
@@ -21,7 +21,7 @@ $tag = "v$Version"
 $date = Get-Date -Format 'yyyy-MM-dd'
 
 $themeManifest = Join-Path $ThemeDir 'theme.yaml'
-$coreManifest = Join-Path $RepoRoot 'NagiCore\extension.yaml'
+$coreManifest = Join-Path $RepoRoot 'ArtemisCore\extension.yaml'
 $themeInstaller = Join-Path $RepoRoot 'manifests\theme-installer.yaml'
 $coreInstaller = Join-Path $RepoRoot 'manifests\core-installer.yaml'
 $changed = @($themeManifest, $coreManifest, $CoreProject, $themeInstaller, $coreInstaller)
@@ -73,7 +73,7 @@ if (-not $Changelog) {
 }
 
 $coreSdk = [regex]::Match([IO.File]::ReadAllText($CoreProject), 'Include="PlayniteSDK" Version="([^"]+)"').Groups[1].Value
-if (-not $coreSdk) { throw 'PlayniteSDK version not found in NagiCore.csproj' }
+if (-not $coreSdk) { throw 'PlayniteSDK version not found in ArtemisCore.csproj' }
 $themeApi = (Read-Manifest $themeManifest).ThemeApiVersion
 if (-not $themeApi) { throw 'ThemeApiVersion not found in theme.yaml' }
 
@@ -89,16 +89,16 @@ try {
     & "$PSScriptRoot\package.ps1"
 
     $dist = Join-Path $RepoRoot 'dist'
-    $themePackage = Join-Path $dist "Nagi_$Version.pthm"
-    $corePackage = Join-Path $dist "NagiCore_$Version.pext"
+    $themePackage = Join-Path $dist "Artemis_$Version.pthm"
+    $corePackage = Join-Path $dist "ArtemisCore_$Version.pext"
     foreach ($file in $themePackage, $corePackage) { if (-not (Test-Path $file)) { throw "Missing $file" } }
 
-    Add-InstallerPackage $themeInstaller $themeApi "$repoUrl/releases/download/$tag/Nagi_$Version.pthm"
-    Add-InstallerPackage $coreInstaller $coreSdk "$repoUrl/releases/download/$tag/NagiCore_$Version.pext"
+    Add-InstallerPackage $themeInstaller $themeApi "$repoUrl/releases/download/$tag/Artemis_$Version.pthm"
+    Add-InstallerPackage $coreInstaller $coreSdk "$repoUrl/releases/download/$tag/ArtemisCore_$Version.pext"
 
     Get-Git (@('add', '--') + $changed) | Out-Null
     Get-Git @('commit', '-q', '-m', "Release $tag") | Out-Null
-    Get-Git @('tag', '-a', $tag, '-m', "Nagi $Version") | Out-Null
+    Get-Git @('tag', '-a', $tag, '-m', "Artemis $Version") | Out-Null
 }
 catch {
     # Nothing is committed yet: put the version files and manifests back as they were.
@@ -113,7 +113,7 @@ if (-not $Publish) {
     Write-Host ''
     Write-Host "Committed and tagged $tag locally. To publish:"
     Write-Host "  git push origin $tag"
-    Write-Host "  gh release create $tag `"$themePackage`" `"$corePackage`" --verify-tag --title `"Nagi $Version`" --notes-file `"$notes`""
+    Write-Host "  gh release create $tag `"$themePackage`" `"$corePackage`" --verify-tag --title `"Artemis $Version`" --notes-file `"$notes`""
     Write-Host "  git push origin $branch"
     Write-Host "Undo instead: git tag -d $tag; git reset --hard HEAD~1"
     return
@@ -122,6 +122,6 @@ if (-not $Publish) {
 # Push the tag and upload the packages before main, so the installer manifests
 # served from main never point at a release that doesn't exist yet.
 Invoke-Checked { git -C $RepoRoot push origin $tag }
-Invoke-Checked { gh release create $tag $themePackage $corePackage --repo $repoUrl --verify-tag --title "Nagi $Version" --notes-file $notes }
+Invoke-Checked { gh release create $tag $themePackage $corePackage --repo $repoUrl --verify-tag --title "Artemis $Version" --notes-file $notes }
 Invoke-Checked { git -C $RepoRoot push origin $branch }
 Write-Host "Released $tag"

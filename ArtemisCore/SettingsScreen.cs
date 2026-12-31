@@ -1,0 +1,597 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace Artemis.Core
+{
+    public static class GridMoves
+    {
+        // Left and Right move along the row and Up and Down by a whole row; all stop at the edges of the list.
+        public static int Step(int at, int count, int columns, int dx, int dy)
+        {
+            if (count == 0) return 0;
+            var column = at % columns;
+            if (dx != 0 && (column + dx < 0 || column + dx >= columns)) return at;
+            var next = at + dx + dy * columns;
+            return next < 0 || next >= count ? at : next;
+        }
+    }
+
+    internal interface ISettingsSource
+    {
+        object Values { get; }
+        void Update(SettingRow row, object value);
+    }
+
+    public sealed class SettingsModel : Observable
+    {
+        private SettingsGroup group;
+
+        public SettingsModel(IReadOnlyList<SettingsGroup> groups, string title = "ArtemisCoreTextArtemisSettings")
+        {
+            Groups = groups;
+            Title = Words.Say(title);
+        }
+
+        public string Title { get; }
+
+        public IReadOnlyList<SettingsGroup> Groups { get; }
+
+        public SettingsGroup Group
+        {
+            get => group;
+            set => Set(ref group, value);
+        }
+
+    }
+
+    public sealed class SettingsScreen
+    {
+        public const string HostName = "ArtemisSettingsHost";
+        internal const string BackdropName = "ArtemisSettingsBackdrop";
+        internal const string PanelName = "ArtemisSettingsContent";
+        internal const string CategoryTitleName = "ArtemisSettingsCategoryTitle";
+        internal const string CategoryRowsName = "ArtemisSettingsCategoryRows";
+        private const double Travel = 12;
+        private const double CategoryTravel = 7;
+
+        private readonly LiveState live;
+        private readonly SettingsStore store;
+        private readonly MotionPublisher motion;
+        private readonly Action<TimeSpan> follow;
+        private readonly SettingsModel artemis;
+        private SettingsModel model;
+        private ISettingsSource source;
+        private PlayniteSettingsSource playnite;
+        private IReadOnlyList<SettingsGroup> groups => model.Groups;
+        internal bool RestartPending => model.Groups.SelectMany(g => g.Rows).Any(r => r.ShowRestartNote);
+        private const double RingRoom = 12;
+        private readonly StreamingSettings streaming;
+        private SettingsGroup devicePage;
+        private int deviceReturnRow;
+        private ContentControl host;
+        private OverlayMotion transition;
+        private DispatcherOperation categoryEntrance;
+        private FrameworkElement categoryTitle;
+        private ScrollViewer categoryRows;
+        private TranslateTransform categoryShift;
+        private int shownGroupIndex;
+        private int groupIndex;
+        private int rowIndex;
+        private bool inRows;
+        private SoundBoard sounds;
+
+        public SettingsScreen(LiveState live, SettingsStore store, MotionPublisher motion, IEnumerable<Palette> palettes, string version,
+            Func<ArtemisSettings, KeySource> keys = null, Func<string> steamAccount = null, Func<SecretPurpose, bool> keyRefused = null,
+            StreamDevices streams = null, Action<TimeSpan> follow = null, Func<string> updateStatus = null)
+        {
+            this.live = live;
+            this.store = store;
+            this.motion = motion;
+            this.follow = follow;
+            source = store;
+            var groups = SettingsCatalog.Build(palettes, version, keys, steamAccount, keyRefused, () => store.Current, updateStatus);
+            if (streams != null)
+            {
+                streaming = new StreamingSettings(streams, OpenDevice);
+                groups.Insert(groups.Count - 1, streaming.Group);
+                streams.Changed += RefreshStreaming;
+            }
+            model = artemis = new SettingsModel(groups);
+            BindRows();
+            store.Changed += (s, e) => { if (model == artemis) Refresh(); };
+            RefreshStreaming();
+            Refresh();
+            ShowFocus();
+            live.SettingsVisibility = Visibility.Collapsed;
+        }
+
+        private void BindRows()
+        {
+            for (var g = 0; g < groups.Count; g++)
+            {
+                var groupAt = g;
+                groups[g].Pick = new ActionCommand(() => PickGroup(groupAt));
+                var group = groups[g];
+                foreach (var row in group.AllRows)
+                    BindRow(row, step => PickRow(groupAt, group.Rows.ToList().IndexOf(row), step));
+            }
+        }
+
+        private static void BindRow(SettingRow row, Action<int> pick)
+        {
+            row.Pick = new ActionCommand(() => pick(0));
+            if (!row.IsChoice) return;
+            row.PreviousValue = new ActionCommand(() => pick(-1));
+            row.NextValue = new ActionCommand(() => pick(1));
+        }
+
+        public event Action Closed;
+
+        public event Action FocusMoved;
+
+        // A on Palette: the Themes screen opens over this one.
+        public event Action ThemesRequested;
+
+        public bool IsOpen { get; private set; }
+
+        public StreamingSettings Streaming => streaming;
+
+        public SettingRow Row(string label) => artemis.Groups.SelectMany(g => g.Rows).FirstOrDefault(r => r.LabelKey == label);
+
+        internal void UseSoundPacks(SoundBoard soundBoard, Action openBrowser)
+        {
+            sounds = soundBoard;
+            Row("ArtemisCoreTextBrowseSoundPacks").Open = openBrowser;
+        }
+
+        internal void RestoreSoundBrowserFocus()
+        {
+            if (IsOpen) ShowFocus(animateCategory: false);
+        }
+
+        internal void RefreshSoundPacks()
+        {
+            if (sounds == null) return;
+            sounds.RefreshPacks();
+            var row = Row("ArtemisCoreTextSoundPack");
+            row.SetOptions(sounds.Packs.Available.Select(SettingsCatalog.SoundPackOption).ToArray());
+            Refresh(row);
+        }
+
+        // After an entry row's outcome, so its hints and value show the new state.
+        public void Refresh(SettingRow row)
+        {
+            row.Refresh(store.Current);
+            if (IsOpen && model == artemis) FocusMoved?.Invoke();
+        }
+
+        public HintPlace HintPlace
+        {
+            get
+            {
+                if (!inRows) return HintPlace.SettingsGroups;
+                if (CurrentRow.IsInfo || !CurrentRow.IsEnabled) return HintPlace.SettingsInfo;
+                if (CurrentRow.IsAction) return HintPlace.SettingsOpen;
+                if (CurrentRow.IsLink) return HintPlace.SettingsLink;
+                if (CurrentRow.IsEntry) return HintPlace.SettingsEntry;
+                return CurrentRow.IsSwitch ? HintPlace.SettingsSwitch : HintPlace.SettingsValue;
+            }
+        }
+
+        public bool CanReset => inRows && CurrentRow.IsEnabled && CurrentRow.IsChanged;
+
+        public string HintAction => inRows && (CurrentRow.IsEntry || CurrentRow.IsAction) ? CurrentRow.ActionLabel?.Invoke() : null;
+
+        private SettingsGroup CurrentGroup => devicePage ?? groups.ElementAtOrDefault(groupIndex);
+
+        private SettingRow CurrentRow => CurrentGroup.Rows[rowIndex];
+
+        public bool Attach(Window window)
+        {
+            host = VisualTree.Named<ContentControl>(window, HostName);
+            if (host == null)
+            {
+                ArtemisLog.Info($"Settings: the theme has no {HostName}; Artemis settings stay off");
+                return false;
+            }
+
+            transition = new OverlayMotion(motion, host, () =>
+            {
+                live.SettingsVisibility = Visibility.Collapsed;
+                ResetCategoryMotion();
+            });
+            host.Content = model;
+            host.Dispatcher.BeginInvoke(new Action(Prewarm), DispatcherPriority.ApplicationIdle);
+            return true;
+        }
+
+        private void Prewarm()
+        {
+            if (live.SettingsVisibility != Visibility.Collapsed || VisualTree.Named<FrameworkElement>(host, PanelName) != null) return;
+            live.SettingsVisibility = Visibility.Hidden;
+            host.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (live.SettingsVisibility == Visibility.Hidden) live.SettingsVisibility = Visibility.Collapsed;
+            }), DispatcherPriority.Loaded);
+        }
+
+        public bool Owns(PadButton button) => IsOpen;
+
+        // A or B only moved between the categories and a category's rows.
+        internal event Action SteppedWithin;
+
+        public bool Handle(ArtemisInput input)
+        {
+            if (host == null || !IsOpen) return false;
+
+            var press = input.Kind == InputKind.Press;
+            if (!press && input.Kind != InputKind.Repeat) return true;
+            switch (input.Action)
+            {
+                case ArtemisAction.QuickMenu:
+                    if (press) Close();
+                    return true;
+                case ArtemisAction.Back:
+                    if (!press) return true;
+                    if (devicePage != null)
+                    {
+                        devicePage = null;
+                        rowIndex = deviceReturnRow;
+                    }
+                    else if (inRows)
+                    {
+                        inRows = false;
+                        SteppedWithin?.Invoke();
+                    }
+                    else
+                    {
+                        Close();
+                        return true;
+                    }
+
+                    break;
+                case ArtemisAction.MoveUp:
+                case ArtemisAction.MoveDown:
+                    Move(input.Action == ArtemisAction.MoveDown ? 1 : -1);
+                    break;
+                case ArtemisAction.MoveLeft:
+                case ArtemisAction.MoveRight:
+                    var by = input.Action == ArtemisAction.MoveRight ? 1 : -1;
+                    if (inRows) Change(CurrentRow.Stepped(by));
+                    else if (by > 0) EnterRows();
+                    break;
+                case ArtemisAction.Confirm:
+                    if (!press) return true;
+                    if (!inRows)
+                    {
+                        EnterRows();
+                        if (inRows) SteppedWithin?.Invoke();
+                    }
+                    else ActivateRow();
+                    break;
+                case ArtemisAction.GameMenu:
+                    if (!press || !CanReset) break;
+                    if (CurrentRow.IsEntry) ClearEntry(CurrentRow);
+                    else Change(CurrentRow.DefaultValue);
+                    break;
+                case ArtemisAction.PreviousTab:
+                case ArtemisAction.NextTab:
+                    if (!press) return true;
+                    SelectGroup(groupIndex + (input.Action == ArtemisAction.NextTab ? 1 : -1));
+                    break;
+                default:
+                    return true;
+            }
+
+            ShowFocus();
+            return true;
+        }
+
+        public void Open()
+        {
+            if (host == null || IsOpen) return;
+            RefreshSoundPacks();
+            Open(artemis, store);
+        }
+
+        internal void OpenPlaynite()
+        {
+            if (host == null || IsOpen) return;
+            if (playnite == null) playnite = PlayniteSettingsSource.Find();
+            var catalog = PlayniteSettingsCatalog.Installed(playnite);
+            Open(catalog.Build(), playnite);
+        }
+
+        internal void Open(SettingsModel catalog, ISettingsSource settings)
+        {
+            if (host == null || IsOpen) return;
+            ResetCategoryMotion();
+            model = catalog;
+            source = settings;
+            if (model != artemis) BindRows();
+            host.Content = model;
+            IsOpen = true;
+            groupIndex = 0;
+            rowIndex = 0;
+            inRows = false;
+            devicePage = null;
+            Refresh();
+            ShowFocus(animateCategory: false);
+            live.SettingsVisibility = Visibility.Visible;
+            var panel = VisualTree.Named<FrameworkElement>(host, PanelName);
+            if (panel == null)
+            {
+                host.UpdateLayout();
+                panel = VisualTree.Named<FrameworkElement>(host, PanelName);
+            }
+            var backdrop = VisualTree.Named<FrameworkElement>(host, BackdropName);
+            categoryTitle = VisualTree.Named<FrameworkElement>(host, CategoryTitleName);
+            categoryRows = VisualTree.Named<ScrollViewer>(host, CategoryRowsName);
+            categoryShift = null;
+            categoryRows?.ScrollToTop();
+            var profile = motion.Profile;
+            transition.Show(panel, y: Travel, shade: backdrop, duration: profile.Settings, shadeOpacity: profile.Slide ? 0.66 : 0.32);
+            if (panel != null && profile.Slide) follow?.Invoke(profile.Settings.TimeSpan);
+            ArtemisLog.Info("Settings: opened");
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            var profile = motion.Profile;
+            transition.Hide(profile.SettingsExit);
+            if (profile.Slide) follow?.Invoke(profile.SettingsExit.TimeSpan);
+            Closed?.Invoke();
+        }
+
+        private void Move(int by)
+        {
+            if (!inRows)
+            {
+                SelectGroup(groupIndex + by);
+                return;
+            }
+
+            var rows = CurrentGroup.Rows;
+            for (var next = rowIndex + by; next >= 0 && next < rows.Count; next += by)
+            {
+                if (!rows[next].IsEnabled) continue;
+                rowIndex = next;
+                break;
+            }
+        }
+
+        private void SelectGroup(int wanted)
+        {
+            var next = Math.Max(0, Math.Min(groups.Count - 1, wanted));
+            if (next == groupIndex) return;
+            devicePage = null;
+            groupIndex = next;
+            rowIndex = 0;
+            if (CurrentGroup.Rows.Count == 0) inRows = false;
+        }
+
+        private void EnterRows()
+        {
+            if (CurrentGroup == null || CurrentGroup.Rows.Count == 0) return;
+            inRows = true;
+            rowIndex = 0;
+        }
+
+        private void Change(object value)
+        {
+            var row = CurrentRow;
+            if (Equals(value, row.Value)) return;
+            if (row.SaveDeviceValue != null) row.SaveDeviceValue(value);
+            else
+            {
+                try { source.Update(row, value); }
+                catch (Exception e)
+                {
+                    ArtemisLog.Error("Settings: could not update " + row.Key, e);
+                }
+                if (model != artemis) Refresh();
+            }
+            ArtemisLog.Info($"Settings: {row.Label} is now {row.ValueText}");
+        }
+
+        private void PickGroup(int at)
+        {
+            if (!IsOpen) return;
+            devicePage = null;
+            groupIndex = at;
+            rowIndex = 0;
+            inRows = false;
+            ShowFocus();
+        }
+
+        private void PickRow(int groupAt, int rowAt, int step = 0)
+        {
+            if (!IsOpen || rowAt < 0 || !groups[groupAt].Rows[rowAt].IsEnabled) return;
+            devicePage = null;
+            groupIndex = groupAt;
+            rowIndex = rowAt;
+            inRows = true;
+            RunRow(step);
+        }
+
+        private void RunRow(int step)
+        {
+            if (step == 0) ActivateRow();
+            else Change(CurrentRow.Stepped(step));
+            ShowFocus();
+        }
+
+        private void ActivateRow()
+        {
+            if (!CurrentRow.IsEnabled) return;
+            if (CurrentRow.OpensThemes) ThemesRequested?.Invoke();
+            else if (CurrentRow.IsLink) OpenLink(CurrentRow);
+            else if (CurrentRow.IsEntry || CurrentRow.IsAction) CurrentRow.Open?.Invoke();
+            else Change(CurrentRow.Activated());
+        }
+
+        private void OpenDevice(SettingsGroup page)
+        {
+            deviceReturnRow = rowIndex;
+            devicePage = page;
+            rowIndex = 0;
+            for (var i = 0; i < page.Rows.Count; i++)
+            {
+                var at = i;
+                BindRow(page.Rows[i], step =>
+                {
+                    if (!IsOpen || devicePage != page) return;
+                    rowIndex = at;
+                    RunRow(step);
+                });
+                page.Rows[i].Refresh(store.Current);
+            }
+        }
+
+        private void RefreshStreaming()
+        {
+            if (streaming == null) return;
+            var at = artemis.Groups.ToList().IndexOf(streaming.Group);
+            streaming.AddDevices((row, index) => BindRow(row, step => PickRow(at, index, step)));
+            foreach (var row in streaming.Group.Rows) row.Refresh(store.Current);
+            if (devicePage != null)
+            {
+                devicePage.RefreshName();
+                foreach (var row in devicePage.Rows) row.Refresh(store.Current);
+            }
+            if (IsOpen && model == artemis && groupIndex == at) ShowFocus();
+        }
+
+        private void ClearEntry(SettingRow row)
+        {
+            source.Update(row, null);
+            ArtemisLog.Info($"Settings: {row.Label} removed, now {row.ValueText}");
+        }
+
+        private static void OpenLink(SettingRow row)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(row.Url) { UseShellExecute = true });
+                ArtemisLog.Info("Settings: opened " + row.Url);
+            }
+            catch (Exception e) when (e is Win32Exception || e is InvalidOperationException)
+            {
+                ArtemisLog.Error("Settings: could not open " + row.Url, e);
+            }
+        }
+
+        private void Refresh()
+        {
+            var focused = inRows ? CurrentRow : null;
+            foreach (var group in groups)
+            {
+                group.RefreshVisibility();
+                foreach (var row in group.Rows) row.Refresh(source.Values);
+            }
+
+            if (focused != null)
+            {
+                var index = CurrentGroup.Rows.ToList().IndexOf(focused);
+                rowIndex = index >= 0 ? index : Math.Max(0, CurrentGroup.Rows.Count - 1);
+                inRows = CurrentGroup.Rows.Count > 0;
+            }
+            if (IsOpen) FocusMoved?.Invoke();
+        }
+
+        private void ShowFocus(bool animateCategory = true)
+        {
+            for (var g = 0; g < groups.Count; g++)
+            {
+                groups[g].IsCurrent = g == groupIndex;
+                groups[g].IsFocused = !inRows && g == groupIndex;
+                for (var r = 0; r < groups[g].Rows.Count; r++)
+                    groups[g].Rows[r].IsFocused = devicePage == null && inRows && g == groupIndex && r == rowIndex;
+            }
+
+            if (devicePage != null)
+                for (var r = 0; r < devicePage.Rows.Count; r++) devicePage.Rows[r].IsFocused = r == rowIndex;
+
+            ShowCategory(CurrentGroup, animateCategory);
+            if (!IsOpen) return;
+            FocusMoved?.Invoke();
+            if (!inRows) return;
+            var row = CurrentRow;
+            host.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!IsOpen || !inRows || CurrentRow != row) return;
+                var button = VisualTree.Descendants(host).OfType<Button>().FirstOrDefault(b => b.DataContext == row);
+                button?.BringIntoView(new Rect(0, -RingRoom, button.ActualWidth, button.ActualHeight + RingRoom * 2));
+            }), DispatcherPriority.Loaded);
+        }
+
+        private void ShowCategory(SettingsGroup group, bool animate)
+        {
+            var direction = Math.Sign(groupIndex - shownGroupIndex);
+            shownGroupIndex = groupIndex;
+            if (ReferenceEquals(model.Group, group)) return;
+            animate = animate && IsOpen && host?.IsVisible == true && categoryTitle != null && categoryRows != null;
+            if (animate)
+            {
+                var profile = motion.Profile;
+                var rowsOpacity = (double)categoryRows.GetAnimationBaseValue(UIElement.OpacityProperty);
+                var continuing = categoryEntrance != null || categoryRows.Opacity < rowsOpacity * 0.995;
+                categoryEntrance?.Abort();
+                var start = profile.Slide ? 0.64 : 0.72;
+                foreach (var part in new FrameworkElement[] { categoryTitle, categoryRows })
+                {
+                    var opacity = (double)part.GetAnimationBaseValue(UIElement.OpacityProperty);
+                    MotionPublisher.Hold(part, UIElement.OpacityProperty, continuing ? part.Opacity : opacity * start);
+                }
+
+                if (profile.Slide)
+                {
+                    categoryShift = MotionPublisher.TranslationOf(categoryRows);
+                    if (categoryShift != null)
+                    {
+                        var rest = (double)categoryShift.GetAnimationBaseValue(TranslateTransform.YProperty);
+                        if (direction == 0) direction = devicePage == null ? -1 : 1;
+                        MotionPublisher.Hold(categoryShift, TranslateTransform.YProperty, continuing ? categoryShift.Y : rest + direction * CategoryTravel);
+                    }
+                }
+                else categoryShift?.BeginAnimation(TranslateTransform.YProperty, null);
+
+                // The selection commits immediately. Start the fade after its new rows have been arranged.
+                categoryEntrance = host.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    categoryEntrance = null;
+                    var duration = profile.SettingsCategory;
+                    foreach (var part in new FrameworkElement[] { categoryTitle, categoryRows })
+                        MotionPublisher.Start(part, UIElement.OpacityProperty,
+                            motion.Tween(part.Opacity, (double)part.GetAnimationBaseValue(UIElement.OpacityProperty), duration));
+                    if (categoryShift == null || !profile.Slide) return;
+                    var rest = (double)categoryShift.GetAnimationBaseValue(TranslateTransform.YProperty);
+                    MotionPublisher.Start(categoryShift, TranslateTransform.YProperty, motion.Tween(categoryShift.Y, rest, duration));
+                    follow?.Invoke(duration.TimeSpan);
+                }), DispatcherPriority.Loaded);
+            }
+
+            model.Group = group;
+            categoryRows?.ScrollToTop();
+        }
+
+        private void ResetCategoryMotion()
+        {
+            categoryEntrance?.Abort();
+            categoryEntrance = null;
+            categoryTitle?.BeginAnimation(UIElement.OpacityProperty, null);
+            categoryRows?.BeginAnimation(UIElement.OpacityProperty, null);
+            categoryShift?.BeginAnimation(TranslateTransform.YProperty, null);
+        }
+    }
+}

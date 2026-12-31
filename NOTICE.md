@@ -1,19 +1,19 @@
 # Notices
 
-Nagi is MIT-licensed. See [LICENSE](LICENSE).
+Artemis is MIT-licensed and is based on Nagi by McflurryQc. See [LICENSE](LICENSE).
 
 ## Playnite
 
-Nagi uses Playnite's default fullscreen theme template and its assets in
+Artemis uses Playnite's default fullscreen theme template and its assets in
 `theme/Images/` (`applogo*`, `custom_cover_background.png`, and `ButtonPrompts/`).
 [Playnite](https://github.com/JosefNemec/Playnite) · MIT License · Copyright (c) 2020 Josef Nemec.
 
 ## Selene
 
-[Selene](https://github.com/mattxslv/Selene) inspired Nagi. `NagiCore/QrCode.cs`
-and `NagiCore/TrophySetup.cs` include code adapted from Selene under the MIT License below.
+[Selene](https://github.com/mattxslv/Selene) inspired Nagi. `ArtemisCore/QrCode.cs`
+and `ArtemisCore/TrophySetup.cs` include code adapted from Selene under the MIT License below.
 
-Nagi also reuses original code by McflurryQc in `NagiCore/` (`Achievements.cs`, `BigPicture.cs`,
+Artemis also reuses original code by McflurryQc in `ArtemisCore/` (`Achievements.cs`, `BigPicture.cs`,
 `ChatStore.cs`, `GameTimeline.cs`, `SteamConnection.cs`, `SteamLogin.cs`,
 `SteamProtocol.cs`, and `SteamRules.cs`).
 
@@ -43,7 +43,7 @@ SOFTWARE.
 
 ## Store trailer playback
 
-- `NagiCore/Trailer/hls.min.js` contains [hls.js](https://github.com/video-dev/hls.js) 1.6.19 under Apache License 2.0.
+- `ArtemisCore/Trailer/hls.min.js` contains [hls.js](https://github.com/video-dev/hls.js) 1.6.19 under Apache License 2.0.
   See `hls-LICENSE.txt` and `APACHE-2.0.txt` alongside the bundle.
 - Microsoft Edge WebView2 SDK 1.0.3800.47 uses the BSD 3-Clause license. Its license and third-party
   notices ship in the add-on's `Trailer/` folder.
@@ -58,9 +58,9 @@ SOFTWARE.
 
 ## Icons
 
-- `NagiIcon*` in `theme/Media.xaml` · [Lucide](https://lucide.dev), ISC License, including icons
+- `ArtemisIcon*` in `theme/Media.xaml` · [Lucide](https://lucide.dev), ISC License, including icons
   derived from Feather, MIT License. Both notices follow.
-- `NagiPlatform*` in `theme/Media.xaml` · [Simple Icons](https://simpleicons.org), CC0 1.0, including
+- `ArtemisPlatform*` in `theme/Media.xaml` · [Simple Icons](https://simpleicons.org), CC0 1.0, including
   the [Nintendo Switch icon from v13.21.0](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/nintendoswitch.svg).
   Brand logos are trademarks of their respective owners.
 

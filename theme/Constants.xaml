@@ -19,80 +19,81 @@
     <Color x:Key="TextColor">#FFEBEBEB</Color>
     <Color x:Key="TextColorDark">#FF757575</Color>
 
-    <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource NagiInkColor}" />
-    <SolidColorBrush x:Key="TextBrushDark" Color="{DynamicResource NagiMutedInkColor}" />
-    <SolidColorBrush x:Key="GlyphBrush" Color="{DynamicResource NagiAccentColor}" />
-    <SolidColorBrush x:Key="GlyphLightBrush" Color="{DynamicResource NagiAccentColor}" />
-    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="{DynamicResource NagiSurfaceColor}" />
-    <SolidColorBrush x:Key="ControlBackgroundDarkBrush" Color="{DynamicResource NagiBackgroundColor}" />
+    <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource ArtemisInkColor}" />
+    <SolidColorBrush x:Key="TextBrushDark" Color="{DynamicResource ArtemisMutedInkColor}" />
+    <SolidColorBrush x:Key="GlyphBrush" Color="{DynamicResource ArtemisAccentColor}" />
+    <SolidColorBrush x:Key="GlyphLightBrush" Color="{DynamicResource ArtemisAccentColor}" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="{DynamicResource ArtemisSurfaceColor}" />
+    <SolidColorBrush x:Key="ControlBackgroundDarkBrush" Color="{DynamicResource ArtemisBackgroundColor}" />
     <SolidColorBrush x:Key="SelectionLightBrush" Color="{DynamicResource SelectionLightColor}" />
-    <SolidColorBrush x:Key="OverlayBrush" Color="{DynamicResource NagiScrimSoftColor}" />
-    <SolidColorBrush x:Key="CheckBoxCheckMarkBkBrush" Color="{DynamicResource NagiBackgroundColor}" />
+    <SolidColorBrush x:Key="OverlayBrush" Color="{DynamicResource ArtemisScrimSoftColor}" />
+    <SolidColorBrush x:Key="CheckBoxCheckMarkBkBrush" Color="{DynamicResource ArtemisBackgroundColor}" />
 
     <sys:Double x:Key="FilterPanelWidth">376</sys:Double>
     
     <GridLength x:Key="ProgressWindowWidth">640</GridLength>
     
-    <SolidColorBrush x:Key="MainBackgourndBrush" Color="{DynamicResource NagiBackgroundColor}" />
+    <SolidColorBrush x:Key="MainBackgourndBrush" Color="{DynamicResource ArtemisBackgroundColor}" />
 
     <LinearGradientBrush x:Key="TopBarBackgroundBrush" StartPoint="-0.5,0.5" EndPoint="1,0.5" >
-        <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0"/>
-        <GradientStop Color="{DynamicResource NagiScrimSoftColor}" Offset="1.0"/>
+        <GradientStop Color="{DynamicResource ArtemisSurfaceColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource ArtemisScrimSoftColor}" Offset="1.0"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="BottomBarBackgroundBrush" StartPoint="-0.5,0.5" EndPoint="1.5,1" >
-        <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0"/>
-        <GradientStop Color="{DynamicResource NagiScrimSoftColor}" Offset="1.0"/>
+        <GradientStop Color="{DynamicResource ArtemisSurfaceColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource ArtemisScrimSoftColor}" Offset="1.0"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="OverlayMenuBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1.5" >
-        <GradientStop Color="{DynamicResource NagiSurfaceColor}" Offset="0"/>
-        <GradientStop Color="{DynamicResource NagiBackgroundColor}" Offset="1.0"/>
+        <GradientStop Color="{DynamicResource ArtemisSurfaceColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource ArtemisBackgroundColor}" Offset="1.0"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="SelectionBrush" StartPoint="0.5,-0.5" EndPoint="1,1.5" >
-        <GradientStop Color="{DynamicResource NagiAccentColor}" Offset="0"/>
-        <GradientStop Color="{DynamicResource NagiAccentColor}" Offset="1.0"/>
+        <GradientStop Color="{DynamicResource ArtemisAccentColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource ArtemisAccentColor}" Offset="1.0"/>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="GameDetailsBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,0.4" >
         <GradientStop Color="Transparent" Offset="0.0"/>
-        <GradientStop Color="{DynamicResource NagiScrimColor}" Offset="0.8"/>
+        <GradientStop Color="{DynamicResource ArtemisScrimColor}" Offset="0.8"/>
     </LinearGradientBrush>
     
-    <SolidColorBrush x:Key="WarningBrush" Color="{DynamicResource NagiWarningColor}" />
+    <SolidColorBrush x:Key="WarningBrush" Color="{DynamicResource ArtemisWarningColor}" />
 
-    <!-- Nagi Core replaces these at runtime with the active palette, accent, corners and motion.
-         Views use the Nagi*Brush keys: a brush built from a Nagi*Color resource keeps the color it first resolved. -->
-    <Color x:Key="NagiBackgroundColor">#FF02040A</Color>
-    <Color x:Key="NagiSurfaceColor">#FF16274F</Color>
-    <Color x:Key="NagiInkColor">#FFF4F6FA</Color>
-    <Color x:Key="NagiMutedInkColor">#A6F4F6FA</Color>
-    <Color x:Key="NagiAccentColor">#FF7FA7FF</Color>
-    <Color x:Key="NagiFocusColor">#FFF4F6FA</Color>
-    <Color x:Key="NagiOnFocusColor">#FF02040A</Color>
-    <Color x:Key="NagiScrimColor">#F502040A</Color>
-    <Color x:Key="NagiScrimSoftColor">#8C02040A</Color>
-    <Color x:Key="NagiGlassColor">#8502040A</Color>
-    <Color x:Key="NagiGlassBorderColor">#17FFFFFF</Color>
-    <Color x:Key="NagiSuccessColor">#FF3DDC84</Color>
-    <Color x:Key="NagiWarningColor">#FFF2B134</Color>
-    <Color x:Key="NagiCardColor">#DB0E121B</Color>
-    <Color x:Key="NagiCardFocusColor">#F5161D2C</Color>
-    <Color x:Key="NagiPopupTopColor">#DB1C202A</Color>
-    <Color x:Key="NagiPopupColor">#DB0A0C12</Color>
-    <Color x:Key="NagiMenuColor">#F20A0C12</Color>
+    <!-- Artemis Core replaces these at runtime with the active palette, accent, corners and motion.
+         Views use the Artemis*Brush keys: a brush built from a Artemis*Color resource keeps the color it first resolved. -->
+    <Color x:Key="ArtemisBackgroundColor">#FF02040A</Color>
+    <Color x:Key="ArtemisSurfaceColor">#FF16274F</Color>
+    <Color x:Key="ArtemisInkColor">#FFF4F6FA</Color>
+    <Color x:Key="ArtemisMutedInkColor">#A6F4F6FA</Color>
+    <Color x:Key="ArtemisAccentColor">#FF7FA7FF</Color>
+    <Color x:Key="ArtemisFocusColor">#FFF4F6FA</Color>
+    <Color x:Key="ArtemisOnFocusColor">#FF02040A</Color>
+    <Color x:Key="ArtemisScrimColor">#F502040A</Color>
+    <Color x:Key="ArtemisScrimSoftColor">#8C02040A</Color>
+    <Color x:Key="ArtemisGlassColor">#8502040A</Color>
+    <Color x:Key="ArtemisGlassBorderColor">#17FFFFFF</Color>
+    <Color x:Key="ArtemisSuccessColor">#FF3DDC84</Color>
+    <Color x:Key="ArtemisWarningColor">#FFF2B134</Color>
+    <Color x:Key="ArtemisCardColor">#DB0E121B</Color>
+    <Color x:Key="ArtemisCardFocusColor">#F5161D2C</Color>
+    <Color x:Key="ArtemisPopupTopColor">#DB1C202A</Color>
+    <Color x:Key="ArtemisPopupColor">#DB0A0C12</Color>
+    <Color x:Key="ArtemisMenuColor">#F20A0C12</Color>
+    <Color x:Key="ArtemisRingColor">#F2AFD0FF</Color>
 
-    <SolidColorBrush x:Key="NagiBackgroundBrush" Color="{DynamicResource NagiBackgroundColor}" />
+    <SolidColorBrush x:Key="ArtemisBackgroundBrush" Color="{DynamicResource ArtemisBackgroundColor}" />
 
-    <sys:Double x:Key="NagiWallpaperVeil">0</sys:Double>
+    <sys:Double x:Key="ArtemisWallpaperVeil">0</sys:Double>
 
-    <ControlTemplate x:Key="NagiWallpaperLayersTemplate" TargetType="Control">
+    <ControlTemplate x:Key="ArtemisWallpaperLayersTemplate" TargetType="Control">
         <Grid ClipToBounds="True">
-            <Rectangle x:Name="LayerA" Fill="{DynamicResource NagiWallpaperLayerA}" />
-            <Rectangle x:Name="LayerB" Fill="{DynamicResource NagiWallpaperLayerB}" />
-            <Border Background="{DynamicResource NagiBackgroundBrush}" Opacity="{DynamicResource NagiWallpaperVeil}" />
-            <Border Background="{DynamicResource NagiBackgroundBrush}" Opacity="{DynamicResource NagiWallpaperVeil}">
+            <Rectangle x:Name="LayerA" Fill="{DynamicResource ArtemisWallpaperLayerA}" />
+            <Rectangle x:Name="LayerB" Fill="{DynamicResource ArtemisWallpaperLayerB}" />
+            <Border Background="{DynamicResource ArtemisBackgroundBrush}" Opacity="{DynamicResource ArtemisWallpaperVeil}" />
+            <Border Background="{DynamicResource ArtemisBackgroundBrush}" Opacity="{DynamicResource ArtemisWallpaperVeil}">
                 <Border.OpacityMask>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                         <GradientStop Color="Black" Offset="0" />
@@ -103,15 +104,15 @@
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="Tag" Value="Frost">
-                <Setter TargetName="LayerA" Property="Fill" Value="{DynamicResource NagiWallpaperFrostA}" />
-                <Setter TargetName="LayerB" Property="Fill" Value="{DynamicResource NagiWallpaperFrostB}" />
+                <Setter TargetName="LayerA" Property="Fill" Value="{DynamicResource ArtemisWallpaperFrostA}" />
+                <Setter TargetName="LayerB" Property="Fill" Value="{DynamicResource ArtemisWallpaperFrostB}" />
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <ControlTemplate x:Key="NagiBackdropTemplate" TargetType="Control">
-        <Grid Background="{DynamicResource NagiBackgroundBrush}" ClipToBounds="True">
-            <Control x:Name="WallpaperLayers" Template="{StaticResource NagiWallpaperLayersTemplate}" Focusable="False" />
+    <ControlTemplate x:Key="ArtemisBackdropTemplate" TargetType="Control">
+        <Grid Background="{DynamicResource ArtemisBackgroundBrush}" ClipToBounds="True">
+            <Control x:Name="WallpaperLayers" Template="{StaticResource ArtemisWallpaperLayersTemplate}" Focusable="False" />
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="Tag" Value="Palette">
@@ -120,61 +121,61 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <SolidColorBrush x:Key="NagiSurfaceBrush" Color="{DynamicResource NagiSurfaceColor}" />
-    <SolidColorBrush x:Key="NagiInkBrush" Color="{DynamicResource NagiInkColor}" />
-    <SolidColorBrush x:Key="NagiMutedInkBrush" Color="{DynamicResource NagiMutedInkColor}" />
-    <SolidColorBrush x:Key="NagiGameArtInkBrush" Color="{DynamicResource NagiInkColor}" />
-    <SolidColorBrush x:Key="NagiGameArtMutedInkBrush" Color="{DynamicResource NagiMutedInkColor}" />
-    <SolidColorBrush x:Key="NagiAccentBrush" Color="{DynamicResource NagiAccentColor}" />
+    <SolidColorBrush x:Key="ArtemisSurfaceBrush" Color="{DynamicResource ArtemisSurfaceColor}" />
+    <SolidColorBrush x:Key="ArtemisInkBrush" Color="{DynamicResource ArtemisInkColor}" />
+    <SolidColorBrush x:Key="ArtemisMutedInkBrush" Color="{DynamicResource ArtemisMutedInkColor}" />
+    <SolidColorBrush x:Key="ArtemisGameArtInkBrush" Color="{DynamicResource ArtemisInkColor}" />
+    <SolidColorBrush x:Key="ArtemisGameArtMutedInkBrush" Color="{DynamicResource ArtemisMutedInkColor}" />
+    <SolidColorBrush x:Key="ArtemisAccentBrush" Color="{DynamicResource ArtemisAccentColor}" />
     <!-- Home's selector, now every selector: a thin light ring (SteamOs Selene's rgba(175,208,255,.95)). -->
-    <SolidColorBrush x:Key="NagiRingBrush" Color="#F2AFD0FF" />
-    <SolidColorBrush x:Key="NagiFocusBrush" Color="{DynamicResource NagiFocusColor}" />
-    <SolidColorBrush x:Key="NagiOnFocusBrush" Color="{DynamicResource NagiOnFocusColor}" />
+    <SolidColorBrush x:Key="ArtemisRingBrush" Color="{DynamicResource ArtemisRingColor}" />
+    <SolidColorBrush x:Key="ArtemisFocusBrush" Color="{DynamicResource ArtemisFocusColor}" />
+    <SolidColorBrush x:Key="ArtemisOnFocusBrush" Color="{DynamicResource ArtemisOnFocusColor}" />
     <!-- Every pop-up, menu and side panel. -->
     <!-- The one dark tone of cards and rows: collections, completed games, trophy games and trophies. -->
-    <SolidColorBrush x:Key="NagiCardBrush" Color="{DynamicResource NagiCardColor}" />
-    <SolidColorBrush x:Key="NagiCardFocusBrush" Color="{DynamicResource NagiCardFocusColor}" />
-    <SolidColorBrush x:Key="NagiPopupDarkBrush" Color="{DynamicResource NagiMenuColor}" />
+    <SolidColorBrush x:Key="ArtemisCardBrush" Color="{DynamicResource ArtemisCardColor}" />
+    <SolidColorBrush x:Key="ArtemisCardFocusBrush" Color="{DynamicResource ArtemisCardFocusColor}" />
+    <SolidColorBrush x:Key="ArtemisPopupDarkBrush" Color="{DynamicResource ArtemisMenuColor}" />
     <!-- The pop-ups over a blurred page: dark, see-through glass with a little light at the top. -->
-    <LinearGradientBrush x:Key="NagiPopupGlassBrush" StartPoint="0,0" EndPoint="0,1">
+    <LinearGradientBrush x:Key="ArtemisPopupGlassBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#DB1C202A" Offset="0" />
         <GradientStop Color="#DB0A0C12" Offset="0.4" />
         <GradientStop Color="#E00A0C12" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="NagiScrimBrush" Color="{DynamicResource NagiScrimColor}" />
-    <SolidColorBrush x:Key="NagiScrimSoftBrush" Color="{DynamicResource NagiScrimSoftColor}" />
-    <SolidColorBrush x:Key="NagiGlassBrush" Color="{DynamicResource NagiGlassColor}" />
-    <SolidColorBrush x:Key="NagiGlassBorderBrush" Color="{DynamicResource NagiGlassBorderColor}" />
-    <SolidColorBrush x:Key="NagiSuccessBrush" Color="{DynamicResource NagiSuccessColor}" />
-    <SolidColorBrush x:Key="NagiWarningBrush" Color="{DynamicResource NagiWarningColor}" />
+    <SolidColorBrush x:Key="ArtemisScrimBrush" Color="{DynamicResource ArtemisScrimColor}" />
+    <SolidColorBrush x:Key="ArtemisScrimSoftBrush" Color="{DynamicResource ArtemisScrimSoftColor}" />
+    <SolidColorBrush x:Key="ArtemisGlassBrush" Color="{DynamicResource ArtemisGlassColor}" />
+    <SolidColorBrush x:Key="ArtemisGlassBorderBrush" Color="{DynamicResource ArtemisGlassBorderColor}" />
+    <SolidColorBrush x:Key="ArtemisSuccessBrush" Color="{DynamicResource ArtemisSuccessColor}" />
+    <SolidColorBrush x:Key="ArtemisWarningBrush" Color="{DynamicResource ArtemisWarningColor}" />
     <!-- Online is the same blue in every palette, so it never reads as away. -->
-    <SolidColorBrush x:Key="NagiOnlineBrush" Color="#FF4EA8F5" />
+    <SolidColorBrush x:Key="ArtemisOnlineBrush" Color="#FF4EA8F5" />
 
     <!-- Trophy grades keep their metal in every palette. -->
-    <SolidColorBrush x:Key="NagiGradePlatinumBrush" Color="#FF5BB8F5" />
-    <SolidColorBrush x:Key="NagiGradeGoldBrush" Color="#FFE7B94B" />
-    <SolidColorBrush x:Key="NagiGradeSilverBrush" Color="#FFB58CF0" />
-    <SolidColorBrush x:Key="NagiGradeBronzeBrush" Color="#FF5AA9F2" />
-    <!-- Home's and the details' colour layer: the palette's Surface with a little of the accent (Nagi Core publishes the palette's own). -->
-    <Color x:Key="NagiScrimTintColor">#FF2A3A5A</Color>
-    <LinearGradientBrush x:Key="NagiPageGradientBrush" StartPoint="0,0" EndPoint="1,1">
+    <SolidColorBrush x:Key="ArtemisGradePlatinumBrush" Color="#FF5BB8F5" />
+    <SolidColorBrush x:Key="ArtemisGradeGoldBrush" Color="#FFE7B94B" />
+    <SolidColorBrush x:Key="ArtemisGradeSilverBrush" Color="#FFB58CF0" />
+    <SolidColorBrush x:Key="ArtemisGradeBronzeBrush" Color="#FF5AA9F2" />
+    <!-- Home's and the details' colour layer: the palette's Surface with a little of the accent (Artemis Core publishes the palette's own). -->
+    <Color x:Key="ArtemisScrimTintColor">#FF2A3A5A</Color>
+    <LinearGradientBrush x:Key="ArtemisPageGradientBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FF1A1F2B" Offset="0" />
         <GradientStop Color="#FF0B0D12" Offset="0.74" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="NagiSeleneScrimBrush" Color="#99000000" />
-    <SolidColorBrush x:Key="NagiGradeCommonBrush" Color="#FFC9CED6" />
-    <SolidColorBrush x:Key="NagiGoodPriceBrush" Color="#FF94E9AF" />
-    <SolidColorBrush x:Key="NagiPriceElsewhereBrush" Color="#FFB794F6" />
-    <SolidColorBrush x:Key="NagiPriceElsewhereFillBrush" Color="#FF3C2955" />
+    <SolidColorBrush x:Key="ArtemisSeleneScrimBrush" Color="#99000000" />
+    <SolidColorBrush x:Key="ArtemisGradeCommonBrush" Color="#FFC9CED6" />
+    <SolidColorBrush x:Key="ArtemisGoodPriceBrush" Color="#FF94E9AF" />
+    <SolidColorBrush x:Key="ArtemisPriceElsewhereBrush" Color="#FFB794F6" />
+    <SolidColorBrush x:Key="ArtemisPriceElsewhereFillBrush" Color="#FF3C2955" />
 
-    <LinearGradientBrush x:Key="NagiFadeInMask" StartPoint="0,0" EndPoint="0,1">
+    <LinearGradientBrush x:Key="ArtemisFadeInMask" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="Transparent" Offset="0" />
         <GradientStop Color="Black" Offset="0.6" />
     </LinearGradientBrush>
 
     <!-- A smoothstep sampled into stops: a straight ramp shows a line where it starts. The curve is fully clear well before
          the frame's left edge and by its bottom, or bright art shows where the frame ends. -->
-    <RadialGradientBrush x:Key="NagiArtMask" Center="1,0.22" GradientOrigin="1,0.22" RadiusX="0.95" RadiusY="0.78">
+    <RadialGradientBrush x:Key="ArtemisArtMask" Center="1,0.22" GradientOrigin="1,0.22" RadiusX="0.95" RadiusY="0.78">
         <GradientStop Color="#FF000000" Offset="0.45" />
         <GradientStop Color="#F8000000" Offset="0.505" />
         <GradientStop Color="#E5000000" Offset="0.56" />
@@ -188,20 +189,20 @@
         <GradientStop Color="#00000000" Offset="1" />
     </RadialGradientBrush>
 
-    <RadialGradientBrush x:Key="NagiFullScreenArtMask" Center="0.72,0.18" GradientOrigin="0.72,0.18" RadiusX="0.74" RadiusY="0.82">
+    <RadialGradientBrush x:Key="ArtemisFullScreenArtMask" Center="0.72,0.18" GradientOrigin="0.72,0.18" RadiusX="0.74" RadiusY="0.82">
         <GradientStop Color="#FF000000" Offset="0.25" />
         <GradientStop Color="#CC000000" Offset="0.50" />
         <GradientStop Color="#66000000" Offset="0.76" />
         <GradientStop Color="#33000000" Offset="1" />
     </RadialGradientBrush>
 
-    <sys:Boolean x:Key="NagiFullScreenGameArt">False</sys:Boolean>
-    <sys:Boolean x:Key="NagiLibraryFullScreenGameArt">False</sys:Boolean>
+    <sys:Boolean x:Key="ArtemisFullScreenGameArt">False</sys:Boolean>
+    <sys:Boolean x:Key="ArtemisLibraryFullScreenGameArt">False</sys:Boolean>
 
-    <Style x:Key="NagiGameArtVeilStyle" TargetType="Border">
-        <Setter Property="Tag" Value="{DynamicResource NagiFullScreenGameArt}" />
+    <Style x:Key="ArtemisGameArtVeilStyle" TargetType="Border">
+        <Setter Property="Tag" Value="{DynamicResource ArtemisFullScreenGameArt}" />
         <Setter Property="IsHitTestVisible" Value="False" />
-        <Setter Property="Background" Value="{DynamicResource NagiGameArtVeilBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisGameArtVeilBrush}" />
         <Setter Property="Visibility" Value="Collapsed" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
@@ -216,7 +217,7 @@
         </Style.Triggers>
     </Style>
 
-    <LinearGradientBrush x:Key="NagiLeftGameArtVeilMask" MappingMode="Absolute" StartPoint="744,0" EndPoint="1184,0">
+    <LinearGradientBrush x:Key="ArtemisLeftGameArtVeilMask" MappingMode="Absolute" StartPoint="744,0" EndPoint="1184,0">
         <GradientStop Color="#FF000000" Offset="0" />
         <GradientStop Color="#E5000000" Offset="0.2" />
         <GradientStop Color="#A5000000" Offset="0.4" />
@@ -225,19 +226,19 @@
         <GradientStop Color="#00000000" Offset="1" />
     </LinearGradientBrush>
 
-    <Style x:Key="NagiGameLogoStyle" TargetType="Image">
+    <Style x:Key="ArtemisGameLogoStyle" TargetType="Image">
         <Setter Property="Effect">
             <Setter.Value>
-                <DropShadowEffect Color="{DynamicResource NagiGameLogoShadowColor}" BlurRadius="{DynamicResource NagiGameLogoShadowRadius}"
-                                  Opacity="{DynamicResource NagiGameLogoShadowOpacity}" ShadowDepth="0" />
+                <DropShadowEffect Color="{DynamicResource ArtemisGameLogoShadowColor}" BlurRadius="{DynamicResource ArtemisGameLogoShadowRadius}"
+                                  Opacity="{DynamicResource ArtemisGameLogoShadowOpacity}" ShadowDepth="0" />
             </Setter.Value>
         </Setter>
     </Style>
-    <Color x:Key="NagiGameLogoShadowColor">#141820</Color>
-    <sys:Double x:Key="NagiGameLogoShadowRadius">32</sys:Double>
-    <sys:Double x:Key="NagiGameLogoShadowOpacity">0.7</sys:Double>
+    <Color x:Key="ArtemisGameLogoShadowColor">#141820</Color>
+    <sys:Double x:Key="ArtemisGameLogoShadowRadius">32</sys:Double>
+    <sys:Double x:Key="ArtemisGameLogoShadowOpacity">0.7</sys:Double>
 
-    <LinearGradientBrush x:Key="NagiUpperGameArtVeilMask" StartPoint="0,0" EndPoint="0,1">
+    <LinearGradientBrush x:Key="ArtemisUpperGameArtVeilMask" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#00000000" Offset="0.12" />
         <GradientStop Color="#28000000" Offset="0.22" />
         <GradientStop Color="#BC000000" Offset="0.38" />
@@ -248,23 +249,23 @@
         <GradientStop Color="#00000000" Offset="1" />
     </LinearGradientBrush>
 
-    <Style x:Key="NagiGameArtFrameStyle" TargetType="Grid">
-        <Setter Property="Tag" Value="{DynamicResource NagiFullScreenGameArt}" />
+    <Style x:Key="ArtemisGameArtFrameStyle" TargetType="Grid">
+        <Setter Property="Tag" Value="{DynamicResource ArtemisFullScreenGameArt}" />
         <Setter Property="ClipToBounds" Value="True" />
         <Setter Property="IsHitTestVisible" Value="False" />
-        <Setter Property="OpacityMask" Value="{StaticResource NagiArtMask}" />
+        <Setter Property="OpacityMask" Value="{StaticResource ArtemisArtMask}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
                 <Setter Property="Width" Value="Auto" />
                 <Setter Property="Height" Value="Auto" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
-                <Setter Property="OpacityMask" Value="{StaticResource NagiFullScreenArtMask}" />
+                <Setter Property="OpacityMask" Value="{StaticResource ArtemisFullScreenArtMask}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="NagiColumnGameArtFrameStyle" TargetType="Grid" BasedOn="{StaticResource NagiGameArtFrameStyle}">
+    <Style x:Key="ArtemisColumnGameArtFrameStyle" TargetType="Grid" BasedOn="{StaticResource ArtemisGameArtFrameStyle}">
         <Setter Property="Grid.Column" Value="1" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
@@ -275,31 +276,31 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="NagiLibraryGameArtFrameStyle" TargetType="Grid" BasedOn="{StaticResource NagiColumnGameArtFrameStyle}">
+    <Style x:Key="ArtemisLibraryGameArtFrameStyle" TargetType="Grid" BasedOn="{StaticResource ArtemisColumnGameArtFrameStyle}">
         <Setter Property="Height" Value="420" />
         <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 
-    <Style x:Key="NagiFixedGameArtFrameStyle" TargetType="Grid" BasedOn="{StaticResource NagiGameArtFrameStyle}">
+    <Style x:Key="ArtemisFixedGameArtFrameStyle" TargetType="Grid" BasedOn="{StaticResource ArtemisGameArtFrameStyle}">
         <Setter Property="Width" Value="1248" />
         <Setter Property="Height" Value="702" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 
-    <FontFamily x:Key="NagiFont">./Fonts/#Manrope</FontFamily>
+    <FontFamily x:Key="ArtemisFont">./Fonts/#Manrope</FontFamily>
     <!-- Home, the top bar, the hints and the game sheet: the prototype's two faces. -->
-    <FontFamily x:Key="NagiDisplayFont">./Fonts/#Plus Jakarta Sans</FontFamily>
-    <FontFamily x:Key="NagiUiFont">./Fonts/#Inter</FontFamily>
-    <FontFamily x:Key="NagiMonoFont">./Fonts/#JetBrains Mono</FontFamily>
+    <FontFamily x:Key="ArtemisDisplayFont">./Fonts/#Plus Jakarta Sans</FontFamily>
+    <FontFamily x:Key="ArtemisUiFont">./Fonts/#Inter</FontFamily>
+    <FontFamily x:Key="ArtemisMonoFont">./Fonts/#JetBrains Mono</FontFamily>
     <!-- The PS5 Light face of SteamOs Selene (Titillium Web Light): the synopsis in About. -->
-    <FontFamily x:Key="NagiDescriptionFont">./Fonts/#Titillium Web</FontFamily>
+    <FontFamily x:Key="ArtemisDescriptionFont">./Fonts/#Titillium Web</FontFamily>
 
-    <Style x:Key="NagiIconStyle" TargetType="Path">
-        <Setter Property="Width" Value="{DynamicResource NagiIconSize}" />
-        <Setter Property="Height" Value="{DynamicResource NagiIconSize}" />
+    <Style x:Key="ArtemisIconStyle" TargetType="Path">
+        <Setter Property="Width" Value="{DynamicResource ArtemisIconSize}" />
+        <Setter Property="Height" Value="{DynamicResource ArtemisIconSize}" />
         <Setter Property="Stretch" Value="None" />
-        <Setter Property="Stroke" Value="{DynamicResource NagiInkBrush}" />
+        <Setter Property="Stroke" Value="{DynamicResource ArtemisInkBrush}" />
         <Setter Property="StrokeThickness" Value="2" />
         <Setter Property="StrokeStartLineCap" Value="Round" />
         <Setter Property="StrokeEndLineCap" Value="Round" />
@@ -307,41 +308,41 @@
     </Style>
 
     <!-- Takes the color the row gives its label, so it changes with the label on focus. -->
-    <Style x:Key="NagiInlineIconStyle" TargetType="Path" BasedOn="{StaticResource NagiIconStyle}">
+    <Style x:Key="ArtemisInlineIconStyle" TargetType="Path" BasedOn="{StaticResource ArtemisIconStyle}">
         <Setter Property="Stroke" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- Nagi Core finds borders tagged NagiGlass and paints the blurred art behind them under the glass tint.
-         The solid surface here is what shows without Nagi Core and in Performance mode. -->
-    <Style x:Key="NagiGlassStyle" TargetType="Border">
-        <Setter Property="Tag" Value="NagiGlass" />
-        <Setter Property="Background" Value="{DynamicResource NagiSurfaceBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+    <!-- Artemis Core finds borders tagged ArtemisGlass and paints the blurred art behind them under the glass tint.
+         The solid surface here is what shows without Artemis Core and in Performance mode. -->
+    <Style x:Key="ArtemisGlassStyle" TargetType="Border">
+        <Setter Property="Tag" Value="ArtemisGlass" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
-    <Style x:Key="NagiCardGlassStyle" TargetType="Border" BasedOn="{StaticResource NagiGlassStyle}">
-        <Setter Property="Tag" Value="NagiCardGlass" />
+    <Style x:Key="ArtemisCardGlassStyle" TargetType="Border" BasedOn="{StaticResource ArtemisGlassStyle}">
+        <Setter Property="Tag" Value="ArtemisCardGlass" />
     </Style>
 
-    <Style x:Key="NagiProfileCardStyle" TargetType="Border" BasedOn="{StaticResource NagiGlassStyle}">
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
+    <Style x:Key="ArtemisProfileCardStyle" TargetType="Border" BasedOn="{StaticResource ArtemisGlassStyle}">
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Padding" Value="36,32" />
     </Style>
 
-    <Style x:Key="NagiGamePageCardStyle" TargetType="Border" BasedOn="{StaticResource NagiCardGlassStyle}">
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
+    <Style x:Key="ArtemisGamePageCardStyle" TargetType="Border" BasedOn="{StaticResource ArtemisCardGlassStyle}">
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
         <Setter Property="Padding" Value="24" />
         <Setter Property="Margin" Value="0,0,16,0" />
         <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource NagiInkBrush}" />
-        <Setter Property="TextElement.FontFamily" Value="{DynamicResource NagiFont}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource ArtemisInkBrush}" />
+        <Setter Property="TextElement.FontFamily" Value="{DynamicResource ArtemisFont}" />
     </Style>
 
-    <Style x:Key="NagiOverviewCardStyle" TargetType="Border" BasedOn="{StaticResource NagiGamePageCardStyle}">
+    <Style x:Key="ArtemisOverviewCardStyle" TargetType="Border" BasedOn="{StaticResource ArtemisGamePageCardStyle}">
         <Setter Property="Margin" Value="8,0" />
         <Setter Property="VerticalAlignment" Value="Stretch" />
         <Setter Property="CornerRadius" Value="16" />
@@ -350,42 +351,42 @@
     </Style>
 
     <!-- A card inside the game page pop-ups. It lives here because a StaticResource can't reach another theme file. -->
-    <Style x:Key="NagiPopupCardStyle" TargetType="Border" BasedOn="{StaticResource NagiOverviewCardStyle}">
+    <Style x:Key="ArtemisPopupCardStyle" TargetType="Border" BasedOn="{StaticResource ArtemisOverviewCardStyle}">
         <Setter Property="Tag" Value="{x:Null}" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="CornerRadius" Value="14" />
     </Style>
 
-    <Style x:Key="NagiBadgePillStyle" TargetType="Border" BasedOn="{StaticResource NagiGlassStyle}">
+    <Style x:Key="ArtemisBadgePillStyle" TargetType="Border" BasedOn="{StaticResource ArtemisGlassStyle}">
         <Setter Property="Height" Value="44" />
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiPillRadius}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisPillRadius}" />
         <Setter Property="Padding" Value="20,0" />
-        <Setter Property="TextElement.FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="TextElement.FontSize" Value="{DynamicResource NagiTextLabel}" />
+        <Setter Property="TextElement.FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource ArtemisTextLabel}" />
         <Setter Property="TextElement.FontWeight" Value="SemiBold" />
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource NagiInkBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource ArtemisInkBrush}" />
     </Style>
 
-    <Style x:Key="NagiCompactBadgePillStyle" TargetType="Border" BasedOn="{StaticResource NagiBadgePillStyle}">
+    <Style x:Key="ArtemisCompactBadgePillStyle" TargetType="Border" BasedOn="{StaticResource ArtemisBadgePillStyle}">
         <Setter Property="Height" Value="36" />
         <Setter Property="CornerRadius" Value="18" />
         <Setter Property="Padding" Value="16,0" />
     </Style>
 
-    <Style x:Key="NagiPlatformIconStyle" TargetType="Path">
-        <Setter Property="Width" Value="{DynamicResource NagiIconSize}" />
-        <Setter Property="Height" Value="{DynamicResource NagiIconSize}" />
+    <Style x:Key="ArtemisPlatformIconStyle" TargetType="Path">
+        <Setter Property="Width" Value="{DynamicResource ArtemisIconSize}" />
+        <Setter Property="Height" Value="{DynamicResource ArtemisIconSize}" />
         <Setter Property="Stretch" Value="Uniform" />
-        <Setter Property="Fill" Value="{DynamicResource NagiInkBrush}" />
+        <Setter Property="Fill" Value="{DynamicResource ArtemisInkBrush}" />
     </Style>
 
-    <DataTemplate x:Key="NagiLabeledPlatformTemplate">
+    <DataTemplate x:Key="ArtemisLabeledPlatformTemplate">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Grid Width="22" Height="22">
-                <Path x:Name="Logo" Data="{Binding Badge}" Style="{DynamicResource NagiPlatformIconStyle}"
-                      Fill="{DynamicResource NagiAccentBrush}" Width="22" Height="22" />
+                <Path x:Name="Logo" Data="{Binding Badge}" Style="{DynamicResource ArtemisPlatformIconStyle}"
+                      Fill="{DynamicResource ArtemisAccentBrush}" Width="22" Height="22" />
                 <Viewbox x:Name="Outline" Visibility="Collapsed">
-                    <Path Data="{Binding Badge}" Style="{DynamicResource NagiIconStyle}" Stroke="{DynamicResource NagiAccentBrush}" />
+                    <Path Data="{Binding Badge}" Style="{DynamicResource ArtemisIconStyle}" Stroke="{DynamicResource ArtemisAccentBrush}" />
                 </Viewbox>
             </Grid>
             <TextBlock Text="{Binding BadgeName}" Margin="8,0,0,0" MaxWidth="208"
@@ -399,17 +400,17 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- Nagi Core's PlayingNowShown: the number counts inside a cell as wide as any number on the way, so nothing moves;
+    <!-- Artemis Core's PlayingNowShown: the number counts inside a cell as wide as any number on the way, so nothing moves;
          until the count arrives the item keeps its space unseen. Font and colour come from where it sits. -->
-    <DataTemplate x:Key="NagiPlayingNowTemplate">
+    <DataTemplate x:Key="ArtemisPlayingNowTemplate">
         <StackPanel x:Name="Item" Orientation="Horizontal" Opacity="0">
-            <Path x:Name="PlayersIcon" Data="{DynamicResource NagiIconUsers}" Style="{StaticResource NagiIconStyle}"
-                  Stroke="{DynamicResource NagiAccentBrush}" VerticalAlignment="Center" />
+            <Path x:Name="PlayersIcon" Data="{DynamicResource ArtemisIconUsers}" Style="{StaticResource ArtemisIconStyle}"
+                  Stroke="{DynamicResource ArtemisAccentBrush}" VerticalAlignment="Center" />
             <Grid Margin="10,0,0,0" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Sizing}" Visibility="Hidden" />
                 <TextBlock Text="{Binding Text}" TextAlignment="Right" />
             </Grid>
-            <TextBlock VerticalAlignment="Center"><Run Text=" " /><Run Text="{DynamicResource NagiSayPlayingNow}" /></TextBlock>
+            <TextBlock VerticalAlignment="Center"><Run Text=" " /><Run Text="{DynamicResource ArtemisSayPlayingNow}" /></TextBlock>
         </StackPanel>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding HasCount}" Value="True">
@@ -431,23 +432,22 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <Style x:Key="NagiBrushMarkStyle" TargetType="Rectangle">
-        <Setter Property="Fill" Value="{DynamicResource NagiAccentBrush}" />
-        <Setter Property="OpacityMask" Value="{DynamicResource NagiBrushMarkMask}" />
+    <Style x:Key="ArtemisBrushMarkStyle" TargetType="Rectangle">
+        <Setter Property="Fill" Value="{DynamicResource ArtemisMarkBrush}" />
     </Style>
 
-    <Style x:Key="NagiMarkStyle" TargetType="Control">
+    <Style x:Key="ArtemisMarkStyle" TargetType="Control">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
-        <Setter Property="Width" Value="{DynamicResource NagiIconButtonSize}" />
-        <Setter Property="Height" Value="{DynamicResource NagiIconButtonSize}" />
+        <Setter Property="Width" Value="{DynamicResource ArtemisIconButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource ArtemisIconButtonSize}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Control">
                     <Viewbox>
                         <Grid Width="120" Height="120">
-                            <Border CornerRadius="20" Margin="4" Background="{DynamicResource NagiBackgroundBrush}" />
-                            <Rectangle Style="{DynamicResource NagiBrushMarkStyle}" Width="82" Height="66" />
+                            <Border CornerRadius="20" Margin="4" Background="{DynamicResource ArtemisBackgroundBrush}" />
+                            <Rectangle Style="{DynamicResource ArtemisBrushMarkStyle}" Width="96" Height="96" />
                         </Grid>
                     </Viewbox>
                 </ControlTemplate>
@@ -455,19 +455,19 @@
         </Setter>
     </Style>
 
-    <Style x:Key="NagiCursiveStyle" TargetType="Rectangle" BasedOn="{StaticResource NagiBrushMarkStyle}">
-        <Setter Property="OpacityMask" Value="{DynamicResource NagiCursiveMask}" />
+    <Style x:Key="ArtemisCursiveStyle" TargetType="Rectangle" BasedOn="{StaticResource ArtemisBrushMarkStyle}">
+        <Setter Property="Fill" Value="{DynamicResource ArtemisWordmarkBrush}" />
     </Style>
 
-    <Style x:Key="NagiWordmarkStyle" TargetType="ContentControl">
+    <Style x:Key="ArtemisWordmarkStyle" TargetType="ContentControl">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
                     <StackPanel>
-                        <Rectangle Style="{DynamicResource NagiCursiveStyle}" Width="180" Height="84"
+                        <Rectangle Style="{DynamicResource ArtemisCursiveStyle}" Width="196" Height="30"
                                    HorizontalAlignment="Left" />
                         <ItemsControl x:Name="Caption" Focusable="False" ItemsSource="{TemplateBinding Content}" Margin="0,4,0,0">
                             <ItemsControl.ItemsPanel>
@@ -478,7 +478,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding}" FontSize="12" FontWeight="ExtraBold" Margin="0,0,2,0"
-                                               Foreground="{DynamicResource NagiMutedInkBrush}" />
+                                               Foreground="{DynamicResource ArtemisMutedInkBrush}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -493,198 +493,198 @@
         </Setter>
     </Style>
 
-    <sys:Double x:Key="NagiTextDisplay">92</sys:Double>
-    <sys:Double x:Key="NagiTextTitle">64</sys:Double>
-    <sys:Double x:Key="NagiTextHeading">38</sys:Double>
-    <sys:Double x:Key="NagiTextBody">20</sys:Double>
-    <sys:Double x:Key="NagiTextLabel">16</sys:Double>
-    <sys:Double x:Key="NagiTextCaption">13</sys:Double>
+    <sys:Double x:Key="ArtemisTextDisplay">92</sys:Double>
+    <sys:Double x:Key="ArtemisTextTitle">64</sys:Double>
+    <sys:Double x:Key="ArtemisTextHeading">38</sys:Double>
+    <sys:Double x:Key="ArtemisTextBody">20</sys:Double>
+    <sys:Double x:Key="ArtemisTextLabel">16</sys:Double>
+    <sys:Double x:Key="ArtemisTextCaption">13</sys:Double>
 
-    <sys:Double x:Key="NagiSpace1">8</sys:Double>
-    <sys:Double x:Key="NagiSpace2">16</sys:Double>
-    <sys:Double x:Key="NagiSpace3">24</sys:Double>
-    <sys:Double x:Key="NagiSpace4">32</sys:Double>
-    <sys:Double x:Key="NagiSpace6">48</sys:Double>
-    <sys:Double x:Key="NagiSpace8">64</sys:Double>
+    <sys:Double x:Key="ArtemisSpace1">8</sys:Double>
+    <sys:Double x:Key="ArtemisSpace2">16</sys:Double>
+    <sys:Double x:Key="ArtemisSpace3">24</sys:Double>
+    <sys:Double x:Key="ArtemisSpace4">32</sys:Double>
+    <sys:Double x:Key="ArtemisSpace6">48</sys:Double>
+    <sys:Double x:Key="ArtemisSpace8">64</sys:Double>
 
-    <Style x:Key="NagiDisplayText" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextDisplay}" />
+    <Style x:Key="ArtemisDisplayText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextDisplay}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
     </Style>
 
-    <Style x:Key="NagiTitleText" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextTitle}" />
+    <Style x:Key="ArtemisTitleText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextTitle}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
     </Style>
 
-    <Style x:Key="NagiHeadingText" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextHeading}" />
+    <Style x:Key="ArtemisHeadingText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextHeading}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
     </Style>
 
-    <Style x:Key="NagiBodyText" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextBody}" />
+    <Style x:Key="ArtemisBodyText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextBody}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style x:Key="NagiSectionHeadingText" TargetType="TextBlock" BasedOn="{StaticResource NagiBodyText}">
+    <Style x:Key="ArtemisSectionHeadingText" TargetType="TextBlock" BasedOn="{StaticResource ArtemisBodyText}">
         <Setter Property="FontWeight" Value="ExtraBold" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiMutedInkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisMutedInkBrush}" />
     </Style>
 
-    <Style x:Key="NagiLabelText" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextLabel}" />
+    <Style x:Key="ArtemisLabelText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextLabel}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style x:Key="NagiCaptionText" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextCaption}" />
+    <Style x:Key="ArtemisCaptionText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextCaption}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
     </Style>
 
-    <StaticResource x:Key="FontSizeSmall" ResourceKey="NagiTextLabel" />
-    <StaticResource x:Key="FontSize" ResourceKey="NagiTextBody" />
+    <StaticResource x:Key="FontSizeSmall" ResourceKey="ArtemisTextLabel" />
+    <StaticResource x:Key="FontSize" ResourceKey="ArtemisTextBody" />
 
-    <Style x:Key="TextBlockBaseStyle" TargetType="TextBlock" BasedOn="{StaticResource NagiBodyText}">
-        <Setter Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+    <Style x:Key="TextBlockBaseStyle" TargetType="TextBlock" BasedOn="{StaticResource ArtemisBodyText}">
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
     </Style>
 
-    <Thickness x:Key="NagiScreenMargin">96</Thickness>
-    <sys:Double x:Key="NagiScreenEdge">105.6</sys:Double>
-    <Thickness x:Key="NagiHintsMargin">0,0,56,10</Thickness>
-    <GridLength x:Key="NagiFooterRowHeight">80</GridLength>
-    <GridLength x:Key="NagiLibraryFooterRowHeight">80</GridLength>
-    <Thickness x:Key="NagiScrollFocusPadding">8</Thickness>
-    <sys:Double x:Key="NagiOverviewTop">140</sys:Double>
-    <Thickness x:Key="NagiOverviewMargin">105.6,140,105.6,0</Thickness>
-    <Thickness x:Key="NagiTopBarMargin">105.6,28,105.6,0</Thickness>
-    <Thickness x:Key="NagiHeaderSpacing">0,0,0,24</Thickness>
-    <Thickness x:Key="NagiHeadingToContentSpacing">0,0,0,16</Thickness>
-    <Thickness x:Key="NagiSectionSpacing">0,0,0,32</Thickness>
-    <Thickness x:Key="NagiMetadataSpacing">0,8,0,0</Thickness>
+    <Thickness x:Key="ArtemisScreenMargin">96</Thickness>
+    <sys:Double x:Key="ArtemisScreenEdge">105.6</sys:Double>
+    <Thickness x:Key="ArtemisHintsMargin">0,0,56,10</Thickness>
+    <GridLength x:Key="ArtemisFooterRowHeight">80</GridLength>
+    <GridLength x:Key="ArtemisLibraryFooterRowHeight">80</GridLength>
+    <Thickness x:Key="ArtemisScrollFocusPadding">8</Thickness>
+    <sys:Double x:Key="ArtemisOverviewTop">140</sys:Double>
+    <Thickness x:Key="ArtemisOverviewMargin">105.6,140,105.6,0</Thickness>
+    <Thickness x:Key="ArtemisTopBarMargin">105.6,28,105.6,0</Thickness>
+    <Thickness x:Key="ArtemisHeaderSpacing">0,0,0,24</Thickness>
+    <Thickness x:Key="ArtemisHeadingToContentSpacing">0,0,0,16</Thickness>
+    <Thickness x:Key="ArtemisSectionSpacing">0,0,0,32</Thickness>
+    <Thickness x:Key="ArtemisMetadataSpacing">0,8,0,0</Thickness>
     <!-- The rhythm under a game's title on Home and the game page: title, history line, chips, actions. -->
-    <Thickness x:Key="NagiHeroTitleSpacing">0,24,0,0</Thickness>
-    <Thickness x:Key="NagiHeroFactsSpacing">0,16,0,0</Thickness>
-    <Thickness x:Key="NagiHeroActionsSpacing">0,32,0,0</Thickness>
-    <sys:Double x:Key="NagiDenseRowHeight">64</sys:Double>
-    <Thickness x:Key="NagiDenseRowPadding">16,0</Thickness>
+    <Thickness x:Key="ArtemisHeroTitleSpacing">0,24,0,0</Thickness>
+    <Thickness x:Key="ArtemisHeroFactsSpacing">0,16,0,0</Thickness>
+    <Thickness x:Key="ArtemisHeroActionsSpacing">0,32,0,0</Thickness>
+    <sys:Double x:Key="ArtemisDenseRowHeight">64</sys:Double>
+    <Thickness x:Key="ArtemisDenseRowPadding">16,0</Thickness>
 
-    <CornerRadius x:Key="NagiCornerRadius">18</CornerRadius>
-    <CornerRadius x:Key="NagiThemeFocusRingRadius">24</CornerRadius>
-    <CornerRadius x:Key="NagiCornerRadiusInner">10</CornerRadius>
-    <sys:Double x:Key="NagiCornerSize">18</sys:Double>
+    <CornerRadius x:Key="ArtemisCornerRadius">18</CornerRadius>
+    <CornerRadius x:Key="ArtemisThemeFocusRingRadius">24</CornerRadius>
+    <CornerRadius x:Key="ArtemisCornerRadiusInner">10</CornerRadius>
+    <sys:Double x:Key="ArtemisCornerSize">18</sys:Double>
     <!-- The covers' corner radius (Home's) and the ring around them: the radius plus the ring gap. -->
-    <sys:Double x:Key="NagiCoverCornerSize">10</sys:Double>
-    <sys:Double x:Key="NagiCoverRingCornerSize">16.1</sys:Double>
+    <sys:Double x:Key="ArtemisCoverCornerSize">10</sys:Double>
+    <sys:Double x:Key="ArtemisCoverRingCornerSize">16.1</sys:Double>
     <!-- WPF turns a radius above half the height into an ellipse, so a pill's radius is half its own height. -->
-    <sys:Double x:Key="NagiPillHeight">44</sys:Double>
-    <CornerRadius x:Key="NagiPillRadius">22</CornerRadius>
-    <sys:Double x:Key="NagiFocusRingThickness">2</sys:Double>
-    <Thickness x:Key="NagiFocusRingBorder">2</Thickness>
-    <sys:Double x:Key="NagiFocusScale">1.05</sys:Double>
-    <sys:Double x:Key="NagiIconButtonSize">64</sys:Double>
-    <CornerRadius x:Key="NagiIconButtonRadius">32</CornerRadius>
-    <sys:Double x:Key="NagiIconSize">24</sys:Double>
+    <sys:Double x:Key="ArtemisPillHeight">44</sys:Double>
+    <CornerRadius x:Key="ArtemisPillRadius">22</CornerRadius>
+    <sys:Double x:Key="ArtemisFocusRingThickness">2</sys:Double>
+    <Thickness x:Key="ArtemisFocusRingBorder">2</Thickness>
+    <sys:Double x:Key="ArtemisFocusScale">1.05</sys:Double>
+    <sys:Double x:Key="ArtemisIconButtonSize">64</sys:Double>
+    <CornerRadius x:Key="ArtemisIconButtonRadius">32</CornerRadius>
+    <sys:Double x:Key="ArtemisIconSize">24</sys:Double>
 
     <!-- Storyboards cannot use these: Playnite parses each theme file on its own, so a StaticResource cannot reach
-         this file, and WPF freezes storyboards, which a DynamicResource prevents. Nagi Core runs the animations on
-         named parts (NagiFocusLift) and publishes its exact values here, with the cubic-bezier curves (move
+         this file, and WPF freezes storyboards, which a DynamicResource prevents. Artemis Core runs the animations on
+         named parts (ArtemisFocusLift) and publishes its exact values here, with the cubic-bezier curves (move
          0.22,1,0.36,1; focus overshoot 0.34,1.56,0.64,1) in place of these stand-ins. -->
-    <Duration x:Key="NagiDurationFocus">0:0:0.2</Duration>
-    <Duration x:Key="NagiDurationMove">0:0:0.32</Duration>
-    <Duration x:Key="NagiDurationScene">0:0:0.7</Duration>
-    <KeySpline x:Key="NagiCurveMove">0.22,1 0.36,1</KeySpline>
-    <BackEase x:Key="NagiEaseFocus" EasingMode="EaseOut" Amplitude="0.35" />
-    <QuinticEase x:Key="NagiEaseMove" EasingMode="EaseOut" />
+    <Duration x:Key="ArtemisDurationFocus">0:0:0.2</Duration>
+    <Duration x:Key="ArtemisDurationMove">0:0:0.32</Duration>
+    <Duration x:Key="ArtemisDurationScene">0:0:0.7</Duration>
+    <KeySpline x:Key="ArtemisCurveMove">0.22,1 0.36,1</KeySpline>
+    <BackEase x:Key="ArtemisEaseFocus" EasingMode="EaseOut" Amplitude="0.35" />
+    <QuinticEase x:Key="ArtemisEaseMove" EasingMode="EaseOut" />
 
-    <Visibility x:Key="NagiCoreNoticeVisibility">Visible</Visibility>
-    <sys:Boolean x:Key="NagiCheckingAddons">False</sys:Boolean>
-    <!-- Bind to Tag on Self so NagiLive can update each property; the fallback applies without Nagi Core. -->
-    <sys:String x:Key="NagiLive"></sys:String>
-    <!-- Profile avatars: a letter on one of eight colors (Nagi Core picks the index). -->
-    <LinearGradientBrush x:Key="NagiAvatarColor0" StartPoint="0,0" EndPoint="1,1">
+    <Visibility x:Key="ArtemisCoreNoticeVisibility">Visible</Visibility>
+    <sys:Boolean x:Key="ArtemisCheckingAddons">False</sys:Boolean>
+    <!-- Bind to Tag on Self so ArtemisLive can update each property; the fallback applies without Artemis Core. -->
+    <sys:String x:Key="ArtemisLive"></sys:String>
+    <!-- Profile avatars: a letter on one of eight colors (Artemis Core picks the index). -->
+    <LinearGradientBrush x:Key="ArtemisAvatarColor0" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FF9CCBFF" Offset="0" />
         <GradientStop Color="#FF2B3F66" Offset="1" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="NagiAvatarColor1" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ArtemisAvatarColor1" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFF06FA0" Offset="0" />
         <GradientStop Color="#FF4A1B3A" Offset="1" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="NagiAvatarColor2" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ArtemisAvatarColor2" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FF6FBF98" Offset="0" />
         <GradientStop Color="#FF163A2B" Offset="1" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="NagiAvatarColor3" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ArtemisAvatarColor3" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFF2C66D" Offset="0" />
         <GradientStop Color="#FF5A3F12" Offset="1" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="NagiAvatarColor4" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ArtemisAvatarColor4" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFB79CFF" Offset="0" />
         <GradientStop Color="#FF35265E" Offset="1" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="NagiAvatarColor5" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ArtemisAvatarColor5" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFFF9F7A" Offset="0" />
         <GradientStop Color="#FF5C2618" Offset="1" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="NagiAvatarColor6" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ArtemisAvatarColor6" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FF6FD6D9" Offset="0" />
         <GradientStop Color="#FF14474A" Offset="1" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="NagiAvatarColor7" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ArtemisAvatarColor7" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFC3CAD6" Offset="0" />
         <GradientStop Color="#FF3A4150" Offset="1" />
     </LinearGradientBrush>
-    <!-- Without Nagi Core the game page is Playnite's details in a plain layout; Nagi Core shows its own layer. -->
-    <!-- Nagi Core sizes Library's grid and covers and takes over Playnite's preset chips. -->
-    <sys:Boolean x:Key="NagiHideLibraryGameHeader">False</sys:Boolean>
-    <sys:Double x:Key="NagiLibraryListTopSpace">0</sys:Double>
-    <Thickness x:Key="NagiLibraryListMargin">25,0,25,0</Thickness>
-    <Thickness x:Key="NagiLibraryCoverMargin">10</Thickness>
-    <AlignmentY x:Key="NagiLibraryCoverAlignment">Center</AlignmentY>
-    <Rect x:Key="NagiLibraryCoverRect">0,0,184,276</Rect>
-    <sys:Double x:Key="NagiHomeTileWidth">184</sys:Double>
-    <Rect x:Key="NagiLibraryCoverRingRect">1,1,199,291</Rect>
-    <Visibility x:Key="NagiPlayniteFiltersVisibility">Visible</Visibility>
-    <x:Null x:Key="NagiLibraryListMask" />
-    <x:Array x:Key="NagiSections" Type="sys:Object" />
-    <x:Null x:Key="NagiControllerBattery" />
-    <x:Null x:Key="NagiControllerBatteryOpen" />
-    <sys:String x:Key="NagiUserInitial"></sys:String>
-    <!-- Button labels in the Button style chosen in Nagi settings, and the hints for what has focus. -->
-    <sys:String x:Key="NagiKeyA">A</sys:String>
-    <sys:String x:Key="NagiKeyB">B</sys:String>
-    <sys:String x:Key="NagiKeyX">X</sys:String>
-    <sys:String x:Key="NagiKeyY">Y</sys:String>
-    <sys:String x:Key="NagiKeyLB">LB</sys:String>
-    <sys:String x:Key="NagiKeyRB">RB</sys:String>
-    <sys:String x:Key="NagiKeyLT">LT</sys:String>
-    <sys:String x:Key="NagiKeyRT">RT</sys:String>
-    <sys:String x:Key="NagiKeyStart">≡</sys:String>
-    <sys:String x:Key="NagiKeyView">⧉</sys:String>
-    <sys:String x:Key="NagiKeyL3">LS</sys:String>
-    <sys:String x:Key="NagiKeyR3">RS</sys:String>
-    <sys:String x:Key="NagiKeyKeyboardPaste">RS</sys:String>
-    <x:Array x:Key="NagiHints" Type="sys:Object" />
-    <Visibility x:Key="NagiFooterHintsVisibility">Visible</Visibility>
-    <Visibility x:Key="NagiActionBadgeVisibility">Visible</Visibility>
-    <Visibility x:Key="NagiAchievementsButtonVisibility">Visible</Visibility>
-    <!-- Nagi Core's FriendFace: a Steam friend's picture, else the first letter of their name, inside a ring for their
+    <!-- Without Artemis Core the game page is Playnite's details in a plain layout; Artemis Core shows its own layer. -->
+    <!-- Artemis Core sizes Library's grid and covers and takes over Playnite's preset chips. -->
+    <sys:Boolean x:Key="ArtemisHideLibraryGameHeader">False</sys:Boolean>
+    <sys:Double x:Key="ArtemisLibraryListTopSpace">0</sys:Double>
+    <Thickness x:Key="ArtemisLibraryListMargin">25,0,25,0</Thickness>
+    <Thickness x:Key="ArtemisLibraryCoverMargin">10</Thickness>
+    <AlignmentY x:Key="ArtemisLibraryCoverAlignment">Center</AlignmentY>
+    <Rect x:Key="ArtemisLibraryCoverRect">0,0,184,276</Rect>
+    <sys:Double x:Key="ArtemisHomeTileWidth">184</sys:Double>
+    <Rect x:Key="ArtemisLibraryCoverRingRect">1,1,199,291</Rect>
+    <Visibility x:Key="ArtemisPlayniteFiltersVisibility">Visible</Visibility>
+    <x:Null x:Key="ArtemisLibraryListMask" />
+    <x:Array x:Key="ArtemisSections" Type="sys:Object" />
+    <x:Null x:Key="ArtemisControllerBattery" />
+    <x:Null x:Key="ArtemisControllerBatteryOpen" />
+    <sys:String x:Key="ArtemisUserInitial"></sys:String>
+    <!-- Button labels in the Button style chosen in Artemis settings, and the hints for what has focus. -->
+    <sys:String x:Key="ArtemisKeyA">A</sys:String>
+    <sys:String x:Key="ArtemisKeyB">B</sys:String>
+    <sys:String x:Key="ArtemisKeyX">X</sys:String>
+    <sys:String x:Key="ArtemisKeyY">Y</sys:String>
+    <sys:String x:Key="ArtemisKeyLB">LB</sys:String>
+    <sys:String x:Key="ArtemisKeyRB">RB</sys:String>
+    <sys:String x:Key="ArtemisKeyLT">LT</sys:String>
+    <sys:String x:Key="ArtemisKeyRT">RT</sys:String>
+    <sys:String x:Key="ArtemisKeyStart">≡</sys:String>
+    <sys:String x:Key="ArtemisKeyView">⧉</sys:String>
+    <sys:String x:Key="ArtemisKeyL3">LS</sys:String>
+    <sys:String x:Key="ArtemisKeyR3">RS</sys:String>
+    <sys:String x:Key="ArtemisKeyKeyboardPaste">RS</sys:String>
+    <x:Array x:Key="ArtemisHints" Type="sys:Object" />
+    <Visibility x:Key="ArtemisFooterHintsVisibility">Visible</Visibility>
+    <Visibility x:Key="ArtemisActionBadgeVisibility">Visible</Visibility>
+    <Visibility x:Key="ArtemisAchievementsButtonVisibility">Visible</Visibility>
+    <!-- Artemis Core's FriendFace: a Steam friend's picture, else the first letter of their name, inside a ring for their
          state (green in a game, blue online, yellow away or busy, muted invisible); offline has no ring.
          Sized by its container. -->
-    <DataTemplate x:Key="NagiFriendFaceTemplate">
+    <DataTemplate x:Key="ArtemisFriendFaceTemplate">
         <Viewbox>
             <Grid Width="100" Height="100">
-                <Ellipse x:Name="Ring" StrokeThickness="9" Stroke="{DynamicResource NagiSuccessBrush}" />
+                <Ellipse x:Name="Ring" StrokeThickness="9" Stroke="{DynamicResource ArtemisSuccessBrush}" />
                 <Grid x:Name="Face" Margin="14">
-                    <Ellipse Fill="{DynamicResource NagiInkBrush}" Opacity="0.12" />
-                    <TextBlock Text="{Binding Letter}" Visibility="{Binding LetterVisibility}" FontFamily="{DynamicResource NagiFont}" FontSize="38"
-                               FontWeight="ExtraBold" Foreground="{DynamicResource NagiInkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Ellipse Fill="{DynamicResource ArtemisInkBrush}" Opacity="0.12" />
+                    <TextBlock Text="{Binding Letter}" Visibility="{Binding LetterVisibility}" FontFamily="{DynamicResource ArtemisFont}" FontSize="38"
+                               FontWeight="ExtraBold" Foreground="{DynamicResource ArtemisInkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     <Ellipse Visibility="{Binding PictureVisibility}">
                         <Ellipse.Fill>
                             <ImageBrush ImageSource="{Binding Picture}" Stretch="UniformToFill" />
@@ -695,13 +695,13 @@
         </Viewbox>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding Ring}" Value="Online">
-                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource NagiOnlineBrush}" />
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource ArtemisOnlineBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Ring}" Value="Away">
-                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource NagiWarningBrush}" />
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource ArtemisWarningBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Ring}" Value="Hidden">
-                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource NagiMutedInkBrush}" />
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource ArtemisMutedInkBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Ring}" Value="None">
                 <Setter TargetName="Ring" Property="Visibility" Value="Collapsed" />
@@ -710,14 +710,14 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <DataTemplate x:Key="NagiFriendsGlanceTemplate">
+    <DataTemplate x:Key="ArtemisFriendsGlanceTemplate">
         <ItemsControl ItemsSource="{Binding Faces}" Focusable="False" Margin="4,0,0,0">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NagiFriendFaceTemplate}" Width="30" Height="30"
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ArtemisFriendFaceTemplate}" Width="30" Height="30"
                                     Margin="-4,0,0,0" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
                                     Focusable="False" IsTabStop="False" />
                 </DataTemplate>
@@ -725,7 +725,7 @@
         </ItemsControl>
     </DataTemplate>
 
-    <Style x:Key="NagiKeyCapStyle" TargetType="ContentControl">
+    <Style x:Key="ArtemisKeyCapStyle" TargetType="ContentControl">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -737,7 +737,7 @@
                         <Grid MinWidth="20" Height="18">
                             <Border CornerRadius="4" Background="#D9222730" BorderBrush="#33FFFFFF" BorderThickness="1" />
                             <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
-                                       FontFamily="{DynamicResource NagiUiFont}" FontWeight="SemiBold" FontSize="10"
+                                       FontFamily="{DynamicResource ArtemisUiFont}" FontWeight="SemiBold" FontSize="10"
                                        Foreground="#FFF8FAFC" Margin="5,0"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
@@ -748,7 +748,7 @@
     </Style>
 
 
-    <Style x:Key="NagiHomePlayStyle" TargetType="Button">
+    <Style x:Key="ArtemisHomePlayStyle" TargetType="Button">
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Height" Value="52" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -756,8 +756,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border CornerRadius="26" Background="{DynamicResource NagiSurfaceBrush}" />
-                        <Border CornerRadius="26" BorderThickness="1" BorderBrush="{DynamicResource NagiAccentBrush}">
+                        <Border CornerRadius="26" Background="{DynamicResource ArtemisSurfaceBrush}" />
+                        <Border CornerRadius="26" BorderThickness="1" BorderBrush="{DynamicResource ArtemisAccentBrush}">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                     <GradientStop Color="#5C7FA7FF" Offset="0" />
@@ -768,7 +768,7 @@
                         </Border>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="26,0">
                             <Path Data="M 0,0 L 0,14 L 11,7 Z" Fill="White" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <TextBlock Text="{TemplateBinding Content}" FontFamily="{DynamicResource NagiFont}" FontSize="19" Foreground="White" VerticalAlignment="Center" />
+                            <TextBlock Text="{TemplateBinding Content}" FontFamily="{DynamicResource ArtemisFont}" FontSize="19" Foreground="White" VerticalAlignment="Center" />
                         </StackPanel>
                         <Border x:Name="Ring" Margin="-7" CornerRadius="33" Visibility="Collapsed" BorderBrush="#F2FFFFFF" BorderThickness="2" />
                     </Grid>
@@ -785,11 +785,11 @@
         </Setter>
     </Style>
 
-    <DataTemplate x:Key="NagiHomePlatformIconTemplate">
+    <DataTemplate x:Key="ArtemisHomePlatformIconTemplate">
         <Grid Width="18" Height="18" VerticalAlignment="Center">
             <Path x:Name="Logo" Data="{Binding Badge}" Stretch="Uniform" Fill="#E6FFFFFF" />
             <Viewbox x:Name="Outline" Visibility="Collapsed">
-                <Path Data="{Binding Badge}" Style="{DynamicResource NagiIconStyle}" Stroke="#E6FFFFFF" Fill="{x:Null}" />
+                <Path Data="{Binding Badge}" Style="{DynamicResource ArtemisIconStyle}" Stroke="#E6FFFFFF" Fill="{x:Null}" />
             </Viewbox>
         </Grid>
         <DataTemplate.Triggers>
@@ -800,14 +800,14 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <DataTemplate x:Key="NagiHomePlayersTemplate">
+    <DataTemplate x:Key="ArtemisHomePlayersTemplate">
         <StackPanel x:Name="Item" Opacity="0">
             <TextBlock Text="{Binding DataContext.PlayersLabel, RelativeSource={RelativeSource AncestorType=ContentControl}}" FontSize="11" Foreground="#99FFFFFF" />
             <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                <Path Data="{DynamicResource NagiIconUsers}" Style="{StaticResource NagiIconStyle}" Stroke="{DynamicResource NagiInkBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Path Data="{DynamicResource ArtemisIconUsers}" Style="{StaticResource ArtemisIconStyle}" Stroke="{DynamicResource ArtemisInkBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <Grid VerticalAlignment="Center">
                     <TextBlock Text="{Binding Sizing}" Visibility="Hidden" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Text}" TextAlignment="Left" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource NagiInkBrush}" />
+                    <TextBlock Text="{Binding Text}" TextAlignment="Left" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource ArtemisInkBrush}" />
                 </Grid>
             </StackPanel>
         </StackPanel>
@@ -831,14 +831,14 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <DataTemplate x:Key="NagiSeleneScrimTemplate">
-        <!-- Nagi Core paints this as one dithered picture (GradientArt.Scrim); the plain film below shows until it arrives. -->
-        <Border Background="{DynamicResource NagiSeleneScrimBrush}" IsHitTestVisible="False" />
+    <DataTemplate x:Key="ArtemisSeleneScrimTemplate">
+        <!-- Artemis Core paints this as one dithered picture (GradientArt.Scrim); the plain film below shows until it arrives. -->
+        <Border Background="{DynamicResource ArtemisSeleneScrimBrush}" IsHitTestVisible="False" />
     </DataTemplate>
 
     <!-- The page gradient of SteamOs Selene (News, Deals, Activity, Trophies): every new page of the theme sits on it. -->
-    <DataTemplate x:Key="NagiPageGradientTemplate">
-        <!-- Nagi Core paints this as one dithered picture (GradientArt.Page); the plain gradient below shows until it arrives. -->
-        <Border Background="{DynamicResource NagiPageGradientBrush}" IsHitTestVisible="False" />
+    <DataTemplate x:Key="ArtemisPageGradientTemplate">
+        <!-- Artemis Core paints this as one dithered picture (GradientArt.Page); the plain gradient below shows until it arrives. -->
+        <Border Background="{DynamicResource ArtemisPageGradientBrush}" IsHitTestVisible="False" />
     </DataTemplate>
 </ResourceDictionary>

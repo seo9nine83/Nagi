@@ -12,25 +12,25 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ButtonEx">
                     <Grid>
-                        <Border x:Name="Fill" Height="56" CornerRadius="{DynamicResource NagiCornerRadiusInner}" Padding="20,0" Background="Transparent"
-                                TextElement.Foreground="{DynamicResource NagiInkBrush}" TextElement.FontFamily="{DynamicResource NagiFont}"
-                                TextElement.FontSize="{DynamicResource NagiTextBody}" TextElement.FontWeight="SemiBold">
+                        <Border x:Name="Fill" Height="56" CornerRadius="{DynamicResource ArtemisCornerRadiusInner}" Padding="20,0" Background="Transparent"
+                                TextElement.Foreground="{DynamicResource ArtemisInkBrush}" TextElement.FontFamily="{DynamicResource ArtemisFont}"
+                                TextElement.FontSize="{DynamicResource ArtemisTextBody}" TextElement.FontWeight="SemiBold">
                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
                         </Border>
-                        <Border x:Name="Ring" Margin="-5" CornerRadius="{DynamicResource NagiCornerRadiusInner}" BorderThickness="2"
-                                BorderBrush="{DynamicResource NagiAccentBrush}" Visibility="Collapsed" />
+                        <Border x:Name="Ring" Margin="-5" CornerRadius="{DynamicResource ArtemisCornerRadiusInner}" BorderThickness="2"
+                                BorderBrush="{DynamicResource ArtemisAccentBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Fill" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource NagiInkColor}" Opacity="0.07" />
+                                    <SolidColorBrush Color="{DynamicResource ArtemisInkColor}" Opacity="0.07" />
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource NagiFocusBrush}" />
-                            <Setter TargetName="Fill" Property="TextElement.Foreground" Value="{DynamicResource NagiOnFocusBrush}" />
+                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource ArtemisFocusBrush}" />
+                            <Setter TargetName="Fill" Property="TextElement.Foreground" Value="{DynamicResource ArtemisOnFocusBrush}" />
                             <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
@@ -43,11 +43,11 @@
     </Style>
 
     <Style x:Key="GameMenuBorder" TargetType="Border">
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
         <Setter Property="Width" Value="480" />
         <Setter Property="Padding" Value="12,0,12,12" />
-        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisPopupDarkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
@@ -56,10 +56,10 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="Padding" Value="24,24,24,16" />
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextBody}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextBody}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
     </Style>
 
     <DataTemplate x:Key="GameMenuHeaderTemplate">
@@ -69,80 +69,80 @@
     <DataTemplate x:Key="GameMenuPlayButtonTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconPlay}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconPlay}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuInstallButtonTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconDownload}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconDownload}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <DataTemplate x:Key="NagiGameMenuAchievementsTemplate">
+    <DataTemplate x:Key="ArtemisGameMenuAchievementsTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconTrophy}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconTrophy}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuFavoriesButtonTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconHeart}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconHeart}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuVisibilityButtonTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconEyeOff}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconEyeOff}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuHdrButtonTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconSun}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconSun}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuRemoveButtonTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconTrash2}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconTrash2}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuUninstallButtonTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconPackageX}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconPackageX}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
@@ -150,34 +150,34 @@
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuCompletionStatusTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconCircleCheck}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconCircleCheck}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuSetFieldsTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconPencil}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconPencil}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <Style x:Key="NagiImagePickerButtonStyle" TargetType="Button">
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
+    <Style x:Key="ArtemisImagePickerButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
         <Setter Property="FontSize" Value="20" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
         <Setter Property="Margin" Value="5,2" />
         <Setter Property="Padding" Value="17,7" />
         <Setter Property="MinHeight" Value="44" />
@@ -188,13 +188,13 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border Style="{DynamicResource NagiGlassStyle}" CornerRadius="{DynamicResource NagiPillRadius}"
+                        <Border Style="{DynamicResource ArtemisGlassStyle}" CornerRadius="{DynamicResource ArtemisPillRadius}"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center" />
                         </Border>
-                        <Border x:Name="Ring" Margin="-3" CornerRadius="{DynamicResource NagiPillRadius}"
-                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="2"
+                        <Border x:Name="Ring" Margin="-3" CornerRadius="{DynamicResource ArtemisPillRadius}"
+                                BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="2"
                                 Visibility="Collapsed" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -210,8 +210,8 @@
         </Setter>
     </Style>
 
-    <Style x:Key="NagiImagePickerMatchStyle" TargetType="Button">
-        <Setter Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+    <Style x:Key="ArtemisImagePickerMatchStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
         <Setter Property="Margin" Value="0,2,9,2" />
         <Setter Property="Padding" Value="14,8" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -219,13 +219,13 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Fill" Background="Transparent"
-                            CornerRadius="{DynamicResource NagiPillRadius}" Padding="{TemplateBinding Padding}">
+                            CornerRadius="{DynamicResource ArtemisPillRadius}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource NagiFocusBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource NagiOnFocusBrush}" />
+                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource ArtemisFocusBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ArtemisOnFocusBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -233,7 +233,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="NagiImagePickerGalleryStyle" TargetType="Button" BasedOn="{StaticResource NagiImagePickerButtonStyle}">
+    <Style x:Key="ArtemisImagePickerGalleryStyle" TargetType="Button" BasedOn="{StaticResource ArtemisImagePickerButtonStyle}">
         <Setter Property="Margin" Value="5" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Template">
@@ -247,18 +247,18 @@
         </Setter>
     </Style>
 
-    <Style x:Key="NagiImagePickerArtworkFocusStyle" TargetType="Border">
+    <Style x:Key="ArtemisImagePickerArtworkFocusStyle" TargetType="Border">
         <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="BorderThickness" Value="3" />
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadiusInner}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadiusInner}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
-                <Setter Property="BorderBrush" Value="{DynamicResource NagiAccentBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="NagiImagePickerArtStyle" TargetType="Button" BasedOn="{StaticResource NagiImagePickerButtonStyle}">
+    <Style x:Key="ArtemisImagePickerArtStyle" TargetType="Button" BasedOn="{StaticResource ArtemisImagePickerButtonStyle}">
         <Setter Property="Margin" Value="5" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Template">
@@ -266,13 +266,13 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Frame" Background="Transparent"
                             BorderBrush="Transparent" BorderThickness="3"
-                            CornerRadius="{DynamicResource NagiCornerRadiusInner}"
+                            CornerRadius="{DynamicResource ArtemisCornerRadiusInner}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource NagiRingBrush}" />
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ArtemisRingBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -280,35 +280,35 @@
         </Setter>
     </Style>
 
-    <Geometry x:Key="NagiIconImage">M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M11 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0z M21 16l-5-5L6 21</Geometry>
+    <Geometry x:Key="ArtemisIconImage">M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M11 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0z M21 16l-5-5L6 21</Geometry>
 
-    <DataTemplate x:Key="NagiEditImagesMenuTemplate">
+    <DataTemplate x:Key="ArtemisEditImagesMenuTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconImage}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconImage}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
-    <DataTemplate x:Key="NagiScreenshotSourceMenuTemplate">
+    <DataTemplate x:Key="ArtemisScreenshotSourceMenuTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconSearch}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconSearch}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="GameMenuExtensionsTemplate">
         <StackPanel Orientation="Horizontal">
             <Grid Width="24" Height="24" Margin="0,0,16,0" VerticalAlignment="Center">
-                <Path Data="{DynamicResource NagiIconPuzzle}" Style="{DynamicResource NagiIconStyle}"
+                <Path Data="{DynamicResource ArtemisIconPuzzle}" Style="{DynamicResource ArtemisIconStyle}"
                       Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
             </Grid>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 </ResourceDictionary>

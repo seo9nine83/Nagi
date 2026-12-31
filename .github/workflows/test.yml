@@ -10,4 +10,4 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tests
         shell: pwsh
-        run: dotnet test NagiCore.Tests/NagiCore.Tests.csproj -c Release -nologo --logger "console;verbosity=normal"
+        run: dotnet test ArtemisCore.Tests/ArtemisCore.Tests.csproj -c Release -nologo --logger "console;verbosity=normal"

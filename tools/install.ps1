@@ -5,7 +5,7 @@ param([switch]$NoStart)
 & "$PSScriptRoot\build.ps1"
 
 $theme = Read-Manifest (Join-Path $ThemeDir 'theme.yaml')
-$core = Read-Manifest (Join-Path $RepoRoot 'NagiCore\extension.yaml')
+$core = Read-Manifest (Join-Path $RepoRoot 'ArtemisCore\extension.yaml')
 $themeTarget = Join-Path $PlayniteData "Themes\Fullscreen\$($theme.Id)"
 $coreTarget = Join-Path $PlayniteData "Extensions\$($core.Id)"
 
@@ -28,7 +28,7 @@ function Copy-Mirror([string]$From, [string]$To, [string[]]$ExcludeFiles, [strin
 Copy-Mirror $ThemeDir $themeTarget -ExcludeFiles 'Theme.csproj', 'Theme.sln' -ExcludeDirs 'bin', 'obj', '.vs'
 Copy-Mirror $CoreBin $coreTarget -ExcludeFiles 'Playnite.SDK.dll'
 Write-Host "Theme -> $themeTarget"
-Write-Host "Nagi Core -> $coreTarget"
+Write-Host "Artemis Core -> $coreTarget"
 
 $configPath = Join-Path $PlayniteData 'fullscreenConfig.json'
 $config = [IO.File]::ReadAllText($configPath)

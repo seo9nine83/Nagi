@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Web.Script.Serialization;
+using System.Windows.Input;
+using Playnite.SDK;
+using Playnite.SDK.Models;
+
+namespace Artemis.Core
+{
+    public sealed class FilterChip : Observable
+    {
+        private int? count;
+        private bool isCurrent;
+
+        public FilterChip(string key, string label, string emptyMessage, FilterPreset preset, Action<FilterChip> pick)
+        {
+            Key = key;
+            Label = label;
+            EmptyMessage = Words.Say(emptyMessage);
+            Preset = preset;
+            Pick = new ActionCommand(() => pick(this));
+        }
+
+        public string Key { get; }
+
+        public string Label { get; }
+
+        public string EmptyMessage { get; }
+
+        public FilterPreset Preset { get; }
+
+        public ICommand Pick { get; }
+
+        public string Text => count == null ? Label : $"{Label} · {count}";
+
+        public int? Count
+        {
+            get => count;
+            set
+            {
+                Set(ref count, value);
+                Notify(nameof(Text));
+            }
+        }
+
+        public bool IsCurrent
+        {
+            get => isCurrent;
+            set => Set(ref isCurrent, value);
+        }
+    }
+
+    public sealed class GameTab
+    {
+        public GameTab(string key, string label, FilterPreset preset = null)
+        {
+            Key = key;
+            LabelKey = label;
+            Preset = preset;
+        }
+
+        public string Key { get; }
+        public string Label => Preset == null ? Words.English(LabelKey) : LabelKey;
+        internal string DisplayLabel => Preset == null ? Words.Say(LabelKey) : LabelKey;
+        private string LabelKey { get; }
+        public FilterPreset Preset { get; }
+    }
+
+    // Library's own filters are presets that never enter Playnite's database: applied the way a saved preset is, with no
+    // sort of their own so the chosen order stays, and an empty Id so Playnite remembers no preset for them.
+    public static class LibraryFilters
+    {
+        public static FilterPreset Transient(string name, FilterPresetSettings settings) =>
+            new FilterPreset { Id = Guid.Empty, Name = name, Settings = settings };
+
+        public static IEnumerable<GameTab> BuildTabs(
+            TabSource source, bool home, IEnumerable<FilterPreset> presets, Func<string, IEnumerable<string>> playniteWords)
+        {
+            var firstKey = home ? "JumpBackIn" : "All";
+            var firstLabel = home ? "ArtemisCoreTextRecent" : "ArtemisCoreTextAll";
+            yield return new GameTab(firstKey, firstLabel);
+
+            if (source == TabSource.Playnite)
+            {
+                var fullscreen = presets.Where(p => p.ShowInFullscreeQuickSelection).ToList();
+                if (fullscreen.Count > 0)
+                {
+                    var names = NamesOf(firstKey, Words.English(firstLabel), playniteWords).Concat(Words.InEveryLanguage(firstLabel));
+                    foreach (var preset in WithoutNames(fullscreen, names))
+                        yield return new GameTab(preset.Id.ToString(), preset.Name, preset);
+                    yield break;
+                }
+            }
+
+            yield return new GameTab("Installed", "ArtemisCoreTextLibraryFilterInstalled");
+            yield return new GameTab("Favorites", "ArtemisCoreTextFavorites");
+            yield return new GameTab("NeverPlayed", "ArtemisCoreTextUnplayed");
+        }
+
+        public static IEnumerable<GameTab> BuildTabs(IPlayniteAPI api, TabSource source, bool home) =>
+            source == TabSource.Playnite
+                ? BuildTabs(source, home, ReadPresets(api), PlayniteWords.For(api))
+                : BuildTabs(source, home, Enumerable.Empty<FilterPreset>(), null);
+
+        public static FilterChip Chip(GameTab tab, Action<FilterChip> pick)
+        {
+            switch (tab.Key)
+            {
+                case "All":
+                    return new FilterChip(tab.Key, tab.DisplayLabel, "ArtemisCoreTextYourLibraryIsEmpty", Transient(tab.Label, new FilterPresetSettings()), pick);
+                case "Installed":
+                    return new FilterChip(tab.Key, tab.DisplayLabel, "ArtemisCoreTextNothingInstalled",
+                        Transient(tab.Label, new FilterPresetSettings { IsInstalled = true }), pick);
+                case "Favorites":
+                    return new FilterChip(tab.Key, tab.DisplayLabel, "ArtemisCoreTextNoFavoritesYet",
+                        Transient(tab.Label, new FilterPresetSettings { Favorite = true }), pick);
+                case "NeverPlayed":
+                    return new FilterChip(tab.Key, tab.DisplayLabel, "ArtemisCoreTextYouHavePlayedEveryGame",
+                        Transient(tab.Label, new FilterPresetSettings { PlayTime = new EnumFilterItemProperties((int)PlaytimeCategory.NotPlayed) }), pick);
+                default:
+                    return new FilterChip(tab.Key, tab.Label, "ArtemisCoreTextNothingMatchesThisFilter", tab.Preset, pick);
+            }
+        }
+
+        internal static readonly TimeSpan RecountDelay = TimeSpan.FromSeconds(1);
+
+        public static int? CountGames(string label, Func<int> count)
+        {
+            try
+            {
+                return count();
+            }
+            catch (Exception e)
+            {
+                ArtemisLog.Error($"Tab {label} could not be counted", e);
+                return null;
+            }
+        }
+
+        public static bool Shows(int position, int? count, bool current) => position == 0 || count != 0 || current;
+
+        public static void UpdateVisible<T>(IReadOnlyList<T> tabs, ObservableCollection<T> visible, T current, Func<T, int?> count)
+            where T : class
+        {
+            var position = 0;
+            for (var i = 0; i < tabs.Count; i++)
+            {
+                var tab = tabs[i];
+                var alreadyVisible = position < visible.Count && visible[position] == tab;
+                if (Shows(i, count(tab), tab == current))
+                {
+                    if (!alreadyVisible) visible.Insert(position, tab);
+                    position++;
+                }
+                else if (alreadyVisible) visible.RemoveAt(position);
+            }
+        }
+
+        private static readonly Dictionary<string, string[]> PlayniteKeys = new Dictionary<string, string[]>
+        {
+            { "All", new[] { "LOCQuickFilterAllGames", "LOCAll", "LOCAllGames" } },
+            { "JumpBackIn", new[] { "LOCQuickFilterRecentlyPlayed" } },
+            { "Installed", new[] { "LOCGameIsInstalledTitle" } },
+            { "Favorites", new[] { "LOCQuickFilterFavorites", "LOCGameFavoriteTitle" } },
+            { "NeverPlayed", new[] { "LOCPlayedNone" } }
+        };
+
+        public static IEnumerable<string> PlayniteResourceKeys => PlayniteKeys.Values.SelectMany(k => k).Distinct();
+
+        // A built-in tab or chip goes by its English label and by Playnite's own words for it in any language: Playnite
+        // names its default presets in the language it runs in when it creates them, which may not be today's.
+        public static IEnumerable<string> NamesOf(string key, string label, Func<string, IEnumerable<string>> playniteWords)
+        {
+            yield return label;
+            if (key == "All") yield return "All games";
+            if (!PlayniteKeys.TryGetValue(key, out var keys)) yield break;
+            foreach (var resource in keys)
+            {
+                foreach (var name in playniteWords(resource) ?? Enumerable.Empty<string>())
+                    if (!string.IsNullOrWhiteSpace(name) && name != resource) yield return name;
+            }
+        }
+
+        // A fresh Playnite has fullscreen presets ("All", "Favorites") that repeat Artemis's own tabs and chips.
+        public static List<FilterPreset> WithoutNames(IEnumerable<FilterPreset> presets, IEnumerable<string> names)
+        {
+            var taken = new HashSet<string>(names.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim()), StringComparer.InvariantCultureIgnoreCase);
+            return presets.Where(p => !taken.Contains((p.Name ?? "").Trim())).ToList();
+        }
+
+        private static IEnumerable<FilterPreset> ReadPresets(IPlayniteAPI api)
+        {
+            try
+            {
+                return api.MainView.GetSortedFilterPresets() ?? api.Database.FilterPresets.ToList();
+            }
+            catch (Exception e)
+            {
+                ArtemisLog.Error("Filter presets could not be read", e);
+                return new List<FilterPreset>();
+            }
+        }
+
+        public static int Step(int current, int count, int by) => Math.Max(0, Math.Min(count - 1, current + by));
+
+        internal static FilterChip FindPresetChip(IEnumerable<FilterChip> chips, FilterPreset preset, Func<string, IEnumerable<string>> playniteWords)
+        {
+            if (preset == null) return null;
+            var saved = chips.FirstOrDefault(chip => chip.Preset.Id != Guid.Empty && chip.Preset.Id == preset.Id);
+            if (saved != null) return saved;
+
+            // Sort-only presets can have the same criteria as All. Check the built-in name as well.
+            var serializer = new JavaScriptSerializer();
+            var criteria = serializer.Serialize(preset.Settings ?? new FilterPresetSettings());
+            return chips.FirstOrDefault(chip => chip.Preset.Id == Guid.Empty
+                && NamesOf(chip.Key, chip.Preset.Name, playniteWords).Concat(new[] { chip.Label })
+                    .Any(name => string.Equals(name?.Trim(), preset.Name?.Trim(), StringComparison.InvariantCultureIgnoreCase))
+                && serializer.Serialize(chip.Preset.Settings) == criteria);
+        }
+    }
+}

@@ -16,7 +16,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="NagiScrollThumbStyle" TargetType="{x:Type Thumb}">
+    <Style x:Key="ArtemisScrollThumbStyle" TargetType="{x:Type Thumb}">
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Thumb}">
@@ -40,7 +40,7 @@
 
     <Style TargetType="{x:Type ScrollBar}">
         <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ScrollBar}">
@@ -51,7 +51,7 @@
                             <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}">42</sys:Double>
                         </Track.Resources>
                         <Track.Thumb>
-                            <Thumb Style="{StaticResource NagiScrollThumbStyle}" />
+                            <Thumb Style="{StaticResource ArtemisScrollThumbStyle}" />
                         </Track.Thumb>
                         <Track.DecreaseRepeatButton>
                             <RepeatButton x:Name="Decrease" Style="{DynamicResource ScrollBarTrackButton}"
@@ -110,8 +110,8 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource NagiAccentBrush}" TargetName="PART_VerticalScrollBar" />
-                            <Setter Property="Foreground" Value="{DynamicResource NagiAccentBrush}" TargetName="PART_HorizontalScrollBar" />
+                            <Setter Property="Foreground" Value="{DynamicResource ArtemisAccentBrush}" TargetName="PART_VerticalScrollBar" />
+                            <Setter Property="Foreground" Value="{DynamicResource ArtemisAccentBrush}" TargetName="PART_HorizontalScrollBar" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

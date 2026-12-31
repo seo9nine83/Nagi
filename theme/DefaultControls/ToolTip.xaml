@@ -8,12 +8,12 @@
 
     <Style TargetType="{x:Type ToolTip}">
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="Background" Value="{DynamicResource NagiBackgroundBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextBody}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextBody}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiMutedInkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisMutedInkBrush}" />
     </Style>
 </ResourceDictionary>

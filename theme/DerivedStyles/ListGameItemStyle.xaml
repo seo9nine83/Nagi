@@ -4,8 +4,8 @@
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     mc:Ignorable="d">
 
-    <!-- Library's covers: the art alone, cut to NagiLibraryCoverRect. The ring draws NagiLibraryCoverRingRect, the same
-         rectangle grown past the ring's 6 px gap, so ring and cover agree whether or not Nagi Core sizes them. -->
+    <!-- Library's covers: the art alone, cut to ArtemisLibraryCoverRect. The ring draws ArtemisLibraryCoverRingRect, the same
+         rectangle grown past the ring's 6 px gap, so ring and cover agree whether or not Artemis Core sizes them. -->
     <Style x:Key="ListGameItemStyle" TargetType="ListBoxItem">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -15,35 +15,35 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <!-- Nagi Core scales NagiFocusLift when the item takes or loses focus; the theme alone shows the ring only. -->
-                    <Grid x:Name="NagiFocusLift" Margin="{DynamicResource NagiLibraryCoverMargin}" RenderTransformOrigin="0.5,1"
+                    <!-- Artemis Core scales ArtemisFocusLift when the item takes or loses focus; the theme alone shows the ring only. -->
+                    <Grid x:Name="ArtemisFocusLift" Margin="{DynamicResource ArtemisLibraryCoverMargin}" RenderTransformOrigin="0.5,1"
                           d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}">
                         <Grid.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
                         </Grid.RenderTransform>
                         <Grid x:Name="Face" ClipToBounds="True">
                             <Grid.OpacityMask>
-                                <DrawingBrush Stretch="Fill" ViewportUnits="Absolute" Viewport="{DynamicResource NagiLibraryCoverRect}">
+                                <DrawingBrush Stretch="Fill" ViewportUnits="Absolute" Viewport="{DynamicResource ArtemisLibraryCoverRect}">
                                     <DrawingBrush.Drawing>
                                         <GeometryDrawing Brush="Black">
                                             <GeometryDrawing.Geometry>
-                                                <RectangleGeometry Rect="{DynamicResource NagiLibraryCoverRect}"
-                                                                   RadiusX="{DynamicResource NagiCoverCornerSize}" RadiusY="{DynamicResource NagiCoverCornerSize}" />
+                                                <RectangleGeometry Rect="{DynamicResource ArtemisLibraryCoverRect}"
+                                                                   RadiusX="{DynamicResource ArtemisCoverCornerSize}" RadiusY="{DynamicResource ArtemisCoverCornerSize}" />
                                             </GeometryDrawing.Geometry>
                                         </GeometryDrawing>
                                     </DrawingBrush.Drawing>
                                 </DrawingBrush>
                             </Grid.OpacityMask>
-                            <Border Background="{DynamicResource NagiSurfaceBrush}" />
+                            <Border Background="{DynamicResource ArtemisSurfaceBrush}" />
                             <ContentPresenter />
-                            <Border x:Name="NagiLibrarySquareArt" IsHitTestVisible="False" />
+                            <Border x:Name="ArtemisLibrarySquareArt" IsHitTestVisible="False" />
                         </Grid>
                         <!-- The margin gives the path room for the whole ring, so layout never clips its right and bottom. -->
                         <Path x:Name="Ring" Margin="-8.5" Visibility="Collapsed" IsHitTestVisible="False"
-                              Stroke="{DynamicResource NagiRingBrush}" StrokeThickness="{DynamicResource NagiFocusRingThickness}">
+                              Stroke="{DynamicResource ArtemisRingBrush}" StrokeThickness="{DynamicResource ArtemisFocusRingThickness}">
                             <Path.Data>
-                                <RectangleGeometry Rect="{DynamicResource NagiLibraryCoverRingRect}"
-                                                   RadiusX="{DynamicResource NagiCoverRingCornerSize}" RadiusY="{DynamicResource NagiCoverRingCornerSize}" />
+                                <RectangleGeometry Rect="{DynamicResource ArtemisLibraryCoverRingRect}"
+                                                   RadiusX="{DynamicResource ArtemisCoverRingCornerSize}" RadiusY="{DynamicResource ArtemisCoverRingCornerSize}" />
                             </Path.Data>
                         </Path>
                     </Grid>

@@ -2,17 +2,17 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="MessageBoxBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisPopupDarkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
         <Setter Property="Padding" Value="24,20" />
     </Style>
 
     <Style x:Key="MessageBoxCaptionText" BasedOn="{StaticResource TextBlockBaseStyle}" TargetType="TextBlock" >
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextHeading}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextHeading}" />
         <Setter Property="Margin" Value="0,0,0,16" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="TextAlignment" Value="Left" />
@@ -20,21 +20,21 @@
 
     <Style x:Key="MessageBoxMessageText" BasedOn="{StaticResource TextBlockBaseStyle}" TargetType="TextBlock" >
         <Setter Property="FontWeight" Value="Regular" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiMutedInkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisMutedInkBrush}" />
     </Style>
 
     <Style x:Key="MessageBoxButton" BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
-        <Setter Property="Template" Value="{DynamicResource NagiNativeButtonTemplate}" />
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextBody}" />
+        <Setter Property="Template" Value="{DynamicResource ArtemisNativeButtonTemplate}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextBody}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
-        <!-- Nagi's dialog button size (NagiDialogButtonStyle). -->
+        <!-- Artemis's dialog button size (ArtemisDialogButtonStyle). -->
         <Setter Property="MinHeight" Value="52" />
         <Setter Property="Padding" Value="24,0" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Margin" Value="16,8,0,8" />
         <Setter Property="MinWidth" Value="0" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
 </ResourceDictionary>

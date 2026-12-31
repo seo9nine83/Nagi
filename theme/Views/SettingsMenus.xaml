@@ -2,12 +2,12 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="SettingsMenuBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisPopupDarkBrush}" />
     </Style>
     
     <Style x:Key="SettingsSectionBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisPopupDarkBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
         <Setter Property="Margin" Value="0,0,16,0" />
     </Style>
 
@@ -20,7 +20,7 @@
 
     <DataTemplate x:Key="SettingsMenuHeaderTemplate">
         <TextBlock Text="{DynamicResource LOCSettingsLabel}"
-                   Style="{DynamicResource NagiHeadingText}" Foreground="{DynamicResource NagiInkBrush}"
+                   Style="{DynamicResource ArtemisHeadingText}" Foreground="{DynamicResource ArtemisInkBrush}"
                    Margin="24,32,40,32" />
     </DataTemplate>
 
@@ -34,7 +34,7 @@
     <Style x:Key="SettingsSectionCheckbox" TargetType="CheckBoxEx">
         <Setter Property="Margin" Value="{DynamicResource SettingsSectionItemSpacing}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -49,25 +49,25 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Style="{DynamicResource TextBlockBaseStyle}"
-                                        FontFamily="{DynamicResource NagiFont}"
+                                        FontFamily="{DynamicResource ArtemisFont}"
                                         Foreground="{TemplateBinding Foreground}"
                                         HorizontalAlignment="Left"
                                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                         Grid.Column="0" TextTrimming="WordEllipsis">
                                 <ContentPresenter RecognizesAccessKey="True" />
                             </TextBlock>
-                            <Border Background="{DynamicResource NagiBackgroundBrush}"
+                            <Border Background="{DynamicResource ArtemisBackgroundBrush}"
                                     VerticalAlignment="Center"
-                                    BorderThickness="2" BorderBrush="{DynamicResource NagiSurfaceBrush}"
+                                    BorderThickness="2" BorderBrush="{DynamicResource ArtemisSurfaceBrush}"
                                     Grid.Column="1" Width="26" Height="26">
                                 <Viewbox x:Name="CheckIcon" Visibility="Collapsed">
-                                    <Path Data="{DynamicResource NagiIconCheck}" Style="{DynamicResource NagiIconStyle}" />
+                                    <Path Data="{DynamicResource ArtemisIconCheck}" Style="{DynamicResource ArtemisIconStyle}" />
                                 </Viewbox>
                             </Border>
                             <Border x:Name="BorderFocus"
                                     Grid.Column="1" Width="26" Height="26"
                                     SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
-                                    BorderBrush="{DynamicResource NagiAccentBrush}"
+                                    BorderBrush="{DynamicResource ArtemisAccentBrush}"
                                     BorderThickness="3" Visibility="Hidden" />
                         </Grid>
                     </Grid>
@@ -79,11 +79,11 @@
                             <Setter Property="Visibility" Value="Visible" TargetName="CheckIcon" />
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource NagiAccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ArtemisAccentBrush}" />
                             <Setter Property="Visibility" Value="Visible" TargetName="BorderFocus" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource NagiAccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ArtemisAccentBrush}" />
                             <Setter Property="Visibility" Value="Visible" TargetName="BorderFocus" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -103,49 +103,49 @@
 
     <DataTemplate x:Key="SettingsMenuGeneralButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconSlidersHorizontal}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconSlidersHorizontal}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCSettingsFSSectionGeneral}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCSettingsFSSectionGeneral}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="SettingsMenuVisualsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconPalette}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconPalette}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCSettingsFSSectionVisuals}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCSettingsFSSectionVisuals}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="SettingsMenuAudioButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconVolume2}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconVolume2}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCSettingsFSSectionAudio}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCSettingsFSSectionAudio}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="SettingsMenuLayoutButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconLayoutGrid}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconLayoutGrid}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCSettingsFSSectionLayout}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCSettingsFSSectionLayout}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="SettingsMenuMenusButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconMenu}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconMenu}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCSettingsFSSectionMenus}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCSettingsFSSectionMenus}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="SettingsMenuInputButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconGamepad2}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconGamepad2}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCSettingsFSSection}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCSettingsFSSection}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 </ResourceDictionary>

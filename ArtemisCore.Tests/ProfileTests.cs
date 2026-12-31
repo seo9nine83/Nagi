@@ -1,0 +1,699 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Artemis.Core;
+using Xunit;
+
+namespace Artemis.Core.Tests
+{
+    public sealed class ProfileTests : IDisposable
+    {
+        private static readonly DateTime Now = new DateTime(2026, 12, 3, 18, 0, 0);
+
+        private readonly string folder = Path.Combine(Path.GetTempPath(), "ArtemisProfileTests", Guid.NewGuid().ToString("N"));
+        private readonly List<string> errors = new List<string>();
+
+        public void Dispose()
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+
+        private ProfileStore NewStore() => new ProfileStore(folder, (message, error) => errors.Add(message));
+
+        [Theory]
+        [InlineData("", "Type a name")]
+        [InlineData("   ", "Type a name")]
+        [InlineData("A name far longer than twenty", "Up to 20 characters")]
+        [InlineData("keven", "Keven is already a profile")]
+        [InlineData("  KEVEN ", "Keven is already a profile")]
+        [InlineData("Kev  en", null)]
+        [InlineData("keven  gauthier", "Keven Gauthier is already a profile")]
+        [InlineData("Mia", null)]
+        [InlineData("  Mia  ", null)]
+        public void NamesAreShortAndUnique(string typed, string problem)
+        {
+            Assert.Equal(problem, ProfileRules.NameProblem(typed, new[] { "Keven", "Keven Gauthier" }));
+        }
+
+        [Fact]
+        public void WizardChangesArtStyleThroughTheFirstSettingsRow()
+        {
+            WallpaperTests.OnDispatcher(async () =>
+            {
+                var store = new SettingsStore(Path.Combine(folder, "settings.json"));
+                var draft = new ArtemisSettings();
+                ArtemisSettings saved = null;
+                var wizard = new WizardPreferences(new LiveState(), store, settings =>
+                {
+                    saved = settings;
+                    return true;
+                });
+                var host = new ContentControl { Name = "ArtemisWizardPreferencesHost", Focusable = true };
+                var window = new Window { Content = host, ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
+                try
+                {
+                    window.Show();
+                    await Dispatcher.Yield(DispatcherPriority.Loaded);
+                    wizard.Attach(window);
+                    Assert.True(wizard.Open(draft));
+                    var model = Assert.IsType<WizardPreferencesModel>(host.Content);
+                    var art = model.Rows[0];
+                    Assert.True(art.IsFocused);
+                    Assert.Equal("Off", art.ValueText);
+
+                    wizard.Handle(new ArtemisInput(PadButton.A, ArtemisAction.Confirm, InputKind.Press, InputSource.Controller));
+                    Assert.True(draft.FullScreenGameArt);
+                    Assert.True(art.IsFocused);
+                    Assert.Equal("On", art.ValueText);
+
+                    wizard.Hide();
+                    Assert.True(wizard.Open(draft));
+                    Assert.Equal("On", art.ValueText);
+                    model = Assert.IsType<WizardPreferencesModel>(host.Content);
+                    foreach (var row in model.Rows)
+                        wizard.Handle(new ArtemisInput(PadButton.Down, ArtemisAction.MoveDown, InputKind.Press, InputSource.Controller));
+                    Assert.True(model.FinishFocused);
+                    wizard.Handle(new ArtemisInput(PadButton.A, ArtemisAction.Confirm, InputKind.Press, InputSource.Controller));
+                    Assert.Same(draft, saved);
+                }
+                finally { window.Close(); }
+            });
+        }
+
+        [Fact]
+        public void SteamAvatarStaysWithItsProfileAndRequiresTheSameLinkedAccount()
+        {
+            const ulong steamId = 76561198000000000UL;
+            const string avatarUrl = "https://avatars.steamstatic.com/0123456789abcdef0123456789abcdef01234567_full.jpg";
+            var store = NewStore();
+            var first = store.Add("Ari", AvatarChoice.Color(0), Now);
+            var second = store.Add("Mia", AvatarChoice.Color(1), Now);
+            first.SteamAvatarAccount = steamId;
+            first.SteamAvatarUrl = avatarUrl;
+            store.SignedInId = second.Id;
+            Assert.True(store.Save());
+
+            var reloaded = NewStore();
+            Assert.Equal(ProfilesLoad.Loaded, reloaded.Load(Now));
+            Assert.Equal(second.Id, reloaded.SignedInId);
+            var inactive = reloaded.Find(first.Id);
+            Assert.Equal(avatarUrl, inactive.SteamAvatarFor(steamId, true));
+            Assert.Null(inactive.SteamAvatarFor(steamId, false));
+            Assert.Null(inactive.SteamAvatarFor(0, true));
+            Assert.Null(inactive.SteamAvatarFor(steamId + 1, true));
+            Assert.Null(reloaded.SignedIn.SteamAvatarFor(steamId, true));
+            Assert.Equal(AvatarChoice.Color(0).ToString(), inactive.Avatar);
+        }
+
+        [Fact]
+        public void AtMostEightProfiles()
+        {
+            Assert.True(ProfileRules.CanAdd(7));
+            Assert.False(ProfileRules.CanAdd(8));
+        }
+
+        [Fact]
+        public void DirectEditorOpensTheSignedInNameAndBackClosesIt()
+        {
+            var store = NewStore();
+            store.Load(Now);
+            store.Add("Ari", AvatarChoice.Color(0), Now);
+            store.SignedInId = store.Add("Mia", AvatarChoice.Color(2), Now).Id;
+            Assert.True(store.Save());
+
+            Exception failure = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    var keeper = new ProfileKeeper(null, folder, Path.Combine(folder, "settings.json"));
+                    keeper.Begin();
+                    var screen = new ProfilesScreen(null, new LiveState(), new MotionPublisher(new ResourceDictionary()), keeper);
+                    var host = new ContentControl { Name = ProfilesScreen.HostName };
+                    var window = new Window { Content = host, ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
+                    window.Show();
+                    Assert.True(screen.Attach(window));
+                    var model = (ProfilesModel)host.Content;
+                    screen.OpenEditor();
+                    Assert.True(screen.IsOpen);
+                    Assert.Equal(ProfileStep.Name, model.Step);
+                    Assert.Equal("Mia", model.NameField.Label);
+                    Assert.True(model.NameField.IsFocused);
+
+                    var closed = false;
+                    screen.Closed += () => closed = true;
+                    screen.Handle(new ArtemisInput(PadButton.B, ArtemisAction.Back, InputKind.Press, InputSource.Controller));
+                    Assert.True(closed);
+                    Assert.False(screen.IsOpen);
+                    window.Close();
+                }
+                catch (Exception e) { failure = e; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(failure);
+        }
+
+        [Fact]
+        public void DeleteShortcutConfirmsOnlyForAnotherProfile()
+        {
+            var store = NewStore();
+            var ari = store.Add("Ari", AvatarChoice.Color(0), Now);
+            var mia = store.Add("Mia", AvatarChoice.Color(2), Now);
+            store.SignedInId = ari.Id;
+            Assert.True(store.Save());
+
+            Exception failure = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+                    var keeper = new ProfileKeeper(null, folder, Path.Combine(folder, "settings.json"));
+                    keeper.Begin();
+                    var loaded = new List<Guid>();
+                    var screen = new ProfilesScreen(null, new LiveState(), new MotionPublisher(new ResourceDictionary()), keeper)
+                    {
+                        LoadBackdrop = id =>
+                        {
+                            loaded.Add(id);
+                            return Task.FromResult<ProfileBackdropScene>(null);
+                        }
+                    };
+                    var host = new ContentControl { Name = ProfilesScreen.HostName };
+                    var window = new Window { Content = host, ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
+                    window.Show();
+                    try
+                    {
+                        Assert.True(screen.Attach(window));
+                        var model = (ProfilesModel)host.Content;
+                        void Press(PadButton button, InputSource source = InputSource.Controller) =>
+                            screen.Handle(new ArtemisInput(button, ButtonGrammar.ActionFor(button), InputKind.Press, source));
+
+                        screen.Open(false);
+                        Press(PadButton.X);
+                        Assert.Equal(HintPlace.ProfileName, screen.HintPlace);
+                        Press(PadButton.Y);
+                        Assert.False(model.Confirming);
+                        Press(PadButton.B);
+
+                        Press(PadButton.Right);
+                        Press(PadButton.X);
+                        Assert.Equal(HintPlace.ProfileNameWithDelete, screen.HintPlace);
+                        Press(PadButton.A);
+                        Assert.Equal(ProfileStep.Avatar, model.Step);
+                        Press(PadButton.B);
+                        Press(PadButton.Y);
+                        Assert.True(model.Confirming);
+                        Assert.Equal(Visibility.Collapsed, model.NameVisibility);
+                        WaitFor(() => loaded.Contains(mia.Id));
+                        Assert.Contains("Mia", model.ConfirmTitle);
+                        Assert.True(model.Cancel.IsFocused);
+                        Press(PadButton.A);
+                        Assert.False(model.Confirming);
+                        Assert.Equal(Visibility.Visible, model.NameVisibility);
+                        Assert.Equal(ProfileStep.Name, model.Step);
+                        Assert.NotNull(keeper.Store.Find(mia.Id));
+
+                        Press(ButtonGrammar.FromKey(System.Windows.Input.Key.F, System.Windows.Input.ModifierKeys.None), InputSource.Keyboard);
+                        Assert.True(model.Cancel.IsFocused);
+                        Press(PadButton.Right);
+                        Press(PadButton.A);
+                        Assert.Equal(ProfileStep.Picker, model.Step);
+                        Assert.Equal(ari.Id, Assert.Single(model.Tiles, tile => tile.IsFocused).Profile.Id);
+                        Assert.Null(keeper.Store.Find(mia.Id));
+                    }
+                    finally { window.Close(); }
+                }
+                catch (Exception e) { failure = e; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(failure);
+        }
+
+        [Fact]
+        public void ControllerCanReachImportAndSaveAnInitial()
+        {
+            var settings = Path.Combine(folder, "settings.json");
+            var keeper = new ProfileKeeper(null, folder, settings);
+            keeper.Begin();
+            Exception failure = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    var screen = new ProfilesScreen(null, new LiveState(), new MotionPublisher(new ResourceDictionary()), keeper);
+                    var host = new ContentControl { Name = ProfilesScreen.HostName };
+                    var window = new Window { Content = host, ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
+                    window.Show();
+                    try
+                    {
+                        Assert.True(screen.Attach(window));
+                        Assert.True(screen.OpenFirstSetup());
+                        var model = (ProfilesModel)host.Content;
+                        screen.Handle(new ArtemisInput(PadButton.A, ArtemisAction.Confirm, InputKind.Press, InputSource.Controller));
+                        Assert.Equal(ProfileStep.Avatar, model.Step);
+                        Assert.Equal(AvatarChoice.Colors, model.Avatars.Count);
+                        Assert.True(model.Avatars[0].IsFocused);
+
+                        screen.Handle(new ArtemisInput(PadButton.Up, ArtemisAction.MoveUp, InputKind.Press, InputSource.Controller));
+                        Assert.True(model.ImportPicture.IsFocused);
+                        screen.Handle(new ArtemisInput(PadButton.Down, ArtemisAction.MoveDown, InputKind.Press, InputSource.Controller));
+                        screen.Handle(new ArtemisInput(PadButton.Down, ArtemisAction.MoveDown, InputKind.Press, InputSource.Controller));
+                        var chosen = model.Avatars[ProfilesScreen.AvatarColumns];
+                        Assert.True(chosen.IsFocused);
+                        Assert.False(model.ImportPicture.IsFocused);
+
+                        screen.Handle(new ArtemisInput(PadButton.A, ArtemisAction.Confirm, InputKind.Press, InputSource.Controller));
+                        var reloaded = NewStore();
+                        Assert.Equal(ProfilesLoad.Loaded, reloaded.Load(Now));
+                        Assert.Equal(chosen.Choice.ToString(), reloaded.SignedIn.Avatar);
+                        Assert.True(reloaded.SignedIn.NeedsAppearanceSetup);
+                    }
+                    finally { window.Close(); }
+                }
+                catch (Exception e) { failure = e; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(failure);
+        }
+
+        [Fact]
+        public void PickerKeepsTheLatestBackgroundWhenAnEarlierWallpaperFinishesLate()
+        {
+            Exception failure = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+                    var first = new ContentControl { Name = "ArtemisProfileBackdropA", Opacity = 0 };
+                    var second = new ContentControl { Name = "ArtemisProfileBackdropB", Opacity = 0 };
+                    var grid = new Grid { Name = "ArtemisProfilesLook" };
+                    grid.Children.Add(first);
+                    grid.Children.Add(second);
+                    var label = new TextBlock();
+                    label.SetResourceReference(TextBlock.ForegroundProperty, "ArtemisInkBrush");
+                    grid.Children.Add(label);
+                    var host = new ContentControl { Content = grid };
+                    host.Resources["ArtemisInkBrush"] = Brushes.Black;
+                    host.ApplyTemplate();
+                    host.Measure(new Size(800, 450));
+                    host.Arrange(new Rect(0, 0, 800, 450));
+                    var resources = new ResourceDictionary();
+                    var motion = new MotionPublisher(resources);
+                    motion.Apply(new ArtemisSettings { Motion = MotionStyle.Snappy });
+                    var oldId = Guid.NewGuid();
+                    var newId = Guid.NewGuid();
+                    var oldLoad = new TaskCompletionSource<ProfileBackdropScene>();
+                    var newLoad = new TaskCompletionSource<ProfileBackdropScene>();
+                    var loadStarted = new List<Guid>();
+                    var preview = new ProfileBackdropPreview(host, motion, id =>
+                    {
+                        loadStarted.Add(id);
+                        return id == oldId ? oldLoad.Task : newLoad.Task;
+                    });
+                    var oldScene = new ProfileBackdropScene(Palette.Parse("old",
+                        "{\"Colors\":{\"Background\":\"#ABCDEF\",\"Ink\":\"#101010\"}}", null), null, WallpaperVeil.Normal);
+                    var newScene = new ProfileBackdropScene(Palette.Parse("new",
+                        "{\"Colors\":{\"Background\":\"#123456\",\"Ink\":\"#FFFFFF\"}}", null), null, WallpaperVeil.Normal, "#FF9900");
+
+                    preview.Select(oldId);
+                    WaitFor(() => loadStarted.Contains(oldId));
+                    preview.Select(newId);
+                    WaitFor(() => loadStarted.Contains(newId));
+                    newLoad.SetResult(newScene);
+                    WaitFor(() => first.Content == newScene);
+                    oldLoad.SetResult(oldScene);
+                    WaitFor(() => first.Opacity == 1 && ((SolidColorBrush)label.Foreground).Color.R == 255);
+                    Assert.Same(newScene, first.Content);
+                    Assert.Null(second.Content);
+                    var accent = ((SolidColorBrush)grid.Resources["ArtemisAccentBrush"]).Color;
+                    Assert.Equal(new byte[] { 255, 153, 0 }, new[] { accent.R, accent.G, accent.B });
+                    Assert.Same(Brushes.Black, host.Resources["ArtemisInkBrush"]);
+
+                    var frozenInk = ((SolidColorBrush)grid.Resources["ArtemisInkBrush"]).CloneCurrentValue();
+                    frozenInk.Freeze();
+                    grid.Resources["ArtemisInkBrush"] = frozenInk;
+                    motion.Apply(new ArtemisSettings { Motion = MotionStyle.Calm });
+                    preview.Select(oldId);
+                    WaitFor(() => second.Content == oldScene && second.Opacity > 0.2);
+                    Assert.InRange(((SolidColorBrush)label.Foreground).Color.R, (byte)17, (byte)254);
+                    WaitFor(() => second.Content == oldScene && first.Content == null &&
+                        ((SolidColorBrush)label.Foreground).Color.R == 16);
+                    var ink = ((SolidColorBrush)label.Foreground).Color;
+                    Assert.Equal(new byte[] { 16, 16, 16 }, new[] { ink.R, ink.G, ink.B });
+                    Assert.NotSame(frozenInk, grid.Resources["ArtemisInkBrush"]);
+                    Assert.Equal(255, frozenInk.Color.R);
+                    Assert.Null(first.Content);
+                    preview.Reset();
+                    Assert.Null(second.Content);
+                    Assert.Equal(0, second.Opacity);
+                    Assert.Equal(Colors.Black, ((SolidColorBrush)label.Foreground).Color);
+                }
+                catch (Exception error) { failure = error; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(failure);
+        }
+
+        private static void WaitFor(Func<bool> ready)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(3);
+            while (!ready() && DateTime.UtcNow < deadline)
+            {
+                var frame = new DispatcherFrame();
+                Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => frame.Continue = false));
+                Dispatcher.PushFrame(frame);
+                Thread.Sleep(5);
+            }
+            Assert.True(ready());
+        }
+
+        [Fact]
+        public void GamerpicsComeFromTheLocalSeleneTheme()
+        {
+            Assert.Empty(AvatarArt.Gamerpics(folder));
+            var installed = Path.Combine(folder, "Themes", "Fullscreen", "Selene_a98e0027-fa6a-4f5e-a087-bad8d69f2443", "Avatars");
+            Directory.CreateDirectory(installed);
+            foreach (var name in new[] { "00001-00002.jpg", "00001-00001.jpg", "local.gif", "local.png" })
+                File.WriteAllText(Path.Combine(installed, name), "");
+            Assert.Equal(new[] { "00001-00001.jpg", "00001-00002.jpg" },
+                AvatarArt.Gamerpics(folder).Select(Path.GetFileName));
+        }
+
+        [Fact]
+        public void ImportedAvatarSurvivesRemovalOfTheSourceAndInvalidImagesAreRejected()
+        {
+            Directory.CreateDirectory(folder);
+            var source = Path.Combine(folder, "photo.png");
+            var avatars = NewStore().AvatarsFolder;
+            File.WriteAllText(source, "This is not an image.");
+            Assert.Null(AvatarArt.Import(source, avatars));
+            Assert.False(Directory.Exists(avatars));
+
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(40, 80, 96, 96, PixelFormats.Gray8, null, new byte[40 * 80], 40)));
+            using (var file = File.Create(source))
+                encoder.Save(file);
+            var choice = AvatarArt.Import(source, avatars);
+            Assert.True(choice.HasValue);
+            File.Delete(source);
+            var result = new ProfileKeeper(null, folder, null).ViewOf("Mia", choice.Value).Picture as BitmapSource;
+            Assert.NotNull(result);
+            Assert.Equal(result.PixelWidth, result.PixelHeight);
+        }
+
+        [Fact]
+        public void TheSignedInAndTheLastProfileStay()
+        {
+            var keven = Guid.NewGuid();
+            var mia = Guid.NewGuid();
+
+            Assert.True(ProfileRules.CanRemove(mia, keven, 2));
+            Assert.False(ProfileRules.CanRemove(keven, keven, 2));
+            Assert.False(ProfileRules.CanRemove(mia, Guid.Empty, 1));
+        }
+
+        [Fact]
+        public void FirstNameIsCutToTwentyCharacters()
+        {
+            Assert.Equal("Keven", ProfileRules.FirstName(" Keven "));
+            Assert.Equal("Player", ProfileRules.FirstName(""));
+            Assert.Equal("Someone With A Very", ProfileRules.FirstName("Someone With A Very Long Display Name"));
+        }
+
+        [Theory]
+        [InlineData("color:3", 3, null)]
+        [InlineData("color:12", 7, null)]
+        [InlineData("picture:mia.png", 0, "mia.png")]
+        [InlineData("picture:", 0, null)]
+        [InlineData(null, 0, null)]
+        [InlineData("nonsense", 0, null)]
+        public void AvatarsParse(string text, int color, string picture)
+        {
+            var avatar = AvatarChoice.Parse(text);
+
+            Assert.Equal(color, avatar.ColorIndex);
+            Assert.Equal(picture, avatar.Picture);
+        }
+
+        [Fact]
+        public void LastPlayedLine()
+        {
+            Assert.Equal("Hades II · 2 h ago", ProfileText.LastPlayed("Hades II", Now.AddHours(-2), Now));
+            Assert.Equal("Stardew Valley · yesterday", ProfileText.LastPlayed("Stardew Valley", Now.AddDays(-1), Now));
+            Assert.Equal("Not played yet", ProfileText.LastPlayed(null, Now, Now));
+            Assert.Equal("Not played yet", ProfileText.LastPlayed("Hades II", null, Now));
+        }
+
+        [Theory]
+        [InlineData(ButtonStyle.Xbox, "A", "B", "X", "Y")]
+        [InlineData(ButtonStyle.PlayStation, "✕", "◯", "▢", "△")]
+        public void ProfileHints(ButtonStyle style, string a, string b, string x, string y)
+        {
+            string Read(HintPlace place) => string.Join(" · ", HintSets.For(place, style).Select(h => h.Key + " " + h.Label));
+
+            Assert.Equal(a + " Sign in · " + x + " Edit", Read(HintPlace.WhoIsPlaying));
+            Assert.Equal(a + " Add profile", Read(HintPlace.WhoIsPlayingAdd));
+            Assert.Equal(a + " Select · " + b + " Back", Read(HintPlace.ProfileName));
+            Assert.Equal(a + " Select · " + y + " Remove · " + b + " Back", Read(HintPlace.ProfileNameWithDelete));
+            Assert.Equal(a + " Select · " + b + " Back", Read(HintPlace.ProfileAvatar));
+            Assert.Equal(a + " Switch profile · " + b + " Close", Read(HintPlace.QuickMenuProfile));
+        }
+
+        [Fact]
+        public void OnlyDifferingFavoriteFlagsFlip()
+        {
+            var hollow = Guid.NewGuid();
+            var zelda = Guid.NewGuid();
+            var hades = Guid.NewGuid();
+            var flags = new Dictionary<Guid, bool> { [hollow] = true, [zelda] = false, [hades] = true };
+
+            var flip = ProfileFavorites.ToFlip(flags, new HashSet<Guid> { hollow, zelda, Guid.NewGuid() });
+
+            Assert.Equal(new[] { zelda, hades }, flip);
+        }
+
+        [Fact]
+        public void ArtemissOwnWritesAreNotFollowed()
+        {
+            var hollow = Guid.NewGuid();
+            var favorites = new List<Guid> { hollow };
+
+            Assert.False(ProfileFavorites.Follow(favorites, hollow, true));
+            Assert.True(ProfileFavorites.Follow(favorites, hollow, false));
+            Assert.True(ProfileFavorites.Follow(favorites, Guid.NewGuid(), true));
+        }
+
+        [Fact]
+        public void MissingFileMeansNoProfiles()
+        {
+            var store = NewStore();
+
+            Assert.Equal(ProfilesLoad.Missing, store.Load(Now));
+            Assert.Empty(store.Profiles);
+        }
+
+        [Fact]
+        public void ProfilesRoundTrip()
+        {
+            var store = NewStore();
+            store.Load(Now);
+            var game = Guid.NewGuid();
+            var keven = store.Add("Keven", AvatarChoice.Color(0), Now);
+            keven.Favorites.Add(game);
+            keven.LastGameId = game;
+            keven.LastPlayedAt = Now.AddHours(-2);
+            var mia = store.Add("Mia", AvatarChoice.OfPicture(@"C:\x\mia.png"), Now);
+            store.SignedInId = mia.Id;
+            Assert.True(store.Save());
+
+            var again = NewStore();
+            Assert.Equal(ProfilesLoad.Loaded, again.Load(Now));
+            Assert.Equal(new[] { "Keven", "Mia" }, again.Profiles.Select(p => p.Name));
+            Assert.Equal(mia.Id, again.SignedInId);
+            Assert.Equal(new[] { game }, again.Profiles[0].Favorites);
+            Assert.Equal(game, again.Profiles[0].LastGameId);
+            Assert.Equal(Now.AddHours(-2), again.Profiles[0].LastPlayedAt);
+            Assert.Equal("picture:mia.png", again.Profiles[1].Avatar);
+            Assert.Empty(errors);
+        }
+
+        [Fact]
+        public void DamagedFileIsSetAside()
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, ProfileStore.FileName), "{ not json");
+            var store = NewStore();
+
+            Assert.Equal(ProfilesLoad.Damaged, store.Load(Now));
+            Assert.Empty(store.Profiles);
+            Assert.False(File.Exists(store.FilePath));
+            Assert.True(File.Exists(Path.Combine(folder, "profiles.json.unreadable-20261203-180000")));
+            Assert.True(store.Save());
+        }
+
+        [Fact]
+        public void RemovingSavesThePickerBeforeDeletingTheProfileFolder()
+        {
+            var store = NewStore();
+            var ari = store.Add("Ari", AvatarChoice.Color(0), Now);
+            var mia = store.Add("Mia", AvatarChoice.Color(2), Now);
+            store.SignedInId = ari.Id;
+            Assert.True(store.Save());
+            var settings = store.SettingsPath(mia.Id);
+            Directory.CreateDirectory(Path.GetDirectoryName(settings));
+            File.WriteAllText(settings, "{}");
+
+            Assert.False(store.Remove(ari.Id));
+            var blockedTempFile = store.FilePath + ".tmp";
+            Directory.CreateDirectory(blockedTempFile);
+            Assert.False(store.Remove(mia.Id));
+            Assert.Equal(new[] { ari, mia }, store.Profiles);
+            Assert.True(File.Exists(settings));
+
+            Directory.Delete(blockedTempFile);
+            Assert.True(store.Remove(mia.Id));
+            Assert.False(Directory.Exists(Path.GetDirectoryName(settings)));
+            var restarted = NewStore();
+            Assert.Equal(ProfilesLoad.Loaded, restarted.Load(Now));
+            Assert.Equal(ari.Id, Assert.Single(restarted.Profiles).Id);
+            Assert.Equal(ari.Id, restarted.SignedInId);
+        }
+
+        [Fact]
+        public void AdditionalProfileDraftSurvivesFailedWritesAndCommitsOnce()
+        {
+            var store = NewStore();
+            var alex = store.Add("Alex", AvatarChoice.Color(0), Now);
+            store.SignedInId = alex.Id;
+            Assert.True(store.Save());
+            var draft = new ProfileDraft();
+            draft.Profile.Name = "Mia";
+            draft.Profile.Avatar = "color:2";
+            draft.Profile.Created = Now;
+            var path = store.SettingsPath(draft.Profile.Id);
+            Assert.Empty(draft.Profile.Favorites);
+            Assert.Equal(new ArtemisSettings().Palette, draft.Settings.Palette);
+            Assert.False(File.Exists(path));
+            Assert.Single(store.Profiles);
+
+            draft.Settings.Palette = "nord";
+            draft.Settings.Wallpaper = "file:lake.png";
+            Directory.CreateDirectory(path + ".tmp");
+            Assert.False(store.AddCompleted(draft));
+            Assert.Single(store.Profiles);
+            Assert.False(File.Exists(path));
+            Directory.Delete(path + ".tmp");
+
+            Directory.CreateDirectory(store.FilePath + ".tmp");
+            Assert.False(store.AddCompleted(draft));
+            Assert.Single(store.Profiles);
+            Assert.False(File.Exists(path));
+            Directory.Delete(store.FilePath + ".tmp");
+
+            Assert.True(store.AddCompleted(draft));
+            Assert.False(store.AddCompleted(draft));
+            var restarted = NewStore();
+            Assert.Equal(ProfilesLoad.Loaded, restarted.Load(Now));
+            Assert.Equal(alex.Id, restarted.SignedInId);
+            Assert.Equal(2, restarted.Profiles.Count);
+            Assert.Empty(restarted.Find(draft.Profile.Id).Favorites);
+            var settings = new SettingsStore(path);
+            settings.Load();
+            Assert.Equal("nord", settings.Current.Palette);
+            Assert.Equal("file:lake.png", settings.Current.Wallpaper);
+            Assert.False(File.Exists(store.SettingsPath(alex.Id)));
+        }
+
+        [Fact]
+        public void FreshProfileSetupStaysPendingAcrossRestarts()
+        {
+            var settingPath = Path.Combine(folder, "settings.json");
+            var first = new ProfileKeeper(null, folder, settingPath);
+            first.Begin();
+            Assert.True(first.NeedsFirstSetup);
+            var id = first.SignedIn.Id;
+
+            var restarted = new ProfileKeeper(null, folder, settingPath);
+            restarted.Begin();
+            Assert.True(restarted.NeedsFirstSetup);
+            Assert.Equal(id, restarted.SignedIn.Id);
+            Assert.Single(restarted.Store.Profiles);
+        }
+
+        [Fact]
+        public void FinishingFirstProfilePersistsTheNameAndAvatarTogether()
+        {
+            var store = NewStore();
+            var first = store.Add("Player", AvatarChoice.Color(0), Now);
+            store.SignedInId = first.Id;
+            first.NeedsSetup = true;
+            Assert.True(store.Save());
+
+            var blockedTempFile = store.FilePath + ".tmp";
+            Directory.CreateDirectory(blockedTempFile);
+            Assert.False(store.CompleteSetup(first, "Mia", AvatarChoice.Color(3)));
+            Assert.True(first.NeedsSetup);
+            Assert.Equal("Player", first.Name);
+            Assert.Equal("color:0", first.Avatar);
+
+            Directory.Delete(blockedTempFile);
+            Assert.True(store.CompleteSetup(first, "  Mia  ", AvatarChoice.Color(3)));
+            var restarted = NewStore();
+            Assert.Equal(ProfilesLoad.Loaded, restarted.Load(Now));
+            Assert.Single(restarted.Profiles);
+            Assert.Equal(first.Id, restarted.SignedIn.Id);
+            Assert.False(restarted.SignedIn.NeedsSetup);
+            Assert.True(restarted.SignedIn.NeedsAppearanceSetup);
+            Assert.Equal("Mia", restarted.SignedIn.Name);
+            Assert.Equal("color:3", restarted.SignedIn.Avatar);
+
+            Assert.True(restarted.CompleteAppearanceSetup());
+            var finished = NewStore();
+            Assert.Equal(ProfilesLoad.Loaded, finished.Load(Now));
+            Assert.False(finished.SignedIn.NeedsAppearanceSetup);
+            Assert.True(finished.SignedIn.NeedsPreferencesSetup);
+
+            Directory.CreateDirectory(blockedTempFile);
+            Assert.False(finished.CompletePreferencesSetup());
+            Assert.True(finished.SignedIn.NeedsPreferencesSetup);
+            Directory.Delete(blockedTempFile);
+            Assert.True(finished.CompletePreferencesSetup());
+            Assert.Equal(ProfilesLoad.Loaded, finished.Load(Now));
+            Assert.False(finished.SignedIn.NeedsPreferencesSetup);
+        }
+
+        [Fact]
+        public void ExistingProfileWithoutSetupFlagSkipsTheWizard()
+        {
+            var id = Guid.NewGuid();
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, ProfileStore.FileName),
+                $"{{\"SignedInId\":\"{id}\",\"Profiles\":[{{\"Id\":\"{id}\",\"Name\":\"Mia\",\"Avatar\":\"color:3\"}}]}}");
+            var keeper = new ProfileKeeper(null, folder, Path.Combine(folder, "settings.json"));
+            keeper.Begin();
+
+            Assert.Equal(id, keeper.SignedIn.Id);
+            Assert.False(keeper.NeedsFirstSetup);
+            Assert.False(keeper.SignedIn.NeedsAppearanceSetup);
+            Assert.False(keeper.SignedIn.NeedsPreferencesSetup);
+        }
+    }
+}

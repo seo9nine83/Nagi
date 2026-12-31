@@ -3,11 +3,11 @@
                     xmlns:pmrk="clr-namespace:Playnite.FullscreenApp.Markup;assembly=Playnite.FullscreenApp">
     
     <Style x:Key="MainMenuBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisPopupDarkBrush}" />
     </Style>
 
     <Style x:Key="MainMenuButton" BasedOn="{StaticResource {x:Type ButtonEx}}" TargetType="ButtonEx">
-        <Setter Property="Template" Value="{DynamicResource NagiNativeButtonTemplate}" />
+        <Setter Property="Template" Value="{DynamicResource ArtemisNativeButtonTemplate}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Margin" Value="8,8" />
@@ -20,155 +20,155 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="16,32,40,32">
             <Image Source="{pmrk:ThemeFile 'Images/applogo_clean.png'}" Height="48"
                    RenderOptions.BitmapScalingMode="Fant" />
-            <TextBlock Text="Playnite" Style="{DynamicResource NagiHeadingText}" Foreground="{DynamicResource NagiInkBrush}"
+            <TextBlock Text="Playnite" Style="{DynamicResource ArtemisHeadingText}" Foreground="{DynamicResource ArtemisInkBrush}"
                        Margin="20,0,0,0"/>
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuSettingsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconSettings}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconSettings}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCSettingsLabel}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCSettingsLabel}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuLibUpdateButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconRefreshCw}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconRefreshCw}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuReloadLibrary}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuReloadLibrary}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuCancelLibUpdateButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconCircleX}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconCircleX}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuCancelLibraryUpdate}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuCancelLibraryUpdate}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuExitPlayniteButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconLogOut}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconLogOut}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCExitPlaynite}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCExitPlaynite}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuSwithDesktopButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconMonitor}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconMonitor}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCBackToDesktopMode}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCBackToDesktopMode}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuRandomGameButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconDices}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconDices}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuSelectRandomGame}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuSelectRandomGame}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuShutdowButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconPower}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconPower}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuShutdownSystem}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuShutdownSystem}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuSuspendButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconMoon}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconMoon}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuSuspendSystem}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuSuspendSystem}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuHibernateButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconMoonStar}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconMoonStar}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuHibernateSystem}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuHibernateSystem}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
     
     <DataTemplate x:Key="MainMenuRestartButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconRotateCcw}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconRotateCcw}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuRestartSystem}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuRestartSystem}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuHelpButtonTemplate">
 
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconCircleQuestionMark}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconCircleQuestionMark}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuHelpTitle}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuHelpTitle}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
     
     <DataTemplate x:Key="MainMenuPatreonButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuPatreonSupport}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuPatreonSupport}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuKofiButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuKofiSupport}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuKofiSupport}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuMinimizeButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMinimize}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMinimize}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuLockSystemButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconLock}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconLock}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuLockSystem}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuLockSystem}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuLogoutUserButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconUserX}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconUserX}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuLogoutUser}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuLogoutUser}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuClientsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconExternalLink}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconExternalLink}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuOpenClient}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuOpenClient}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuToolsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconWrench}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconWrench}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCMenuTools}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCMenuTools}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="MainMenuExtensionsButtonTemplate">
         <StackPanel Orientation="Horizontal">
-            <Path Data="{DynamicResource NagiIconPuzzle}" Style="{DynamicResource NagiInlineIconStyle}"
+            <Path Data="{DynamicResource ArtemisIconPuzzle}" Style="{DynamicResource ArtemisInlineIconStyle}"
                        VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBlock Style="{DynamicResource NagiBodyText}" Text="{DynamicResource LOCExtensions}" VerticalAlignment="Center" />
+            <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{DynamicResource LOCExtensions}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
 </ResourceDictionary>

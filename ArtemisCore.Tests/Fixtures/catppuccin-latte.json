@@ -1,0 +1,30 @@
+{
+  "Name": "Catppuccin Latte",
+  "Light": true,
+  "Wallpapers": [
+    "https://w.wallhaven.cc/full/qz/wallhaven-qz6195.jpg",
+    "https://w.wallhaven.cc/full/d8/wallhaven-d83vrg.jpg",
+    "https://w.wallhaven.cc/full/p9/wallhaven-p97l5e.png"
+  ],
+  "Colors": {
+    "Background": "#FFEFF1F5",
+    "Surface": "#FFDCE0E8",
+    "Ink": "#FF4C4F69",
+    "MutedInk": "#FF5C5F77",
+    "Accent": "#FF1E66F5",
+    "Focus": "#FF4C4F69",
+    "OnFocus": "#FFEFF1F5",
+    "Scrim": "#F5EFF1F5",
+    "ScrimSoft": "#8CEFF1F5",
+    "Glass": "#B3E6E9EF",
+    "GlassBorder": "#1A000000",
+    "Success": "#FF40A02B",
+    "Warning": "#FFDF8E1D",
+    "Card": "#DBE6E9EF",
+    "CardFocus": "#F5DCE0E8",
+    "PopupTop": "#DBEFF1F5",
+    "Popup": "#DBE6E9EF",
+    "Menu": "#F2EFF1F5",
+    "Ring": "#F21E66F5"
+  }
+}

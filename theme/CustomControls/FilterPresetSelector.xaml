@@ -6,22 +6,22 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBoxEx">
                     <Border Background="{TemplateBinding Background}"
                             Margin="8,0,8,0">
                         <TextBlock Style="{DynamicResource TextBlockBaseStyle}"
-                                   FontFamily="{DynamicResource NagiFont}"
+                                   FontFamily="{DynamicResource ArtemisFont}"
                                    x:Name="TextContent">
                             <Grid>
-                                <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding Name}" Visibility="Hidden"/>
+                                <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding Name}" Visibility="Hidden"/>
                                 <StackPanel>
-                                    <TextBlock Style="{DynamicResource NagiBodyText}" Text="{Binding Name}" HorizontalAlignment="Center"
+                                    <TextBlock Style="{DynamicResource ArtemisBodyText}" Text="{Binding Name}" HorizontalAlignment="Center"
                                                Foreground="{TemplateBinding Foreground}" />
                                     <TextBlock Text="&#x25CF;"
-                                               Style="{DynamicResource NagiCaptionText}" Foreground="{DynamicResource NagiInkBrush}"
+                                               Style="{DynamicResource ArtemisCaptionText}" Foreground="{DynamicResource ArtemisInkBrush}"
                                                HorizontalAlignment="Center"
                                                x:Name="SelectionBullet" Visibility="Hidden"/>
                                 </StackPanel>                                
@@ -30,7 +30,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource NagiAccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ArtemisAccentBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter Property="FontWeight" Value="SemiBold" TargetName="TextContent" />

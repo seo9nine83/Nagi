@@ -14,10 +14,10 @@
                                     <ItemsPresenter />
                                 </ScrollViewer>
                                 <StackPanel x:Name="Empty" Visibility="Collapsed">
-                                    <TextBlock Text="{DynamicResource NagiSayNoNotifications}" Style="{DynamicResource NagiBodyText}"
-                                               Foreground="{DynamicResource NagiMutedInkBrush}" Margin="8,0,8,8" TextWrapping="Wrap" />
-                                    <ButtonEx x:Name="NagiCloseEmptyNotifications" Content="{DynamicResource LOCBackLabel}"
-                                              Style="{DynamicResource NagiNativeButton}" HorizontalAlignment="Left" />
+                                    <TextBlock Text="{DynamicResource ArtemisSayNoNotifications}" Style="{DynamicResource ArtemisBodyText}"
+                                               Foreground="{DynamicResource ArtemisMutedInkBrush}" Margin="8,0,8,8" TextWrapping="Wrap" />
+                                    <ButtonEx x:Name="ArtemisCloseEmptyNotifications" Content="{DynamicResource LOCBackLabel}"
+                                              Style="{DynamicResource ArtemisNativeButton}" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </Grid>
                             <ControlTemplate.Triggers>
@@ -34,17 +34,17 @@
         <Setter Property="Width" Value="440" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="Background" Value="{DynamicResource NagiPopupDarkBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource NagiGlassBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ArtemisPopupDarkBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource NagiCornerRadius}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
         <Setter Property="Padding" Value="24" />
     </Style>
 
     <Style x:Key="NotificationsMenuItemButton" BasedOn="{StaticResource {x:Type Button}}" TargetType="ButtonEx">
-        <Setter Property="Template" Value="{DynamicResource NagiNativeButtonTemplate}" />
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextBody}" />
+        <Setter Property="Template" Value="{DynamicResource ArtemisNativeButtonTemplate}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextBody}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="MinHeight" Value="44" />
         <Setter Property="Padding" Value="16,8" />
@@ -69,9 +69,9 @@
     </Style>
 
     <Style x:Key="NotificationsMenuHeaderText" BasedOn="{StaticResource TextBlockBaseStyle}" TargetType="TextBlock" >
-        <Setter Property="FontFamily" Value="{DynamicResource NagiFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ArtemisFont}" />
         <Setter Property="FontWeight" Value="ExtraBold" />
-        <Setter Property="FontSize" Value="{DynamicResource NagiTextHeading}" />
+        <Setter Property="FontSize" Value="{DynamicResource ArtemisTextHeading}" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="Margin" Value="0,0,16,0" />
     </Style>

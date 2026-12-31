@@ -4,7 +4,7 @@
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     mc:Ignorable="d">
 
-    <!-- Playnite adds its Close button with this style; it shows only when Nagi Core is not there to put Nagi's in its place. -->
+    <!-- Playnite adds its Close button with this style; it shows only when Artemis Core is not there to put Artemis's in its place. -->
     <Style x:Key="ButtonGameStatusAction" TargetType="ButtonEx">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
@@ -13,17 +13,17 @@
                     <Grid>
                         <Border x:Name="Fill" Height="64" MinWidth="160" CornerRadius="32" Padding="32,0" Background="#24FFFFFF">
                             <ContentPresenter x:Name="Label" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              TextElement.FontFamily="{DynamicResource NagiFont}" TextElement.FontSize="{DynamicResource NagiTextBody}"
-                                              TextElement.FontWeight="ExtraBold" TextElement.Foreground="{DynamicResource NagiInkBrush}" />
+                                              TextElement.FontFamily="{DynamicResource ArtemisFont}" TextElement.FontSize="{DynamicResource ArtemisTextBody}"
+                                              TextElement.FontWeight="ExtraBold" TextElement.Foreground="{DynamicResource ArtemisInkBrush}" />
                         </Border>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource NagiRingBrush}" BorderThickness="{DynamicResource NagiFocusRingBorder}" />
+                                BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
                             <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource NagiInkBrush}" />
-                            <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource NagiBackgroundBrush}" />
+                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource ArtemisInkBrush}" />
+                            <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource ArtemisBackgroundBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -44,20 +44,20 @@
                           KeyboardNavigation.TabNavigation="Cycle"
                           KeyboardNavigation.ControlTabNavigation="Cycle">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="0" MinWidth="{DynamicResource NagiScreenEdge}" />
+                            <ColumnDefinition Width="0" MinWidth="{DynamicResource ArtemisScreenEdge}" />
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="0" MinWidth="{DynamicResource NagiScreenEdge}" />
+                            <ColumnDefinition Width="0" MinWidth="{DynamicResource ArtemisScreenEdge}" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
-                            <RowDefinition Height="{DynamicResource NagiFooterRowHeight}" />
+                            <RowDefinition Height="{DynamicResource ArtemisFooterRowHeight}" />
                         </Grid.RowDefinitions>
 
-                        <Grid x:Name="NagiCardBackdrop" Grid.ColumnSpan="3" Grid.RowSpan="4" Background="{DynamicResource NagiBackgroundBrush}">
-                            <!-- FadeImage is a UserControl that keeps its own name, so Nagi Core zooms this Grid. -->
-                            <Grid x:Name="NagiRunningArt" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Grid x:Name="ArtemisCardBackdrop" Grid.ColumnSpan="3" Grid.RowSpan="4" Background="{DynamicResource ArtemisBackgroundBrush}">
+                            <!-- FadeImage is a UserControl that keeps its own name, so Artemis Core zooms this Grid. -->
+                            <Grid x:Name="ArtemisRunningArt" RenderOptions.BitmapScalingMode="HighQuality">
                                 <FadeImage Stretch="UniformToFill" Source="{Binding Game.DisplayBackgroundImageObject}" />
                             </Grid>
                             <!-- A vignette keeps the middle of the art bright and darkens the edges and the bottom. The masks only shape
@@ -72,7 +72,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Grid.Style>
-                                <Border Background="{DynamicResource NagiBackgroundBrush}" Opacity="0.62">
+                                <Border Background="{DynamicResource ArtemisBackgroundBrush}" Opacity="0.62">
                                     <Border.OpacityMask>
                                         <RadialGradientBrush Center="0.5,0.45" GradientOrigin="0.5,0.45" RadiusX="0.75" RadiusY="0.75">
                                             <GradientStop Color="#36000000" Offset="0" />
@@ -81,7 +81,7 @@
                                         </RadialGradientBrush>
                                     </Border.OpacityMask>
                                 </Border>
-                                <Border Background="{DynamicResource NagiBackgroundBrush}" Opacity="0.7">
+                                <Border Background="{DynamicResource ArtemisBackgroundBrush}" Opacity="0.7">
                                     <Border.OpacityMask>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                             <GradientStop Color="#00000000" Offset="0.62" />
@@ -92,94 +92,94 @@
                             </Grid>
                         </Grid>
 
-                        <!-- Nagi Core fades this in just before it hands over to the game, which then cuts in from black. -->
-                        <Border x:Name="NagiRunningBlack" Grid.ColumnSpan="3" Grid.RowSpan="4" Background="Black" Opacity="0" IsHitTestVisible="False" />
+                        <!-- Artemis Core fades this in just before it hands over to the game, which then cuts in from black. -->
+                        <Border x:Name="ArtemisRunningBlack" Grid.ColumnSpan="3" Grid.RowSpan="4" Background="Black" Opacity="0" IsHitTestVisible="False" />
 
                         <Image x:Name="PART_ImageCover" Visibility="Collapsed" />
 
-                        <StackPanel Tag="{DynamicResource NagiLive}" Grid.Row="1" HorizontalAlignment="Center" Grid.Column="1"
+                        <StackPanel Tag="{DynamicResource ArtemisLive}" Grid.Row="1" HorizontalAlignment="Center" Grid.Column="1"
                                     Visibility="{Binding Tag.RunningPlayniteVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Visible}">
-                            <TextBlock x:Name="PART_TextStatus" TextWrapping="Wrap" TextAlignment="Center" Style="{DynamicResource NagiHeadingText}"
-                                       Foreground="{DynamicResource NagiInkBrush}">
+                            <TextBlock x:Name="PART_TextStatus" TextWrapping="Wrap" TextAlignment="Center" Style="{DynamicResource ArtemisHeadingText}"
+                                       Foreground="{DynamicResource ArtemisInkBrush}">
                                 <TextBlock.Effect>
-                                    <DropShadowEffect Color="{DynamicResource NagiBackgroundColor}" BlurRadius="32" ShadowDepth="0" Opacity="0.7" />
+                                    <DropShadowEffect Color="{DynamicResource ArtemisBackgroundColor}" BlurRadius="32" ShadowDepth="0" Opacity="0.7" />
                                 </TextBlock.Effect>
                             </TextBlock>
                             <StackPanel x:Name="PART_PanelActionButtons" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,32,0,0" />
                         </StackPanel>
 
-                        <!-- Nagi Core sets this layer's DataContext to the view's model, shows it and finds the buttons by name. -->
-                        <Grid Tag="{DynamicResource NagiLive}" x:Name="NagiRunning" Grid.ColumnSpan="3" Grid.RowSpan="4" Visibility="{Binding Tag.RunningVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
+                        <!-- Artemis Core sets this layer's DataContext to the view's model, shows it and finds the buttons by name. -->
+                        <Grid Tag="{DynamicResource ArtemisLive}" x:Name="ArtemisRunning" Grid.ColumnSpan="3" Grid.RowSpan="4" Visibility="{Binding Tag.RunningVisibility, RelativeSource={RelativeSource Self}, FallbackValue=Collapsed}"
                               Focusable="True" FocusVisualStyle="{x:Null}"
-                              TextElement.FontFamily="{DynamicResource NagiFont}" TextElement.Foreground="{DynamicResource NagiInkBrush}">
+                              TextElement.FontFamily="{DynamicResource ArtemisFont}" TextElement.Foreground="{DynamicResource ArtemisInkBrush}">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="0" MinWidth="{DynamicResource NagiScreenEdge}" />
+                                <ColumnDefinition Width="0" MinWidth="{DynamicResource ArtemisScreenEdge}" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="0" MinWidth="{DynamicResource NagiScreenEdge}" />
+                                <ColumnDefinition Width="0" MinWidth="{DynamicResource ArtemisScreenEdge}" />
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
-                                <RowDefinition Height="{DynamicResource NagiFooterRowHeight}" />
+                                <RowDefinition Height="{DynamicResource ArtemisFooterRowHeight}" />
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="1" HorizontalAlignment="Center" Grid.Column="1">
-                                <!-- Nagi Core fades and lifts this panel in after the art. -->
-                                <Grid x:Name="NagiRunningTitle" HorizontalAlignment="Center">
-                                    <TextBlock x:Name="Title" Text="{Binding Name}" Style="{DynamicResource NagiDisplayText}" TextAlignment="Center"
+                                <!-- Artemis Core fades and lifts this panel in after the art. -->
+                                <Grid x:Name="ArtemisRunningTitle" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="Title" Text="{Binding Name}" Style="{DynamicResource ArtemisDisplayText}" TextAlignment="Center"
                                                TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxWidth="1300" MaxHeight="210" LineHeight="100"
                                                LineStackingStrategy="BlockLineHeight" HorizontalAlignment="Center">
                                         <TextBlock.Effect>
-                                            <DropShadowEffect Color="{DynamicResource NagiBackgroundColor}" BlurRadius="36" ShadowDepth="0" Opacity="0.6" />
+                                            <DropShadowEffect Color="{DynamicResource ArtemisBackgroundColor}" BlurRadius="36" ShadowDepth="0" Opacity="0.6" />
                                         </TextBlock.Effect>
                                     </TextBlock>
                                     <Image x:Name="Logo" Source="{Binding Logo}" Visibility="Collapsed" HorizontalAlignment="Center"
                                            MaxWidth="960" MaxHeight="320" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
                                         <Image.Effect>
-                                            <DropShadowEffect Color="{DynamicResource NagiBackgroundColor}" BlurRadius="36" ShadowDepth="0" Opacity="0.6" />
+                                            <DropShadowEffect Color="{DynamicResource ArtemisBackgroundColor}" BlurRadius="36" ShadowDepth="0" Opacity="0.6" />
                                         </Image.Effect>
                                     </Image>
                                 </Grid>
-                                <!-- Nagi Core moves the segment while the game starts. -->
+                                <!-- Artemis Core moves the segment while the game starts. -->
                                 <!-- A soft dark glow keeps the small status and progress lines readable over bright art. -->
                                 <StackPanel HorizontalAlignment="Center">
                                     <StackPanel.Effect>
-                                        <DropShadowEffect Color="{DynamicResource NagiBackgroundColor}" BlurRadius="14" ShadowDepth="0" Opacity="0.95" />
+                                        <DropShadowEffect Color="{DynamicResource ArtemisBackgroundColor}" BlurRadius="14" ShadowDepth="0" Opacity="0.95" />
                                     </StackPanel.Effect>
                                     <Border x:Name="Progress" Width="200" Height="3" CornerRadius="1.5" Margin="0,40,0,0" ClipToBounds="True"
                                             HorizontalAlignment="Center" Background="#40FFFFFF" Visibility="Collapsed">
-                                        <Border x:Name="NagiRunningProgress" Width="80" HorizontalAlignment="Left" CornerRadius="1.5"
-                                                Background="{DynamicResource NagiInkBrush}" />
+                                        <Border x:Name="ArtemisRunningProgress" Width="80" HorizontalAlignment="Left" CornerRadius="1.5"
+                                                Background="{DynamicResource ArtemisInkBrush}" />
                                     </Border>
-                                    <TextBlock x:Name="Status" Text="{Binding Status}" Style="{DynamicResource NagiBodyText}" HorizontalAlignment="Center"
-                                               Foreground="{DynamicResource NagiMutedInkBrush}" Margin="0,24,0,0" />
+                                    <TextBlock x:Name="Status" Text="{Binding Status}" Style="{DynamicResource ArtemisBodyText}" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource ArtemisMutedInkBrush}" Margin="0,24,0,0" />
                                 </StackPanel>
                                 <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,40,0,0">
-                                    <Button x:Name="NagiRunningMain" Style="{DynamicResource NagiMainActionStyle}" Content="{Binding MainText}" />
-                                    <Button x:Name="NagiRunningBack" Style="{DynamicResource NagiGlassButtonStyle}" Content="{DynamicResource NagiSayBack}" Margin="16,0,0,0" />
+                                    <Button x:Name="ArtemisRunningMain" Style="{DynamicResource ArtemisMainActionStyle}" Content="{Binding MainText}" />
+                                    <Button x:Name="ArtemisRunningBack" Style="{DynamicResource ArtemisGlassButtonStyle}" Content="{DynamicResource ArtemisSayBack}" Margin="16,0,0,0" />
                                 </StackPanel>
                             </StackPanel>
 
-                            <ItemsControl Grid.Row="3" Grid.ColumnSpan="3" ItemsSource="{DynamicResource NagiHints}" Visibility="{DynamicResource NagiFooterHintsVisibility}" Focusable="False" HorizontalAlignment="Right"
-                                          VerticalAlignment="Bottom" Margin="{DynamicResource NagiHintsMargin}" ItemsPanel="{DynamicResource NagiHintsPanel}"
-                                          ItemTemplate="{DynamicResource NagiHintTemplate}" />
+                            <ItemsControl Grid.Row="3" Grid.ColumnSpan="3" ItemsSource="{DynamicResource ArtemisHints}" Visibility="{DynamicResource ArtemisFooterHintsVisibility}" Focusable="False" HorizontalAlignment="Right"
+                                          VerticalAlignment="Bottom" Margin="{DynamicResource ArtemisHintsMargin}" ItemsPanel="{DynamicResource ArtemisHintsPanel}"
+                                          ItemTemplate="{DynamicResource ArtemisHintTemplate}" />
                         </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <DataTrigger Binding="{Binding DataContext.HasLogo, ElementName=NagiRunning}" Value="True">
+                        <DataTrigger Binding="{Binding DataContext.HasLogo, ElementName=ArtemisRunning}" Value="True">
                             <Setter TargetName="Title" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Logo" Property="Visibility" Value="Visible" />
                         </DataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.CanReturn, ElementName=NagiRunning}" Value="False">
-                            <Setter TargetName="NagiRunningBack" Property="Visibility" Value="Collapsed" />
+                        <DataTrigger Binding="{Binding DataContext.CanReturn, ElementName=ArtemisRunning}" Value="False">
+                            <Setter TargetName="ArtemisRunningBack" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
-                        <DataTrigger Binding="{Binding DataContext.IsStarting, ElementName=NagiRunning}" Value="True">
+                        <DataTrigger Binding="{Binding DataContext.IsStarting, ElementName=ArtemisRunning}" Value="True">
                             <Setter TargetName="Progress" Property="Visibility" Value="Visible" />
                             <Setter TargetName="Actions" Property="Visibility" Value="Collapsed" />
-                            <Setter TargetName="Status" Property="FontSize" Value="{DynamicResource NagiTextLabel}" />
+                            <Setter TargetName="Status" Property="FontSize" Value="{DynamicResource ArtemisTextLabel}" />
                             <Setter TargetName="Status" Property="Margin" Value="0,16,0,0" />
-                            <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource NagiInkBrush}" />
+                            <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource ArtemisInkBrush}" />
                             <Setter TargetName="Status" Property="Opacity" Value="0.9" />
                         </DataTrigger>
                     </ControlTemplate.Triggers>
