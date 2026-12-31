@@ -67,6 +67,9 @@ namespace Nagi.Core
         private readonly Func<Guid, bool> launching;
         private readonly DispatcherTimer watch;
         private Guid? playing;
+
+        // A song is on for the game being launched.
+        public bool Sounding { get; private set; }
         private bool enabled;
         private int volume;
         private int? appliedVolume;
@@ -115,12 +118,14 @@ namespace Nagi.Core
             }
 
             NagiLog.Info($"Music: launch song for {game.Name}: {Path.GetFileName(path)}");
+            Sounding = true;
             player.Play(path, volume / 100.0);
         }
 
         public void Silence()
         {
             playing = null;
+            Sounding = false;
             player.Stop();
             songs.Silence();
         }

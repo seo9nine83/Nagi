@@ -23,7 +23,8 @@ namespace Nagi.Core.Tests
                 .Select(f => new object[] { Path.GetFileNameWithoutExtension(f) });
 
         private static Palette Load(string id) =>
-            Palette.Parse(id, File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Palettes", id + ".json")), null);
+            Palette.Parse(id, File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                id == "catppuccin-latte" ? "LightPalette" : "Palettes", id + ".json")), null);
 
         private static void AssertText(Palette palette, Color ground, string where)
         {

@@ -7,7 +7,7 @@ namespace Nagi.Core.Tests
 {
     public class ThemesTests
     {
-        private const int Palettes = 22;
+        private const int Palettes = 5;
         private const int Tiles = 6;
 
         private static ThemesFocus List(int palette) => new ThemesFocus(ThemesMode.List, palette, 0);
@@ -21,14 +21,14 @@ namespace Nagi.Core.Tests
             Assert.Equal(3, Move(List(0), 0, 1).Palette);
             Assert.Equal(0, Move(List(1), -1, 0).Palette);
             Assert.Equal(0, Move(List(0), 0, -1).Palette);
-            Assert.Equal(21, Move(List(21), 0, 1).Palette);
+            Assert.Equal(4, Move(List(4), 0, 1).Palette);
         }
 
         [Fact]
         public void ThemeGridAndCustomizeTilesHaveSeparateNavigation()
         {
-            Assert.Equal(List(5), Move(List(5), 1, 0));
-            var accent = new ThemesFocus(ThemesMode.Tiles, 7, 0);
+            Assert.Equal(List(4), Move(List(4), 1, 0));
+            var accent = new ThemesFocus(ThemesMode.Tiles, 4, 0);
             var veil = Move(accent, 0, 1);
             Assert.Equal(3, veil.Tile);
             Assert.Equal(ThemesMode.Picker, Move(veil, -1, 0).Mode);

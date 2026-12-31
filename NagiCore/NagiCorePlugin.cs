@@ -881,6 +881,7 @@ namespace Nagi.Core
             Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
             {
                 launchMusic?.Play(game);
+                if (launchMusic?.Sounding != true) sounds?.PlayLaunch();
                 idle?.Reset();
                 page?.InterruptTrailerPreview();
                 trailer?.Close("a game is starting");

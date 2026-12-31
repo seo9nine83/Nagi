@@ -19,6 +19,11 @@
     "Glass": "#8505080C",
     "GlassBorder": "#17FFFFFF",
     "Success": "#FF3DDC84",
-    "Warning": "#FFF2B134"
+    "Warning": "#FFF2B134",
+    "Card": "#DB101820",
+    "CardFocus": "#F51A2530",
+    "PopupTop": "#DB1C2731",
+    "Popup": "#DB0B1015",
+    "Menu": "#F20B1015"
   }
 }

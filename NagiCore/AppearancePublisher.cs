@@ -45,6 +45,8 @@ namespace Nagi.Core
                 foreach (var color in palette.Colors) SetColor(next, color.Key, color.Value);
                 next["NagiLightGlassColor"] = LightGlass(palette);
                 next["NagiCardGlassColor"] = CardGlass(palette);
+                // A gradient's stops don't follow a colour swapped later, so the whole brush is published.
+                next["NagiPopupGlassBrush"] = PopupGlass(palette);
                 next["NagiGameLogoShadowColor"] = palette.IsLight ? Colors.Black : palette.Colors["Background"];
                 next["NagiGameLogoShadowRadius"] = palette.IsLight ? 12d : 32d;
                 next["NagiGameLogoShadowOpacity"] = palette.IsLight ? 1d : 0.7d;
@@ -201,6 +203,17 @@ namespace Nagi.Core
             (byte)Math.Round(from.R + (to.R - from.R) * share),
             (byte)Math.Round(from.G + (to.G - from.G) * share),
             (byte)Math.Round(from.B + (to.B - from.B) * share));
+
+        private static Brush PopupGlass(Palette palette)
+        {
+            var body = palette.Colors["Popup"];
+            var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+            brush.GradientStops.Add(new GradientStop(palette.Colors["PopupTop"], 0));
+            brush.GradientStops.Add(new GradientStop(body, 0.4));
+            brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xE0, body.R, body.G, body.B), 1));
+            brush.Freeze();
+            return brush;
+        }
 
         private static void SetColor(ResourceDictionary into, string role, Color color)
         {

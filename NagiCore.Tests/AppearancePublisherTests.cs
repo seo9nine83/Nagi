@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -14,7 +15,8 @@ namespace Nagi.Core.Tests
         private static (ResourceDictionary, AppearancePublisher) NewPublisher()
         {
             var resources = new ResourceDictionary();
-            return (resources, new AppearancePublisher(resources, Palette.LoadFolder(PaletteFolder)));
+            return (resources, new AppearancePublisher(resources, Palette.LoadFolder(PaletteFolder)
+                .Concat(Palette.LoadFolder(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LightPalette"))).ToList()));
         }
 
         private static Color ColorOf(string hex) => (Color)ColorConverter.ConvertFromString(hex);
@@ -24,9 +26,9 @@ namespace Nagi.Core.Tests
         {
             var (resources, publisher) = NewPublisher();
 
-            var palette = publisher.Apply(new NagiSettings { Palette = "tokyo-night" });
+            var palette = publisher.Apply(new NagiSettings { Palette = "ristretto" });
 
-            Assert.Equal("tokyo-night", palette.Id);
+            Assert.Equal("ristretto", palette.Id);
             foreach (var role in Palette.Roles)
             {
                 Assert.Equal(palette.Colors[role], (Color)resources[Palette.ResourceKey(role)]);
@@ -84,10 +86,10 @@ namespace Nagi.Core.Tests
         {
             var (resources, publisher) = NewPublisher();
 
-            publisher.Apply(new NagiSettings { Palette = "nord", Accent = "#FFF38BA8" });
+            publisher.Apply(new NagiSettings { Palette = "matte-black", Accent = "#FFF38BA8" });
 
             Assert.Equal(ColorOf("#FFF38BA8"), (Color)resources["NagiAccentColor"]);
-            Assert.Equal(ColorOf("#FF2E3440"), (Color)resources["NagiBackgroundColor"]);
+            Assert.Equal(ColorOf("#FF121212"), (Color)resources["NagiBackgroundColor"]);
         }
 
         [Theory]

@@ -14,7 +14,9 @@ namespace Nagi.Core
         public static readonly string[] Roles =
         {
             "Background", "Surface", "Ink", "MutedInk", "Accent", "Focus", "OnFocus",
-            "Scrim", "ScrimSoft", "Glass", "GlassBorder", "Success", "Warning"
+            "Scrim", "ScrimSoft", "Glass", "GlassBorder", "Success", "Warning",
+            // The dark cards, pop-ups and menus take the theme's own tone.
+            "Card", "CardFocus", "PopupTop", "Popup", "Menu"
         };
 
         public string Id { get; }

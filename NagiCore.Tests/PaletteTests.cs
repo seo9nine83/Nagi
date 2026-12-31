@@ -27,23 +27,14 @@ namespace Nagi.Core.Tests
         }
 
         [Fact]
-        public void BundlesTwentyTwoPalettesWithNagiFirst()
+        public void BundlesFiveDarkPalettesWithNagiFirst()
         {
-            var names = Palette.LoadFolder(PaletteFolder).Select(p => p.Name).ToList();
+            var palettes = Palette.LoadFolder(PaletteFolder);
 
-            Assert.Equal("Ink Navy", names[0]);
-            Assert.Equal(
-                new[]
-                { "Catppuccin Latte", "Catppuccin Mocha", "Deep Navy", "Ethereal", "Everforest", "Flexoki Light", "Frost", "Gruvbox", "Kanagawa", "Last Horizon", "Matte Black", "Night Blue", "Night Steel", "Nord", "Obsidian", "Rosé Pine Dawn", "Steam Blue", "Steam Slate", "Tokyo Night", "Vantablack", "White" },
-                names.Skip(1).OrderBy(n => n, StringComparer.Ordinal));
-        }
-
-        [Fact]
-        public void LightPalettes()
-        {
-            var light = Palette.LoadFolder(PaletteFolder).Where(p => p.IsLight).Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal);
-
-            Assert.Equal(new[] { "Catppuccin Latte", "Flexoki Light", "Rosé Pine Dawn", "White" }, light);
+            Assert.Equal("Ink Navy", palettes[0].Name);
+            Assert.Equal(new[] { "Last Horizon", "Matte Black", "Night Steel", "Vantablack" },
+                palettes.Skip(1).Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal));
+            Assert.DoesNotContain(palettes, p => p.IsLight);
         }
 
         [Fact]

@@ -46,6 +46,9 @@ namespace Nagi.Core
 
         public Pack Find(string id) => Available.FirstOrDefault(pack => pack.Id == DeckThemesAudio.SelectionId(id));
 
+        // Nagi's own, outside the packs: a game with no music of its own starts with it.
+        public string LaunchPath => Path.Combine(themeFolder, "Audio", "launch.wav");
+
         public Clip DefaultClip(InterfaceSound sound) => fallback?.ClipFor(sound);
 
         public Clip Resolve(string id, InterfaceSound sound) => Find(id)?.ClipFor(sound) ?? DefaultClip(sound);

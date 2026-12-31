@@ -231,6 +231,18 @@ namespace Nagi.Core
 
         private bool NativeHeld => nativeHeld != null || DateTime.UtcNow < nativeHeldUntil;
 
+        private MediaPlayer launchPlayer;
+
+        public void PlayLaunch()
+        {
+            var volume = Volume();
+            if (disposed || !interfaceSounds || !Audible(volume) || !File.Exists(Packs.LaunchPath)) return;
+            launchPlayer?.Close();
+            launchPlayer = new MediaPlayer { Volume = volume };
+            launchPlayer.Open(new Uri(Packs.LaunchPath, UriKind.Absolute));
+            launchPlayer.Play();
+        }
+
         public void PlayStartup(bool wanted)
         {
             if (startupPlayed) return;
@@ -243,6 +255,7 @@ namespace Nagi.Core
             if (disposed) return;
             disposed = true;
             StopPreview();
+            launchPlayer?.Close();
             quietAgain?.Abort();
             nativeHeld?.Abort();
             playnite?.Restore();
