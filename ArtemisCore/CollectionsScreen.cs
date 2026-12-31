@@ -32,8 +32,9 @@ namespace Artemis.Core
         private ImageSource second;
         private ImageSource third;
 
-        // Series and genres fan out their first covers; platforms and sources keep their icon.
-        internal bool Fans => Filter.Key.StartsWith("series", StringComparison.Ordinal) || Filter.Key.StartsWith("category", StringComparison.Ordinal);
+        // Series and genres fan out their first covers unless they have a picture; platforms and sources keep their icon.
+        internal bool Fans => !Filter.HasOwnArt &&
+            (Filter.Key.StartsWith("series", StringComparison.Ordinal) || Filter.Key.StartsWith("category", StringComparison.Ordinal));
         internal bool CoversAsked { get; set; }
         public ImageSource First { get => first; internal set { Set(ref first, value); Notify(nameof(FanVisibility)); Notify(nameof(IconVisibility)); } }
         public ImageSource Second { get => second; internal set { Set(ref second, value); Notify(nameof(SecondVisibility)); } }

@@ -18,10 +18,13 @@ namespace Artemis.Core
         public ImageSource Image { get; internal set; }
         public Brush Fill { get; internal set; }
         public Brush Edge { get; internal set; }
+        // A picture brings its own frame and background.
+        public bool IsArt { get; internal set; }
     }
 
     // The theme's Images/CollectionIcons folder: one .svg per icon, and icons.txt with its colour and other names.
-    // A .png with the same name replaces an icon; one in the user's own folder wins and survives theme updates.
+    // A .png replaces an icon. One in the user's own folder wins, survives theme updates, and may be named after any
+    // platform, source, series or category.
     public sealed class CollectionIcons
     {
         private const string Fallback = "collections";
@@ -35,6 +38,8 @@ namespace Artemis.Core
 
         private readonly string folder;
         private readonly string own;
+        private readonly Dictionary<string, string> ownByName = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> ownByKey = new Dictionary<string, string>();
         private readonly Dictionary<string, string> names = new Dictionary<string, string>();
         private readonly Dictionary<string, Color> colors = new Dictionary<string, Color>();
         private readonly Dictionary<string, Brush> boxes = new Dictionary<string, Brush>();
@@ -49,7 +54,11 @@ namespace Artemis.Core
                 if (own != null)
                 {
                     Directory.CreateDirectory(own);
-                    Register(own, "*.png");
+                    foreach (var file in Directory.GetFiles(own, "*.png"))
+                    {
+                        var name = Normalize(Path.GetFileNameWithoutExtension(file));
+                        if (name.Length > 0) ownByName[name] = file;
+                    }
                 }
 
                 if (!Directory.Exists(folder)) return;
@@ -59,6 +68,9 @@ namespace Artemis.Core
                 // A file's own name always counts, over another icon's line.
                 Register(folder, "*.svg");
                 Register(folder, "*.png");
+                // "ps2.png" also serves "Sony PlayStation 2", as the icon it replaces does.
+                foreach (var pair in ownByName)
+                    if (names.TryGetValue(pair.Key, out var key)) ownByKey[key] = pair.Value;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
@@ -147,19 +159,23 @@ namespace Artemis.Core
         public CollectionIcon Find(string category)
         {
             var key = Match(category);
+            // The user's picture: the one with this very name, else the one for the icon it would get.
+            if (ownByName.TryGetValue(Normalize(category), out var mine) || key != Fallback && ownByKey.TryGetValue(key, out mine))
+                return Art(mine, key);
             if (loaded.TryGetValue(key, out var known)) return known;
             CollectionIcon icon = null;
             var file = Path.Combine(folder, key + ".svg");
             try
             {
                 var picture = Picture(key);
-                if (picture != null || File.Exists(file))
+                if (picture != null) return Art(picture, key);
+                if (File.Exists(file))
                 {
                     var color = colors.TryGetValue(key, out var own) ? own : Plain;
                     icon = new CollectionIcon
                     {
                         Key = key,
-                        Image = picture != null ? LoadPicture(picture) : SvgIcon.Load(File.ReadAllText(file), color),
+                        Image = SvgIcon.Load(File.ReadAllText(file), color),
                         Fill = boxes.TryGetValue(key, out var box) ? box : Tint(color, 0x26),
                         Edge = Tint(color, 0x4D)
                     };
@@ -172,6 +188,31 @@ namespace Artemis.Core
             }
 
             loaded[key] = icon;
+            return icon;
+        }
+
+        // Null when the file cannot be read as a picture.
+        private CollectionIcon Art(string file, string key)
+        {
+            if (loaded.TryGetValue(file, out var known)) return known;
+            CollectionIcon icon = null;
+            try
+            {
+                icon = new CollectionIcon
+                {
+                    Key = key,
+                    IsArt = true,
+                    Image = LoadPicture(file),
+                    Fill = Brushes.Transparent,
+                    Edge = Brushes.Transparent
+                };
+            }
+            catch (Exception e)
+            {
+                ArtemisLog.Error("Home: collection picture " + Path.GetFileName(file) + " could not be read", e);
+            }
+
+            loaded[file] = icon;
             return icon;
         }
 
