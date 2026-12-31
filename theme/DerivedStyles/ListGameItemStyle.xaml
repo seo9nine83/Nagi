@@ -40,7 +40,7 @@
                         </Grid>
                         <!-- The margin gives the path room for the whole ring, so layout never clips its right and bottom. -->
                         <Path x:Name="Ring" Margin="-8.5" Visibility="Collapsed" IsHitTestVisible="False"
-                              Stroke="{DynamicResource ArtemisRingBrush}" StrokeThickness="{DynamicResource ArtemisFocusRingThickness}">
+                              Stroke="{DynamicResource ArtemisGameRingBrush}" StrokeThickness="{DynamicResource ArtemisFocusRingThickness}">
                             <Path.Data>
                                 <RectangleGeometry Rect="{DynamicResource ArtemisLibraryCoverRingRect}"
                                                    RadiusX="{DynamicResource ArtemisCoverRingCornerSize}" RadiusY="{DynamicResource ArtemisCoverRingCornerSize}" />

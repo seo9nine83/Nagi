@@ -191,8 +191,19 @@ namespace Artemis.Core
         {
             sheet = gameSheet;
             sheet.Changed += ShowHints;
-            sheet.PlayRequested = home.Play;
+            sheet.PlayRequested = id =>
+            {
+                // The ficha can stand over a collection's pop-up, which would stay over the launch screen.
+                CloseGamePopups();
+                home.Play(id);
+            };
             home.SheetRequested += gameId => OpenSheet(gameId);
+        }
+
+        internal void CloseGamePopups()
+        {
+            collections?.ClosePopup();
+            home.CloseCollection();
         }
 
         private bool SheetOpen => sheet?.IsOpen == true;

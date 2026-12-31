@@ -61,6 +61,8 @@ namespace Artemis.Core
                 SetColor(next, "Accent", accent);
                 SetColor(next, "Ring", Color.FromArgb(0xF2, accent.R, accent.G, accent.B));
             }
+            if (Palette.TryParseColor(settings.Accent, out var custom)) next["ArtemisGameRingBrush"] = GameRing(custom);
+            else if (palette != null) next["ArtemisGameRingBrush"] = GameRing(palette.Colors["Accent"]);
             if (palette != null)
             {
                 // Home's and the details' colour layer: the Surface with a little of the accent, so it shows over the art.
@@ -217,6 +219,50 @@ namespace Artemis.Core
             brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xE0, body.R, body.G, body.B), 1));
             brush.Freeze();
             return brush;
+        }
+
+        // The frame around a game's cover: the accent blended with its neighbouring hues, or with lighter and darker
+        // shades when the accent is a grey.
+        internal static Brush GameRing(Color accent)
+        {
+            double r = accent.R / 255d, g = accent.G / 255d, b = accent.B / 255d;
+            double max = Math.Max(r, Math.Max(g, b)), spread = max - Math.Min(r, Math.Min(g, b));
+            var saturation = max <= 0 ? 0 : spread / max;
+            Color first, middle, last;
+            if (saturation < 0.15)
+            {
+                first = Mix(accent, Colors.White, 0.7);
+                middle = accent;
+                last = Mix(accent, Colors.Black, 0.45);
+            }
+            else
+            {
+                var hue = max == r ? (g - b) / spread : max == g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+                hue = (hue * 60 + 360) % 360;
+                var cool = hue >= 170 && hue <= 290;
+                var strong = Math.Max(saturation, 0.7);
+                first = FromHue(hue - (cool ? 30 : 24), strong);
+                middle = FromHue(hue, Math.Max(saturation, 0.55));
+                last = FromHue(hue + (cool ? 65 : 22), strong);
+            }
+
+            var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+            brush.GradientStops.Add(new GradientStop(first, 0));
+            brush.GradientStops.Add(new GradientStop(middle, 0.5));
+            brush.GradientStops.Add(new GradientStop(last, 1));
+            brush.Freeze();
+            return brush;
+        }
+
+        private static Color FromHue(double hue, double saturation)
+        {
+            double Channel(double offset)
+            {
+                var k = (offset + (hue + 360) % 360 / 60) % 6;
+                return 1 - saturation * Math.Max(0, Math.Min(Math.Min(k, 4 - k), 1));
+            }
+
+            return Color.FromRgb((byte)Math.Round(Channel(5) * 255), (byte)Math.Round(Channel(3) * 255), (byte)Math.Round(Channel(1) * 255));
         }
 
         private static void SetColor(ResourceDictionary into, string role, Color color)

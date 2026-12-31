@@ -886,6 +886,7 @@ namespace Artemis.Core
                 idle?.Reset();
                 page?.InterruptTrailerPreview();
                 trailer?.Close("a game is starting");
+                shell?.CloseGamePopups();
                 if (shell != null) sessionCard?.Starting(game.Id, game.Name, shell.Origin);
             }));
         }

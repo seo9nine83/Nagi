@@ -1414,7 +1414,7 @@
                             </Border>
                         </Grid>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="16" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -1470,7 +1470,7 @@
                             </Border>
                         </Grid>
                         <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="2" />
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="2" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -3036,7 +3036,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                            <Setter TargetName="Edge" Property="BorderBrush" Value="White" />
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                         </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -4100,7 +4100,8 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsFront}" Value="True">
-                            <Setter TargetName="Edge" Property="BorderBrush" Value="#A6FFFFFF" />
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                            <Setter TargetName="Edge" Property="BorderThickness" Value="3" />
                             <Setter TargetName="Glow" Property="Visibility" Value="Visible" />
                             <DataTrigger.EnterActions>
                                 <BeginStoryboard>
@@ -4406,7 +4407,7 @@
                             </Grid>
                             <Grid Width="250" Height="370" Margin="12,0" VerticalAlignment="Center">
                                 <ContentControl Content="{Binding S2}" ContentTemplate="{StaticResource ArtemisRandomSlotTemplate}" Focusable="False" Margin="5" />
-                                <Border CornerRadius="12" BorderBrush="White" BorderThickness="4" Margin="5" />
+                                <Border CornerRadius="12" BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="4" Margin="5" />
                             </Grid>
                             <Grid Width="200" Height="300" Margin="12,0" VerticalAlignment="Center" Opacity="0.6" RenderTransformOrigin="0.5,0.5">
                                 <Grid.RenderTransform>
@@ -4544,7 +4545,7 @@
                                                     <Setter TargetName="Platinum" Property="Visibility" Value="Visible" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                                                    <Setter TargetName="Edge" Property="BorderBrush" Value="White" />
+                                                    <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                                                     <Setter TargetName="Edge" Property="BorderThickness" Value="3" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
@@ -6157,7 +6158,7 @@
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                                             <Setter TargetName="Card" Property="Opacity" Value="1" />
-                                            <Setter TargetName="Edge" Property="BorderBrush" Value="#FFFFFFFF" />
+                                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                                             <Setter TargetName="Edge" Property="BorderThickness" Value="2" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>

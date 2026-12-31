@@ -129,6 +129,12 @@
     <SolidColorBrush x:Key="ArtemisAccentBrush" Color="{DynamicResource ArtemisAccentColor}" />
     <!-- Home's selector, now every selector: a thin light ring (SteamOs Selene's rgba(175,208,255,.95)). -->
     <SolidColorBrush x:Key="ArtemisRingBrush" Color="{DynamicResource ArtemisRingColor}" />
+    <!-- The frame around a game's cover; Artemis Core publishes it from the chosen accent. -->
+    <LinearGradientBrush x:Key="ArtemisGameRingBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF4DD4FF" Offset="0" />
+        <GradientStop Color="#FF7FA7FF" Offset="0.5" />
+        <GradientStop Color="#FFD04DFF" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="ArtemisFocusBrush" Color="{DynamicResource ArtemisFocusColor}" />
     <SolidColorBrush x:Key="ArtemisOnFocusBrush" Color="{DynamicResource ArtemisOnFocusColor}" />
     <!-- Every pop-up, menu and side panel. -->
