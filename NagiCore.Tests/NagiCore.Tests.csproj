@@ -26,7 +26,7 @@
     <None Include="..\theme\Constants.xaml" Link="Constants.xaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\theme\Views\*.xaml" LinkBase="Views" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\theme\Palettes\*.json" LinkBase="Palettes" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Fixtures\catppuccin-latte.json" LinkBase="LightPalette" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\catppuccin-latte.json" Link="LightPalette\catppuccin-latte.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\theme\Audio\*.wav" LinkBase="Audio" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

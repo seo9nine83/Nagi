@@ -10,18 +10,19 @@ namespace Nagi.Core.Tests
         private static string PathOf(string name) => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Audio", name);
 
         [Fact]
-        public void TheThemeShipsNagisFiveSoundsAndASilentBackgroundTrack()
+        public void TheThemeShipsItsSixSoundsAndASilentBackgroundTrack()
         {
             var names = Directory.GetFiles(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Audio")).Select(Path.GetFileName).OrderBy(n => n);
 
-            Assert.Equal(new[] { "activation.wav", "back.wav", "background.wav", "navigation.wav", "panel.wav", "startup.wav" }, names);
+            Assert.Equal(new[] { "activation.wav", "back.wav", "background.wav", "launch.wav", "navigation.wav", "panel.wav", "startup.wav" }, names);
         }
 
         [Theory]
-        [InlineData("navigation.wav", 60, false)]
-        [InlineData("activation.wav", 160, false)]
-        [InlineData("back.wav", 160, false)]
-        [InlineData("panel.wav", 260, false)]
+        [InlineData("navigation.wav", 50, false)]
+        [InlineData("activation.wav", 100, false)]
+        [InlineData("back.wav", 90, false)]
+        [InlineData("panel.wav", 150, false)]
+        [InlineData("launch.wav", 250, false)]
         [InlineData("startup.wav", 1700, false)]
         [InlineData("background.wav", 1000, true)]
         public void AudioFilesAreShortPcmAtTheExpectedLevel(string name, int milliseconds, bool silent)
