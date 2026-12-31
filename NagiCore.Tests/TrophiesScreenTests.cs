@@ -24,10 +24,38 @@ namespace Nagi.Core.Tests
             Game("Atomicrops", Locked(3), Locked(20)),
         };
 
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void PageKeepsItsRowAndReturnsToItsEntry(bool latest)
+        [Fact]
+        public void LatestUnlockOpensItsPopUpWithoutLeavingTheSection()
+        {
+            var service = new AllGamesService();
+            var game = new FakeGameData { PlayniteGameId = Guid.NewGuid(), GameName = "Celeste" };
+            game.Achievements.Add(new FakeItem { DisplayName = "Summit", Unlocked = true, UnlockTimeUtc = Now });
+            service.Games.Add(game);
+            var posts = new System.Collections.Concurrent.BlockingCollection<Action>();
+            var store = new TrophyStore(() => new TrophySource(service, null, exists: path => false), posts.Add);
+            var live = new LiveState();
+            var screen = new TrophiesScreen(null, live, store);
+            void Press(NagiAction action) => screen.Handle(new NagiInput(PadButton.A, action, InputKind.Press, InputSource.Controller));
+            screen.Show(true);
+            screen.RefreshAfterSwitch();
+            for (var i = 0; i < 2; i++)
+            {
+                Assert.True(posts.TryTake(out var update, 5000));
+                update();
+            }
+
+            Press(NagiAction.Confirm);
+            Assert.Null(screen.Page);
+            Assert.Equal("Summit", ((TrophyRow)live.TrophyPopup).Name);
+            Assert.Equal(HintPlace.TrophyDetail, screen.HintPlace);
+
+            Press(NagiAction.Back);
+            Assert.Null(live.TrophyPopup);
+            Assert.Equal(HintPlace.Trophies, screen.HintPlace);
+        }
+
+        [Fact]
+        public void PageKeepsItsRowAndReturnsToItsEntry()
         {
             var service = new AllGamesService();
             var id = Guid.NewGuid();
@@ -55,22 +83,17 @@ namespace Nagi.Core.Tests
 
             Guid? requested = null;
             screen.GameRequested += (gameId, trophy) => { requested = gameId; Assert.Null(trophy); };
-            if (latest) Press(NagiAction.MoveRight);
-            else
-            {
-                Press(NagiAction.MoveDown);
-                Press(NagiAction.MoveDown);
-            }
+            Press(NagiAction.MoveDown);
+            Press(NagiAction.MoveDown);
             Press(NagiAction.Confirm);
             Assert.Null(requested);
             Assert.Equal(id, screen.Page.GameId);
             Assert.Equal("All · Sort: Default order", screen.Page.Tab.Label);
-            Assert.Equal(latest ? "Summit" : "Hidden achievement", Focused());
+            Assert.Equal("Hidden achievement", Focused());
             Assert.Equal(System.Windows.Visibility.Collapsed, live.SectionsVisibility);
             Assert.Equal("Achievements", live.BackLabel);
 
             // Two columns, as in the pop-up.
-            if (latest) Press(NagiAction.MoveLeft);
             Assert.Equal(HintPlace.AchievementsPageHidden, screen.HintPlace);
             Press(NagiAction.Confirm);
             Assert.Equal(HintPlace.TrophyDetailHidden, screen.HintPlace);
@@ -104,7 +127,7 @@ namespace Nagi.Core.Tests
             Assert.Null(live.BackLabel);
             Press(NagiAction.Confirm);
             Assert.Equal(id, screen.Page.GameId);
-            Assert.Equal(latest ? "Summit" : "Earlier", Focused());
+            Assert.Equal("Earlier", Focused());
             Assert.Equal("All · Sort: Default order", screen.Page.Tab.Label);
             Assert.True(screen.Page.Tab.Rows.Single(r => r.Trophy.Name == "Secret").Concealed);
 
