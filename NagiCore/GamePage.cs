@@ -814,6 +814,7 @@ namespace Nagi.Core
         private void BeginClosing()
         {
             closing = true;
+            UnblurTrophy();
             trailerPreview?.EndVisit();
             var ticket = ++opened;
             var profile = motion.Profile;
@@ -845,6 +846,7 @@ namespace Nagi.Core
 
         private void Closed()
         {
+            UnblurTrophy();
             trailerPreview?.EndVisit();
             opening?.Abort();
             opening = null;
@@ -1189,11 +1191,23 @@ namespace Nagi.Core
             }), DispatcherPriority.Loaded);
         }
 
+        private Action unblurTrophy;
+
+        private void UnblurTrophy()
+        {
+            unblurTrophy?.Invoke();
+            unblurTrophy = null;
+        }
+
         private void ShowLargeTrophy(string changed)
         {
             if (changed != nameof(TrophyTabModel.Detail) || model == null) return;
             model.LargeTrophy = trophyTab.Model.Detail ?? timelineTab.Model.Detail
                 ?? (model.ShowsLatest ? model.Highlight?.Unlock : null);
+            if (model.LargeTrophy == null) UnblurTrophy();
+            else if (unblurTrophy == null)
+                // No dark layer underneath: the game's art behind the page has to stay.
+                unblurTrophy = Backdrop.Blur(VisualTree.Named<FrameworkElement>(details, "TrophyDetail"), darkUnder: false);
             trailerPreview?.Refresh();
         }
 

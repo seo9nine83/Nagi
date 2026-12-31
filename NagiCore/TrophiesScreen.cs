@@ -306,6 +306,7 @@ namespace Nagi.Core
         public const string GamesName = "NagiTrophiesGames";
         public const int LatestMost = 12;
         private const int IconDecodeWidth = 128;
+        private const int PopupIconDecodeWidth = 360;
         private const int CoverDecodeWidth = 160;
         public const int VisibleGames = 7;
         private const double RowGap = 8;
@@ -365,13 +366,43 @@ namespace Nagi.Core
         internal bool CanOpenGame => host != null && store.Availability == TrophyAvailability.Ready;
 
         // Holding View sorts the games; a tap still goes Home.
-        internal bool CanHoldView => Page == null && !model.SortOpen && model.HasGames;
+        internal bool CanHoldView => !PopupOpen && Page == null && !model.SortOpen && model.HasGames;
 
         internal bool SortOpen => model.SortOpen;
 
+        // A latest unlock opened large over the section, without leaving it.
+        internal bool PopupOpen { get; private set; }
+
+        private void OpenTrophy(TrophyTile tile)
+        {
+            var row = new TrophyRow(tile.Trophy, false) { Icon = tile.Icon };
+            PopupOpen = true;
+            live.TrophyPopupClose = new ActionCommand(ClosePopup);
+            live.TrophyPopup = row;
+            FocusMoved?.Invoke();
+
+            // The tile's icon is decoded small; the pop-up shows it over twice that size.
+            var path = tile.Trophy.Icon;
+            if (path == null || host == null) return;
+            var dispatcher = host.Dispatcher;
+            Task.Run(() =>
+            {
+                var picture = ArtLoader.Decode(path, PopupIconDecodeWidth);
+                if (picture != null) dispatcher.BeginInvoke(new Action(() => row.Icon = picture));
+            }).ContinueWith(t => NagiLog.Error("Trophies: pop-up icon failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
+        }
+
+        private void ClosePopup()
+        {
+            if (!PopupOpen) return;
+            PopupOpen = false;
+            live.TrophyPopup = null;
+            FocusMoved?.Invoke();
+        }
+
         public bool AtTop => !model.SortOpen && (focus == TrophiesFocus.Latest || !model.HasLatest && gameIndex == 0 || !model.HasGames);
 
-        public HintPlace HintPlace => Page != null ? pageTab.HintPlace : model.SortOpen ? HintPlace.TrophiesOrder : model.HasGames ? HintPlace.Trophies : HintPlace.TrophiesEmpty;
+        public HintPlace HintPlace => PopupOpen ? HintPlace.TrophyDetail : Page != null ? pageTab.HintPlace : model.SortOpen ? HintPlace.TrophiesOrder : model.HasGames ? HintPlace.Trophies : HintPlace.TrophiesEmpty;
 
         public void Attach(Window window)
         {
@@ -402,6 +433,7 @@ namespace Nagi.Core
             if (!shown)
             {
                 model.SortOpen = false;
+                ClosePopup();
                 if (Page != null) ClosePage();
             }
         }
@@ -437,6 +469,11 @@ namespace Nagi.Core
         {
             var press = input.Kind == InputKind.Press;
             if (!press && input.Kind != InputKind.Repeat) return true;
+            if (PopupOpen)
+            {
+                if (press && (input.Action == NagiAction.Back || input.Action == NagiAction.Confirm)) ClosePopup();
+                return input.Action != NagiAction.QuickMenu;
+            }
             if (Page != null)
             {
                 if (pageTab.Model.HasDetail || pageTab.Model.ChoicesOpen) return pageTab.Handle(input);
@@ -476,7 +513,7 @@ namespace Nagi.Core
                 case NagiAction.Confirm:
                     if (!press) break;
                     if (focus == TrophiesFocus.Latest && latestIndex < model.Latest.Count)
-                        OpenPage(model.Latest[latestIndex].Game, model.Latest[latestIndex].Trophy);
+                        OpenTrophy(model.Latest[latestIndex]);
                     else if (focus == TrophiesFocus.Games && gameIndex < model.Games.Count)
                         OpenPage(model.Games[gameIndex].Game, null);
                     break;

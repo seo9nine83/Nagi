@@ -567,6 +567,9 @@
     <sys:Double x:Key="NagiDenseRowHeight">64</sys:Double>
     <Thickness x:Key="NagiDenseRowPadding">16,0</Thickness>
 
+    <!-- The one dark tone of cards and rows: collections, completed games, trophy games and trophies. -->
+    <SolidColorBrush x:Key="NagiDarkCardBrush" Color="#DB0E121B" />
+
     <CornerRadius x:Key="NagiCornerRadius">18</CornerRadius>
     <CornerRadius x:Key="NagiThemeFocusRingRadius">24</CornerRadius>
     <CornerRadius x:Key="NagiCornerRadiusInner">10</CornerRadius>

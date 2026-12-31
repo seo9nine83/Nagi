@@ -863,6 +863,7 @@ namespace Nagi.Core
                 input = new NagiInput(input.Button, NagiAction.SortFilter, input.Kind, input.Source);
             if (OnAchievementsPage) return trophies.Handle(input);
             if (Current == NagiScreen.Activity && activity?.PopupOpen == true) return activity.Handle(input);
+            if (Current == NagiScreen.Trophies && trophies?.PopupOpen == true) return trophies.Handle(input);
             var acts = input.Kind == InputKind.Press || input.Kind == InputKind.Repeat;
             switch (input.Action)
             {

@@ -14,7 +14,7 @@ namespace Nagi.Core
         private const string Under = "NagiBackdropUnder";
 
         // Blurs the layers under the overlay; the action returned puts them back as they were.
-        public static Action Blur(FrameworkElement overlay)
+        public static Action Blur(FrameworkElement overlay, bool darkUnder = true)
         {
             var parent = overlay == null ? null : VisualTreeHelper.GetParent(overlay) as Panel;
             if (parent == null) return () => { };
@@ -28,7 +28,7 @@ namespace Nagi.Core
             Panel.SetZIndex(under, int.MinValue);
             Grid.SetRowSpan(under, 16);
             Grid.SetColumnSpan(under, 16);
-            parent.Children.Add(under);
+            if (darkUnder) parent.Children.Add(under);
             foreach (var layer in changed)
                 layer.Key.Effect = new BlurEffect { Radius = Radius, RenderingBias = RenderingBias.Performance };
             return () =>
