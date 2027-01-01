@@ -151,9 +151,14 @@ namespace Artemis.Core
                         break;
                 }
 
-            if (icons == null) icons = new CollectionIcons(Path.Combine(api.Paths.ConfigurationPath, "Themes", "Fullscreen",
-                ArtemisActivation.ThemeId, "Images", "CollectionIcons"),
-                api.Paths.ExtensionsDataPath is string data ? Path.Combine(data, ArtemisCorePlugin.PluginId.ToString(), "CollectionIcons") : null);
+            if (icons == null)
+            {
+                var theme = Path.Combine(api.Paths.ConfigurationPath, "Themes", "Fullscreen", ArtemisActivation.ThemeId);
+                var mine = Path.Combine(theme, "MyIcons");
+                if (Directory.Exists(theme) && api.Paths.ExtensionsDataPath is string data)
+                    CollectionIcons.Keep(mine, Path.Combine(data, ArtemisCorePlugin.PluginId.ToString(), "CollectionIcons"));
+                icons = new CollectionIcons(Path.Combine(theme, "Images", "CollectionIcons"), mine);
+            }
             foreach (var filter in filters)
             {
                 var icon = icons.Find(filter.Name);

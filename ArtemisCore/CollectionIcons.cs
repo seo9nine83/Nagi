@@ -23,7 +23,7 @@ namespace Artemis.Core
     }
 
     // The theme's Images/CollectionIcons folder: .svg and .png icons, and icons.txt with their colour and other names.
-    // A .png replaces an icon. One in the user's own folder wins, survives theme updates, and may be named after any
+    // A .png replaces an icon. One in the theme's MyIcons folder (the user's own) wins and may be named after any
     // platform, source, series or category.
     public sealed class CollectionIcons
     {
@@ -75,6 +75,38 @@ namespace Artemis.Core
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 ArtemisLog.Error("Home: the collection icons could not be read", e);
+            }
+        }
+
+        // An update replaces the whole theme folder, so the user's pictures are also kept with Artemis's data. A folder
+        // without the marker is a fresh install and gets them back; after that the copy follows what is in the folder.
+        internal static void Keep(string mine, string copy)
+        {
+            try
+            {
+                Directory.CreateDirectory(mine);
+                Directory.CreateDirectory(copy);
+                var marker = Path.Combine(mine, ".kept");
+                if (!File.Exists(marker))
+                {
+                    foreach (var file in Directory.GetFiles(copy, "*.png"))
+                    {
+                        var back = Path.Combine(mine, Path.GetFileName(file));
+                        if (!File.Exists(back)) File.Copy(file, back);
+                    }
+
+                    File.WriteAllText(marker, "");
+                    File.SetAttributes(marker, FileAttributes.Hidden);
+                }
+
+                var names = new HashSet<string>(Directory.GetFiles(mine, "*.png").Select(Path.GetFileName), StringComparer.OrdinalIgnoreCase);
+                foreach (var name in names) File.Copy(Path.Combine(mine, name), Path.Combine(copy, name), true);
+                foreach (var file in Directory.GetFiles(copy, "*.png"))
+                    if (!names.Contains(Path.GetFileName(file))) File.Delete(file);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                ArtemisLog.Error("Home: your own collection icons could not be kept", e);
             }
         }
 

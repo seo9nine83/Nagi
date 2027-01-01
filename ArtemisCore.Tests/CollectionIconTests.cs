@@ -87,6 +87,30 @@ namespace Artemis.Core.Tests
         }
 
         [Fact]
+        public void YourOwnPicturesComeBackAfterAThemeUpdateAndStayDeletedWhenDeleted()
+        {
+            var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            var mine = Path.Combine(root, "MyIcons");
+            var copy = Path.Combine(root, "data");
+            var picture = Path.Combine(mine, "Zelda.png");
+            CollectionIcons.Keep(mine, copy);
+            File.WriteAllText(picture, "a");
+            CollectionIcons.Keep(mine, copy);
+
+            // An update leaves a new, empty folder.
+            File.SetAttributes(Path.Combine(mine, ".kept"), FileAttributes.Normal);
+            Directory.Delete(mine, true);
+            CollectionIcons.Keep(mine, copy);
+            Assert.True(File.Exists(picture));
+
+            File.Delete(picture);
+            CollectionIcons.Keep(mine, copy);
+            CollectionIcons.Keep(mine, copy);
+            Assert.False(File.Exists(picture));
+            Assert.Empty(Directory.GetFiles(copy));
+        }
+
+        [Fact]
         public void ArcFlagsAreReadOneByOne() =>
             Assert.Equal("a 7 7 0 0 1 0 14", SvgIcon.PathData("a7 7 0 010 14"));
     }
