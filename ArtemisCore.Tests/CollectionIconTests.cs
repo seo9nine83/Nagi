@@ -38,8 +38,13 @@ namespace Artemis.Core.Tests
         [InlineData("PC (Windows)", "PC Games (Windows)")]
         [InlineData("Steam", "steam")]
         [InlineData("Epic Games", "epicgames")]
-        [InlineData("JRPG & Historia", "adventurerpg")]
-        [InlineData("Souls Collection", "Dark Souls Collection")]
+        [InlineData("Adventure & RPG", "adventurerpg")]
+        [InlineData("Souls Collection", "soulscollection")]
+        [InlineData("Final Fantasy", "finalfantasy")]
+        [InlineData("Final Fantasy VII", "collections")]
+        [InlineData("Resident Evil Village", "collections")]
+        [InlineData("Xbox Series", "xboxseries")]
+        [InlineData("Microsoft Xbox Series", "xboxseries")]
         [InlineData("Marvel vs. Capcom", "Marvel vs. Capcom Collection")]
         [InlineData("Nintendo Game Boy", "gb")]
         [InlineData("Nintendo Game Boy Color", "Nintendo Gameboy Color")]
@@ -82,7 +87,7 @@ namespace Artemis.Core.Tests
         {
             var icons = new CollectionIcons(Folder());
             var files = Directory.GetFiles(Folder(), "*.png");
-            Assert.Equal(235, files.Length);
+            Assert.Equal(236, files.Length);
             foreach (var file in files) Assert.True(icons.Find(Path.GetFileNameWithoutExtension(file)).IsArt, file);
         }
 

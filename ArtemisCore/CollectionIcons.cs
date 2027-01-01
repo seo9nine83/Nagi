@@ -32,7 +32,7 @@ namespace Artemis.Core
 
         private static readonly HashSet<string> Generic = new HashSet<string>
         {
-            "saga", "sagas", "collection", "collections", "coleccion", "colecciones", "series", "serie", "franchise", "franquicia",
+            "saga", "sagas", "collection", "collections", "coleccion", "colecciones", "franchise", "franquicia",
             "games", "juegos"
         };
 
@@ -176,16 +176,21 @@ namespace Artemis.Core
             return string.Join(" ", text.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(w => !Generic.Contains(w)));
         }
 
+        private static readonly HashSet<string> Makers = new HashSet<string>
+        {
+            "sony", "nintendo", "sega", "microsoft", "snk", "nec", "commodore", "bandai", "coleco", "philips", "sinclair"
+        };
+
         internal string Match(string category)
         {
             var name = Normalize(category);
             // "Colecciones" is made of a generic word alone.
             if (name.Length == 0) return Fallback;
             if (names.TryGetValue(name, out var exact)) return exact;
-            var whole = " " + name + " ";
-            var best = names.Keys.Where(alias => whole.Contains(" " + alias + " "))
-                .OrderByDescending(alias => alias.Length).FirstOrDefault();
-            return best != null ? names[best] : Fallback;
+            // "Sony PlayStation 2" is also "PlayStation 2". Nothing else partial counts: each series keeps its own icon.
+            var space = name.IndexOf(' ');
+            return space > 0 && Makers.Contains(name.Substring(0, space)) && names.TryGetValue(name.Substring(space + 1), out var platform)
+                ? platform : Fallback;
         }
 
         public CollectionIcon Find(string category)

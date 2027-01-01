@@ -1,6 +1,6 @@
 # Icons for Home's platform and category cards. One line per icon: file | color | names that use it | box.
 # The box is optional: two colors, top and bottom, instead of a soft tint of the icon's color.
-# A name matches as whole words ("Resident Evil Collection" takes "resident evil"); the longest one wins.
+# A name must match whole: "Final Fantasy VII" does not take "final fantasy". "Collection" and "saga" are ignored.
 # To add an icon, put "<category name>.svg" in this folder, or add the .svg and a line here.
 random | #E2E8F0 | al azar, aleatorio
 recent | #E2E8F0 | recientes, recent
@@ -42,15 +42,15 @@ naomi2 | #5EEAD4 | naomi 2, naomi2
 atomiswave | #FDBA74 | atomiswave
 neogeo | #FDE047 | neo geo, neogeo, snk, neo geo aes, neo geo mvs, neo geo cd
 ringedge | #7DD3FC | ringedge, ring edge
-pixelart | #6EE7B7 | pixel art, pixel, 2d, 2d pixel art
-actionshooters | #FDA4AF | action, shooter, shooters, fps, accion, disparos
-adventurerpg | #FCD34D | rpg, jrpg, adventure, role playing, aventura, aventuras, rol, action rpg, action adventure
+pixelart | #6EE7B7 | pixel art, 2d pixel art
+actionshooters | #FDA4AF | action shooters, accion disparos
+adventurerpg | #FCD34D | adventure rpg, aventura rol
 freetoplay | #67E8F9 | free to play, f2p, gratis, gratuitos
 fighting | #FCA5A5 | fighting, lucha, peleas
 metroidvania | #C4B5FD | metroidvania
 nsfw | #F9A8D4 | nsfw, adultos, hentai
 soulslike | #FDBA74 | soulslike, souls like
-survivalhorror | #CBD5E1 | survival horror, horror, terror
+survivalhorror | #CBD5E1 | survival horror
 finalfantasy | #7DD3FC | final fantasy
 residentevil | #FCA5A5 | resident evil, biohazard
 silenthill | #FCD34D | silent hill
@@ -84,20 +84,20 @@ beatemup | #FDBA74 | beat em up, beat em ups, beatemup, brawler, yo contra el ba
 sports | #6EE7B7 | sports, sport, deportes, deportivos
 shootemup | #7DD3FC | shoot em up, shoot em ups, shootemup, shmup, shmups, matamarcianos
 platform | #A5B4FC | platform, platformer, platformers, plataformas
-racing | #FDA4AF | racing, carreras, conduccion, driving
+racing | #FDA4AF | racing, carreras
 runngun | #BEF264 | run n gun, run and gun, runandgun
 ageofempires | #FCD34D | age of empires
 alanwake | #7DD3FC | alan wake
 blazblue | #93C5FD | blazblue, blaz blue
-capcomversus | #FDE047 | capcom versus, capcom vs, marvel vs capcom, capcom vs snk, vs capcom
-soulscollection | #FDBA74 | souls, dark souls, demon souls, demons souls
+capcomversus | #FDE047 | capcom versus, capcom vs
+soulscollection | #FDBA74 | souls
 dmc | #FDA4AF | dmc, devil may cry
 guiltygear | #FCA5A5 | guilty gear
 marvel | #FCA5A5 | marvel
 metro | #6EE7B7 | metro, metro 2033
 # Pictures with their own name, and the platform names they also serve.
 PC Games (Windows) | #E2E8F0 | pc windows, windows, pc
-Dark Souls Collection | #E2E8F0 | dark souls, souls, demon souls, demons souls
+Dark Souls Collection | #E2E8F0 | dark souls
 Nintendo Gameboy Color | #E2E8F0 | game boy color, gameboy color, gbc, nintendo game boy color
 Nintendo Super Famicom | #E2E8F0 | super famicom
 Family Computer Disk System | #E2E8F0 | famicom disk system, fds
@@ -130,5 +130,3 @@ M.U.G.E.N Game Engine Collection | #E2E8F0 | mugen
 GOG | #E2E8F0 | gog
 Teenage Mutant Ninja Turtles Collection | #E2E8F0 | tmnt
 PAC-MAN Collection | #E2E8F0 | pacman
-# Forza Horizon is a racing series, not Horizon.
-racing | #FDA4AF | forza horizon
