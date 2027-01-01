@@ -22,7 +22,7 @@ namespace Artemis.Core
         public bool IsArt { get; internal set; }
     }
 
-    // The theme's Images/CollectionIcons folder: one .svg per icon, and icons.txt with its colour and other names.
+    // The theme's Images/CollectionIcons folder: .svg and .png icons, and icons.txt with their colour and other names.
     // A .png replaces an icon. One in the user's own folder wins, survives theme updates, and may be named after any
     // platform, source, series or category.
     public sealed class CollectionIcons

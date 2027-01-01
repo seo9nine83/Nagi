@@ -35,12 +35,17 @@ namespace Artemis.Core.Tests
         [InlineData("Sony PlayStation 2", "ps2")]
         [InlineData("Microsoft Xbox 360", "xbox360")]
         [InlineData("Nintendo Wii U", "wiiu")]
-        [InlineData("PC (Windows)", "pc")]
+        [InlineData("PC (Windows)", "PC Games (Windows)")]
         [InlineData("Steam", "steam")]
         [InlineData("Epic Games", "epicgames")]
         [InlineData("JRPG & Historia", "adventurerpg")]
-        [InlineData("Souls Collection", "soulscollection")]
-        [InlineData("Marvel vs. Capcom", "capcomversus")]
+        [InlineData("Souls Collection", "Dark Souls Collection")]
+        [InlineData("Marvel vs. Capcom", "Marvel vs. Capcom Collection")]
+        [InlineData("Nintendo Game Boy", "gb")]
+        [InlineData("Nintendo Game Boy Color", "Nintendo Gameboy Color")]
+        [InlineData("Sega Mega Drive", "Sega Mega Drive")]
+        [InlineData("Sega 32X", "Sega Genesis 32X")]
+        [InlineData("SNK Neo Geo AES", "neogeo")]
         [InlineData("Marvel Collection", "marvel")]
         [InlineData("Devil May Cry", "dmc")]
         [InlineData("Beat 'em Up", "beatemup")]
@@ -61,15 +66,24 @@ namespace Artemis.Core.Tests
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpx1wAAAABJRU5ErkJggg=="));
             var icons = new CollectionIcons(Folder(), own);
             Assert.IsType<System.Windows.Media.Imaging.BitmapImage>(icons.Find("Steam").Image);
-            Assert.IsType<DrawingImage>(icons.Find("Zelda").Image);
+            Assert.IsType<DrawingImage>(icons.Find("Metroidvania").Image);
             File.Copy(Path.Combine(own, "steam.png"), Path.Combine(own, "ps2.png"));
             File.Copy(Path.Combine(own, "steam.png"), Path.Combine(own, "Resident Evil.png"));
             File.Copy(Path.Combine(own, "steam.png"), Path.Combine(own, "Mi Saga Rara.png"));
             icons = new CollectionIcons(Folder(), own);
             foreach (var name in new[] { "Sony PlayStation 2", "Resident Evil Collection", "Mi saga rara" })
                 Assert.True(icons.Find(name).IsArt, name);
-            Assert.False(icons.Find("Sony PlayStation 3").IsArt);
+            Assert.False(icons.Find("Metroidvania").IsArt);
             Directory.Delete(own, true);
+        }
+
+        [Fact]
+        public void EveryThemePictureIsReadAsArt()
+        {
+            var icons = new CollectionIcons(Folder());
+            var files = Directory.GetFiles(Folder(), "*.png");
+            Assert.Equal(185, files.Length);
+            foreach (var file in files) Assert.True(icons.Find(Path.GetFileNameWithoutExtension(file)).IsArt, file);
         }
 
         [Fact]

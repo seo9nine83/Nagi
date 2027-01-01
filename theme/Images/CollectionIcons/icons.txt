@@ -95,3 +95,37 @@ dmc | #FDA4AF | dmc, devil may cry
 guiltygear | #FCA5A5 | guilty gear
 marvel | #FCA5A5 | marvel
 metro | #6EE7B7 | metro, metro 2033
+# Pictures with their own name, and the platform names they also serve.
+PC Games (Windows) | #E2E8F0 | pc windows, windows, pc
+Dark Souls Collection | #E2E8F0 | dark souls, souls, demon souls, demons souls
+Nintendo Gameboy Color | #E2E8F0 | game boy color, gameboy color, gbc, nintendo game boy color
+Nintendo Super Famicom | #E2E8F0 | super famicom
+Family Computer Disk System | #E2E8F0 | famicom disk system, fds
+Nintendo 64DD | #E2E8F0 | 64dd
+Nintendo Switch 2 | #E2E8F0 | switch 2
+Sega Mega Drive | #E2E8F0 | mega drive, megadrive
+Sega Mega-CD | #E2E8F0 | mega cd
+Sega CD | #E2E8F0 | sega cd
+Sega Genesis 32X | #E2E8F0 | 32x, sega 32x
+Sega Mark III | #E2E8F0 | mark iii
+Sega SG-1000 | #E2E8F0 | sg 1000, sg1000
+Neo Geo CD | #E2E8F0 | neo geo cd
+Neo Geo Pocket | #E2E8F0 | neo geo pocket
+Neo Geo Pocket Color | #E2E8F0 | neo geo pocket color
+Capcom Play System II | #E2E8F0 | cps2, cps 2, capcom play system 2
+Capcom Play System III | #E2E8F0 | cps3, cps 3, capcom play system 3
+MAME | #E2E8F0 | mame
+NEC PC Engine | #E2E8F0 | pc engine
+NEC PC Engine CD | #E2E8F0 | pc engine cd
+NEC TurboGrafx-16 | #E2E8F0 | turbografx 16, turbografx
+NEC TurboGrafx-CD | #E2E8F0 | turbografx cd
+PC Engine SuperGrafx Collection | #E2E8F0 | supergrafx
+Amiga CD32 | #E2E8F0 | cd32, amiga cd32
+CD-i | #E2E8F0 | cd i, cdi, philips cd i
+Sinclair ZX Spectrum | #E2E8F0 | zx spectrum
+Sega - Chihiro Collection | #E2E8F0 | chihiro
+Namco System 246 | #E2E8F0 | system 246
+Sega Lindbergh | #E2E8F0 | lindbergh
+M.U.G.E.N Game Engine Collection | #E2E8F0 | mugen
+GOG | #E2E8F0 | gog
+Teenage Mutant Ninja Turtles Collection | #E2E8F0 | tmnt
