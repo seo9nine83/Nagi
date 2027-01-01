@@ -135,6 +135,48 @@
         <GradientStop Color="#FF7FA7FF" Offset="0.5" />
         <GradientStop Color="#FFD04DFF" Offset="1" />
     </LinearGradientBrush>
+    <!-- The light that sweeps once across whatever takes the focus; Tag is its corner radius. -->
+    <Style x:Key="ArtemisShineStyle" TargetType="Control">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Border x:Name="Light" CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <LinearGradientBrush.RelativeTransform><TranslateTransform X="-1" Y="-1" /></LinearGradientBrush.RelativeTransform>
+                                <GradientStop Color="#00FFFFFF" Offset="0.34" />
+                                <GradientStop Color="#6BFFFFFF" Offset="0.5" />
+                                <GradientStop Color="#00FFFFFF" Offset="0.66" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsVisible" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="Sweep">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)" From="-1" To="1" Duration="0:0:1.5">
+                                            <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.Y)" From="-1" To="1" Duration="0:0:1.5">
+                                            <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="Sweep" />
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <SolidColorBrush x:Key="ArtemisFocusBrush" Color="{DynamicResource ArtemisFocusColor}" />
     <SolidColorBrush x:Key="ArtemisOnFocusBrush" Color="{DynamicResource ArtemisOnFocusColor}" />
     <!-- Every pop-up, menu and side panel. -->

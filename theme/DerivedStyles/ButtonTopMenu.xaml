@@ -16,7 +16,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" TargetName="MainBorder" />   
+                            <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" TargetName="MainBorder" />   
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

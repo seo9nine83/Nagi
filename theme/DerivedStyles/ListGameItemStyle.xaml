@@ -37,6 +37,7 @@
                             <Border Background="{DynamicResource ArtemisSurfaceBrush}" />
                             <ContentPresenter />
                             <Border x:Name="ArtemisLibrarySquareArt" IsHitTestVisible="False" />
+                            <Control Style="{DynamicResource ArtemisShineStyle}" Tag="0" Visibility="{Binding Visibility, ElementName=Ring}" />
                         </Grid>
                         <!-- The margin gives the path room for the whole ring, so layout never clips its right and bottom. -->
                         <Path x:Name="Ring" Margin="-8.5" Visibility="Collapsed" IsHitTestVisible="False"

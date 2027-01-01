@@ -194,7 +194,7 @@
                                               VerticalAlignment="Center" />
                         </Border>
                         <Border x:Name="Ring" Margin="-3" CornerRadius="{DynamicResource ArtemisPillRadius}"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="2"
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="2"
                                 Visibility="Collapsed" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -253,7 +253,7 @@
         <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadiusInner}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
-                <Setter Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -272,7 +272,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ArtemisRingBrush}" />
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

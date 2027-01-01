@@ -30,7 +30,7 @@
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         </Border>
                         <Border x:Name="Ring" Margin="-4" BorderThickness="2" CornerRadius="{DynamicResource ArtemisCornerRadiusInner}"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" IsHitTestVisible="False" />
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -242,7 +242,7 @@
                                     <Border x:Name="Face" CornerRadius="14" />
                                     <ContentPresenter Margin="10,0" />
                                     <Border x:Name="Ring" CornerRadius="14" Visibility="Collapsed" IsHitTestVisible="False"
-                                            BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
+                                            BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
                                 </Grid>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsKeyboardFocusWithin" Value="True">
@@ -299,14 +299,18 @@
                         <Button Command="{Binding Read}" Focusable="False" Cursor="Hand">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border x:Name="Ring" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
-                                        <Border CornerRadius="25" Height="50" Background="#FFF8FAFC" Padding="30,0">
-                                            <TextBlock Text="{Binding DataContext.ReadLabel, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="15" FontWeight="Bold" Foreground="#FF06070A" VerticalAlignment="Center" />
+                                    <Grid>
+                                        <Border x:Name="Ring" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
+                                            <Border CornerRadius="25" Height="50" Background="#FFF8FAFC" Padding="30,0">
+                                                <TextBlock Text="{Binding DataContext.ReadLabel, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="15" FontWeight="Bold" Foreground="#FF06070A" VerticalAlignment="Center" />
+                                            </Border>
                                         </Border>
-                                    </Border>
+                                        <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="30" Visibility="Collapsed" />
+                                    </Grid>
                                     <ControlTemplate.Triggers>
                                         <DataTrigger Binding="{Binding ReadFocused}" Value="True">
-                                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
+                                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                                            <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                                         </DataTrigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -538,7 +542,7 @@
                                                     <Setter TargetName="Text" Property="Foreground" Value="#FF06070A" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                                                    <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
+                                                    <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -580,35 +584,39 @@
                             <Button Command="{Binding Pick}" Focusable="False" Margin="7,0,7,14" Height="102">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="Card" CornerRadius="14" Background="{DynamicResource ArtemisCardBrush}" BorderBrush="#1CFFFFFF" BorderThickness="2" Padding="18,0">
-                                            <DockPanel>
-                                                <Grid DockPanel.Dock="Left" Width="88" Margin="0,0,16,0" Visibility="{Binding FanVisibility}">
-                                                    <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding SecondVisibility}">
-                                                        <Border.Background><ImageBrush ImageSource="{Binding Second}" Stretch="UniformToFill" /></Border.Background>
-                                                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="-12" /><TranslateTransform X="-17" Y="1" /></TransformGroup></Border.RenderTransform>
+                                        <Grid>
+                                            <Border x:Name="Card" CornerRadius="14" Background="{DynamicResource ArtemisCardBrush}" BorderBrush="#1CFFFFFF" BorderThickness="2" Padding="18,0">
+                                                <DockPanel>
+                                                    <Grid DockPanel.Dock="Left" Width="88" Margin="0,0,16,0" Visibility="{Binding FanVisibility}">
+                                                        <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding SecondVisibility}">
+                                                            <Border.Background><ImageBrush ImageSource="{Binding Second}" Stretch="UniformToFill" /></Border.Background>
+                                                            <Border.RenderTransform><TransformGroup><RotateTransform Angle="-12" /><TranslateTransform X="-17" Y="1" /></TransformGroup></Border.RenderTransform>
+                                                        </Border>
+                                                        <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding ThirdVisibility}">
+                                                            <Border.Background><ImageBrush ImageSource="{Binding Third}" Stretch="UniformToFill" /></Border.Background>
+                                                            <Border.RenderTransform><TransformGroup><RotateTransform Angle="12" /><TranslateTransform X="17" Y="1" /></TransformGroup></Border.RenderTransform>
+                                                        </Border>
+                                                        <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality">
+                                                            <Border.Background><ImageBrush ImageSource="{Binding First}" Stretch="UniformToFill" /></Border.Background>
+                                                            <Border.RenderTransform><TransformGroup><RotateTransform Angle="0" /><TranslateTransform X="0" Y="0" /></TransformGroup></Border.RenderTransform>
+                                                        </Border>
+                                                    </Grid>
+                                                    <Border DockPanel.Dock="Left" Width="{Binding Filter.IconBoxSize}" Height="{Binding Filter.IconBoxSize}" CornerRadius="16" BorderThickness="1" Background="{Binding Filter.IconFill}" BorderBrush="{Binding Filter.IconEdge}" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="{Binding IconVisibility}">
+                                                        <Image Source="{Binding Filter.Icon}" Width="{Binding Filter.IconSize}" Height="{Binding Filter.IconSize}" RenderOptions.BitmapScalingMode="HighQuality" />
                                                     </Border>
-                                                    <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding ThirdVisibility}">
-                                                        <Border.Background><ImageBrush ImageSource="{Binding Third}" Stretch="UniformToFill" /></Border.Background>
-                                                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="12" /><TranslateTransform X="17" Y="1" /></TransformGroup></Border.RenderTransform>
-                                                    </Border>
-                                                    <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality">
-                                                        <Border.Background><ImageBrush ImageSource="{Binding First}" Stretch="UniformToFill" /></Border.Background>
-                                                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="0" /><TranslateTransform X="0" Y="0" /></TransformGroup></Border.RenderTransform>
-                                                    </Border>
-                                                </Grid>
-                                                <Border DockPanel.Dock="Left" Width="{Binding Filter.IconBoxSize}" Height="{Binding Filter.IconBoxSize}" CornerRadius="16" BorderThickness="1" Background="{Binding Filter.IconFill}" BorderBrush="{Binding Filter.IconEdge}" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="{Binding IconVisibility}">
-                                                    <Image Source="{Binding Filter.Icon}" Width="{Binding Filter.IconSize}" Height="{Binding Filter.IconSize}" RenderOptions.BitmapScalingMode="HighQuality" />
-                                                </Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Count}" FontSize="11" FontWeight="Bold" Foreground="#73FFFFFF" />
-                                                    <TextBlock Text="{Binding Filter.Name}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="16" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
-                                                    <TextBlock Text="{Binding Filter.Kind}" FontSize="13" Foreground="#80FFFFFF" Margin="0,3,0,0" />
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Count}" FontSize="11" FontWeight="Bold" Foreground="#73FFFFFF" />
+                                                        <TextBlock Text="{Binding Filter.Name}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="16" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                                        <TextBlock Text="{Binding Filter.Kind}" FontSize="13" Foreground="#80FFFFFF" Margin="0,3,0,0" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                            <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="Collapsed" />
+                                        </Grid>
                                         <ControlTemplate.Triggers>
                                             <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                                                <Setter TargetName="Card" Property="BorderBrush" Value="White" />
+                                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                                                <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                                                 <Setter TargetName="Card" Property="Background" Value="{DynamicResource ArtemisCardFocusBrush}" />
                                             </DataTrigger>
                                         </ControlTemplate.Triggers>
@@ -718,7 +726,8 @@
                             <DataTemplate>
                                 <Grid Margin="0,0,8,0">
                                     <Border x:Name="Face" CornerRadius="14" Background="#0FFFFFFF" />
-                                    <Border x:Name="Edge" CornerRadius="14" BorderBrush="{DynamicResource ArtemisAccentBrush}" BorderThickness="1" Visibility="Collapsed" />
+                                    <Border x:Name="Edge" CornerRadius="14" BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="1" Visibility="Collapsed" />
+                                    <Control Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="{Binding Visibility, ElementName=Edge}" />
                                     <TextBlock x:Name="Text" Text="{Binding Text}" FontSize="12" FontWeight="Bold" Foreground="#99FFFFFF" Margin="12,6"
                                                VerticalAlignment="Center" />
                                 </Grid>
@@ -1052,7 +1061,7 @@
                     <Grid MinWidth="48">
                         <Border Background="#0DFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" CornerRadius="15" />
                         <ContentPresenter Margin="12,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Border x:Name="Ring" Margin="-3" CornerRadius="18" BorderThickness="2" BorderBrush="{DynamicResource ArtemisRingBrush}"
+                        <Border x:Name="Ring" Margin="-3" CornerRadius="18" BorderThickness="2" BorderBrush="{DynamicResource ArtemisGameRingBrush}"
                                 Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -1075,7 +1084,7 @@
                     <Grid>
                         <Border Style="{DynamicResource ArtemisGlassStyle}" CornerRadius="26" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -1096,7 +1105,7 @@
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -1116,7 +1125,7 @@
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
                         <ContentPresenter Margin="4,0" VerticalAlignment="Center" />
-                        <Border x:Name="Ring" Margin="-4" CornerRadius="26" BorderThickness="2" BorderBrush="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                        <Border x:Name="Ring" Margin="-4" CornerRadius="26" BorderThickness="2" BorderBrush="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -1137,7 +1146,7 @@
                     <Grid>
                         <Border Style="{DynamicResource ArtemisGlassStyle}" CornerRadius="26" />
                         <ContentPresenter Margin="20,0" VerticalAlignment="Center" />
-                        <Border x:Name="Ring" Margin="-4" CornerRadius="30" BorderThickness="2" BorderBrush="{DynamicResource ArtemisRingBrush}"
+                        <Border x:Name="Ring" Margin="-4" CornerRadius="30" BorderThickness="2" BorderBrush="{DynamicResource ArtemisGameRingBrush}"
                                 Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -1329,7 +1338,7 @@
                 <ControlTemplate TargetType="Button">
                     <Grid>
                         <ContentControl Style="{StaticResource ArtemisHeaderAvatarStyle}" />
-                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -1366,7 +1375,7 @@
                                 <ImageBrush ImageSource="{DynamicResource ArtemisSteamPicture}" Stretch="UniformToFill" />
                             </Ellipse.Fill>
                         </Ellipse>
-                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                        <Ellipse x:Name="Ring" Margin="-4" StrokeThickness="2" Stroke="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -1412,6 +1421,7 @@
                                     <ImageBrush ImageSource="{Binding Square}" Stretch="UniformToFill" />
                                 </Border.Background>
                             </Border>
+                            <Control Style="{DynamicResource ArtemisShineStyle}" Tag="0" Visibility="{Binding Visibility, ElementName=Ring}" />
                         </Grid>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="16" Visibility="Collapsed"
                                 BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
@@ -1468,6 +1478,7 @@
                                     <ImageBrush ImageSource="{Binding Square}" Stretch="UniformToFill" />
                                 </Border.Background>
                             </Border>
+                            <Control Style="{DynamicResource ArtemisShineStyle}" Tag="0" Visibility="{Binding Visibility, ElementName=Ring}" />
                         </Grid>
                         <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed"
                                 BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="2" />
@@ -1508,7 +1519,8 @@
                             </StackPanel>
                         </Border>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
+                        <Control Style="{DynamicResource ArtemisShineStyle}" Tag="28" Visibility="{Binding Visibility, ElementName=Ring}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Height" Value="{StaticResource ArtemisCompactActionHeight}">
@@ -1545,7 +1557,8 @@
                                               TextElement.FontWeight="SemiBold" TextElement.Foreground="{DynamicResource ArtemisInkBrush}" />
                         </Border>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="38" Visibility="Collapsed"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}" />
+                        <Control Style="{DynamicResource ArtemisShineStyle}" Tag="28" Visibility="{Binding Visibility, ElementName=Ring}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Height" Value="{StaticResource ArtemisCompactActionHeight}">
@@ -1585,7 +1598,7 @@
                                        VerticalAlignment="Center" />
                         </Border>
                         <Border x:Name="Ring" CornerRadius="{DynamicResource ArtemisCornerRadius}" Margin="-4" BorderThickness="2"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsCurrent}" Value="True">
@@ -1699,7 +1712,7 @@
                             </Grid>
                         </Border>
                         <Border x:Name="Ring" CornerRadius="{DynamicResource ArtemisCornerRadius}" Margin="-4" BorderThickness="2"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding ShowRestartNote}" Value="True">
@@ -1847,7 +1860,7 @@
     <Style x:Key="ArtemisThemeFocusRingStyle" TargetType="Border">
         <Setter Property="CornerRadius" Value="{DynamicResource ArtemisThemeFocusRingRadius}" />
         <Setter Property="Margin" Value="-6" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisRingBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource ArtemisFocusRingBorder}" />
         <Setter Property="Visibility" Value="Collapsed" />
         <Setter Property="IsHitTestVisible" Value="False" />
@@ -2180,7 +2193,7 @@
                                     <Grid Margin="0,0,24,0">
                                         <Button Style="{StaticResource ArtemisCoverStyle}" DataContext="{Binding Game}" Focusable="False" />
                                         <Border x:Name="SelectedCover" CornerRadius="16" Margin="-6"
-                                                BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}"
+                                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}"
                                                 Visibility="Collapsed" />
                                     </Grid>
                                     <DataTemplate.Triggers>
@@ -2673,7 +2686,8 @@
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <Border x:Name="Ring" Margin="-6" CornerRadius="36" BorderThickness="{DynamicResource ArtemisFocusRingBorder}"
-                                BorderBrush="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                                BorderBrush="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
+                        <Control Style="{DynamicResource ArtemisShineStyle}" Tag="30" Visibility="{Binding Visibility, ElementName=Ring}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Tag">
@@ -2745,7 +2759,7 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                                                        <Setter TargetName="SettingBorder" Property="BorderBrush" Value="{DynamicResource ArtemisRingBrush}" />
+                                                        <Setter TargetName="SettingBorder" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                                                     </DataTrigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -2816,6 +2830,7 @@
                 </DockPanel>
             </Border>
             <Border x:Name="Ring" Style="{DynamicResource ArtemisFriendsRingStyle}" CornerRadius="14" />
+            <Control Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="{Binding Visibility, ElementName=Ring}" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding HasIcon}" Value="True">
@@ -2982,13 +2997,15 @@
                             <Path Data="M 0,0 L 0,14 L 11,7 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0,0,0" />
                         </Border>
                         <Border x:Name="Edge" CornerRadius="12" BorderThickness="1" BorderBrush="#26FFFFFF" />
+                        <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="12" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsVideo}" Value="True">
                             <Setter TargetName="Play" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                            <Setter TargetName="Edge" Property="BorderBrush" Value="White" />
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                            <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                             <Setter TargetName="Edge" Property="BorderThickness" Value="2" />
                         </DataTrigger>
                     </ControlTemplate.Triggers>
@@ -3022,21 +3039,25 @@
         <Button Command="{Binding Open}" Focusable="False" ToolTip="{Binding Name}" Width="106" Height="156" Margin="0,0,8,8">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Edge" CornerRadius="12" BorderThickness="2" BorderBrush="Transparent" Padding="1" Background="Transparent">
-                        <Grid>
-                            <Border CornerRadius="10" Background="#14FFFFFF" />
-                            <!-- The name stands in for a cover that is missing. -->
-                            <TextBlock Text="{Binding Name}" FontSize="11" Foreground="#FFCBD5E1" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="6" />
-                            <Border CornerRadius="10">
-                                <Border.Background>
-                                    <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
-                                </Border.Background>
-                            </Border>
-                        </Grid>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Edge" CornerRadius="12" BorderThickness="2" BorderBrush="Transparent" Padding="1" Background="Transparent">
+                            <Grid>
+                                <Border CornerRadius="10" Background="#14FFFFFF" />
+                                <!-- The name stands in for a cover that is missing. -->
+                                <TextBlock Text="{Binding Name}" FontSize="11" Foreground="#FFCBD5E1" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="6" />
+                                <Border CornerRadius="10">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
+                                    </Border.Background>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="12" Visibility="Collapsed" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsFocused}" Value="True">
                             <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                            <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -3083,17 +3104,21 @@
                             <Button x:Name="ArtemisSheetPlay" DockPanel.Dock="Bottom" Focusable="False" HorizontalAlignment="Stretch" Margin="-5,12,-5,-5" Command="{Binding Play}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border x:Name="PlayFace" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
-                                        <Border CornerRadius="25" Height="50" MinWidth="220" Background="#F5FFFFFF" Padding="30,0">
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Path Data="M 0,0 L 0,14 L 11,7 Z" Fill="#FF06070A" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                                <TextBlock Text="{Binding DataContext.PlayText, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="16" FontWeight="Bold" Foreground="#FF06070A" />
-                                            </StackPanel>
+                                    <Grid>
+                                        <Border x:Name="PlayFace" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
+                                            <Border CornerRadius="25" Height="50" MinWidth="220" Background="#F5FFFFFF" Padding="30,0">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Path Data="M 0,0 L 0,14 L 11,7 Z" Fill="#FF06070A" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                    <TextBlock Text="{Binding DataContext.PlayText, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="16" FontWeight="Bold" Foreground="#FF06070A" />
+                                                </StackPanel>
+                                            </Border>
                                         </Border>
-                                    </Border>
+                                        <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="30" Visibility="Collapsed" />
+                                    </Grid>
                                     <ControlTemplate.Triggers>
                                         <DataTrigger Binding="{Binding PlayFocused}" Value="True">
-                                            <Setter TargetName="PlayFace" Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
+                                            <Setter TargetName="PlayFace" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                                            <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                                         </DataTrigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -3127,70 +3152,73 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button"><ContentPresenter /></ControlTemplate>
                                     </Button.Template>
-                                    <Border x:Name="TrophyCard" Style="{StaticResource ArtemisSheetCardStyle}" Height="350" Margin="0">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="*" />
-                                                <RowDefinition Height="*" />
-                                            </Grid.RowDefinitions>
-                                            <StackPanel>
-                                                <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Trophies.Score}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="12" FontWeight="Bold" />
-                                                <TextBlock Text="{Binding Trophies.Header}" Style="{StaticResource ArtemisSheetCapsStyle}" />
-                                            </DockPanel>
-                                            <TextBlock Text="{Binding Trophies.Summary}" FontSize="12" Foreground="#FFCBD5E1" TextWrapping="Wrap" Margin="0,10,0,0" />
-                                            <Grid Height="6" Margin="0,10,0,0">
-                                                <Border CornerRadius="3" Background="#1AFFFFFF" />
-                                                <Border CornerRadius="3" RenderTransformOrigin="0,0.5" Background="{Binding Trophies.Bar}">
-                                                    <Border.RenderTransform><ScaleTransform ScaleX="{Binding Trophies.Fraction, FallbackValue=0}" /></Border.RenderTransform>
+                                    <Grid>
+                                        <Border x:Name="TrophyCard" Style="{StaticResource ArtemisSheetCardStyle}" Height="350" Margin="0">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="*" />
+                                                </Grid.RowDefinitions>
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Trophies.Score}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="12" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Trophies.Header}" Style="{StaticResource ArtemisSheetCapsStyle}" />
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Trophies.Summary}" FontSize="12" Foreground="#FFCBD5E1" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                                <Grid Height="6" Margin="0,10,0,0">
+                                                    <Border CornerRadius="3" Background="#1AFFFFFF" />
+                                                    <Border CornerRadius="3" RenderTransformOrigin="0,0.5" Background="{Binding Trophies.Bar}">
+                                                        <Border.RenderTransform><ScaleTransform ScaleX="{Binding Trophies.Fraction, FallbackValue=0}" /></Border.RenderTransform>
+                                                    </Border>
+                                                </Grid>
+                                                </StackPanel>
+                                                <Border Grid.Row="1" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0" Margin="0,14,0,0">
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Trophies.LastLabel}" Style="{StaticResource ArtemisSheetCapsStyle}" FontSize="10" />
+                                                        <DockPanel Margin="0,10,0,0">
+                                                            <Grid DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,14,0" VerticalAlignment="Top">
+                                                                <Border CornerRadius="12" Background="#1AFFFFFF">
+                                                                    <ContentControl Content="{Binding Trophies.Last.Grade}" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="30" Height="30" Focusable="False" IsTabStop="False" />
+                                                                </Border>
+                                                                <Border CornerRadius="12">
+                                                                    <Border.Background>
+                                                                        <ImageBrush ImageSource="{Binding Trophies.Last.Icon}" Stretch="UniformToFill" />
+                                                                    </Border.Background>
+                                                                </Border>
+                                                            </Grid>
+                                                            <StackPanel VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Trophies.LastName}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Text="{Binding Trophies.LastDescription}" FontSize="12" Foreground="#FF94A3B8" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Row="2" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0">
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Trophies.NextLabel}" Style="{StaticResource ArtemisSheetCapsStyle}" FontSize="10" />
+                                                        <DockPanel Margin="0,10,0,0">
+                                                            <Grid DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,14,0" VerticalAlignment="Top">
+                                                                <Border CornerRadius="12" Background="#1AFFFFFF">
+                                                                    <ContentControl Content="{Binding Trophies.Next.Grade}" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="30" Height="30" Focusable="False" IsTabStop="False" />
+                                                                </Border>
+                                                                <Border CornerRadius="12" Opacity="0.45">
+                                                                    <Border.Background>
+                                                                        <ImageBrush ImageSource="{Binding Trophies.Next.Icon}" Stretch="UniformToFill" />
+                                                                    </Border.Background>
+                                                                </Border>
+                                                            </Grid>
+                                                            <StackPanel VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Trophies.NextName}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="15" FontWeight="Bold" Foreground="#FFFCD34D" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Text="{Binding Trophies.NextRarity}" FontSize="12" Foreground="#FF94A3B8" Margin="0,3,0,0" />
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </StackPanel>
                                                 </Border>
                                             </Grid>
-                                            </StackPanel>
-                                            <Border Grid.Row="1" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0" Margin="0,14,0,0">
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Trophies.LastLabel}" Style="{StaticResource ArtemisSheetCapsStyle}" FontSize="10" />
-                                                    <DockPanel Margin="0,10,0,0">
-                                                        <Grid DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,14,0" VerticalAlignment="Top">
-                                                            <Border CornerRadius="12" Background="#1AFFFFFF">
-                                                                <ContentControl Content="{Binding Trophies.Last.Grade}" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="30" Height="30" Focusable="False" IsTabStop="False" />
-                                                            </Border>
-                                                            <Border CornerRadius="12">
-                                                                <Border.Background>
-                                                                    <ImageBrush ImageSource="{Binding Trophies.Last.Icon}" Stretch="UniformToFill" />
-                                                                </Border.Background>
-                                                            </Border>
-                                                        </Grid>
-                                                        <StackPanel VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding Trophies.LastName}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Text="{Binding Trophies.LastDescription}" FontSize="12" Foreground="#FF94A3B8" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
-                                                        </StackPanel>
-                                                    </DockPanel>
-                                                </StackPanel>
-                                            </Border>
-                                            <Border Grid.Row="2" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0">
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Trophies.NextLabel}" Style="{StaticResource ArtemisSheetCapsStyle}" FontSize="10" />
-                                                    <DockPanel Margin="0,10,0,0">
-                                                        <Grid DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,14,0" VerticalAlignment="Top">
-                                                            <Border CornerRadius="12" Background="#1AFFFFFF">
-                                                                <ContentControl Content="{Binding Trophies.Next.Grade}" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="30" Height="30" Focusable="False" IsTabStop="False" />
-                                                            </Border>
-                                                            <Border CornerRadius="12" Opacity="0.45">
-                                                                <Border.Background>
-                                                                    <ImageBrush ImageSource="{Binding Trophies.Next.Icon}" Stretch="UniformToFill" />
-                                                                </Border.Background>
-                                                            </Border>
-                                                        </Grid>
-                                                        <StackPanel VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding Trophies.NextName}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="15" FontWeight="Bold" Foreground="#FFFCD34D" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Text="{Binding Trophies.NextRarity}" FontSize="12" Foreground="#FF94A3B8" Margin="0,3,0,0" />
-                                                        </StackPanel>
-                                                    </DockPanel>
-                                                </StackPanel>
-                                            </Border>
-                                        </Grid>
-                                    </Border>
+                                        </Border>
+                                        <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="Collapsed" />
+                                    </Grid>
                                 </Button>
                             </Border>
                         <ContentControl x:Name="FeaturesSecond" Grid.Column="2" Width="392" Margin="0,0,24,0" Content="{Binding}" ContentTemplate="{StaticResource ArtemisSheetFeaturesTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Focusable="False" Visibility="Collapsed" />
@@ -3354,7 +3382,8 @@
                 <Setter TargetName="PlatformChip" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
             <DataTrigger Binding="{Binding TrophiesFocused}" Value="True">
-                <Setter TargetName="TrophyCard" Property="BorderBrush" Value="White" />
+                <Setter TargetName="TrophyCard" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding AchievementsOpen}" Value="True">
                 <Setter TargetName="Achievements" Property="Visibility" Value="Visible" />
@@ -3498,7 +3527,7 @@
                            Foreground="{DynamicResource ArtemisInkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </Border>
             <Border x:Name="Ring" Margin="-6" CornerRadius="{DynamicResource ArtemisCornerRadiusInner}" BorderThickness="{DynamicResource ArtemisFocusRingBorder}"
-                    BorderBrush="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                    BorderBrush="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
@@ -3568,7 +3597,7 @@
                                             <Path Data="{DynamicResource ArtemisIconPlus}" Style="{DynamicResource ArtemisIconStyle}" />
                                         </Viewbox>
                                     </Grid>
-                                    <Ellipse x:Name="Ring" Margin="-10" StrokeThickness="2" Stroke="{DynamicResource ArtemisRingBrush}" Visibility="Collapsed" />
+                                    <Ellipse x:Name="Ring" Margin="-10" StrokeThickness="2" Stroke="{DynamicResource ArtemisGameRingBrush}" Visibility="Collapsed" />
                                 </Grid>
                                 <TextBlock Text="{Binding Name}" Style="{DynamicResource ArtemisHeadingText}" TextAlignment="Center" Margin="0,32,0,0"
                                            LineHeight="44" LineStackingStrategy="BlockLineHeight" MaxHeight="88" TextWrapping="Wrap"
@@ -3661,7 +3690,7 @@
                                         <Grid Width="100" Height="100">
                                             <ContentControl Content="{Binding Avatar}" ContentTemplate="{StaticResource ArtemisAvatarTemplate}"
                                                             Focusable="False" Margin="5" />
-                                            <Ellipse x:Name="Ring" StrokeThickness="2" Stroke="{DynamicResource ArtemisRingBrush}"
+                                            <Ellipse x:Name="Ring" StrokeThickness="2" Stroke="{DynamicResource ArtemisGameRingBrush}"
                                                      Visibility="Collapsed" IsHitTestVisible="False" />
                                         </Grid>
                                         <TextBlock Text="{Binding Label}" Style="{DynamicResource ArtemisLabelText}"
@@ -4073,11 +4102,6 @@
                                 <DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="10" Direction="270" Opacity="0.75" />
                             </Border.Effect>
                         </Border>
-                        <Border x:Name="Glow" CornerRadius="10" Background="#FF06070A" Visibility="Collapsed">
-                            <Border.Effect>
-                                <DropShadowEffect Color="{Binding AccentColor}" BlurRadius="36" ShadowDepth="0" Opacity="0.55" />
-                            </Border.Effect>
-                        </Border>
                         <Grid>
                             <Grid.OpacityMask>
                                 <VisualBrush>
@@ -4095,6 +4119,7 @@
                                     <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
                                 </Border.Background>
                             </Border>
+                            <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="0" Visibility="Collapsed" />
                         </Grid>
                         <Border x:Name="Edge" CornerRadius="10" BorderThickness="1" BorderBrush="#2EFFFFFF" />
                     </Grid>
@@ -4102,7 +4127,7 @@
                         <DataTrigger Binding="{Binding IsFront}" Value="True">
                             <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                             <Setter TargetName="Edge" Property="BorderThickness" Value="3" />
-                            <Setter TargetName="Glow" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                             <DataTrigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
@@ -4139,7 +4164,8 @@
                             <Path Data="M 0,0 L 0,14 L 11,7 Z" Fill="#FF06070A" VerticalAlignment="Center" Margin="0,0,12,0" />
                             <TextBlock Text="{TemplateBinding Content}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="16" FontWeight="Bold" Foreground="#FF06070A" VerticalAlignment="Center" />
                         </StackPanel>
-                        <Border x:Name="Ring" Margin="-5" CornerRadius="31" Visibility="Collapsed" BorderBrush="{DynamicResource ArtemisAccentBrush}" BorderThickness="3" />
+                        <Border x:Name="Ring" Margin="-5" CornerRadius="31" Visibility="Collapsed" BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="3" />
+                        <Control Style="{DynamicResource ArtemisShineStyle}" Tag="26" Visibility="{Binding Visibility, ElementName=Ring}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -4163,7 +4189,7 @@
                     <Grid>
                         <Ellipse x:Name="Fill" Fill="#14FFFFFF" Stroke="#29FFFFFF" StrokeThickness="1" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Ellipse x:Name="Ring" Margin="-4" Visibility="Collapsed" Stroke="{DynamicResource ArtemisRingBrush}" StrokeThickness="2" />
+                        <Ellipse x:Name="Ring" Margin="-4" Visibility="Collapsed" Stroke="{DynamicResource ArtemisGameRingBrush}" StrokeThickness="2" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
@@ -4201,32 +4227,36 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Face" CornerRadius="14" Background="#B30D0F16" BorderBrush="#29FFFFFF" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0">
-                            <Border Width="40" Height="40" CornerRadius="10" BorderBrush="#29FFFFFF" BorderThickness="1">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#FF8B6CFF" Offset="0" />
-                                        <GradientStop Color="#FF4B2FC4" Offset="1" />
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <Grid Width="20" Height="20" RenderTransformOrigin="0.5,0.5">
-                                    <Grid.RenderTransform><RotateTransform Angle="-8" /></Grid.RenderTransform>
-                                    <Rectangle RadiusX="5" RadiusY="5" Stroke="White" StrokeThickness="1.8" />
-                                    <Ellipse Width="3.4" Height="3.4" Fill="White" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,4,0,0" />
-                                    <Ellipse Width="3.4" Height="3.4" Fill="White" />
-                                    <Ellipse Width="3.4" Height="3.4" Fill="White" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" />
-                                </Grid>
-                            </Border>
-                            <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
-                                <TextBlock Text="{Binding DataContext.RandomTitle, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="14" FontWeight="Bold" Foreground="White" />
-                                <TextBlock Text="{Binding DataContext.RandomLine, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisUiFont}" FontSize="12" Foreground="#FF94A3B8" Margin="0,2,0,0" />
+                    <Grid>
+                        <Border x:Name="Face" CornerRadius="14" Background="#B30D0F16" BorderBrush="#29FFFFFF" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0">
+                                <Border Width="40" Height="40" CornerRadius="10" BorderBrush="#29FFFFFF" BorderThickness="1">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#FF8B6CFF" Offset="0" />
+                                            <GradientStop Color="#FF4B2FC4" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Grid Width="20" Height="20" RenderTransformOrigin="0.5,0.5">
+                                        <Grid.RenderTransform><RotateTransform Angle="-8" /></Grid.RenderTransform>
+                                        <Rectangle RadiusX="5" RadiusY="5" Stroke="White" StrokeThickness="1.8" />
+                                        <Ellipse Width="3.4" Height="3.4" Fill="White" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,4,0,0" />
+                                        <Ellipse Width="3.4" Height="3.4" Fill="White" />
+                                        <Ellipse Width="3.4" Height="3.4" Fill="White" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4" />
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <TextBlock Text="{Binding DataContext.RandomTitle, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="14" FontWeight="Bold" Foreground="White" />
+                                    <TextBlock Text="{Binding DataContext.RandomLine, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisUiFont}" FontSize="12" Foreground="#FF94A3B8" Margin="0,2,0,0" />
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+                        <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="Collapsed" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Face" Property="BorderBrush" Value="White" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                            <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                             <Setter TargetName="Face" Property="Background" Value="#33FFFFFF" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -4244,25 +4274,29 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Face" CornerRadius="14" Background="#B30D0F16" BorderBrush="#29FFFFFF" BorderThickness="1">
-                        <DockPanel Margin="14,0">
-                            <Border x:Name="IconBox" DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" BorderThickness="1" Margin="0,0,12,0"
-                                    Background="{Binding DataContext.IconFill, RelativeSource={RelativeSource TemplatedParent}}"
-                                    BorderBrush="{Binding DataContext.IconEdge, RelativeSource={RelativeSource TemplatedParent}}">
-                                <Image Source="{Binding DataContext.Icon, RelativeSource={RelativeSource TemplatedParent}}" Width="{Binding DataContext.ChipIconSize, RelativeSource={RelativeSource TemplatedParent}}" Height="{Binding DataContext.ChipIconSize, RelativeSource={RelativeSource TemplatedParent}}" RenderOptions.BitmapScalingMode="HighQuality" />
-                            </Border>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding DataContext.Name, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="14" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding DataContext.Line, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisUiFont}" FontSize="12" Foreground="#FF94A3B8" Margin="0,2,0,0" />
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Face" CornerRadius="14" Background="#B30D0F16" BorderBrush="#29FFFFFF" BorderThickness="1">
+                            <DockPanel Margin="14,0">
+                                <Border x:Name="IconBox" DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" BorderThickness="1" Margin="0,0,12,0"
+                                        Background="{Binding DataContext.IconFill, RelativeSource={RelativeSource TemplatedParent}}"
+                                        BorderBrush="{Binding DataContext.IconEdge, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <Image Source="{Binding DataContext.Icon, RelativeSource={RelativeSource TemplatedParent}}" Width="{Binding DataContext.ChipIconSize, RelativeSource={RelativeSource TemplatedParent}}" Height="{Binding DataContext.ChipIconSize, RelativeSource={RelativeSource TemplatedParent}}" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DataContext.Name, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="14" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding DataContext.Line, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{DynamicResource ArtemisUiFont}" FontSize="12" Foreground="#FF94A3B8" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="Collapsed" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding DataContext.Icon, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
                             <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Face" Property="BorderBrush" Value="White" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                            <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                             <Setter TargetName="Face" Property="Background" Value="#33FFFFFF" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -4376,7 +4410,7 @@
                                                         <Setter TargetName="Label" Property="Foreground" Value="#FF06070A" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsFocused}" Value="True">
-                                                        <Setter TargetName="Face" Property="BorderBrush" Value="#FF8B6CFF" />
+                                                        <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                                                     </DataTrigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -4533,6 +4567,7 @@
                                                     </Border>
                                                 </DockPanel>
                                                 <Border x:Name="Edge" CornerRadius="10" BorderBrush="#29FFFFFF" BorderThickness="1" />
+                                                <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="10" Visibility="Collapsed" />
                                             </Grid>
                                             <ControlTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding Cover}" Value="{x:Null}">
@@ -4546,6 +4581,7 @@
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsFocused}" Value="True">
                                                     <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                                                    <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
                                                     <Setter TargetName="Edge" Property="BorderThickness" Value="3" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
@@ -4687,7 +4723,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource ArtemisRingBrush}" />
+                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                         </Trigger>
                         <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                             <Setter TargetName="ArtemisChipTint" Property="Opacity" Value="0.34" />
@@ -5079,7 +5115,7 @@
         <Setter Property="Margin" Value="-6" />
         <Setter Property="CornerRadius" Value="{DynamicResource ArtemisCornerRadius}" />
         <Setter Property="BorderThickness" Value="{DynamicResource ArtemisFocusRingBorder}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisRingBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
         <Setter Property="Visibility" Value="Collapsed" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
@@ -5268,7 +5304,7 @@
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsFocused}" Value="True">
                                 <Setter TargetName="Row" Property="Background" Value="#1FFFFFFF" />
-                                <Setter TargetName="Row" Property="BorderBrush" Value="White" />
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                             </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
@@ -5665,7 +5701,7 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
                 <Setter TargetName="Key" Property="Background" Value="{DynamicResource ArtemisFocusBrush}" />
-                <Setter TargetName="Key" Property="BorderBrush" Value="{DynamicResource ArtemisRingBrush}" />
+                <Setter TargetName="Key" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                 <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource ArtemisOnFocusBrush}" />
             </DataTrigger>
         </DataTemplate.Triggers>
@@ -5698,6 +5734,7 @@
                         <TextBlock Text="{Binding HistoricalLowText}" Style="{DynamicResource ArtemisCaptionText}" Foreground="{DynamicResource ArtemisBackgroundBrush}" />
                     </Border>
                     <Border x:Name="Ring" Style="{StaticResource ArtemisFriendsRingStyle}" />
+                    <Control Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="{Binding Visibility, ElementName=Ring}" />
                 </Grid>
                 <TextBlock Text="{Binding Name}" Style="{DynamicResource ArtemisBodyText}" FontWeight="ExtraBold" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
@@ -5809,6 +5846,7 @@
                                   Width="21" Height="21" Margin="3,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <Border x:Name="TrailerRing" Style="{StaticResource ArtemisFriendsRingStyle}" />
+                        <Control Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="{Binding Visibility, ElementName=TrailerRing}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding TrailerFocused}" Value="True">
@@ -5833,6 +5871,7 @@
                 </Border.Background>
             </Border>
             <Border x:Name="Ring" Style="{StaticResource ArtemisFriendsRingStyle}" />
+            <Control Style="{DynamicResource ArtemisShineStyle}" Tag="14" Visibility="{Binding Visibility, ElementName=Ring}" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
@@ -5884,7 +5923,7 @@
                     </LinearGradientBrush>
                 </Border.Background>
             </Border>
-                        <Border x:Name="TrailerRing" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="2" IsHitTestVisible="False" />
+                        <Border x:Name="TrailerRing" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="2" IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding TrailerFocused}" Value="True">
@@ -5930,7 +5969,7 @@
                     </LinearGradientBrush>
                 </Border.Background>
             </Border>
-            <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="{DynamicResource ArtemisRingBrush}" BorderThickness="2" IsHitTestVisible="False" />
+            <Border x:Name="Ring" Margin="-8.5" CornerRadius="17.1" Visibility="Collapsed" BorderBrush="{DynamicResource ArtemisGameRingBrush}" BorderThickness="2" IsHitTestVisible="False" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
@@ -6102,11 +6141,14 @@
                                 <TextBlock Text="{Binding Feature.Description}" MaxWidth="760" HorizontalAlignment="Left" FontSize="18" Foreground="#E6E2E8F0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                            LineHeight="28" LineStackingStrategy="BlockLineHeight" Height="56" Margin="0,12,0,0" />
                                 <StackPanel Orientation="Horizontal" Margin="-5,17,0,0">
-                                    <Border x:Name="BuyRing" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
-                                        <Border CornerRadius="25" Height="50" Background="#FFF8FAFC" Padding="30,0">
-                                            <TextBlock Text="{Binding Feature.BuyLabel}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="15" FontWeight="Bold" Foreground="#FF06070A" VerticalAlignment="Center" />
+                                    <Grid>
+                                        <Border x:Name="BuyRing" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3">
+                                            <Border CornerRadius="25" Height="50" Background="#FFF8FAFC" Padding="30,0">
+                                                <TextBlock Text="{Binding Feature.BuyLabel}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="15" FontWeight="Bold" Foreground="#FF06070A" VerticalAlignment="Center" />
+                                            </Border>
                                         </Border>
-                                    </Border>
+                                        <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="30" Visibility="Collapsed" />
+                                    </Grid>
                                     <Border x:Name="HeartRing" CornerRadius="30" BorderThickness="2" BorderBrush="Transparent" Padding="3" Margin="6,0,0,0" Visibility="{Binding HeartVisibility}">
                                         <Border Width="50" Height="50" CornerRadius="25" Background="#1FFFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1">
                                             <Path x:Name="Heart" Data="M 21,8.25 C 21,5.77 18.9,3.75 16.31,3.75 14.37,3.75 12.71,4.88 12,6.48 11.29,4.88 9.62,3.75 7.69,3.75 5.1,3.75 3,5.77 3,8.25 3,15.47 12,20.25 12,20.25 12,20.25 21,15.47 21,8.25 Z"
@@ -6151,6 +6193,7 @@
                                             </StackPanel>
                                         </Grid>
                                         <Border x:Name="Edge" CornerRadius="12" BorderThickness="1" BorderBrush="#1AFFFFFF" />
+                                        <Control x:Name="CardGlint" Style="{DynamicResource ArtemisShineStyle}" Tag="12" Visibility="Collapsed" />
                                     </Grid>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding HasDiscount}" Value="False">
@@ -6159,6 +6202,7 @@
                                         <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                                             <Setter TargetName="Card" Property="Opacity" Value="1" />
                                             <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                                            <Setter TargetName="CardGlint" Property="Visibility" Value="Visible" />
                                             <Setter TargetName="Edge" Property="BorderThickness" Value="2" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
@@ -6470,10 +6514,11 @@
                 <Setter TargetName="Score" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
             <DataTrigger Binding="{Binding BuyFocused}" Value="True">
-                <Setter TargetName="BuyRing" Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
+                <Setter TargetName="BuyRing" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding HeartFocused}" Value="True">
-                <Setter TargetName="HeartRing" Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
+                <Setter TargetName="HeartRing" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding OnWishlist}" Value="True">
                 <Setter TargetName="Heart" Property="Fill" Value="White" />
@@ -6599,6 +6644,7 @@
                 </DockPanel>
             </Grid>
             <Border x:Name="Ring" Style="{StaticResource ArtemisFriendsRingStyle}" />
+            <Control Style="{DynamicResource ArtemisShineStyle}" Tag="12" Visibility="{Binding Visibility, ElementName=Ring}" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding InGame}" Value="True">
@@ -6701,7 +6747,7 @@
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsFocused}" Value="True">
                                                     <Setter TargetName="Row" Property="Background" Value="#1FFFFFFF" />
-                                                    <Setter TargetName="Row" Property="BorderBrush" Value="#59FFFFFF" />
+                                                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>
@@ -6758,7 +6804,7 @@
                                                             <Condition Binding="{Binding IsFocused}" Value="True" />
                                                             <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True" />
                                                         </MultiDataTrigger.Conditions>
-                                                        <Setter TargetName="Row" Property="BorderBrush" Value="White" />
+                                                        <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
                                                         <Setter TargetName="Row" Property="Background" Value="#1FFFFFFF" />
                                                     </MultiDataTrigger>
                                                 </DataTemplate.Triggers>
@@ -6831,14 +6877,14 @@
                     <Condition Binding="{Binding ButtonFocused}" Value="True" />
                     <Condition Binding="{Binding Active}" Value="True" />
                 </MultiDataTrigger.Conditions>
-                <Setter TargetName="SignIn" Property="BorderBrush" Value="{DynamicResource ArtemisAccentBrush}" />
+                <Setter TargetName="SignIn" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
             </MultiDataTrigger>
             <MultiDataTrigger>
                 <MultiDataTrigger.Conditions>
                     <Condition Binding="{Binding MeFocused}" Value="True" />
                     <Condition Binding="{Binding Active}" Value="True" />
                 </MultiDataTrigger.Conditions>
-                <Setter TargetName="MeCard" Property="BorderBrush" Value="White" />
+                <Setter TargetName="MeCard" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
             </MultiDataTrigger>
             <DataTrigger Binding="{Binding StatusOpen}" Value="True">
                 <Setter TargetName="StatusList" Property="Visibility" Value="Visible" />
