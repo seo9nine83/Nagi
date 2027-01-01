@@ -129,3 +129,6 @@ Sega Lindbergh | #E2E8F0 | lindbergh
 M.U.G.E.N Game Engine Collection | #E2E8F0 | mugen
 GOG | #E2E8F0 | gog
 Teenage Mutant Ninja Turtles Collection | #E2E8F0 | tmnt
+PAC-MAN Collection | #E2E8F0 | pacman
+# Forza Horizon is a racing series, not Horizon.
+racing | #FDA4AF | forza horizon
