@@ -42,7 +42,7 @@ namespace Artemis.Core
         private ProfileIdentity identity = new ProfileIdentity();
         private ProfileSummary summary = new ProfileSummary();
 
-        private static bool Spanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        private static bool Spanish => Words.Language == "es";
 
         internal bool SameAccount(ProfileIdentity who) => identity.Online == (who?.Online == true) && identity.AvatarKey == who?.AvatarKey;
 
@@ -54,7 +54,7 @@ namespace Artemis.Core
         }
 
         public AvatarView Avatar => identity.Avatar;
-        public string Name => identity.Name?.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
+        public string Name => identity.Name?.ToUpper(Words.Culture);
         public Visibility LevelVisibility => identity.Level > 0 ? Visibility.Visible : Visibility.Collapsed;
         public string Level => (Spanish ? "NIVEL " : "LEVEL ") + identity.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);
         public Visibility OnlineVisibility => identity.Online ? Visibility.Visible : Visibility.Collapsed;

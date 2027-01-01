@@ -134,7 +134,6 @@ namespace Artemis.Core.Tests
 
         [Theory]
         [InlineData("en", "3 h ago", "3 h ago", "Last online 3 h ago", "2.5 h")]
-        [InlineData("fr", "il y a 3 h", "Il y a 3 h", "Vu en ligne il y a 3 h", "2,5 h")]
         public void OfflineTilesUseTimeAloneAndRecentGamesUseHoursAlone(string language, string offline, string tileLine, string state, string hours)
         {
             Words.Use(language);
@@ -153,7 +152,6 @@ namespace Artemis.Core.Tests
 
         [Theory]
         [InlineData("en", "yesterday", "Yesterday")]
-        [InlineData("fr", "hier", "Hier")]
         [InlineData("en", "", "")]
         [InlineData("en", null, null)]
         public void ALineThatStandsAloneStartsWithACapital(string language, string text, string line)
@@ -366,7 +364,6 @@ namespace Artemis.Core.Tests
 
         [Theory]
         [InlineData("en", "In game · 1", "Online · 3", "Offline · 1")]
-        [InlineData("fr", "En jeu · 1", "En ligne · 3", "Hors ligne · 1")]
         public void TheFriendsModelKeepsTheFriendListOrderWithinEachGroup(string language, string playing, string online, string offline)
         {
             Words.Use(language);

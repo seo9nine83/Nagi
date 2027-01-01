@@ -144,7 +144,7 @@ namespace Artemis.Core.Tests
             }, LibraryFilters.PlayniteResourceKeys);
             IEnumerable<string> Lookup(string key) => shipped.TryGetValue(key, out var found) ? found : Enumerable.Empty<string>();
             var names = BuiltInChips(c => { }).SelectMany(c => LibraryFilters.NamesOf(c.Key, c.Label, Lookup));
-            var presets = new[] { Preset("Tous"), Preset("Installés"), Preset("Récents"), Preset("Applications") };
+            var presets = new[] { Preset("Todo"), Preset("Installés"), Preset("Récents"), Preset("Applications") };
 
             Assert.Equal(new[] { "Récents", "Applications" }, LibraryFilters.WithoutNames(presets, names).Select(p => p.Name));
         }
@@ -163,7 +163,7 @@ namespace Artemis.Core.Tests
 
         [Theory]
         [InlineData("en", "All")]
-        [InlineData("fr", "Tous")]
+        [InlineData("es", "Todo")]
         public void BuiltInPresetAliasesSurviveLanguageChanges(string language, string label)
         {
             Words.Use(language);
@@ -195,11 +195,11 @@ namespace Artemis.Core.Tests
         }
 
         [Theory]
-        [InlineData(true, "Récents")]
-        [InlineData(false, "Tous")]
-        public void PlayniteModeDropsAPresetNamedLikeTheFirstTabInFrench(bool home, string french)
+        [InlineData(true, "Recientes")]
+        [InlineData(false, "Todo")]
+        public void PlayniteModeDropsAPresetNamedLikeTheFirstTabInSpanish(bool home, string spanish)
         {
-            var tabs = LibraryFilters.BuildTabs(TabSource.Playnite, home, new[] { Preset(french), Preset("Backlog") }, NoWords);
+            var tabs = LibraryFilters.BuildTabs(TabSource.Playnite, home, new[] { Preset(spanish), Preset("Backlog") }, NoWords);
 
             Assert.Equal("Backlog", tabs.Skip(1).Single().Label);
         }

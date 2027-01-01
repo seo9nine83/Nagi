@@ -251,21 +251,6 @@ namespace Artemis.Core.Tests
         }
 
         [Fact]
-        public void FrenchLocalizesTheCatalogAndKeepsInstalledLanguageNames()
-        {
-            Words.Use("fr");
-            try
-            {
-                Assert.Equal("Paramètres Playnite", Catalog(source).Build().Title);
-                Assert.Equal("Écran 2", Row("Screen").Options.Last().Label);
-                Assert.Equal("50 %", Row("Interface sound volume").ValueText);
-                Assert.Equal("Une fois par semaine", Row("Check for library updates").Options.Last().Label);
-                Assert.Equal("English", Row("Language").ValueText);
-            }
-            finally { Words.Use("en"); }
-        }
-
-        [Fact]
         public void DisplayNumbersAreOneBasedAndMainDisplaySurvivesMonitorChanges()
         {
             var screen = Row("Screen");

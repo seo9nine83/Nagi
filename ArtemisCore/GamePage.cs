@@ -160,7 +160,7 @@ namespace Artemis.Core
         public bool HasNext => !string.IsNullOrEmpty(nextName);
         public string NextLabel => IsSpanish ? "Pr\u00f3ximo desaf\u00edo:" : "Next challenge:";
         public string TrophiesTitle => IsSpanish ? "LOGROS Y TROFEOS" : "ACHIEVEMENTS & TROPHIES";
-        private static bool IsSpanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        private static bool IsSpanish => Words.Language == "es";
 
         // The grade colors live in the theme, so the bar follows them.
         private static Color GradeColor(string key, byte r, byte g, byte b) =>

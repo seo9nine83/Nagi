@@ -484,7 +484,7 @@ namespace Artemis.Core
         {
             var json = await web.GetStringAsync("https://store.steampowered.com/events/ajaxgetpartnereventspageable/?clan_accountid=0&appid="
                 + app + "&offset=0&count=20&l=english").ConfigureAwait(false);
-            return ParseEvents(json, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es");
+            return ParseEvents(json, Words.Language == "es");
         }
 
         public static List<NewsPage> ParseEvents(string json, bool spanish)

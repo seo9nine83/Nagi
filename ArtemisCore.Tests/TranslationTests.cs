@@ -29,8 +29,8 @@ namespace Artemis.Core.Tests
         {
             var root = Path.Combine(RepoFolder(), area);
             var english = Catalog(root, "en_US", prefix);
-            var french = Catalog(root, "fr_FR", prefix);
-            AssertSameKeys(english.Keys, french.Keys);
+            var spanish = Catalog(root, "es_ES", prefix);
+            AssertSameKeys(english.Keys, spanish.Keys);
 
             var pattern = new Regex(area == "theme" ? @"\{(?:Dynamic|Static)Resource\s+(" + prefix + @"\w+)\s*\}"
                 : (char)34 + "(" + prefix + @"\w+)" + (char)34);
@@ -47,17 +47,18 @@ namespace Artemis.Core.Tests
             foreach (var entry in english)
             {
                 var source = FormatArguments(entry.Value);
-                var localized = FormatArguments(french[entry.Key]);
+                var localized = FormatArguments(spanish[entry.Key]);
                 Assert.True(source.SequenceEqual(localized), "Placeholder indices differ for " + entry.Key);
-                Assert.True(CanFormat(entry.Value, source) && CanFormat(french[entry.Key], source),
+                Assert.True(CanFormat(entry.Value, source) && CanFormat(spanish[entry.Key], source),
                     "Invalid format for " + entry.Key);
             }
         }
 
         [Theory]
-        [InlineData("fr_FR", "fr")]
-        [InlineData("FR_fr", "fr")]
-        [InlineData("fr_CA", "en")]
+        [InlineData("es_ES", "es")]
+        [InlineData("ES_es", "es")]
+        [InlineData("es_MX", "es")]
+        [InlineData("fr_FR", "en")]
         [InlineData("english", "en")]
         [InlineData("de_DE", "en")]
         [InlineData(null, "en")]
@@ -65,30 +66,22 @@ namespace Artemis.Core.Tests
             Assert.Equal(expected, Words.LanguageFor(playniteLanguage));
 
         [Fact]
-        public void FrenchFactsCountsAndDates()
+        public void SpanishNamesCountsAndNumbers()
         {
-            Words.Use("fr");
-            var now = new DateTime(2026, 12, 3, 20, 0, 0);
-            Assert.Equal("fr-CA", Words.Culture.Name);
-            Assert.Equal("30 min de jeu · Dernière partie hier", MetaText.For(1800, now.AddDays(-1), null, now));
-            Assert.Equal("48,7\u00a0k", PlayerCountText.Compact(48700));
-            Assert.Equal("48\u00a0700,5", Words.Number(48700.5, "N1"));
-            Assert.Equal("jeu. 3 décembre", QuickMenuText.DateText(now));
-            Assert.Equal("Apparence", SettingsCatalog.Build(new Palette[0]).First().Name);
-            Assert.Equal("Fermer", HintSets.For(HintPlace.LibrarySort, ButtonStyle.Xbox)[1].Label);
-            Assert.Equal("0 jeu", Words.Count(0, "ArtemisCoreText0Game", "ArtemisCoreText0Games"));
-            Assert.Equal("1 jeu", Words.Count(1, "ArtemisCoreText0Game", "ArtemisCoreText0Games"));
-            Assert.Equal("332 jeux", Words.Count(332, "ArtemisCoreText0Game", "ArtemisCoreText0Games"));
-            Assert.Equal("25\u00a0%", Words.Say("ArtemisCoreTextPercent", 25));
-            Assert.Equal("8:00 PM", TopBar.ClockText(now, CultureInfo.GetCultureInfo("en-US")));
+            Words.Use("es");
+            Assert.Equal("es-MX", Words.Culture.Name);
+            Assert.Equal("Apariencia", SettingsCatalog.Build(new Palette[0]).First().Name);
+            Assert.Equal("0 juegos", Words.Count(0, "ArtemisCoreText0Game", "ArtemisCoreText0Games"));
+            Assert.Equal("1 juego", Words.Count(1, "ArtemisCoreText0Game", "ArtemisCoreText0Games"));
+            Assert.Equal("332 juegos", Words.Count(332, "ArtemisCoreText0Game", "ArtemisCoreText0Games"));
         }
 
         [Fact]
-        public void MissingFrenchMessageUsesEnglishWhileOtherMessagesUseFrench()
+        public void MissingSpanishMessageUsesEnglishWhileOthersUseSpanish()
         {
-            var french = new Dictionary<string, string> { { "ArtemisCoreTextBack", "Retour" } };
-            Words.Use("fr", key => french.TryGetValue(key, out var value) ? value : key);
-            Assert.Equal("Retour", Words.Say("ArtemisCoreTextBack"));
+            var spanish = new Dictionary<string, string> { { "ArtemisCoreTextBack", "Volver" } };
+            Words.Use("es", key => spanish.TryGetValue(key, out var value) ? value : key);
+            Assert.Equal("Volver", Words.Say("ArtemisCoreTextBack"));
             Assert.Equal("Play", Words.Say("ArtemisCoreTextPlay"));
             Assert.Equal("Hollow Knight", Words.Say("Hollow Knight"));
 
@@ -100,7 +93,7 @@ namespace Artemis.Core.Tests
         [Theory]
         [InlineData("theme", "ArtemisSayBack")]
         [InlineData("ArtemisCore", "ArtemisCoreTextBack")]
-        public void WpfLoadsEnglishAndOverlaysFrench(string area, string key)
+        public void WpfLoadsEnglishAndOverlaysSpanish(string area, string key)
         {
             Exception failure = null;
             var thread = new Thread(() =>
@@ -112,9 +105,9 @@ namespace Artemis.Core.Tests
                     using (var english = File.OpenRead(Path.Combine(folder, "en_US.xaml")))
                         resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(english));
                     Assert.Equal("Back", resources[key]);
-                    using (var french = File.OpenRead(Path.Combine(folder, "fr_FR.xaml")))
-                        resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(french));
-                    Assert.Equal("Retour", resources[key]);
+                    using (var spanish = File.OpenRead(Path.Combine(folder, "es_ES.xaml")))
+                        resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(spanish));
+                    Assert.Equal("Volver", resources[key]);
                     resources.MergedDictionaries[1].Remove(key);
                     Assert.Equal("Back", resources[key]);
                 }
@@ -124,14 +117,6 @@ namespace Artemis.Core.Tests
             thread.Start();
             thread.Join();
             if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
-        }
-
-        [Fact]
-        public void FrenchPricesUseQuebecFormattingWhenSteamDoesNotSupplyAFormat()
-        {
-            Words.Use("fr");
-            Assert.Equal("1\u00a0234,50 CAD", StorePriceView.Format(1234.5m, "CAD", null, true));
-            Assert.Equal("C$ 8.77", StorePriceView.Format(8.77m, "CAD", "C$ 10.00", true));
         }
 
         private static Dictionary<string, string> Catalog(string root, string locale, string prefix)

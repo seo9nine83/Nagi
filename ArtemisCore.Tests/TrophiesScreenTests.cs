@@ -184,18 +184,8 @@ namespace Artemis.Core.Tests
             Assert.Equal("October 1", TrophyText.Ago(new DateTime(2026, 10, 1, 12, 0, 0, DateTimeKind.Local).ToUniversalTime(), Now));
         }
 
-        [Fact]
-        public void AgoSpeaksFrench()
-        {
-            Words.Use("fr");
-
-            Assert.Equal("Aujourd’hui", TrophyText.Ago(Now.ToUniversalTime(), Now));
-            Assert.Equal("il y a 2 jours", TrophyText.Ago(Now.AddDays(-2).ToUniversalTime(), Now));
-        }
-
         [Theory]
         [InlineData("en", "Today", "Yesterday", "19 days ago", "October 26", "October 26, 2025")]
-        [InlineData("fr", "Aujourd’hui", "Hier", "il y a 19 jours", "26 octobre", "26 octobre 2025")]
         public void SinceUsesRelativeDaysThenShortDates(string language, string today, string yesterday, string recent,
             string thisYear, string lastYear)
         {
@@ -219,10 +209,6 @@ namespace Artemis.Core.Tests
             Assert.Equal("· checking 2 of 10", TrophyText.Checking(new TrophyChecking(2, 10, 0.2)));
             Assert.Equal("· checking…", TrophyText.Checking(new TrophyChecking(0, 0, 0)));
             Assert.Null(TrophyText.Checking(null));
-
-            Words.Use("fr");
-            Assert.Equal("· recherche 2 sur 10", TrophyText.Checking(new TrophyChecking(2, 10, 0.2)));
-            Assert.Equal("· recherche…", TrophyText.Checking(new TrophyChecking(0, 0, 0)));
         }
 
         [Fact]

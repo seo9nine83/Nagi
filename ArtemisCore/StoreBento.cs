@@ -91,7 +91,7 @@ namespace Artemis.Core
 
     public static class StoreBentoText
     {
-        private static bool IsSpanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        private static bool IsSpanish => Words.Language == "es";
 
         public static string Buy => IsSpanish ? "Comprar" : "Buy";
         public static string BuyNow => IsSpanish ? "Comprar ahora" : "Buy now";

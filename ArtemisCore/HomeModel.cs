@@ -42,7 +42,7 @@ namespace Artemis.Core
 
         public string Value { get; }
 
-        public string Caps => Label.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
+        public string Caps => Label.ToUpper(Words.Culture);
     }
 
     public sealed class HomeGame : Observable
@@ -113,7 +113,7 @@ namespace Artemis.Core
         public string LastPlayedCaps => Caps(LastPlayedLabel);
         public string PlayersCaps => Caps(PlayersLabel);
         public string PlatformCaps => Caps(PlatformLabel);
-        private static string Caps(string text) => text.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
+        private static string Caps(string text) => text.ToUpper(Words.Culture);
 
         // Square tiles' art; without it the tile shows the top of the cover.
         public ImageSource Square
@@ -164,7 +164,7 @@ namespace Artemis.Core
 
         public bool HasLogo => logo != null;
 
-        private static bool Spanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        private static bool Spanish => Words.Language == "es";
 
         public string PlatformText => string.IsNullOrWhiteSpace(BadgeName) ? "PC" : BadgeName.ToUpperInvariant();
 
@@ -252,7 +252,7 @@ namespace Artemis.Core
         {
             var date = Game.ReleaseDate;
             if (!(date is ReleaseDate known) || known.Year <= 0) return null;
-            var culture = System.Globalization.CultureInfo.CurrentUICulture;
+            var culture = Words.Culture;
             if (known.Month is int month && month >= 1 && month <= 12)
             {
                 if (known.Day is int day && day >= 1 && day <= DateTime.DaysInMonth(known.Year, month))
@@ -271,7 +271,7 @@ namespace Artemis.Core
             var days = (now.Date - then.Date).Days;
             if (days <= 0) return "Hace " + (int)elapsed.TotalHours + " h";
             if (days == 1) return "Ayer";
-            return "Hace " + days.ToString("N0", System.Globalization.CultureInfo.CurrentUICulture) + " d\u00edas";
+            return "Hace " + days.ToString("N0", Words.Culture) + " d\u00edas";
         }
 
         // Home's line under the logo.
@@ -555,7 +555,7 @@ namespace Artemis.Core
         public ICommand Previous { get; set; }
 
         public string RandomTitle => "Random pick";
-        public string RandomLine => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "\u00bfA qu\u00e9 juego?" : "What do I play?";
+        public string RandomLine => Words.Language == "es" ? "\u00bfA qu\u00e9 juego?" : "What do I play?";
         public ICommand Next { get; set; }
 
         public ObservableCollection<ShelfTab> Tabs { get; } = new ObservableCollection<ShelfTab>();

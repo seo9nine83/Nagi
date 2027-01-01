@@ -122,7 +122,7 @@ namespace Artemis.Core
         public void ClosePopup() => popup.Close();
         public bool AtTop => onTabs;
 
-        private static bool Spanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        private static bool Spanish => Words.Language == "es";
         private static string T(string english, string spanish) => Spanish ? spanish : english;
 
         public void Attach(Window window)

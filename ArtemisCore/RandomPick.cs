@@ -167,7 +167,7 @@ namespace Artemis.Core
         public event Action Closed;
         public bool IsOpen => model != null;
 
-        private static bool Spanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        private static bool Spanish => Words.Language == "es";
         private static string T(string english, string spanish) => Spanish ? spanish : english;
         private string FiltersFile => DataFolder == null ? null : Path.Combine(DataFolder, "random-pick.txt");
 

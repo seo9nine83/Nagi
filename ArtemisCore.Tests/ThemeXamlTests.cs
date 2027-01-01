@@ -301,7 +301,7 @@ namespace Artemis.Core.Tests
 
         [Theory]
         [InlineData("en_US", "en-US")]
-        [InlineData("fr_FR", "fr-CA")]
+        [InlineData("es_ES", "es-MX")]
         public void QuickMenuLabelsFitOnOneLineWithAllSixPowerButtons(string language, string cultureName)
         {
             XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";

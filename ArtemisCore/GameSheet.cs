@@ -234,7 +234,7 @@ namespace Artemis.Core
             return host != null;
         }
 
-        private static bool Spanish => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        private static bool Spanish => Words.Language == "es";
 
         private static string T(string english, string spanish) => Spanish ? spanish : english;
 
@@ -540,7 +540,7 @@ namespace Artemis.Core
             var grades = GameTrophyText.Grades(set);
             if (!string.IsNullOrEmpty(grades)) summary.Add(grades);
             summary.Add(set.Total - set.Unlocked + T(" pending", " pendientes"));
-            var lastDay = last?.UnlockedAt == null ? null : TrophyText.Date(last.UnlockedAt.Value).ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
+            var lastDay = last?.UnlockedAt == null ? null : TrophyText.Date(last.UnlockedAt.Value).ToUpper(Words.Culture);
             var lastLabel = T("LATEST", "\u00daLTIMO LOGRO");
             return new SheetTrophies
             {

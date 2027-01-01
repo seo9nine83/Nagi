@@ -113,7 +113,7 @@ namespace Artemis.Core
         internal ActivityGame Game => game;
         public Guid GameId => game.Id;
         public string Name => game.Name;
-        public string Title => game.Name?.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
+        public string Title => game.Name?.ToUpper(Words.Culture);
         public BitmapSource Cover => ReadCover(game, 240);
         // A priority binding uses prepared art immediately and loads other realized tiles on demand.
         public object PreparedArtwork => (object)preparedArtwork ?? DependencyProperty.UnsetValue;

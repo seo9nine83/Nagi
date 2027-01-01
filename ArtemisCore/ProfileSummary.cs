@@ -102,7 +102,7 @@ namespace Artemis.Core
 
         internal string Key { get; private set; } = "";
 
-        private static bool Spanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        private static bool Spanish => Words.Language == "es";
 
         private const string Emulation = "emulation";
 
@@ -117,7 +117,7 @@ namespace Artemis.Core
 
         public static string DateText(DateTime date)
         {
-            var culture = CultureInfo.CurrentUICulture;
+            var culture = Words.Culture;
             return date.ToString("d MMM yyyy", culture).Replace(".", "").Trim().ToLower(culture);
         }
 
@@ -168,7 +168,7 @@ namespace Artemis.Core
 
         private static IReadOnlyList<ActivityDay> WeekDays(ActivityHistory history, DateTime now)
         {
-            var culture = CultureInfo.CurrentUICulture;
+            var culture = Words.Culture;
             var days = new List<ActivityDay>();
             for (var back = 6; back >= 0; back--)
             {
@@ -253,7 +253,7 @@ namespace Artemis.Core
             var most = top.Count == 0 ? 0.0 : top.Max(t => (double)t.Seconds);
             return top.Select((tile, index) =>
             {
-                var meta = SourceName(SourceOf(tile.Game)).ToUpper(CultureInfo.CurrentUICulture);
+                var meta = SourceName(SourceOf(tile.Game)).ToUpper(Words.Culture);
                 if (byGame.TryGetValue(tile.GameId, out var set) && set.Total > 0)
                     meta += " \u2022 " + set.Unlocked + " / " + set.Total + " ("
                         + (set.Platinum ? "100% " + (Spanish ? "Platino" : "Platinum") : set.Share + "%") + ")";

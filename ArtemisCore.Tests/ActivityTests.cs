@@ -240,7 +240,6 @@ namespace Artemis.Core.Tests
 
         [Theory]
         [InlineData("en", "Today · 3:44 PM", "Yesterday · 4:35 PM", "November 18 · 6:59 PM", "November 18, 2025 · 6:59 PM")]
-        [InlineData("fr", "Aujourd’hui · 15:44", "Hier · 16:35", "18 novembre · 18:59", "18 novembre 2025 · 18:59")]
         public void ShortSessionDatesFollowTheLanguage(string language, string today, string yesterday, string thisYear, string lastYear)
         {
             Words.Use(language);

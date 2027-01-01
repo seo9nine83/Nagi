@@ -39,7 +39,7 @@ namespace Artemis.Core
         public string Footer => Read + "  \u2022  " + Game;
         public ImageSource Picture { get => picture; set => Set(ref picture, value); }
         public string Body => string.IsNullOrEmpty(Post.Body) ? Post.Text : Post.Body;
-        public string Tag => Kind.ToUpper(CultureInfo.CurrentUICulture);
+        public string Tag => Kind.ToUpper(Words.Culture);
         public string Number { get => number; set => Set(ref number, value); }
         public string Label => Number + "  \u00b7  " + Tag;
         public string Source => Game + "  \u00b7  " + Read;
@@ -63,7 +63,7 @@ namespace Artemis.Core
             if (hours < 24) return spanish ? "Hace " + hours + (hours == 1 ? " hora" : " horas") : hours + (hours == 1 ? " hour ago" : " hours ago");
             var days = hours / 24;
             if (days <= 30) return spanish ? "Hace " + days + (days == 1 ? " d\u00eda" : " d\u00edas") : days + (days == 1 ? " day ago" : " days ago");
-            return date.ToString("d MMM yyyy", CultureInfo.CurrentUICulture);
+            return date.ToString("d MMM yyyy", Words.Culture);
         }
     }
 
@@ -76,7 +76,7 @@ namespace Artemis.Core
         private bool readFocused;
         private bool articleOpen;
 
-        public static bool Spanish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+        public static bool Spanish => Words.Language == "es";
 
         public List<NewsCard> All { get; private set; } = new List<NewsCard>();
         public NewsCard Story { get => story; set => Set(ref story, value); }

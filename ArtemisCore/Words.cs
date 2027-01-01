@@ -10,24 +10,24 @@ namespace Artemis.Core
     public static class Words
     {
         private static readonly CultureInfo EnglishCulture = CultureInfo.GetCultureInfo("en-US");
-        private static readonly CultureInfo FrenchCulture = CultureInfo.GetCultureInfo("fr-CA");
+        private static readonly CultureInfo SpanishCulture = CultureInfo.GetCultureInfo("es-MX");
         private static readonly Lazy<IReadOnlyDictionary<string, string>> EnglishCatalog =
             new Lazy<IReadOnlyDictionary<string, string>>(() => ReadCatalog("en_US"));
-        private static readonly Lazy<IReadOnlyDictionary<string, string>> FrenchCatalog =
-            new Lazy<IReadOnlyDictionary<string, string>>(() => ReadCatalog("fr_FR"));
+        private static readonly Lazy<IReadOnlyDictionary<string, string>> SpanishCatalog =
+            new Lazy<IReadOnlyDictionary<string, string>>(() => ReadCatalog("es_ES"));
         private static Func<string, string> lookup;
 
         public static string Language { get; private set; } = "en";
-        public static CultureInfo Culture => Language == "fr" ? FrenchCulture : EnglishCulture;
+        public static CultureInfo Culture => Language == "es" ? SpanishCulture : EnglishCulture;
 
         public static string LanguageFor(string playniteLanguage) =>
-            string.Equals(playniteLanguage, "fr_FR", StringComparison.OrdinalIgnoreCase) ? "fr" : "en";
+            playniteLanguage?.StartsWith("es_", StringComparison.OrdinalIgnoreCase) == true ? "es" : "en";
 
         internal static void Use(string language, Func<string, string> resourceLookup = null)
         {
-            Language = language == "fr" ? "fr" : "en";
-            lookup = resourceLookup ?? (Language == "fr" ? (Func<string, string>)(key =>
-                FrenchCatalog.Value.TryGetValue(key, out var value) ? value : null) : null);
+            Language = language == "es" ? "es" : "en";
+            lookup = resourceLookup ?? (Language == "es" ? (Func<string, string>)(key =>
+                SpanishCatalog.Value.TryGetValue(key, out var value) ? value : null) : null);
         }
 
         internal static string English(string key) =>
@@ -44,20 +44,20 @@ namespace Artemis.Core
 
         public static string Count(long count, string one, string many)
         {
-            var singular = Language == "fr" ? count >= -1 && count <= 1 : count == 1 || count == -1;
+            var singular = count == 1 || count == -1;
             return Say(singular ? one : many, count.ToString("N0", Culture));
         }
 
         public static string Number(double value, string format) => value.ToString(format, Culture);
 
-        // A phrase that starts its own line: "yesterday" becomes "Yesterday" ("hier" becomes "Hier").
+        // A phrase that starts its own line: "yesterday" becomes "Yesterday" ("ayer" becomes "Ayer").
         public static string Capitalized(string text) =>
             string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0], Culture) + text.Substring(1);
 
         internal static IEnumerable<string> InEveryLanguage(string key)
         {
             yield return English(key);
-            if (FrenchCatalog.Value.TryGetValue(key, out var value)) yield return value;
+            if (SpanishCatalog.Value.TryGetValue(key, out var value)) yield return value;
         }
 
         private static bool IsKey(string value) => value?.StartsWith("ArtemisCoreText", StringComparison.Ordinal) == true;

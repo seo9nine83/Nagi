@@ -180,7 +180,7 @@ namespace Artemis.Core
 
             double largest = parts[parts.Count - 1].Seconds;
             var shown = parts.Select(p => new BeatTime(Words.Say("ArtemisCoreTextHours", HltbText.Number(p.Seconds)), Words.Say(p.Label), p.Seconds / largest)).ToList();
-            var done = !allUnlocked ? null : System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "100 % completado" : "100% complete";
+            var done = !allUnlocked ? null : Words.Language == "es" ? "100 % completado" : "100% complete";
             if (playedSeconds == 0) return new BeatCard(shown, allUnlocked ? 1 : 0, null, done);
 
             var passed = parts.LastOrDefault(p => (ulong)p.Seconds <= playedSeconds);

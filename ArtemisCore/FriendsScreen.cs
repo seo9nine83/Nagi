@@ -244,7 +244,7 @@ namespace Artemis.Core
         private int total;
 
         private static string T(string english, string spanish) =>
-            CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? spanish : english;
+            Words.Language == "es" ? spanish : english;
 
         public bool InDetail { get => inDetail; set => Set(ref inDetail, value); }
         public bool OnlineOnly { get => onlineOnly; internal set => Set(ref onlineOnly, value); }

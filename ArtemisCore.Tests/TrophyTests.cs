@@ -158,9 +158,6 @@ namespace Artemis.Core.Tests
             Assert.Equal("Common · 48%", TrophyGrades.RarityLine(new Trophy { Tier = "Common", Rarity = 47.6 }));
             Assert.Equal("Rare", TrophyGrades.RarityLine(new Trophy { Tier = "Rare" }));
             Assert.Equal("", TrophyGrades.RarityLine(new Trophy()));
-
-            Words.Use("fr");
-            Assert.EndsWith("3,2\u00a0%", TrophyGrades.RarityLine(new Trophy { Tier = "UltraRare", Rarity = 3.2 }));
         }
 
         [Fact]
