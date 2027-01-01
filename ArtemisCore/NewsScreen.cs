@@ -152,6 +152,7 @@ namespace Artemis.Core
         public Action<string> OpenPage { get; set; }
         public Action<Uri, string, Action> PlayTrailer { get; set; }
         public Func<bool> CanFocus { get; set; }
+        public NewsCache Cache { get; set; }
         public event Action FocusMoved;
         public event Action FocusEmpty;
 
@@ -196,21 +197,39 @@ namespace Artemis.Core
 
         public void Refresh()
         {
-            if (!shown || loading || host == null || (HasNews && DateTime.Now - loadedAt < Fresh)) return;
+            if (shown) Load();
+        }
+
+        // Read ahead of the first visit, shortly after start, so the section opens with its news.
+        public void Preload() => Load();
+
+        private async void Load()
+        {
+            if (loading || host == null || (HasNews && DateTime.Now - loadedAt < Fresh)) return;
             loading = true;
+            var owner = feed.Owner;
+            if (!HasNews && Cache != null)
+            {
+                var kept = await Task.Run(() => Cache.Read(owner));
+                if (kept.Count > 0 && !HasNews && owner == feed.Owner) Deliver(kept, NewsModel.Spanish);
+            }
+
             var games = api.Database.Games.Where(g => !g.Hidden)
                 .OrderByDescending(g => g.LastActivity ?? DateTime.MinValue).ThenByDescending(g => g.Added ?? DateTime.MinValue)
                 .Select(g => new NewsGame { Id = g.Id, PluginId = g.PluginId, GameId = g.GameId, Name = g.Name, Installed = g.IsInstalled }).ToList();
             var spanish = NewsModel.Spanish;
             stale = false;
-            Action<List<NewsPost>> early = posts => host.Dispatcher.BeginInvoke(new Action(() => Deliver(posts, spanish)));
-            Task.Run(() => feed.Read(games, early)).ContinueWith(task => host.Dispatcher.BeginInvoke(new Action(() =>
+            // With news already on screen, the first partial answer would only shorten the list.
+            Action<List<NewsPost>> early = null;
+            if (!HasNews) early = posts => host.Dispatcher.BeginInvoke(new Action(() => Deliver(posts, spanish)));
+            _ = Task.Run(() => feed.Read(games, early)).ContinueWith(task => host.Dispatcher.BeginInvoke(new Action(() =>
             {
                 loading = false;
                 if (task.IsFaulted) ArtemisLog.Error("News: could not read the news", task.Exception);
                 var posts = task.Status == TaskStatus.RanToCompletion ? task.Result : new List<NewsPost>();
                 loadedAt = feed.Provisional || stale ? DateTime.MinValue : DateTime.Now;
                 Deliver(posts, spanish);
+                if (posts.Count > 0 && !feed.Provisional && !stale && Cache != null) _ = Task.Run(() => Cache.Keep(owner, posts));
             })));
         }
 
@@ -237,6 +256,9 @@ namespace Artemis.Core
             onButtons = false;
             loadingPictures.Clear();
             model.ArticleOpen = false;
+            // A note already on screen keeps its picture when the list is replaced.
+            foreach (var card in cards)
+                card.Picture = card.Picture ?? model.All.FirstOrDefault(old => old.Post.Url == card.Post.Url)?.Picture;
             for (var i = 0; i < cards.Count; i++)
             {
                 var index = i;

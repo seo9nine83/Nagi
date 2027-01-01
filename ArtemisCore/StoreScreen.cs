@@ -596,6 +596,27 @@ namespace Artemis.Core
             BuildOwned();
             var currency = Currency;
             if (catalog == null || country != currency.Country) Restart(currency.Country);
+            PrepareTabs();
+            OpenTab(tabIndex, false);
+        }
+
+        // The first tab's lists and first pictures, fetched before the Store is visited (and again once stale).
+        public void Preload()
+        {
+            if (host == null || IsShown || Page.IsOpen) return;
+            BuildOwned();
+            var currency = Currency;
+            if (catalog == null || country != currency.Country) Restart(currency.Country);
+            PrepareTabs();
+            var tab = CurrentTab;
+            if (tabLoadedAt.TryGetValue(tab, out var at) && DateTime.UtcNow - at <= StoreClient.Fresh) return;
+            model.Rows.Clear();
+            BuildBento();
+            OpenTab(tab, changed: false, display: false);
+        }
+
+        private void PrepareTabs()
+        {
             var connected = signedIn();
             model.WishlistSlot = connected ? Visibility.Visible : Visibility.Collapsed;
             var offered = StoreTabs.Offered(connected);
@@ -605,8 +626,6 @@ namespace Artemis.Core
                 model.Tabs = offered.Select((tab, index) => new StoreTabItem(tab, () => OpenTab(index, true))).ToList();
                 tabIndex = Math.Max(0, model.Tabs.ToList().FindIndex(t => t.Name == current));
             }
-
-            OpenTab(tabIndex, false);
         }
 
         // Artemis settings changed: a new currency loads every row again in its prices.
@@ -981,6 +1000,13 @@ namespace Artemis.Core
                     if (done.IsFaulted) ArtemisLog.Error("Store: " + row.Key + " failed", done.Exception);
                     if (shownGeneration != generation || !tabRows.TryGetValue(tab, out var currentRows) || currentRows != state) return;
                     Settle(row);
+                    if (!IsShown)
+                    {
+                        // A list that failed ahead of the visit is asked for again on entry.
+                        if (!row.Loaded) tabLoadedAt[tab] = DateTime.MinValue;
+                        else if (rows.IndexOf(row) < 2) Warm(row.Games);
+                    }
+
                     if (row.Kind == StoreRowKind.WishlistSale && signedIn() && row.Loaded)
                         model.WishlistSummary = StoreText.WishlistSummary(row.Games.Count);
                     if (IsShown && !awaitingRefresh && CurrentTab == tab) QueuePlacement();
@@ -1159,6 +1185,19 @@ namespace Artemis.Core
         {
             var container = RowsControl()?.ItemContainerGenerator.ContainerFromIndex(row) as DependencyObject;
             return container == null ? null : VisualTree.Descendants(container).OfType<ScrollViewer>().FirstOrDefault();
+        }
+
+        private void Warm(IEnumerable<StoreGame> games)
+        {
+            var dispatcher = host.Dispatcher;
+            foreach (var url in games.Take(8).Select(g => g.Picture).Where(u => u != null && !decoded.ContainsKey(u)).ToList())
+            {
+                _ = pictures.Decode(url, TileDecodeWidth).ContinueWith(result =>
+                {
+                    var picture = result.Status == TaskStatus.RanToCompletion ? result.Result : null;
+                    if (picture != null) dispatcher.BeginInvoke(new Action(() => decoded[url] = picture), DispatcherPriority.Background);
+                });
+            }
         }
 
         private void PreparePictures(List<StoreTile> tiles)

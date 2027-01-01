@@ -57,6 +57,7 @@ namespace Artemis.Core
         private readonly DispatcherTimer refreshTimer = new DispatcherTimer(DispatcherPriority.Background);
         private readonly Dictionary<ArtemisScreen, FrameworkElement[]> sectionParts = new Dictionary<ArtemisScreen, FrameworkElement[]>();
         private SectionPrewarm prewarm;
+        private readonly DispatcherTimer preloadTimer = new DispatcherTimer(DispatcherPriority.ApplicationIdle);
         private bool homeReady;
         private bool restoreOnActivate;
         private PlayniteMain playnite;
@@ -520,13 +521,38 @@ namespace Artemis.Core
                 prewarm = new SectionPrewarm(topBar.VisibleSections);
                 QueuePrewarm();
             }
+            StartPreload();
             window.Closed += (s, e) =>
             {
+                preloadTimer.Stop();
                 prewarm?.Stop();
                 CancelRefresh();
                 sectionMotion.Stop();
             };
             Streams?.Start();
+        }
+
+        // Store and News are read a few seconds after start, and again as they go stale, never during a game.
+        private void StartPreload()
+        {
+            var first = true;
+            preloadTimer.Interval = TimeSpan.FromSeconds(4);
+            preloadTimer.Tick += (s, e) =>
+            {
+                if (!first && !ArtemisInFront) return;
+                first = false;
+                preloadTimer.Interval = TimeSpan.FromMinutes(31);
+                try
+                {
+                    if (topBar.IsVisible(ArtemisScreen.News)) news?.Preload();
+                    if (topBar.IsVisible(ArtemisScreen.Store)) store?.Preload();
+                }
+                catch (Exception error)
+                {
+                    ArtemisLog.Error("Shell: preload failed", error);
+                }
+            };
+            preloadTimer.Start();
         }
 
         // After a game Home's shelf is reordered and focus goes back to what was focused, once Playnite is in front.

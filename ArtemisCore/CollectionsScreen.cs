@@ -83,7 +83,7 @@ namespace Artemis.Core
         private const int Columns = 4;
         private const int Rows = 4;
 
-        private const int FanDecodeWidth = 160;
+        private const int FanDecodeWidth = 200;
 
         private readonly Dictionary<string, BitmapSource> pictures = new Dictionary<string, BitmapSource>();
         private readonly LiveState live;

@@ -541,6 +541,7 @@ namespace Artemis.Core
             var news = new NewsScreen(api, live, new NewsFeed(steamApps) { Account = steam?.Connection }, pictures)
             {
                 Trailers = online,
+                Cache = new NewsCache(DataDir),
                 OpenPage = OpenPage,
                 PlayTrailer = trailer.OpenStream
             };

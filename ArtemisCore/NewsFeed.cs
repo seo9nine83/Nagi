@@ -1,4 +1,6 @@
 using System;
+using System.Web.Script.Serialization;
+using System.IO;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -75,6 +77,50 @@ namespace Artemis.Core
         public int Type { get; set; }
     }
 
+    // The last news read, kept so the section opens full on the next start while the new ones are fetched.
+    public sealed class NewsCacheFile
+    {
+        public string Owner { get; set; }
+        public List<NewsPost> Posts { get; set; } = new List<NewsPost>();
+    }
+
+    public sealed class NewsCache
+    {
+        private readonly string path;
+
+        public NewsCache(string folder) => path = Path.Combine(folder, "news.json");
+
+        // Another account's news is not shown: the file remembers whose it is.
+        public List<NewsPost> Read(string owner)
+        {
+            try
+            {
+                if (!File.Exists(path)) return new List<NewsPost>();
+                var file = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<NewsCacheFile>(File.ReadAllText(path));
+                var posts = file?.Owner == owner && file.Posts != null ? file.Posts : new List<NewsPost>();
+                foreach (var post in posts) post.Date = post.Date.ToLocalTime();
+                return posts;
+            }
+            catch (Exception error) when (error is IOException || error is ArgumentException || error is InvalidOperationException || error is UnauthorizedAccessException)
+            {
+                ArtemisLog.Info($"News: kept news unreadable ({error.GetType().Name})");
+                return new List<NewsPost>();
+            }
+        }
+
+        public void Keep(string owner, List<NewsPost> posts)
+        {
+            try
+            {
+                File.WriteAllText(path, new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(new NewsCacheFile { Owner = owner, Posts = posts }));
+            }
+            catch (Exception error) when (error is IOException || error is ArgumentException || error is InvalidOperationException || error is UnauthorizedAccessException)
+            {
+                ArtemisLog.Info($"News: news not kept ({error.GetType().Name})");
+            }
+        }
+    }
+
     // Steam's news of the account's games, each game's own announcements.
     public sealed class NewsFeed
     {
@@ -108,6 +154,8 @@ namespace Artemis.Core
 
         // The account couldn't be read, so the last answer should be asked for again.
         public bool Provisional { get; private set; }
+
+        internal string Owner => Account != null && Account.SignedIn ? Account.SteamId.ToString(CultureInfo.InvariantCulture) : "";
 
         // The games at hand, those played lately and the followed ones; the games installed are read first
         // and handed over early, the rest follows. The library comes most recently played first.
