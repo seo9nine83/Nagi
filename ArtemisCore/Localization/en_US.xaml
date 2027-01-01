@@ -262,7 +262,7 @@
     <sys:String x:Key="ArtemisCoreTextHours">{0} h</sys:String>
     <sys:String x:Key="ArtemisCoreTextHowLongToBeat">HowLongToBeat</sys:String>
     <sys:String x:Key="ArtemisCoreTextHowLongToBeatTimes">HowLongToBeat times</sys:String>
-    <sys:String x:Key="ArtemisCoreTextHowLongToBeatTimesDescription">Choose which times show on covers and on Home.</sys:String>
+    <sys:String x:Key="ArtemisCoreTextHowLongToBeatTimesDescription">Choose which HowLongToBeat times to show. Off hides them.</sys:String>
     <sys:String x:Key="ArtemisCoreTextHTTPSPort">HTTPS port</sys:String>
     <sys:String x:Key="ArtemisCoreTextIcon">Icon</sys:String>
     <sys:String x:Key="ArtemisCoreTextIGDB0">IGDB · {0}</sys:String>
@@ -724,7 +724,7 @@
     <sys:String x:Key="ArtemisCoreTextSteamGridDBCouldNotBeReached">SteamGridDB could not be reached</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamGridDBHasNoMatchForThisGame">SteamGridDB has no match for this game.</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamGridDBKey">SteamGridDB key</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSteamGridDBKeyDescription">Add your free API key from steamgriddb.com for square tiles.</sys:String>
+    <sys:String x:Key="ArtemisCoreTextSteamGridDBKeyDescription">Add your free API key from steamgriddb.com to change game images from a game’s menu.</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamSignOutConfirmation">Sign out of Steam? Artemis forgets this login and Steam ends it.</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamsSearchCantBeReachedRightNow">Steam’s search can’t be reached right now</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamsStoreCantBeReachedRightNow">Steam’s store can’t be reached right now</sys:String>
@@ -753,7 +753,7 @@
     <sys:String x:Key="ArtemisCoreTextHomeBlur">Background blur</sys:String>
     <sys:String x:Key="ArtemisCoreTextHomeBlurDescription">How blurred the game art behind Home is. 0 keeps it sharp.</sys:String>
     <sys:String x:Key="ArtemisCoreTextTabs">Tabs</sys:String>
-    <sys:String x:Key="ArtemisCoreTextTabsDescription">Set Home’s shelves and Library’s filters. Playnite’s presets are those marked “Show in fullscreen”.</sys:String>
+    <sys:String x:Key="ArtemisCoreTextTabsDescription">Choose Library’s filters. Playnite’s presets are those marked “Show in fullscreen”.</sys:String>
     <sys:String x:Key="ArtemisCoreTextTaiwan">Taiwan</sys:String>
     <sys:String x:Key="ArtemisCoreTextTakeAScreenshotWithSteamF12OrXboxGameBarWinAlt">Take a screenshot with Steam (F12) or Xbox Game Bar (Win + Alt + Print Screen).</sys:String>
     <sys:String x:Key="ArtemisCoreTextThaiBaht">Thai baht</sys:String>

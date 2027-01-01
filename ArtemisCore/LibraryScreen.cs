@@ -845,7 +845,7 @@ namespace Artemis.Core
 
             var type = panel.GetType();
             var current = settings();
-            var square = current.LibrarySquareTiles;
+            var square = current.UsesSquareArt;
             // The panel already reaches out by the last outset; the shape is for the width between the band's edges. Until a
             // new margin is laid out, the panel's width still has the old outset in it.
             if (!LaidOut(panel))

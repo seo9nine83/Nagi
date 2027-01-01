@@ -138,23 +138,6 @@ namespace Artemis.Core.Tests
             Assert.Equal("", settings.SteamGridDbKey);
         }
 
-        [Theory]
-        [InlineData("Home")]
-        [InlineData("Library")]
-        public void SquareTilesWithoutAKeySayOneIsNeeded(string group)
-        {
-            var row = SettingsCatalog.Build(new Palette[0]).Single(g => g.Name == group).Rows.Single(r => r.Label == "Square tiles");
-            var plain = row.Description;
-            var settings = new ArtemisSettings { SquareTiles = group == "Home", LibrarySquareTiles = group == "Library" };
-
-            row.Refresh(settings);
-            Assert.Equal(SettingsCatalog.SquareTilesNeedAKey, row.Description);
-
-            settings.SteamGridDbKey = Secret.Protect(Key);
-            row.Refresh(settings);
-            Assert.Equal(plain, row.Description);
-        }
-
         [Fact]
         public void ANonSteamGameNeedsItsExactName()
         {

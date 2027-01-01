@@ -409,9 +409,6 @@ namespace Artemis.Core
 
         public const string RepositoryUrl = "https://github.com/seo9nine83/Nagi";
 
-        private const string SquareTilesNeedAKeyKey = "ArtemisCoreTextSquareArtKeyRequired";
-        public static string SquareTilesNeedAKey => Words.English(SquareTilesNeedAKeyKey);
-
         public static List<SettingsGroup> Build(IEnumerable<Palette> palettes, string version = "", Func<ArtemisSettings, KeySource> keys = null,
             Func<string> steamAccount = null, Func<SecretPurpose, bool> keyRefused = null, Func<ArtemisSettings> current = null,
             Func<string> updateStatus = null)
@@ -420,12 +417,6 @@ namespace Artemis.Core
                 s => s.WallpaperBehindLogo, (s, v) => s.WallpaperBehindLogo = v);
             behindLogo.Visible = () => current?.Invoke().StartupLogo ?? true;
             var keySource = keys ?? (s => SquareKeys.OwnKey(s) != null ? KeySource.Own : KeySource.None);
-            var squareTiles = SettingRow.Switch("ArtemisCoreTextSquareTiles", "ArtemisCoreTextSquareTilesDescription",
-                s => s.SquareTiles, (s, v) => s.SquareTiles = v);
-            squareTiles.Explain = s => s.SquareTiles && keySource(s) == KeySource.None ? SquareTilesNeedAKeyKey : null;
-            var librarySquareTiles = SettingRow.Switch("ArtemisCoreTextSquareTiles", "ArtemisCoreTextLibrarySquareTilesDescription",
-                s => s.LibrarySquareTiles, (s, v) => s.LibrarySquareTiles = v);
-            librarySquareTiles.Explain = s => s.LibrarySquareTiles && keySource(s) == KeySource.None ? SquareTilesNeedAKeyKey : null;
             return new List<SettingsGroup>
             {
                 new SettingsGroup("ArtemisCoreTextLook",
@@ -439,6 +430,8 @@ namespace Artemis.Core
                         s => s.PerformanceMode, (s, v) => s.PerformanceMode = v),
                     SettingRow.Switch("ArtemisCoreTextDisplayGameArtFullScreen", "ArtemisCoreTextDisplayGameArtFullScreenDescription",
                         s => s.FullScreenGameArt, (s, v) => s.FullScreenGameArt = v),
+                    SettingRow.Slider("ArtemisCoreTextHomeBlur", "ArtemisCoreTextHomeBlurDescription", s => s.HomeBlur, (s, v) => s.HomeBlur = v,
+                        0, 100, 10, v => Words.Say("ArtemisCoreTextPercent", v)),
                     SettingRow.Switch("ArtemisCoreTextStartUpLogo", "ArtemisCoreTextStartUpLogoDescription", s => s.StartupLogo,
                         (s, v) => s.StartupLogo = v), behindLogo,
                     SettingRow.Choice("ArtemisCoreTextIdleScreenAfter", "ArtemisCoreTextIdleScreenAfterDescription",
@@ -461,20 +454,10 @@ namespace Artemis.Core
                     SettingRow.Switch("ArtemisCoreTextClock", "ArtemisCoreTextClockDescription", s => s.Clock, (s, v) => s.Clock = v),
                     SettingRow.Switch("ArtemisCoreTextControllerBattery", "ArtemisCoreTextControllerBatteryDescription", s => s.ControllerBattery,
                         (s, v) => s.ControllerBattery = v)),
-                new SettingsGroup("ArtemisCoreTextHome",
+                new SettingsGroup("ArtemisCoreTextLibrary",
                     SettingRow.Choice("ArtemisCoreTextTabs", "ArtemisCoreTextTabsDescription",
                         s => s.TabSource, (s, v) => s.TabSource = v,
                         new SettingOption(TabSource.Artemis, "ArtemisCoreTextArtemiss"), new SettingOption(TabSource.Playnite, "ArtemisCoreTextPlaynitesPresets")),
-                    SettingRow.Choice("ArtemisCoreTextDefaultShelf", "ArtemisCoreTextDefaultShelfDescription", s => s.DefaultShelf, (s, v) => s.DefaultShelf = v,
-                        new SettingOption("JumpBackIn", "ArtemisCoreTextRecent"), new SettingOption("Installed", "ArtemisCoreTextLibraryFilterInstalled"),
-                        new SettingOption("Favorites", "ArtemisCoreTextFavorites"), new SettingOption("NeverPlayed", "ArtemisCoreTextUnplayed")),
-                    squareTiles,
-                    SettingRow.Slider("ArtemisCoreTextHomeBlur", "ArtemisCoreTextHomeBlurDescription", s => s.HomeBlur, (s, v) => s.HomeBlur = v,
-                        0, 100, 10, v => Words.Say("ArtemisCoreTextPercent", v))),
-                new SettingsGroup("ArtemisCoreTextLibrary",
-                    SettingRow.Choice("ArtemisCoreTextCoverSize", "ArtemisCoreTextCoverSizeDescription", s => s.CoverSize, (s, v) => s.CoverSize = v,
-                        Options<CoverSize>("ArtemisCoreTextSmall", "ArtemisCoreTextMedium", "ArtemisCoreTextLarge")),
-                    librarySquareTiles,
                     SettingRow.Switch("ArtemisCoreTextHideLibraryGameHeader", "ArtemisCoreTextHideLibraryGameHeaderDescription",
                         s => s.HideLibraryGameHeader, (s, v) => s.HideLibraryGameHeader = v),
                     SettingRow.Choice("ArtemisCoreTextDefaultSort", "ArtemisCoreTextDefaultSortDescription", s => s.DefaultSort, (s, v) => s.DefaultSort = v,
@@ -483,14 +466,8 @@ namespace Artemis.Core
                     SettingRow.Choice("ArtemisCoreTextHowLongToBeatTimes", "ArtemisCoreTextHowLongToBeatTimesDescription", s => s.HltbTimes, (s, v) => s.HltbTimes = v,
                         Options<HltbTimes>("ArtemisCoreTextMainStoryLabel", "ArtemisCoreTextMainExtras", "ArtemisCoreTextMainExtras100", "ArtemisCoreTextCompletionist", "ArtemisCoreTextOff")),
                     SettingRow.Switch("ArtemisCoreTextPlayersOnline", "ArtemisCoreTextPlayersOnlineDescription", s => s.PlayersOnline, (s, v) => s.PlayersOnline = v),
-                    SettingRow.Switch("ArtemisCoreTextTimeline", "ArtemisCoreTextTimelineDescription", s => s.Timeline,
-                        (s, v) => s.Timeline = v),
-                    SettingRow.Switch("ArtemisCoreTextShowAgeRating", "ArtemisCoreTextShowAgeRatingDescription",
-                        s => s.ShowAgeRating, (s, v) => s.ShowAgeRating = v),
                     SettingRow.Switch("ArtemisCoreTextPauseGamesOnGuide", "ArtemisCoreTextPauseGamesOnGuideDescription",
                         s => s.PauseOnGuide, (s, v) => s.PauseOnGuide = v),
-                    SettingRow.Switch("ArtemisCoreTextAutoplayTrailerPreviews", "ArtemisCoreTextAutoplayTrailerPreviewsDescription",
-                        s => s.AutoplayTrailerPreviews, (s, v) => s.AutoplayTrailerPreviews = v),
                     SettingRow.Entry("ArtemisCoreTextSteamGridDBKey", "ArtemisCoreTextSteamGridDBKeyDescription",
                         s => KeyStatus(keySource(s)), s => SquareKeys.OwnKey(s) != null, s => s.SteamGridDbKey = "")),
                 new SettingsGroup("ArtemisCoreTextFriends",

@@ -411,7 +411,7 @@ namespace Artemis.Core
                     shell.ReconcileSectionVisibility();
                     var effective = streams.Effective(Settings.Current);
                     effectiveCoverSize = effective.CoverSize;
-                    home.ApplyTabs(Settings.Current.TabSource);
+                    home.ApplyTabs(TabSource.Artemis);
                     home.ShowTimes(Settings.Current.HltbTimes);
                     home.RefreshAgeRating();
                     home.RefreshBlur();
@@ -865,8 +865,7 @@ namespace Artemis.Core
         private void ApplySquares()
         {
             var current = Settings.Current;
-            var first = current.SquareTiles ? home.ShelfGames : current.LibrarySquareTiles ? library.VisibleSquareGames() : null;
-            squares.Apply(current.UsesSquareArt, keys.KeyFor(current), first);
+            squares.Apply(current.UsesSquareArt, keys.KeyFor(current), null);
             home.ApplyTiles(current);
             library.ApplySquareTiles(current);
         }

@@ -44,7 +44,7 @@ namespace Artemis.Core
             this.settings = settings;
             this.complete = complete;
             var catalog = SettingsCatalog.Build(Array.Empty<Palette>()).SelectMany(group => group.Rows).ToList();
-            rows = new[] { "ArtemisCoreTextDisplayGameArtFullScreen", "ArtemisCoreTextMotion", "ArtemisCoreTextCoverSize", "ArtemisCoreTextInterfaceSounds" }
+            rows = new[] { "ArtemisCoreTextDisplayGameArtFullScreen", "ArtemisCoreTextMotion", "ArtemisCoreTextInterfaceSounds" }
                 .Select(key => catalog.Single(row => row.LabelKey == key)).ToArray();
             for (var index = 0; index < rows.Length; index++)
             {

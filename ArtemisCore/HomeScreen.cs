@@ -200,7 +200,8 @@ namespace Artemis.Core
             model.Next = new ActionCommand(() => Step(1, false));
             ResourceWriter.Set(resources, "ArtemisHomeTileWidth", CoverWidth);
             if (squares != null) squares.Arrived += id => host.Dispatcher.BeginInvoke(new Action(() => SquareArrived(id)));
-            BuildTabs(settings().TabSource);
+            // Home shows one shelf without tabs: Playnite's presets are a choice for Library only.
+            BuildTabs(TabSource.Artemis);
             var initial = tabs[0];
             var games = initial.Games(api.Database.Games);
             if (games.Count == 0 && initial != tabs[0])

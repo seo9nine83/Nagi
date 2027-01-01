@@ -59,12 +59,7 @@ namespace Artemis.Core
             var look = SettingRow.Switch("ArtemisCoreTextStreamLook", "ArtemisCoreTextStreamingStreamLookDescription",
                 s => device.StreamLook, (s, v) => { })
                 .UseDeviceValue(false, value => streams.SetPreference(() => device.StreamLook = (bool)value));
-            var size = SettingRow.Choice<CoverSize?>("ArtemisCoreTextCoverSize", "ArtemisCoreTextStreamingCoverSizeDescription",
-                s => device.CoverSize, (s, v) => { }, new SettingOption(null, "ArtemisCoreTextAsInLibrarySettings"),
-                new SettingOption(CoverSize.Small, "ArtemisCoreTextSmall"), new SettingOption(CoverSize.Medium, "ArtemisCoreTextMedium"),
-                new SettingOption(CoverSize.Large, "ArtemisCoreTextLarge"))
-                .UseDeviceValue(null, value => streams.SetPreference(() => device.CoverSize = (CoverSize?)value));
-            var rows = new List<SettingRow> { look, size };
+            var rows = new List<SettingRow> { look };
             var profiles = Profiles?.Invoke() ?? new ProfileRecord[0];
             if (profiles.Count >= 2)
             {

@@ -246,62 +246,6 @@ namespace Artemis.Core.Tests
         }
 
         [Fact]
-        public void TrailerPreviewSwitchDefaultsOffAndCanBeSavedAndResetPerProfile()
-        {
-            Directory.CreateDirectory(folder);
-            File.WriteAllText(FilePath, "{\"Corners\":12}");
-            var store = new SettingsStore(FilePath, sharedPath: Path.Combine(folder, "shared.json"));
-            store.Load();
-            var row = SettingsCatalog.Build(new Palette[0]).Single(group => group.Name == "Games")
-                .Rows.Single(setting => setting.Label == "Autoplay trailer previews");
-            row.Refresh(store.Current);
-
-            Assert.False(store.Current.AutoplayTrailerPreviews);
-            Assert.Equal(false, row.DefaultValue);
-            ((ISettingsSource)store).Update(row, row.Activated());
-            Assert.True(store.Current.AutoplayTrailerPreviews);
-
-            store.SwitchTo(Path.Combine(folder, "other.json"));
-            Assert.False(store.Current.AutoplayTrailerPreviews);
-            store.SwitchTo(FilePath);
-            Assert.True(store.Current.AutoplayTrailerPreviews);
-
-            ((ISettingsSource)store).Update(row, row.DefaultValue);
-            store.SwitchTo(Path.Combine(folder, "other.json"));
-            store.SwitchTo(FilePath);
-            Assert.False(store.Current.AutoplayTrailerPreviews);
-        }
-
-        [Fact]
-        public void AgeRatingSwitchDefaultsOffAndCanBeSavedAndResetPerProfile()
-        {
-            Directory.CreateDirectory(folder);
-            File.WriteAllText(FilePath, "{\"Corners\":12}");
-            var sharedPath = Path.Combine(folder, "shared.json");
-            var store = new SettingsStore(FilePath, sharedPath: sharedPath);
-            store.Load();
-            var row = SettingsCatalog.Build(new Palette[0]).Single(group => group.Name == "Games")
-                .Rows.Single(setting => setting.Label == "Show age rating");
-            row.Refresh(store.Current);
-
-            Assert.False(store.Current.ShowAgeRating);
-            Assert.Equal(false, row.DefaultValue);
-            ((ISettingsSource)store).Update(row, row.Activated());
-
-            var reopened = new SettingsStore(FilePath, sharedPath: sharedPath);
-            reopened.Load();
-            Assert.True(reopened.Current.ShowAgeRating);
-            reopened.SwitchTo(Path.Combine(folder, "other.json"));
-            Assert.False(reopened.Current.ShowAgeRating);
-            reopened.SwitchTo(FilePath);
-            Assert.True(reopened.Current.ShowAgeRating);
-
-            ((ISettingsSource)reopened).Update(row, row.DefaultValue);
-            store.Load();
-            Assert.False(store.Current.ShowAgeRating);
-        }
-
-        [Fact]
         public void HideLibraryGameHeaderDefaultsToOffAndIsSavedPerProfile()
         {
             Directory.CreateDirectory(folder);
@@ -376,30 +320,13 @@ namespace Artemis.Core.Tests
         }
 
         [Fact]
-        public void LibrarySquareTilesPersistAndResetIndependentlyOfHome()
+        public void SquareTilesSavedEarlierNoLongerApply()
         {
             Directory.CreateDirectory(folder);
-            File.WriteAllText(FilePath, "{\"SquareTiles\":true}");
-            var store = NewStore();
-            var groups = SettingsCatalog.Build(new Palette[0]);
-            var library = groups.Single(group => group.Name == "Library");
-            var row = library.Rows.Single(item => item.Label == "Square tiles");
-            Assert.Equal(new[] { "Cover size", "Square tiles", "Hide game header", "Default sort" }, library.Rows.Select(item => item.Label));
-            row.Refresh(store.Current);
-            Assert.False(row.IsOn);
-            Assert.True(store.Current.SquareTiles);
+            File.WriteAllText(FilePath, "{\"SquareTiles\":true,\"LibrarySquareTiles\":true}");
 
-            ((ISettingsSource)store).Update(row, row.Activated());
-            row.Refresh(store.Current);
-            Assert.Equal(SettingsCatalog.SquareTilesNeedAKey, row.Description);
-            store.SwitchTo(Path.Combine(folder, "other.json"));
-            Assert.False(store.Current.LibrarySquareTiles);
-            store.SwitchTo(FilePath);
-            Assert.True(store.Current.LibrarySquareTiles);
-
-            ((ISettingsSource)store).Update(row, row.DefaultValue);
-            Assert.False(NewStore().Current.LibrarySquareTiles);
-            Assert.True(store.Current.SquareTiles);
+            Assert.False(NewStore().Current.UsesSquareArt);
+            Assert.DoesNotContain(SettingsCatalog.Build(new Palette[0]).SelectMany(group => group.Rows), row => row.Label == "Square tiles");
         }
 
         [Fact]
@@ -420,22 +347,13 @@ namespace Artemis.Core.Tests
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
             File.WriteAllText(FilePath, "{\"DefaultShelf\":\"NeverPlayed\"}");
             var current = NewStore().Current;
-            var home = SettingsCatalog.Build(new Palette[0]).Single(g => g.Name == "Home");
+            var library = SettingsCatalog.Build(new Palette[0]).Single(g => g.Name == "Library");
 
             Assert.Equal(TabSource.Artemis, current.TabSource);
             Assert.Equal("NeverPlayed", current.DefaultShelf);
-            Assert.Equal(new[] { "Tabs", "Default shelf", "Square tiles", "Background blur" }, home.Rows.Select(r => r.Label));
-            home.Rows[0].Refresh(current);
-            home.Rows[1].Refresh(current);
-            Assert.Equal("Artemis’s", home.Rows[0].ValueText);
-            Assert.Equal("Unplayed", home.Rows[1].ValueText);
-
-            var tabs = home.Rows[0];
-            tabs.Write(current, tabs.Stepped(1));
-            tabs.Refresh(current);
-            Assert.Equal("Playnite’s presets", tabs.ValueText);
-            tabs.Write(current, tabs.DefaultValue);
-            Assert.Equal(TabSource.Artemis, current.TabSource);
+            Assert.Equal(new[] { "Tabs", "Hide game header", "Default sort" }, library.Rows.Select(r => r.Label));
+            library.Rows[0].Refresh(current);
+            Assert.Equal("Artemis’s", library.Rows[0].ValueText);
         }
 
         [Fact]

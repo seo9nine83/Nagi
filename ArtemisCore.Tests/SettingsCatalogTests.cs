@@ -14,7 +14,7 @@ namespace Artemis.Core.Tests
         {
             var names = SettingsCatalog.Build(new Palette[0]).Select(g => g.Name);
 
-            Assert.Equal(new[] { "Look", "Top bar", "Home", "Library", "Games", "Friends", "Store", "Controls", "Sound", "About" }, names);
+            Assert.Equal(new[] { "Look", "Top bar", "Library", "Games", "Friends", "Store", "Controls", "Sound", "About" }, names);
         }
 
         [Fact]
@@ -148,8 +148,7 @@ namespace Artemis.Core.Tests
         {
             var games = SettingsCatalog.Build(new Palette[0]).Single(g => g.Name == "Games");
 
-            Assert.Equal(new[] { "HowLongToBeat times", "Players online", "Timeline", "Show age rating", "Pause games on Guide",
-                "Autoplay trailer previews", "SteamGridDB key" }, games.Rows.Select(r => r.Label));
+            Assert.Equal(new[] { "HowLongToBeat times", "Players online", "Pause games on Guide", "SteamGridDB key" }, games.Rows.Select(r => r.Label));
         }
 
         [Fact]

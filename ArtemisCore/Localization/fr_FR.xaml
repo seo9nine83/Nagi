@@ -262,7 +262,7 @@
     <sys:String x:Key="ArtemisCoreTextHours">{0} h</sys:String>
     <sys:String x:Key="ArtemisCoreTextHowLongToBeat">HowLongToBeat</sys:String>
     <sys:String x:Key="ArtemisCoreTextHowLongToBeatTimes">Temps HowLongToBeat</sys:String>
-    <sys:String x:Key="ArtemisCoreTextHowLongToBeatTimesDescription">Choisissez les temps affichés sur les jaquettes et sur l’accueil.</sys:String>
+    <sys:String x:Key="ArtemisCoreTextHowLongToBeatTimesDescription">Choisissez les temps HowLongToBeat à afficher. Désactivé les masque.</sys:String>
     <sys:String x:Key="ArtemisCoreTextHTTPSPort">Port HTTPS</sys:String>
     <sys:String x:Key="ArtemisCoreTextIcon">Icône</sys:String>
     <sys:String x:Key="ArtemisCoreTextIGDB0">IGDB · {0}</sys:String>
@@ -724,7 +724,7 @@
     <sys:String x:Key="ArtemisCoreTextSteamGridDBCouldNotBeReached">SteamGridDB est injoignable</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamGridDBHasNoMatchForThisGame">SteamGridDB n’a trouvé aucune correspondance pour ce jeu.</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamGridDBKey">Clé SteamGridDB</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSteamGridDBKeyDescription">Ajoutez votre clé API gratuite de steamgriddb.com pour les tuiles carrées.</sys:String>
+    <sys:String x:Key="ArtemisCoreTextSteamGridDBKeyDescription">Ajoutez votre clé API gratuite de steamgriddb.com pour changer les images d’un jeu depuis son menu.</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamSignOutConfirmation">Se déconnecter de Steam? Artemis oublie cette connexion et Steam y met fin.</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamsSearchCantBeReachedRightNow">La recherche Steam est injoignable pour le moment</sys:String>
     <sys:String x:Key="ArtemisCoreTextSteamsStoreCantBeReachedRightNow">La boutique Steam est injoignable pour le moment</sys:String>
@@ -753,7 +753,7 @@
     <sys:String x:Key="ArtemisCoreTextHomeBlur">Flou de l’arrière-plan</sys:String>
     <sys:String x:Key="ArtemisCoreTextHomeBlurDescription">Le niveau de flou de l’illustration derrière l’accueil. 0 la garde nette.</sys:String>
     <sys:String x:Key="ArtemisCoreTextTabs">Onglets</sys:String>
-    <sys:String x:Key="ArtemisCoreTextTabsDescription">Définissez les étagères de l’accueil et les filtres de la bibliothèque. Les préréglages de Playnite sont ceux marqués « Afficher en plein écran ».</sys:String>
+    <sys:String x:Key="ArtemisCoreTextTabsDescription">Choisissez les filtres de la bibliothèque. Les préréglages de Playnite sont ceux marqués « Afficher en plein écran ».</sys:String>
     <sys:String x:Key="ArtemisCoreTextTaiwan">Taïwan</sys:String>
     <sys:String x:Key="ArtemisCoreTextTakeAScreenshotWithSteamF12OrXboxGameBarWinAlt">Prenez une capture avec Steam (F12) ou la Xbox Game Bar (Win + Alt + Impr. écran).</sys:String>
     <sys:String x:Key="ArtemisCoreTextThaiBaht">Baht thaïlandais</sys:String>

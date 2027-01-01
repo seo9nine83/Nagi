@@ -43,7 +43,7 @@ namespace Artemis.Core
         internal void ApplySquareTiles(ArtemisSettings current)
         {
             if (list == null) return;
-            squareTilesOn = current.LibrarySquareTiles;
+            squareTilesOn = current.UsesSquareArt;
             prioritizeSquares = squareTilesOn && !current.SquareTiles;
             if (!prioritizeSquares) prioritizedSquares.Clear();
             if (squareTilesOn) QueueSquareTiles();

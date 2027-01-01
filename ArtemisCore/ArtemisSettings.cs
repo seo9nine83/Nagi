@@ -90,7 +90,8 @@ namespace Artemis.Core
         // Shared by every profile, like the keys.
         public bool CheckForUpdates { get; set; } = true;
 
-        internal bool UsesSquareArt => SquareTiles || LibrarySquareTiles;
+        // The theme shows 2:3 covers only. Square tiles saved by an earlier version stay in the file but are not used.
+        internal bool UsesSquareArt => false;
 
         public ArtemisSettings Clone() => (ArtemisSettings)MemberwiseClone();
     }
