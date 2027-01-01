@@ -66,14 +66,14 @@ namespace Artemis.Core.Tests
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpx1wAAAABJRU5ErkJggg=="));
             var icons = new CollectionIcons(Folder(), own);
             Assert.IsType<System.Windows.Media.Imaging.BitmapImage>(icons.Find("Steam").Image);
-            Assert.IsType<DrawingImage>(icons.Find("Xbox Series").Image);
+            Assert.IsType<DrawingImage>(icons.Find("Age of Empires").Image);
             File.Copy(Path.Combine(own, "steam.png"), Path.Combine(own, "ps2.png"));
             File.Copy(Path.Combine(own, "steam.png"), Path.Combine(own, "Resident Evil.png"));
             File.Copy(Path.Combine(own, "steam.png"), Path.Combine(own, "Mi Saga Rara.png"));
             icons = new CollectionIcons(Folder(), own);
             foreach (var name in new[] { "Sony PlayStation 2", "Resident Evil Collection", "Mi saga rara" })
                 Assert.True(icons.Find(name).IsArt, name);
-            Assert.False(icons.Find("Xbox Series").IsArt);
+            Assert.False(icons.Find("Age of Empires").IsArt);
             Directory.Delete(own, true);
         }
 
