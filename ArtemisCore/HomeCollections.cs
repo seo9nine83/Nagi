@@ -24,7 +24,6 @@ namespace Artemis.Core
         public Brush IconEdge { get; internal set; }
         // A picture fills the box; a line icon sits inside it.
         internal bool IsArt { get; set; }
-        internal bool HasOwnArt { get; set; }
         public double IconBoxSize => IsArt ? 72 : 62;
         public double IconSize => IsArt ? 70 : 34;
         public double ChipIconSize => IsArt ? 38 : 26;
@@ -163,8 +162,6 @@ namespace Artemis.Core
                 filter.IconFill = icon.Fill;
                 filter.IconEdge = icon.Edge;
                 filter.IsArt = icon.IsArt;
-                // The general "collections" picture does not count as a series' or category's own.
-                filter.HasOwnArt = icon.IsArt && icon.Key != "collections";
             }
 
             return filters;

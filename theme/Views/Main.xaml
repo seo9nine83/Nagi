@@ -329,23 +329,34 @@
                             <Button Command="{Binding Pick}" Focusable="False" Cursor="Hand" Margin="8,0">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="Face" CornerRadius="12" Background="#01FFFFFF" Padding="12,12,12,10">
-                                            <StackPanel>
-                                                <Border x:Name="Line" Height="2" CornerRadius="1" Background="#26FFFFFF" Margin="0,0,0,12" />
-                                                <DockPanel>
-                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Ago}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="11" Foreground="#FF94A3B8" />
-                                                    <TextBlock Text="{Binding Label}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="11" Foreground="#FF94A3B8" />
-                                                </DockPanel>
-                                                <TextBlock x:Name="Title" Text="{Binding Title}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="17" FontWeight="Bold" Foreground="#FFCBD5E1" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
-                                                <TextBlock Text="{Binding Source}" FontSize="12" Foreground="#FF94A3B8" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
-                                            </StackPanel>
-                                        </Border>
+                                        <Grid>
+                                            <Border x:Name="Face" CornerRadius="12" Background="#01FFFFFF" Padding="10,10,10,8" BorderThickness="2" BorderBrush="Transparent">
+                                                <StackPanel>
+                                                    <Border x:Name="Line" Height="2" CornerRadius="1" Background="#26FFFFFF" Margin="0,0,0,12" />
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Ago}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="11" Foreground="#FF94A3B8" />
+                                                        <TextBlock Text="{Binding Label}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="11" Foreground="#FF94A3B8" />
+                                                    </DockPanel>
+                                                    <TextBlock x:Name="Title" Text="{Binding Title}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="17" FontWeight="Bold" Foreground="#FFCBD5E1" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+                                                    <TextBlock Text="{Binding Source}" FontSize="12" Foreground="#FF94A3B8" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Control x:Name="Glint" Style="{DynamicResource ArtemisShineStyle}" Tag="12" Visibility="Collapsed" />
+                                        </Grid>
                                         <ControlTemplate.Triggers>
                                             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                                                 <Setter TargetName="Face" Property="Background" Value="#17FFFFFF" />
-                                                <Setter TargetName="Line" Property="Background" Value="#FFFFFFFF" />
+                                                <Setter TargetName="Line" Property="Background" Value="{DynamicResource ArtemisGameRingBrush}" />
                                                 <Setter TargetName="Title" Property="Foreground" Value="#FFFFFFFF" />
                                             </DataTrigger>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding IsCurrent}" Value="True" />
+                                                    <Condition Binding="{Binding DataContext.ReadFocused, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="False" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource ArtemisGameRingBrush}" />
+                                                <Setter TargetName="Glint" Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </Button.Template>
@@ -520,6 +531,21 @@
                     </StackPanel>
                     <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="58" FontWeight="ExtraBold" MaxWidth="1400" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
                 </StackPanel>
+                <!-- The focused collection's covers, as tall as the title beside them, over the counter. -->
+                <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Width="160" Height="108" Margin="0,244,0,0" Visibility="{Binding Fan.FanVisibility, FallbackValue=Collapsed}">
+                    <Border Width="68" Height="102" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding Fan.SecondVisibility, FallbackValue=Collapsed}">
+                        <Border.Background><ImageBrush ImageSource="{Binding Fan.Second}" Stretch="UniformToFill" /></Border.Background>
+                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="-12" /><TranslateTransform X="-30" Y="1" /></TransformGroup></Border.RenderTransform>
+                    </Border>
+                    <Border Width="68" Height="102" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding Fan.ThirdVisibility, FallbackValue=Collapsed}">
+                        <Border.Background><ImageBrush ImageSource="{Binding Fan.Third}" Stretch="UniformToFill" /></Border.Background>
+                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="12" /><TranslateTransform X="30" Y="1" /></TransformGroup></Border.RenderTransform>
+                    </Border>
+                    <Border Width="68" Height="102" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Border.Background><ImageBrush ImageSource="{Binding Fan.First}" Stretch="UniformToFill" /></Border.Background>
+                        <Border.RenderTransform><TransformGroup><RotateTransform Angle="0" /><TranslateTransform X="0" Y="1" /></TransformGroup></Border.RenderTransform>
+                    </Border>
+                </Grid>
                 <StackPanel VerticalAlignment="Bottom">
                 <DockPanel Margin="0,0,0,14" LastChildFill="False">
                     <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Tabs}" Focusable="False" VerticalAlignment="Center" Margin="-4,0,0,0">
@@ -587,21 +613,7 @@
                                         <Grid>
                                             <Border x:Name="Card" CornerRadius="14" Background="{DynamicResource ArtemisCardBrush}" BorderBrush="#1CFFFFFF" BorderThickness="2" Padding="18,0">
                                                 <DockPanel>
-                                                    <Grid DockPanel.Dock="Left" Width="88" Margin="0,0,16,0" Visibility="{Binding FanVisibility}">
-                                                        <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding SecondVisibility}">
-                                                            <Border.Background><ImageBrush ImageSource="{Binding Second}" Stretch="UniformToFill" /></Border.Background>
-                                                            <Border.RenderTransform><TransformGroup><RotateTransform Angle="-12" /><TranslateTransform X="-17" Y="1" /></TransformGroup></Border.RenderTransform>
-                                                        </Border>
-                                                        <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding ThirdVisibility}">
-                                                            <Border.Background><ImageBrush ImageSource="{Binding Third}" Stretch="UniformToFill" /></Border.Background>
-                                                            <Border.RenderTransform><TransformGroup><RotateTransform Angle="12" /><TranslateTransform X="17" Y="1" /></TransformGroup></Border.RenderTransform>
-                                                        </Border>
-                                                        <Border Width="46" Height="69" CornerRadius="6" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality">
-                                                            <Border.Background><ImageBrush ImageSource="{Binding First}" Stretch="UniformToFill" /></Border.Background>
-                                                            <Border.RenderTransform><TransformGroup><RotateTransform Angle="0" /><TranslateTransform X="0" Y="0" /></TransformGroup></Border.RenderTransform>
-                                                        </Border>
-                                                    </Grid>
-                                                    <Border DockPanel.Dock="Left" Width="{Binding Filter.IconBoxSize}" Height="{Binding Filter.IconBoxSize}" CornerRadius="16" BorderThickness="1" Background="{Binding Filter.IconFill}" BorderBrush="{Binding Filter.IconEdge}" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="{Binding IconVisibility}">
+                                                    <Border DockPanel.Dock="Left" Width="{Binding Filter.IconBoxSize}" Height="{Binding Filter.IconBoxSize}" CornerRadius="16" BorderThickness="1" Background="{Binding Filter.IconFill}" BorderBrush="{Binding Filter.IconEdge}" VerticalAlignment="Center" Margin="0,0,16,0">
                                                         <Image Source="{Binding Filter.Icon}" Width="{Binding Filter.IconSize}" Height="{Binding Filter.IconSize}" RenderOptions.BitmapScalingMode="HighQuality" />
                                                     </Border>
                                                     <StackPanel VerticalAlignment="Center">
@@ -5580,11 +5592,11 @@
                                                         <ColumnDefinition Width="170" />
                                                         <ColumnDefinition Width="260" />
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Height="48" CornerRadius="8">
+                                                    <Border Height="48" CornerRadius="5">
                                                         <Border.Background>
                                                             <SolidColorBrush Color="{DynamicResource ArtemisInkColor}" Opacity="0.1" />
                                                         </Border.Background>
-                                                        <Border CornerRadius="8">
+                                                        <Border CornerRadius="5">
                                                             <Border.Background>
                                                                 <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" />
                                                             </Border.Background>

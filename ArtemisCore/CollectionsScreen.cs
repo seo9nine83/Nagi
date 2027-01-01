@@ -32,15 +32,11 @@ namespace Artemis.Core
         private ImageSource second;
         private ImageSource third;
 
-        // Series and genres fan out their first covers unless they have a picture; platforms and sources keep their icon.
-        internal bool Fans => !Filter.HasOwnArt &&
-            (Filter.Key.StartsWith("series", StringComparison.Ordinal) || Filter.Key.StartsWith("category", StringComparison.Ordinal));
         internal bool CoversAsked { get; set; }
-        public ImageSource First { get => first; internal set { Set(ref first, value); Notify(nameof(FanVisibility)); Notify(nameof(IconVisibility)); } }
+        public ImageSource First { get => first; internal set { Set(ref first, value); Notify(nameof(FanVisibility)); } }
         public ImageSource Second { get => second; internal set { Set(ref second, value); Notify(nameof(SecondVisibility)); } }
         public ImageSource Third { get => third; internal set { Set(ref third, value); Notify(nameof(ThirdVisibility)); } }
         public Visibility FanVisibility => first != null ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility IconVisibility => first == null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility SecondVisibility => second != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility ThirdVisibility => third != null ? Visibility.Visible : Visibility.Collapsed;
 
@@ -61,6 +57,10 @@ namespace Artemis.Core
         private string total;
         private string name;
         private string counter;
+        private CollectionCard fan;
+
+        // The focused collection, for the fan of its covers.
+        public CollectionCard Fan { get => fan; internal set => Set(ref fan, value); }
 
         // A picture of one of the focused collection's games, and the one it fades in over.
         public ImageSource Art { get => art; internal set => Set(ref art, value); }
@@ -83,7 +83,7 @@ namespace Artemis.Core
         private const int Columns = 4;
         private const int Rows = 4;
 
-        private const int FanDecodeWidth = 112;
+        private const int FanDecodeWidth = 160;
 
         private readonly Dictionary<string, BitmapSource> pictures = new Dictionary<string, BitmapSource>();
         private readonly LiveState live;
@@ -223,13 +223,13 @@ namespace Artemis.Core
             for (var i = 0; i < cards.Count; i++) cards[i].IsFocused = !onTabs && i == at;
             var view = cards.Skip(top * Columns).Take(Rows * Columns).ToList();
             if (!view.SequenceEqual(model.Shown)) model.Shown = view;
-            LoadFans(view);
             ShowHero();
         }
 
         private void ShowHero()
         {
             var filter = at < cards.Count ? cards[at].Filter : null;
+            model.Fan = at < cards.Count ? cards[at] : null;
             model.Name = filter?.Name.ToUpper(CultureInfo.CurrentCulture);
             model.Kicker = filter == null ? null : (filter.Kind + " \u2022 " + filter.Line).ToUpper(CultureInfo.CurrentCulture);
             model.Total = (cards.Count + " " + (cards.Count == 1 ? T("collection", "colecci\u00f3n") : T("collections", "colecciones")))
@@ -244,6 +244,7 @@ namespace Artemis.Core
                 {
                     artDelay.Stop();
                     LoadArt(artOf);
+                    LoadFan(model.Fan);
                 };
             }
 
@@ -283,37 +284,30 @@ namespace Artemis.Core
             }).ContinueWith(t => ArtemisLog.Error("Collections: the background failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }
 
-        // Only the cards on screen read their covers, small and off the UI thread.
-        private void LoadFans(List<CollectionCard> view)
+        // Only the focused collection reads its covers, small and off the UI thread.
+        private void LoadFan(CollectionCard card)
         {
-            var wanted = view.Where(card => card.Fans && !card.CoversAsked).ToList();
-            if (wanted.Count == 0 || host == null) return;
-            var asked = wanted.Select(card =>
-            {
-                card.CoversAsked = true;
-                return new { Card = card, Paths = popup.CoverPaths(card.Filter, 3) };
-            }).ToList();
+            if (card == null || card.CoversAsked || host == null) return;
+            card.CoversAsked = true;
+            var paths = popup.CoverPaths(card.Filter, 3);
             var known = new Dictionary<string, BitmapSource>(pictures);
             var dispatcher = host.Dispatcher;
             Task.Run(() =>
             {
-                foreach (var item in asked)
+                var found = new List<KeyValuePair<string, BitmapSource>>();
+                foreach (var path in paths)
                 {
-                    var found = new List<KeyValuePair<string, BitmapSource>>();
-                    foreach (var path in item.Paths)
-                    {
-                        if (!known.TryGetValue(path, out var picture)) known[path] = picture = ArtLoader.Decode(path, FanDecodeWidth);
-                        if (picture != null) found.Add(new KeyValuePair<string, BitmapSource>(path, picture));
-                    }
-
-                    dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        foreach (var pair in found) pictures[pair.Key] = pair.Value;
-                        if (found.Count > 1) item.Card.Second = found[1].Value;
-                        if (found.Count > 2) item.Card.Third = found[2].Value;
-                        if (found.Count > 0) item.Card.First = found[0].Value;
-                    }));
+                    if (!known.TryGetValue(path, out var picture)) picture = ArtLoader.Decode(path, FanDecodeWidth);
+                    if (picture != null) found.Add(new KeyValuePair<string, BitmapSource>(path, picture));
                 }
+
+                dispatcher.BeginInvoke(new Action(() =>
+                {
+                    foreach (var pair in found) pictures[pair.Key] = pair.Value;
+                    if (found.Count > 1) card.Second = found[1].Value;
+                    if (found.Count > 2) card.Third = found[2].Value;
+                    if (found.Count > 0) card.First = found[0].Value;
+                }));
             }).ContinueWith(t => ArtemisLog.Error("Collections: covers failed", t.Exception), TaskContinuationOptions.OnlyOnFaulted);
         }
 
