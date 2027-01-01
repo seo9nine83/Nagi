@@ -144,7 +144,7 @@ namespace Artemis.Core.Tests
             }, LibraryFilters.PlayniteResourceKeys);
             IEnumerable<string> Lookup(string key) => shipped.TryGetValue(key, out var found) ? found : Enumerable.Empty<string>();
             var names = BuiltInChips(c => { }).SelectMany(c => LibraryFilters.NamesOf(c.Key, c.Label, Lookup));
-            var presets = new[] { Preset("Todo"), Preset("Installés"), Preset("Récents"), Preset("Applications") };
+            var presets = new[] { Preset("Tous"), Preset("Installés"), Preset("Récents"), Preset("Applications") };
 
             Assert.Equal(new[] { "Récents", "Applications" }, LibraryFilters.WithoutNames(presets, names).Select(p => p.Name));
         }
@@ -171,7 +171,7 @@ namespace Artemis.Core.Tests
             {
                 var custom = Preset("ArtemisCoreTextAll");
                 var tabs = LibraryFilters.BuildTabs(TabSource.Playnite, false,
-                    new[] { Preset("All"), Preset("Tous"), custom }, NoWords).ToList();
+                    new[] { Preset("All"), Preset("Todo"), custom }, NoWords).ToList();
                 Assert.Equal(new[] { label, custom.Name }, tabs.Select(tab => LibraryFilters.Chip(tab, _ => { }).Label));
                 Assert.Same(custom, tabs[1].Preset);
             }

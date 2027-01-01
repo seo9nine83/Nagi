@@ -193,7 +193,7 @@
     <sys:String x:Key="ArtemisCoreTextEuro">Euro</sys:String>
     <sys:String x:Key="ArtemisCoreTextEveryStartup">En cada inicio</sys:String>
     <sys:String x:Key="ArtemisCoreTextExitPlaynite">Salir de Playnite</sys:String>
-    <sys:String x:Key="ArtemisCoreTextQuickEndStream">Terminar transmisión</sys:String>
+    <sys:String x:Key="ArtemisCoreTextQuickEndStream">Terminar</sys:String>
     <sys:String x:Key="ArtemisCoreTextQuickExit">Salir</sys:String>
     <sys:String x:Key="ArtemisCoreTextExitStream">Salir de la transmisión</sys:String>
     <sys:String x:Key="ArtemisCoreTextExtras">+ Extras</sys:String>
