@@ -71,7 +71,6 @@
     <sys:String x:Key="ArtemisCoreTextApply">Appliquer</sys:String>
     <sys:String x:Key="ArtemisCoreTextApplyingImages">Application des images…</sys:String>
     <sys:String x:Key="ArtemisCoreTextApproveTheSignInInTheSteamApp">Approuvez la connexion dans l’application Steam</sys:String>
-    <sys:String x:Key="ArtemisCoreTextAsInLibrarySettings">Selon les paramètres de la bibliothèque</sys:String>
     <sys:String x:Key="ArtemisCoreTextAsk">Demander</sys:String>
     <sys:String x:Key="ArtemisCoreTextAskingSteamForACode">Demande d’un code à Steam…</sys:String>
     <sys:String x:Key="ArtemisCoreTextAudio">Audio</sys:String>
@@ -148,8 +147,6 @@
     <sys:String x:Key="ArtemisCoreTextCouldNotSaveTheScreenshotSource">Impossible d’enregistrer la source des captures d’écran.</sys:String>
     <sys:String x:Key="ArtemisCoreTextCouldntEndTheStream">Impossible d’arrêter la diffusion</sys:String>
     <sys:String x:Key="ArtemisCoreTextCover">Jaquette</sys:String>
-    <sys:String x:Key="ArtemisCoreTextCoverSize">Taille des jaquettes</sys:String>
-    <sys:String x:Key="ArtemisCoreTextCoverSizeDescription">Choisissez la taille des jaquettes. La bibliothèque en place autant que possible sur chaque rangée.</sys:String>
     <sys:String x:Key="ArtemisCoreTextCozy">Douillet</sys:String>
     <sys:String x:Key="ArtemisCoreTextCreateAnAPITokenInVibepollosWebUIThenEnterItIn">Créez un jeton d’API dans l’interface web de Vibepollo, puis entrez-le dans Jeton Vibepollo ci-dessous.</sys:String>
     <sys:String x:Key="ArtemisCoreTextCtrlV">Ctrl+V</sys:String>
@@ -162,8 +159,6 @@
     <sys:String x:Key="ArtemisCoreTextDeals">Aubaines</sys:String>
     <sys:String x:Key="ArtemisCoreTextDeepDiscounts">Gros rabais</sys:String>
     <sys:String x:Key="ArtemisCoreTextDefaultOrder">Ordre par défaut</sys:String>
-    <sys:String x:Key="ArtemisCoreTextDefaultShelf">Étagère par défaut</sys:String>
-    <sys:String x:Key="ArtemisCoreTextDefaultShelfDescription">Choisissez l’étagère sur laquelle l’accueil s’ouvre.</sys:String>
     <sys:String x:Key="ArtemisCoreTextHideLibraryGameHeader">Masquer l’en-tête du jeu</sys:String>
     <sys:String x:Key="ArtemisCoreTextHideLibraryGameHeaderDescription">Masquez les détails du jeu sélectionné, remontez les filtres et les jaquettes et affichez son illustration en plein écran.</sys:String>
     <sys:String x:Key="ArtemisCoreTextDefaultSort">Tri par défaut</sys:String>
@@ -315,7 +310,6 @@
     <sys:String x:Key="ArtemisCoreTextKuwaitiDinar">Dinar koweïtien</sys:String>
     <sys:String x:Key="ArtemisCoreTextLanguage">Langue</sys:String>
     <sys:String x:Key="ArtemisCoreTextLanguageDisplayAudio">Langue, affichage et audio</sys:String>
-    <sys:String x:Key="ArtemisCoreTextLarge">Grande</sys:String>
     <sys:String x:Key="ArtemisCoreTextLastMonth">le mois dernier</sys:String>
     <sys:String x:Key="ArtemisCoreTextLastOnline0">Vu en ligne {0}</sys:String>
     <sys:String x:Key="ArtemisCoreTextLastPlayed">Dernière partie</sys:String>
@@ -476,10 +470,6 @@
     <sys:String x:Key="ArtemisCoreTextPause">Pause</sys:String>
     <sys:String x:Key="ArtemisCoreTextPaused">En pause</sys:String>
     <sys:String x:Key="ArtemisCoreTextPaused0">En pause · {0}</sys:String>
-    <sys:String x:Key="ArtemisCoreTextShowAgeRating">Afficher la cote d’âge</sys:String>
-    <sys:String x:Key="ArtemisCoreTextShowAgeRatingDescription">Affichez la cote d’âge du jeu enregistrée dans Playnite à l’accueil et sur la page du jeu.</sys:String>
-    <sys:String x:Key="ArtemisCoreTextAutoplayTrailerPreviews">Aperçu automatique des bandes-annonces</sys:String>
-    <sys:String x:Key="ArtemisCoreTextAutoplayTrailerPreviewsDescription">Lancez un aperçu en sourdine sur la page du jeu si une bande-annonce a été téléchargée.</sys:String>
     <sys:String x:Key="ArtemisCoreTextPauseGamesOnGuide">Mettre les jeux en pause avec Guide</sys:String>
     <sys:String x:Key="ArtemisCoreTextPauseGamesOnGuideDescription">Coupez le son du jeu et figez-le tant que Artemis est au premier plan. Les jeux en ligne sont seulement mis en sourdine.</sys:String>
     <sys:String x:Key="ArtemisCoreTextPC">PC</sys:String>
@@ -651,7 +641,6 @@
     <sys:String x:Key="ArtemisCoreTextSingaporeDollar">Dollar de Singapour</sys:String>
     <sys:String x:Key="ArtemisCoreTextSky">Ciel</sys:String>
     <sys:String x:Key="ArtemisCoreTextSleep">Veille</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSmall">Petite</sys:String>
     <sys:String x:Key="ArtemisCoreTextSnappy">Vif</sys:String>
     <sys:String x:Key="ArtemisCoreTextSort">Trier</sys:String>
     <sys:String x:Key="ArtemisCoreTextSort0">Tri : {0}</sys:String>
@@ -666,11 +655,7 @@
     <sys:String x:Key="ArtemisCoreTextSpain">Espagne</sys:String>
     <sys:String x:Key="ArtemisCoreTextSpeakers">Haut-parleurs</sys:String>
     <sys:String x:Key="ArtemisCoreTextSports">Sports</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSquareArtKeyRequired">Ajoutez une clé SteamGridDB dans Jeux pour télécharger des images carrées. Les tuiles affichent les images carrées enregistrées ou les jaquettes recadrées.</sys:String>
     <sys:String x:Key="ArtemisCoreTextSquareCover">Jaquette carrée</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSquareTiles">Tuiles carrées</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSquareTilesDescription">Affichez des images carrées sur l’étagère de l’accueil.</sys:String>
-    <sys:String x:Key="ArtemisCoreTextLibrarySquareTilesDescription">Affichez des images carrées dans la grille de la bibliothèque.</sys:String>
     <sys:String x:Key="ArtemisCoreTextStarting">Démarrage…</sys:String>
     <sys:String x:Key="ArtemisCoreTextStartingThrough0">Démarrage via {0}…</sys:String>
     <sys:String x:Key="ArtemisCoreTextStartUpLogo">Logo au démarrage</sys:String>
@@ -736,7 +721,6 @@
     <sys:String x:Key="ArtemisCoreTextStoryRich">Riche en histoire</sys:String>
     <sys:String x:Key="ArtemisCoreTextStrategy">Stratégie</sys:String>
     <sys:String x:Key="ArtemisCoreTextStreaming">Diffusion</sys:String>
-    <sys:String x:Key="ArtemisCoreTextStreamingCoverSizeDescription">Utilisez cette taille de jaquette dans la bibliothèque pendant la diffusion.</sys:String>
     <sys:String x:Key="ArtemisCoreTextStreamingDeviceCouldNotBeIdentified">Impossible d’identifier l’appareil de diffusion</sys:String>
     <sys:String x:Key="ArtemisCoreTextStreamingHTTPSPortDescription">Entrez le port HTTPS local de Vibepollo.</sys:String>
     <sys:String x:Key="ArtemisCoreTextStreamingProfileDescription">Connectez ce profil quand Playnite démarre pendant que cet appareil diffuse.</sys:String>
@@ -769,7 +753,6 @@
     <sys:String x:Key="ArtemisCoreTextThisTrailerCantBePlayed">Impossible de lire cette bande-annonce</sys:String>
     <sys:String x:Key="ArtemisCoreTextThisVersionOfPlayniteAchievementsIsntSupportedYet">Cette version de Playnite Achievements n’est pas encore prise en charge</sys:String>
     <sys:String x:Key="ArtemisCoreTextTimeline">Chronologie</sys:String>
-    <sys:String x:Key="ArtemisCoreTextTimelineDescription">Affichez l’historique jour par jour de la page du jeu, tiré de GameActivity et Playnite Achievements.</sys:String>
     <sys:String x:Key="ArtemisCoreTextToday">Aujourd’hui</sys:String>
     <sys:String x:Key="ArtemisCoreTextToday2">aujourd’hui</sys:String>
     <sys:String x:Key="ArtemisCoreTextTokenAdded0">Jeton ajouté ({0})</sys:String>

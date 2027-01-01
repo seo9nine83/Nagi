@@ -71,7 +71,6 @@
     <sys:String x:Key="ArtemisCoreTextApply">Apply</sys:String>
     <sys:String x:Key="ArtemisCoreTextApplyingImages">Applying images…</sys:String>
     <sys:String x:Key="ArtemisCoreTextApproveTheSignInInTheSteamApp">Approve the sign-in in the Steam app</sys:String>
-    <sys:String x:Key="ArtemisCoreTextAsInLibrarySettings">As in Library settings</sys:String>
     <sys:String x:Key="ArtemisCoreTextAsk">Ask</sys:String>
     <sys:String x:Key="ArtemisCoreTextAskingSteamForACode">Asking Steam for a code…</sys:String>
     <sys:String x:Key="ArtemisCoreTextAudio">Audio</sys:String>
@@ -148,8 +147,6 @@
     <sys:String x:Key="ArtemisCoreTextCouldNotSaveTheScreenshotSource">Could not save the screenshot source.</sys:String>
     <sys:String x:Key="ArtemisCoreTextCouldntEndTheStream">Couldn’t end the stream</sys:String>
     <sys:String x:Key="ArtemisCoreTextCover">Cover</sys:String>
-    <sys:String x:Key="ArtemisCoreTextCoverSize">Cover size</sys:String>
-    <sys:String x:Key="ArtemisCoreTextCoverSizeDescription">Choose how big covers are. Library fits as many on each row as it can.</sys:String>
     <sys:String x:Key="ArtemisCoreTextCozy">Cozy</sys:String>
     <sys:String x:Key="ArtemisCoreTextCreateAnAPITokenInVibepollosWebUIThenEnterItIn">Create an API token in Vibepollo’s web UI, then enter it in Vibepollo token below.</sys:String>
     <sys:String x:Key="ArtemisCoreTextCtrlV">Ctrl+V</sys:String>
@@ -162,8 +159,6 @@
     <sys:String x:Key="ArtemisCoreTextDeals">Deals</sys:String>
     <sys:String x:Key="ArtemisCoreTextDeepDiscounts">Deep discounts</sys:String>
     <sys:String x:Key="ArtemisCoreTextDefaultOrder">Default order</sys:String>
-    <sys:String x:Key="ArtemisCoreTextDefaultShelf">Default shelf</sys:String>
-    <sys:String x:Key="ArtemisCoreTextDefaultShelfDescription">Choose the shelf Home opens on.</sys:String>
     <sys:String x:Key="ArtemisCoreTextHideLibraryGameHeader">Hide game header</sys:String>
     <sys:String x:Key="ArtemisCoreTextHideLibraryGameHeaderDescription">Hide the selected game’s details, move the filters and covers up, and show its background art full screen.</sys:String>
     <sys:String x:Key="ArtemisCoreTextDefaultSort">Default sort</sys:String>
@@ -315,7 +310,6 @@
     <sys:String x:Key="ArtemisCoreTextKuwaitiDinar">Kuwaiti dinar</sys:String>
     <sys:String x:Key="ArtemisCoreTextLanguage">Language</sys:String>
     <sys:String x:Key="ArtemisCoreTextLanguageDisplayAudio">Language, display and audio</sys:String>
-    <sys:String x:Key="ArtemisCoreTextLarge">Large</sys:String>
     <sys:String x:Key="ArtemisCoreTextLastMonth">last month</sys:String>
     <sys:String x:Key="ArtemisCoreTextLastOnline0">Last online {0}</sys:String>
     <sys:String x:Key="ArtemisCoreTextLastPlayed">Last played</sys:String>
@@ -476,10 +470,6 @@
     <sys:String x:Key="ArtemisCoreTextPause">Pause</sys:String>
     <sys:String x:Key="ArtemisCoreTextPaused">Paused</sys:String>
     <sys:String x:Key="ArtemisCoreTextPaused0">Paused · {0}</sys:String>
-    <sys:String x:Key="ArtemisCoreTextShowAgeRating">Show age rating</sys:String>
-    <sys:String x:Key="ArtemisCoreTextShowAgeRatingDescription">Show the game's age rating from Playnite on Home and in Game Information.</sys:String>
-    <sys:String x:Key="ArtemisCoreTextAutoplayTrailerPreviews">Autoplay trailer previews</sys:String>
-    <sys:String x:Key="ArtemisCoreTextAutoplayTrailerPreviewsDescription">Start a muted preview on the game page when a downloaded trailer is available.</sys:String>
     <sys:String x:Key="ArtemisCoreTextPauseGamesOnGuide">Pause games on Guide</sys:String>
     <sys:String x:Key="ArtemisCoreTextPauseGamesOnGuideDescription">Mute the game and freeze it while Artemis is in front. Online games are only muted.</sys:String>
     <sys:String x:Key="ArtemisCoreTextPC">PC</sys:String>
@@ -651,7 +641,6 @@
     <sys:String x:Key="ArtemisCoreTextSingaporeDollar">Singapore dollar</sys:String>
     <sys:String x:Key="ArtemisCoreTextSky">Sky</sys:String>
     <sys:String x:Key="ArtemisCoreTextSleep">Sleep</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSmall">Small</sys:String>
     <sys:String x:Key="ArtemisCoreTextSnappy">Snappy</sys:String>
     <sys:String x:Key="ArtemisCoreTextSort">Sort</sys:String>
     <sys:String x:Key="ArtemisCoreTextSort0">Sort: {0}</sys:String>
@@ -666,11 +655,7 @@
     <sys:String x:Key="ArtemisCoreTextSpain">Spain</sys:String>
     <sys:String x:Key="ArtemisCoreTextSpeakers">Speakers</sys:String>
     <sys:String x:Key="ArtemisCoreTextSports">Sports</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSquareArtKeyRequired">Add a SteamGridDB key in Games to download square art. Tiles use saved square art or cropped covers.</sys:String>
     <sys:String x:Key="ArtemisCoreTextSquareCover">Square cover</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSquareTiles">Square tiles</sys:String>
-    <sys:String x:Key="ArtemisCoreTextSquareTilesDescription">Show square artwork on Home’s shelf.</sys:String>
-    <sys:String x:Key="ArtemisCoreTextLibrarySquareTilesDescription">Show square artwork in the Library grid.</sys:String>
     <sys:String x:Key="ArtemisCoreTextStarting">Starting…</sys:String>
     <sys:String x:Key="ArtemisCoreTextStartingThrough0">Starting through {0}…</sys:String>
     <sys:String x:Key="ArtemisCoreTextStartUpLogo">Startup logo</sys:String>
@@ -736,7 +721,6 @@
     <sys:String x:Key="ArtemisCoreTextStoryRich">Story rich</sys:String>
     <sys:String x:Key="ArtemisCoreTextStrategy">Strategy</sys:String>
     <sys:String x:Key="ArtemisCoreTextStreaming">Streaming</sys:String>
-    <sys:String x:Key="ArtemisCoreTextStreamingCoverSizeDescription">Use this cover size in Library while this device is streaming.</sys:String>
     <sys:String x:Key="ArtemisCoreTextStreamingDeviceCouldNotBeIdentified">Streaming device could not be identified</sys:String>
     <sys:String x:Key="ArtemisCoreTextStreamingHTTPSPortDescription">Enter Vibepollo’s local HTTPS port.</sys:String>
     <sys:String x:Key="ArtemisCoreTextStreamingProfileDescription">Sign in this profile when Playnite starts while this device is streaming.</sys:String>
@@ -769,7 +753,6 @@
     <sys:String x:Key="ArtemisCoreTextThisTrailerCantBePlayed">This trailer can’t be played</sys:String>
     <sys:String x:Key="ArtemisCoreTextThisVersionOfPlayniteAchievementsIsntSupportedYet">This version of Playnite Achievements isn’t supported yet</sys:String>
     <sys:String x:Key="ArtemisCoreTextTimeline">Timeline</sys:String>
-    <sys:String x:Key="ArtemisCoreTextTimelineDescription">Show the game page’s day-by-day history from GameActivity and Playnite Achievements.</sys:String>
     <sys:String x:Key="ArtemisCoreTextToday">Today</sys:String>
     <sys:String x:Key="ArtemisCoreTextToday2">today</sys:String>
     <sys:String x:Key="ArtemisCoreTextTokenAdded0">Token added ({0})</sys:String>

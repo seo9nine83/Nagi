@@ -25,18 +25,6 @@ namespace Artemis.Core.Tests
             Assert.Equal("", settings.SteamGridDbKey);
         }
 
-        [Theory]
-        [InlineData(false, false, false)]
-        [InlineData(true, false, true)]
-        [InlineData(false, true, true)]
-        [InlineData(true, true, true)]
-        public void EitherScreenCanEnableSquareArtwork(bool home, bool library, bool enabled)
-        {
-            var settings = new ArtemisSettings { SquareTiles = home, LibrarySquareTiles = library };
-
-            Assert.Equal(enabled, settings.UsesSquareArt);
-        }
-
         [Fact]
         public void AManualSquareTakesPriorityOverTheDownloadedFileWithoutAKey()
         {
