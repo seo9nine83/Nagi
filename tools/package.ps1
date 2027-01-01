@@ -34,9 +34,9 @@ function Add-MissingFiles([string]$Archive, [string]$Source, [string]$Folder) {
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::Open($Archive, 'Update')
     try {
-        $present = @($zip.Entries | ForEach-Object { $_.FullName })
+        $present = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
         foreach ($file in Get-ChildItem (Join-Path $Source $Folder) -File -Recurse) {
-            $name = $file.FullName.Substring($Source.Length + 1)
+            $name = $file.FullName.Substring($Source.Length + 1).Replace('\', '/')
             if ($present -notcontains $name) {
                 [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $name) | Out-Null
             }

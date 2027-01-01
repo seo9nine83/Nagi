@@ -82,7 +82,8 @@ jobs:
           # Toolbox leaves a theme's Fonts folder out, and may leave out other files Playnite's own theme has none like.
           Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
           $zip = [IO.Compression.ZipFile]::Open((Resolve-Path $pthm).Path, 'Update')
-          $present = @($zip.Entries | ForEach-Object { $_.FullName })
+          # Toolbox writes backslashes in entry names, so compare with one kind of slash.
+          $present = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
           $root = (Resolve-Path $thm).Path
           foreach ($file in Get-ChildItem "$root/Fonts", "$root/Images/CollectionIcons" -File -Recurse -ErrorAction SilentlyContinue) {
             $n = $file.FullName.Substring($root.Length + 1).Replace('\', '/')
