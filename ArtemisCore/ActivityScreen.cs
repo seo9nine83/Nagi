@@ -211,6 +211,7 @@ namespace Artemis.Core
         private ActivityRefresh refresh;
         private bool shown;
         private bool preloaded;
+        private ActivityHistory latest;
         private readonly MotionPublisher motion;
         private readonly Action<TimeSpan> follow;
 
@@ -378,8 +379,15 @@ namespace Artemis.Core
             shown = false;
         }
 
+        // The page is drawn with the trophies read so far; when more of them arrive it is drawn again.
+        internal void TrophiesChanged()
+        {
+            if (latest != null) Publish(latest);
+        }
+
         private void Publish(ActivityHistory history)
         {
+            latest = history;
             var now = DateTime.Now;
             var who = Identity?.Invoke();
             var summary = ProfileSummary.Build(history, Trophies?.Invoke(), who?.Level ?? 0, now);

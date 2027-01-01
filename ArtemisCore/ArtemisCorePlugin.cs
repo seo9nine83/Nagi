@@ -309,6 +309,7 @@ namespace Artemis.Core
                 var activityScreen = new ActivityScreen(api, live, motion, glass.Follow);
                 activityScreen.Trophies = () => trophies.All;
                 activityScreen.TrophiesDue = trophies.RefreshIfOld;
+                trophies.Changed += activityScreen.TrophiesChanged;
                 activityScreen.Identity = () =>
                 {
                     var linked = steam.SignedIn && steam.Connection.SteamId != 0;
