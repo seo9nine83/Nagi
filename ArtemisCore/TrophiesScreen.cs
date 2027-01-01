@@ -221,7 +221,7 @@ namespace Artemis.Core
 
         public static string Date(DateTime utc) => Dates.Day(utc.ToLocalTime(), DateTime.Now);
 
-        public static string Ago(DateTime utc, DateTime now) => RelativeDate(utc.ToLocalTime(), now) ?? Date(utc);
+        public static string Ago(DateTime utc, DateTime now) => RelativeDate(utc.ToLocalTime(), now) ?? Dates.Day(utc.ToLocalTime(), now);
 
         public static string LastUnlock(DateTime? utc, DateTime now) =>
             utc.HasValue ? Words.Say("ArtemisCoreTextLastUnlock0", Since(utc.Value, now)) : null;
