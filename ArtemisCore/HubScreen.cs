@@ -404,7 +404,7 @@ namespace Artemis.Core
             tile.Genres = genres.Length > 0 ? T("Genres: ", "G\u00e9neros: ") + genres : null;
             var maker = game.Developers?.FirstOrDefault()?.Name;
             tile.Developer = maker == null ? null : T("Developer: ", "Desarrollador: ") + maker;
-            var date = GamePageText.Date(game.ReleaseDate);
+            var date = GameFacts.Date(game.ReleaseDate);
             tile.Released = string.IsNullOrEmpty(date) ? null : T("Released: ", "Lanzamiento: ") + date;
             var summary = PlainDescription.From(game.Description)?.Trim();
             tile.Summary = string.IsNullOrEmpty(summary) ? null : GameSheet.Brief(summary);
