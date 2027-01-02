@@ -64,6 +64,35 @@ namespace Artemis.Core
             return () => Find(steam, gameBar, who, library);
         }
 
+        // The newest screenshots of the whole library, newest first, each with the game it is of.
+        public static Func<IReadOnlyList<Tuple<Capture, CaptureGame>>> LatestReader(IPlayniteAPI api)
+        {
+            var library = api.Database.Games.Where(g => !g.Hidden).Select(CaptureGame.Of).ToList();
+            var steam = BigPicture.SteamPath();
+            var gameBar = GameBarFolder();
+            return () => Latest(steam, gameBar, library);
+        }
+
+        public static List<Tuple<Capture, CaptureGame>> Latest(string steamPath, string gameBarFolder, IReadOnlyList<CaptureGame> library)
+        {
+            var found = new List<Tuple<Capture, CaptureGame>>();
+            foreach (var game in library.Where(g => g.SteamAppId != null).GroupBy(g => g.SteamAppId).Select(g => g.First()))
+                found.AddRange(Steam(steamPath, game.SteamAppId).Select(c => Tuple.Create(c, game)));
+
+            var names = library.GroupBy(g => Normalised(g.Name)).Where(g => g.Key.Length > 0)
+                .ToDictionary(g => g.Key, g => Owner(g.ToList()));
+            foreach (var file in GameBarFiles(gameBarFolder))
+            {
+                if (!Pictures.Contains(Path.GetExtension(file).ToLowerInvariant())) continue;
+                var name = Path.GetFileNameWithoutExtension(file);
+                var date = GameBarDate(name, out var prefix);
+                if (names.TryGetValue(Normalised(prefix ?? name), out var game))
+                    found.Add(Tuple.Create(new Capture(file, CaptureKind.Screenshot, date ?? Created(file)), game));
+            }
+
+            return found.OrderByDescending(pair => pair.Item1.Taken).ToList();
+        }
+
         public static string GameBarFolder()
         {
             var videos = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);

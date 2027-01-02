@@ -348,16 +348,7 @@ namespace Artemis.Core
                     Trophies = () => trophies.All,
                     TrophiesDue = trophies.RefreshIfOld,
                     Identity = activityScreen.Identity,
-                    Friends = () => steam.SignedIn && steam.Friends.HasList ? steam.Friends.List() : null,
-                    Face = friend =>
-                    {
-                        var face = new AvatarView(string.IsNullOrEmpty(friend.Name) ? "?" : friend.Name.Substring(0, 1).ToUpper(Words.Culture),
-                            live.ProfileAvatar?.Background, null);
-                        if (friend.AvatarUrl == null) return face;
-                        var cached = steam.Avatars.Get(friend.AvatarUrl, image => face.Picture = image);
-                        if (cached != null) face.Picture = cached;
-                        return face;
-                    },
+                    Reviews = steamReviews == null ? (Func<Playnite.SDK.Models.Game, System.Threading.Tasks.Task<int>>)null : steamReviews.For,
                     News = newsScreen
                 };
                 trophies.Changed += hubScreen.Refresh;
@@ -533,6 +524,7 @@ namespace Artemis.Core
 
         // The Store section: Steam's store, its pictures and the last lists kept in the data folder.
         private NewsScreen newsScreen;
+        private SteamReviews steamReviews;
 
         private void StartStore(IPlayniteAPI api, Application app, LiveState live, StoreClient client, StorePictures pictures, PlayerCounts counts)
         {
@@ -557,7 +549,7 @@ namespace Artemis.Core
             var steamApps = new SteamApps(client);
             var online = new OnlineTrailers(steamApps, client, Path.Combine(DataDir, "online-trailers-2.txt"));
             page.OnlineTrailers = online;
-            var reviews = new SteamReviews(steamApps, client);
+            var reviews = steamReviews = new SteamReviews(steamApps, client);
             home.Reviews = reviews;
             sheet.OnlineTrailers = online;
             sheet.Reviews = reviews;
