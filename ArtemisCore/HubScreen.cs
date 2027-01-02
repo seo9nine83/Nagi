@@ -134,7 +134,7 @@ namespace Artemis.Core
     {
         public const string HostName = "ArtemisHubHost";
         private const string FocusName = "ArtemisHubFocus";
-        private static readonly TimeSpan Turn = TimeSpan.FromSeconds(20);
+        private static readonly TimeSpan Turn = TimeSpan.FromSeconds(5);
 
         // Left, up, right, down of each tile, in HubModel.All's order; -1 for none.
         private static readonly int[][] Beside =
@@ -160,6 +160,8 @@ namespace Artemis.Core
         private bool dealsAsked;
         private int deal;
         private int visits;
+        private int ticks;
+        private readonly Dictionary<Guid, ReviewNote> notes = new Dictionary<Guid, ReviewNote>();
         private int reviewAt;
         private bool reviewAsked;
         private IReadOnlyList<Game> reviewable = new Game[0];
@@ -237,7 +239,8 @@ namespace Artemis.Core
                 return;
             }
 
-            // Each visit shows the next of everything; nothing turns while the page is being looked at.
+            // Each visit shows the next of everything; while the page is looked at only the news and the review turn.
+            ticks = 0;
             if (visits++ > 0)
             {
                 story++;
@@ -253,7 +256,14 @@ namespace Artemis.Core
             if (timer == null)
             {
                 timer = new DispatcherTimer(DispatcherPriority.Background, host.Dispatcher) { Interval = Turn };
-                timer.Tick += (s, e) => FillFriends();
+                // The news every 15 seconds and the review every 30, on different ticks so they never change together.
+                timer.Tick += (s, e) =>
+                {
+                    ticks++;
+                    if (ticks % 3 == 0) ShowStory(story + 1);
+                    else if (ticks % 6 == 4) NextReview();
+                    FillFriends();
+                };
             }
 
             timer.Start();
@@ -626,6 +636,7 @@ namespace Artemis.Core
             tile.Story = cards[story];
             Watch(tile.Story);
             News.PictureFor(tile.Story);
+            if (count > 1) News.PictureFor(cards[(story + 1) % count]);
         }
 
         // The card keeps its own hold of the picture: the News page lets go of those far from its front.
@@ -634,7 +645,7 @@ namespace Artemis.Core
             if (card == watched) return;
             if (watched != null) watched.PropertyChanged -= StoryChanged;
             watched = card;
-            model.News.Picture = card?.Picture;
+            if (card == null || card.Picture != null) model.News.Picture = card?.Picture;
             if (card != null) card.PropertyChanged += StoryChanged;
         }
 
@@ -663,6 +674,13 @@ namespace Artemis.Core
             ReadReview(tile);
         }
 
+        private void NextReview()
+        {
+            if (reviewAsked || Review == null || reviewable.Count < 2) return;
+            reviewAt = (reviewAt + 1) % reviewable.Count;
+            ReadReview(model.Reviews);
+        }
+
         // A game without reviews passes the turn to the next one.
         private async void ReadReview(HubTile tile)
         {
@@ -672,8 +690,9 @@ namespace Artemis.Core
                 for (var tries = 0; tries < reviewable.Count; tries++)
                 {
                     var game = reviewable[(reviewAt + tries) % reviewable.Count];
-                    var note = await Task.Run(() => Review(game));
+                    if (!notes.TryGetValue(game.Id, out var note)) note = await Task.Run(() => Review(game));
                     if (note == null) continue;
+                    notes[game.Id] = note;
                     var author = note.Author ?? T("Steam player", "Jugador de Steam");
                     ImageSource avatar = null;
                     if (note.Avatar != null && Avatar != null)

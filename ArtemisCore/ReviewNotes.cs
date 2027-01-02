@@ -34,31 +34,34 @@ namespace Artemis.Core
             return http;
         });
 
-        // The most helpful review of the game with something to read, in Spanish first when asked; null when there is none.
+        // The most helpful review of the game with something to read: a positive one before any other, and in Spanish
+        // first when asked; null when there is none.
         public static async Task<ReviewNote> Read(int app, bool spanish)
         {
             var languages = spanish ? new[] { "[\"spanish\",\"latam\"]", "[\"english\"]" } : new[] { "[\"english\"]" };
+            ReviewNote found = null;
             foreach (var language in languages)
             {
                 var input = "{\"appid\":" + app + ",\"filter\":0,\"day_range\":0,\"purchase_type\":1,\"num_per_page\":8,\"languages\":" + language + "}";
                 var json = await Web.Value.GetStringAsync(SteamWeb.Api + "IUserReviewsService/GetAppReviews/v1/?input_json=" + Uri.EscapeDataString(input)).ConfigureAwait(false);
                 var note = Pick(json, app);
-                if (note == null) continue;
-                try
-                {
-                    var profile = await Web.Value.GetStringAsync("https://steamcommunity.com/profiles/" + note.SteamId + "/?xml=1").ConfigureAwait(false);
-                    note.Author = Tag(profile, "steamID");
-                    note.Avatar = Tag(profile, "avatarMedium");
-                }
-                catch (Exception error)
-                {
-                    ArtemisLog.Info($"Reviews: no profile for an author ({error.GetType().Name})");
-                }
-
-                return note;
+                if (note != null && (found == null || note.Positive)) found = note;
+                if (found?.Positive == true) break;
             }
 
-            return null;
+            if (found == null) return null;
+            try
+            {
+                var profile = await Web.Value.GetStringAsync("https://steamcommunity.com/profiles/" + found.SteamId + "/?xml=1").ConfigureAwait(false);
+                found.Author = Tag(profile, "steamID");
+                found.Avatar = Tag(profile, "avatarMedium");
+            }
+            catch (Exception error)
+            {
+                ArtemisLog.Info($"Reviews: no profile for an author ({error.GetType().Name})");
+            }
+
+            return found;
         }
 
         public static ReviewNote Pick(string json, int app)
@@ -74,7 +77,7 @@ namespace Artemis.Core
                 Hours = (int)(SteamWeb.Number(SteamWeb.At(r, "author", "playtime_at_review")) / 60),
                 Written = DateTimeOffset.FromUnixTimeSeconds(SteamWeb.Number(SteamWeb.At(r, "timestamp_created"))).LocalDateTime
             }).Where(n => !string.IsNullOrEmpty(n.SteamId) && n.Text.Length > 0).ToList();
-            return notes.FirstOrDefault(n => n.Text.Length >= 80) ?? notes.FirstOrDefault();
+            return notes.OrderByDescending(n => n.Positive).ThenByDescending(n => n.Text.Length >= 80).FirstOrDefault();
         }
 
         // Without Steam's markup and on one run of text.

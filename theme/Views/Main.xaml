@@ -661,7 +661,15 @@
                         <Grid.Clip><RectangleGeometry Rect="0,0,892,578" RadiusX="14" RadiusY="14" /></Grid.Clip>
                         <Border Background="#FF0A0C12" />
                         <Grid Height="502" VerticalAlignment="Top" ClipToBounds="True">
-                            <Image Source="{Binding Picture}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image Source="{Binding Picture, NotifyOnTargetUpdated=True}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.Triggers>
+                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                        <BeginStoryboard>
+                                            <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.6" /></Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Image.Triggers>
+                            </Image>
                         </Grid>
                         <Border Height="210" VerticalAlignment="Top" Margin="0,292,0,0">
                             <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#000A0C12" Offset="0" /><GradientStop Color="#C00A0C12" Offset="0.55" /><GradientStop Color="#FF0A0C12" Offset="1" /></LinearGradientBrush></Border.Background>
