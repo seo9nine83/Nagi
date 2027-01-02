@@ -591,11 +591,13 @@
                                         </Border>
                                         <TextBlock Text="{Binding Note}" FontSize="12" Foreground="#FF6EE7B7" VerticalAlignment="Center" />
                                     </WrapPanel>
-                                    <TextBlock Text="{Binding Genres}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,8,0,0" />
+                                    <TextBlock Text="{Binding Genres}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+                                    <TextBlock Text="{Binding Developer}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                    <TextBlock Text="{Binding Released}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
                                 </StackPanel>
                             </StackPanel>
                             <TextBlock Text="{Binding Summary}" FontSize="13" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" Height="57" Margin="0,12,0,0" />
-                            <Grid Height="3" Margin="0,12,0,12" Visibility="{Binding BarVisibility}">
+                            <Grid Height="3" Margin="0,10,0,10" Visibility="{Binding BarVisibility}">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding DoneLength}" /><ColumnDefinition Width="{Binding RestLength}" /></Grid.ColumnDefinitions>
                             <Border Grid.ColumnSpan="2" CornerRadius="1.5" Background="#33FFFFFF" />
                             <Border CornerRadius="1.5" Background="{DynamicResource ArtemisAccentBrush}" />
@@ -635,15 +637,7 @@
                         <Grid.Clip><RectangleGeometry Rect="0,0,434,282" RadiusX="14" RadiusY="14" /></Grid.Clip>
                         <Border Background="#FF0A0C12" />
                         <Grid Height="244" VerticalAlignment="Top" ClipToBounds="True">
-                            <Image Source="{Binding Picture, NotifyOnTargetUpdated=True}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
-                                <Image.Triggers>
-                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
-                                        <BeginStoryboard>
-                                            <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.6" /></Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Image.Triggers>
-                            </Image>
+                            <Image Source="{Binding Picture}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Grid>
                         <DockPanel VerticalAlignment="Bottom" Height="38" Margin="16,0">
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" />
@@ -667,15 +661,7 @@
                         <Grid.Clip><RectangleGeometry Rect="0,0,892,578" RadiusX="14" RadiusY="14" /></Grid.Clip>
                         <Border Background="#FF0A0C12" />
                         <Grid Height="502" VerticalAlignment="Top" ClipToBounds="True">
-                            <Image Source="{Binding Story.Picture, NotifyOnTargetUpdated=True}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
-                                <Image.Triggers>
-                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
-                                        <BeginStoryboard>
-                                            <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.6" /></Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Image.Triggers>
-                            </Image>
+                            <Image Source="{Binding Picture}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Grid>
                         <Border Height="210" VerticalAlignment="Top" Margin="0,292,0,0">
                             <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#000A0C12" Offset="0" /><GradientStop Color="#C00A0C12" Offset="0.55" /><GradientStop Color="#FF0A0C12" Offset="1" /></LinearGradientBrush></Border.Background>
@@ -708,31 +694,76 @@
                         </StackPanel>
                     </Grid>
                 </Button>
-                <Button DataContext="{Binding Following}" Tag="{DynamicResource ArtemisIconClock}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubCardStyle}" Canvas.Left="458" Canvas.Top="602" Width="434" Height="282">
-                    <StackPanel Margin="20,18">
-                        <TextBlock Text="{Binding Story.Game}" FontSize="12" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Story.Title}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="17" FontWeight="ExtraBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="46" Margin="0,8,0,0" />
-                        <TextBlock Text="{Binding Story.Text}" FontSize="13" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="90" Margin="0,8,0,0" />
-                        <TextBlock Text="{Binding Story.Ago}" FontSize="12" Margin="0,10,0,0" />
-                    </StackPanel>
+                <Button DataContext="{Binding Reviews}" Tag="{DynamicResource ArtemisIconMessageCircle}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubCardStyle}" Canvas.Left="458" Canvas.Top="602" Width="434" Height="282">
+                    <Grid Margin="20,14,20,12">
+                        <TextBlock Text="{Binding Headline}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <DockPanel DataContext="{Binding}">
+                            <DockPanel DockPanel.Dock="Top">
+                                <DockPanel.Style>
+                                    <Style TargetType="DockPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Review}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DockPanel.Style>
+                                <Grid DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,14,0">
+                                    <Ellipse Fill="#1FFFFFFF" />
+                                    <TextBlock Text="{Binding Review.Initial}" FontSize="17" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Ellipse>
+                                        <Ellipse.Fill><ImageBrush ImageSource="{Binding Review.Avatar}" Stretch="UniformToFill" /></Ellipse.Fill>
+                                    </Ellipse>
+                                </Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Review.Author}" FontSize="15" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <Border Background="#14FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="4" Padding="8,1" Margin="0,0,8,0">
+                                            <TextBlock x:Name="Verdict" Text="{Binding Review.Verdict}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="10" FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#FFFCA5A5" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Review.Positive}" Value="True"><Setter Property="Foreground" Value="#FF6EE7B7" /></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                        <TextBlock Text="{Binding Review.Played}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Review.When}" FontSize="11" FontWeight="Bold" Margin="0,12,0,0" />
+                                <TextBlock Text="{Binding Detail}" FontSize="14" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                <TextBlock Text="{Binding Review.Text}" FontSize="13" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="95" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Grid>
                 </Button>
                 <Button DataContext="{Binding Storage}" Tag="{DynamicResource ArtemisIconHardDrive}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubCardStyle}" Canvas.Left="916" Canvas.Top="602" Width="434" Height="282">
-                    <StackPanel Margin="20,16">
+                    <StackPanel Margin="20,10,20,0">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" FontSize="13" VerticalAlignment="Bottom" Margin="0,0,0,4" />
-                            <TextBlock Text="{Binding Headline}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="28" FontWeight="ExtraBold" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" FontSize="12" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                            <TextBlock Text="{Binding Headline}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="26" FontWeight="ExtraBold" />
                         </DockPanel>
-                        <Grid Height="6" Margin="0,10,0,16" Visibility="{Binding BarVisibility}">
+                        <Grid Height="6" Margin="0,6,0,8" Visibility="{Binding BarVisibility}">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding DoneLength}" /><ColumnDefinition Width="{Binding RestLength}" /></Grid.ColumnDefinitions>
-                            <Border Grid.ColumnSpan="2" CornerRadius="3.0" Background="#33FFFFFF" />
-                            <Border CornerRadius="3.0" Background="{DynamicResource ArtemisAccentBrush}" />
+                            <Border Grid.ColumnSpan="2" CornerRadius="3" Background="#33FFFFFF" />
+                            <Border CornerRadius="3" Background="{DynamicResource ArtemisAccentBrush}" />
                         </Grid>
-                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                        <TextBlock Text="{Binding Note}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding Games}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <DockPanel Margin="0,0,0,12">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontSize="14" FontWeight="Bold" Margin="12,0,0,0" />
-                                        <TextBlock Text="{Binding Label}" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                    <DockPanel Height="48">
+                                        <Border DockPanel.Dock="Left" Width="28" Height="42" CornerRadius="4" Background="#14FFFFFF" Margin="0,0,12,0">
+                                            <Border CornerRadius="4"><Border.Background><ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill" /></Border.Background></Border>
+                                        </Border>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Played}" FontSize="11" Margin="0,2,0,0" />
+                                        </StackPanel>
                                     </DockPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -808,15 +839,7 @@
                         <Grid.Clip><RectangleGeometry Rect="0,0,434,282" RadiusX="14" RadiusY="14" /></Grid.Clip>
                         <Border Background="#FF0A0C12" />
                         <Grid Height="203" VerticalAlignment="Top" ClipToBounds="True">
-                            <Image Source="{Binding Picture, NotifyOnTargetUpdated=True}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
-                                <Image.Triggers>
-                                    <EventTrigger RoutedEvent="Binding.TargetUpdated">
-                                        <BeginStoryboard>
-                                            <Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.6" /></Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Image.Triggers>
-                            </Image>
+                            <Image Source="{Binding Picture}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Grid>
                         <TextBlock Text="{Binding Headline}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Bottom" Height="79" Margin="16,0">

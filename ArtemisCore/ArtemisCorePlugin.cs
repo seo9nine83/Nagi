@@ -350,6 +350,10 @@ namespace Artemis.Core
                     Identity = activityScreen.Identity,
                     Reviews = steamReviews == null ? (Func<Playnite.SDK.Models.Game, System.Threading.Tasks.Task<int>>)null : steamReviews.For,
                     News = newsScreen,
+                    Review = steamReviews == null ? (Func<Playnite.SDK.Models.Game, System.Threading.Tasks.Task<ReviewNote>>)null
+                        : game => steamReviews.Note(game, Words.Language == "es"),
+                    Avatar = async url => await storePictures.Decode(url, 96),
+                    OpenReview = OpenPage,
                     Friends = () => steam.SignedIn && steam.Friends.HasList ? steam.Friends.List() : null,
                     FriendRow = friend => new FriendTile(friend, new FriendFace(friend, steam.Avatars, friend.IsOnline ? FriendRing.Game : FriendRing.None), DateTime.Now),
                     Deals = async () =>

@@ -21,6 +21,30 @@ namespace Artemis.Core
         public string Value { get; internal set; }
     }
 
+    // The review the Hub shows.
+    public sealed class HubReview
+    {
+        public string Author { get; internal set; }
+        public string Initial { get; internal set; }
+        public ImageSource Avatar { get; internal set; }
+        public string Played { get; internal set; }
+        public string When { get; internal set; }
+        public string Text { get; internal set; }
+        public string Verdict { get; internal set; }
+        public bool Positive { get; internal set; }
+        internal string Url { get; set; }
+    }
+
+    // One of the biggest games installed, for the Storage card.
+    public sealed class HubGame : Observable
+    {
+        private ImageSource cover;
+        public string Name { get; internal set; }
+        public string Size { get; internal set; }
+        public string Played { get; internal set; }
+        public ImageSource Cover { get => cover; internal set => Set(ref cover, value); }
+    }
+
     // One card of the Hub: a title bar and whatever of these its layout shows.
     public sealed class HubTile : Observable
     {
@@ -69,6 +93,16 @@ namespace Artemis.Core
         public string Genres { get => genres; internal set => Set(ref genres, value); }
         private string summary;
         public string Summary { get => summary; internal set => Set(ref summary, value); }
+        private HubReview review;
+        public HubReview Review { get => review; internal set => Set(ref review, value); }
+        private IReadOnlyList<HubGame> games = new HubGame[0];
+        public IReadOnlyList<HubGame> Games { get => games; internal set => Set(ref games, value); }
+        private string developer;
+        public string Developer { get => developer; internal set => Set(ref developer, value); }
+        private string released;
+        public string Released { get => released; internal set => Set(ref released, value); }
+        // What the picture shows, so it is only replaced by another one.
+        internal string Shows { get; set; }
         public GridLength DoneLength => new GridLength(Math.Max(0.0001, Math.Min(1, done)), GridUnitType.Star);
         public GridLength RestLength => new GridLength(Math.Max(0.0001, 1 - Math.Max(0, done)), GridUnitType.Star);
         public Visibility BarVisibility => done >= 0 ? Visibility.Visible : Visibility.Hidden;
@@ -87,12 +121,12 @@ namespace Artemis.Core
         public HubTile Play { get; } = new HubTile();
         public HubTile Latest { get; } = new HubTile();
         public HubTile Deals { get; } = new HubTile();
-        public HubTile Following { get; } = new HubTile();
+        public HubTile Reviews { get; } = new HubTile();
         public HubTile Storage { get; } = new HubTile();
         public HubTile Media { get; } = new HubTile();
 
         // In the order the focus moves between them.
-        internal HubTile[] All => new[] { Profile, Friends, News, Play, Latest, Deals, Following, Storage, Media };
+        internal HubTile[] All => new[] { Profile, Friends, News, Play, Latest, Deals, Reviews, Storage, Media };
     }
 
     // The Hub section, on trial: a board of cards, the big one turning through the news.
@@ -100,7 +134,7 @@ namespace Artemis.Core
     {
         public const string HostName = "ArtemisHubHost";
         private const string FocusName = "ArtemisHubFocus";
-        private static readonly TimeSpan Turn = TimeSpan.FromSeconds(3);
+        private static readonly TimeSpan Turn = TimeSpan.FromSeconds(20);
 
         // Left, up, right, down of each tile, in HubModel.All's order; -1 for none.
         private static readonly int[][] Beside =
@@ -125,7 +159,12 @@ namespace Artemis.Core
         private DateTime dealsAt;
         private bool dealsAsked;
         private int deal;
-        private int turn;
+        private int visits;
+        private int reviewAt;
+        private bool reviewAsked;
+        private IReadOnlyList<Game> reviewable = new Game[0];
+        private NewsCard watched;
+        private string friendsShown;
 
         public HubScreen(IPlayniteAPI api, LiveState live)
         {
@@ -159,6 +198,10 @@ namespace Artemis.Core
         public Action<StoreGame, ImageSource> OpenDeal { get; set; }
         // Steam's share of positive reviews of a game.
         public Func<Game, Task<int>> Reviews { get; set; }
+        public Func<Game, Task<ReviewNote>> Review { get; set; }
+        public Func<string, Task<ImageSource>> Avatar { get; set; }
+        public Action<string> OpenReview { get; set; }
+        public Action<Guid> OpenTrophies { get; set; }
         public NewsScreen News { get; set; }
         public Func<Guid, bool> OpenGame { get; set; }
         public Action<ArtemisScreen> Go { get; set; }
@@ -194,6 +237,15 @@ namespace Artemis.Core
                 return;
             }
 
+            // Each visit shows the next of everything; nothing turns while the page is being looked at.
+            if (visits++ > 0)
+            {
+                story++;
+                capture++;
+                deal++;
+                reviewAt++;
+            }
+
             Build();
             TrophiesDue?.Invoke();
             News?.Preload();
@@ -201,15 +253,7 @@ namespace Artemis.Core
             if (timer == null)
             {
                 timer = new DispatcherTimer(DispatcherPriority.Background, host.Dispatcher) { Interval = Turn };
-                // One card turns at a time, so the news, the screenshots and the offers never change together.
-                timer.Tick += (s, e) =>
-                {
-                    turn = (turn + 1) % 3;
-                    if (turn == 0) ShowStory(story + 1);
-                    else if (turn == 1) ShowCapture(capture + 1);
-                    else ShowDeal(deal + 1);
-                    FillFriends();
-                };
+                timer.Tick += (s, e) => FillFriends();
             }
 
             timer.Start();
@@ -240,6 +284,7 @@ namespace Artemis.Core
                 FillPlay(last, sets);
                 FillLatest(sets);
                 FillDeals();
+                FillReview(recent);
                 FillStorage(games);
                 FillMedia();
                 ShowStory(story);
@@ -266,12 +311,20 @@ namespace Artemis.Core
             var friends = Friends?.Invoke();
             if (friends == null)
             {
+                friendsShown = null;
                 tile.Friends = new FriendTile[0];
                 tile.Note = T("Connect Steam to see them", "Conecta Steam para verlos");
                 return;
             }
 
-            tile.Friends = friends.Take(3).Select(f => FriendRow?.Invoke(f)).Where(f => f != null).ToList();
+            var rows = friends.Take(3).Select(f => FriendRow?.Invoke(f)).Where(f => f != null).ToList();
+            var now = string.Join("|", rows.Select(f => f.Name + f.Line + f.OfflineLine + f.IsOffline));
+            if (now != friendsShown)
+            {
+                friendsShown = now;
+                tile.Friends = rows;
+            }
+
             tile.Note = friends.Count == 0 ? T("No friends yet", "Sin amigos a\u00fan") : null;
         }
 
@@ -309,6 +362,8 @@ namespace Artemis.Core
             deal = ((index % deals.Count) + deals.Count) % deals.Count;
             var game = deals[deal];
             var at = deal;
+            var key = game.AppId.ToString(CultureInfo.InvariantCulture);
+            if (tile.Shows == key && tile.Picture != null) return;
             try
             {
                 var picture = DealArt == null ? null
@@ -317,6 +372,7 @@ namespace Artemis.Core
                 tile.Headline = null;
                 tile.Picture = picture;
                 tile.Deal = new StoreTile(game, false);
+                tile.Shows = key;
             }
             catch (Exception error)
             {
@@ -333,7 +389,7 @@ namespace Artemis.Core
             {
                 tile.Headline = T("Nothing played yet", "A\u00fan no has jugado nada");
                 tile.Detail = null;
-                tile.Note = tile.Genres = tile.Summary = null;
+                tile.Note = tile.Genres = tile.Summary = tile.Developer = tile.Released = null;
                 tile.Picture = null;
                 tile.Rows = new HubRow[0];
                 tile.Done = 0;
@@ -346,6 +402,10 @@ namespace Artemis.Core
             tile.Detail = platforms.Length > 0 ? platforms.ToUpper(Words.Culture) : null;
             var genres = string.Join(", ", (game.Genres ?? new List<Genre>()).Select(g => g.Name).Take(2));
             tile.Genres = genres.Length > 0 ? T("Genres: ", "G\u00e9neros: ") + genres : null;
+            var maker = game.Developers?.FirstOrDefault()?.Name;
+            tile.Developer = maker == null ? null : T("Developer: ", "Desarrollador: ") + maker;
+            var date = GamePageText.Date(game.ReleaseDate);
+            tile.Released = string.IsNullOrEmpty(date) ? null : T("Released: ", "Lanzamiento: ") + date;
             var summary = PlainDescription.From(game.Description)?.Trim();
             tile.Summary = string.IsNullOrEmpty(summary) ? null : GameSheet.Brief(summary);
             var share = set != null && set.Total > 0 ? (double)set.Unlocked / set.Total : -1;
@@ -411,13 +471,32 @@ namespace Artemis.Core
             var tile = model.Storage;
             tile.Title = T("STORAGE", "ALMACENAMIENTO");
             var installed = games.Where(g => g.IsInstalled).ToList();
-            tile.Badge = installed.Count.ToString(Words.Culture);
             var used = installed.Aggregate(0UL, (sum, g) => sum + (g.InstallSize ?? 0UL));
             tile.Headline = used > 0 ? Size(used) : installed.Count + " " + T("installed", "instalados");
-            tile.Rows = installed.GroupBy(g => g.Source?.Name ?? T("Other", "Otros"))
-                .Select(g => new { g.Key, Bytes = g.Aggregate(0UL, (sum, game) => sum + (game.InstallSize ?? 0UL)), Count = g.Count() })
-                .OrderByDescending(g => g.Bytes).ThenByDescending(g => g.Count).Take(4)
-                .Select(g => new HubRow { Label = g.Key, Value = g.Bytes > 0 ? Size(g.Bytes) : g.Count.ToString(Words.Culture) }).ToList();
+            var sources = string.Join("  \u00b7  ", installed.GroupBy(g => g.Source?.Name ?? T("Other", "Otros"))
+                .Select(g => new { g.Key, Bytes = g.Aggregate(0UL, (sum, game) => sum + (game.InstallSize ?? 0UL)) })
+                .Where(g => g.Bytes > 0).OrderByDescending(g => g.Bytes).Take(3).Select(g => g.Key + " " + Size(g.Bytes)));
+            var count = installed.Count + " " + T("games", "juegos");
+            tile.Note = sources.Length > 0 ? count + "  \u00b7  " + sources : count;
+
+            var biggest = installed.Where(g => (g.InstallSize ?? 0UL) > 0).OrderByDescending(g => g.InstallSize).Take(3).ToList();
+            var rows = biggest.Select(g => new HubGame
+            {
+                Name = g.Name,
+                Size = Size(g.InstallSize ?? 0UL),
+                Played = g.Playtime == 0 ? T("Never played", "Sin jugar") : g.Playtime >= 3600 ? g.Playtime / 3600 + " h" : g.Playtime / 60 + " min"
+            }).ToList();
+            var held = tile.Games;
+            for (var i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                var old = held.FirstOrDefault(h => h.Name == row.Name);
+                row.Cover = old?.Cover;
+                var path = row.Cover == null ? ArtPath(biggest[i].CoverImage) : null;
+                if (path != null) Later(() => ArtLoader.Decode(path, 60), cover => row.Cover = cover);
+            }
+
+            tile.Games = rows;
 
             // The drives the games are on; asking them may wait on a sleeping disk, so off the UI thread.
             var folders = installed.Where(g => (g.InstallSize ?? 0UL) > 0).Select(g => g.InstallDirectory).Where(d => !string.IsNullOrEmpty(d)).ToList();
@@ -425,19 +504,24 @@ namespace Artemis.Core
             tile.Detail = null;
             Later(() =>
             {
-                long capacity = 0;
+                long capacity = 0, free = 0;
                 foreach (var root in folders.Select(Root).Where(r => r != null).Distinct(StringComparer.OrdinalIgnoreCase))
                 {
-                    try { capacity += new DriveInfo(root).TotalSize; }
+                    try
+                    {
+                        var drive = new DriveInfo(root);
+                        capacity += drive.TotalSize;
+                        free += drive.AvailableFreeSpace;
+                    }
                     catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is ArgumentException) { }
                 }
 
-                return capacity;
-            }, capacity =>
+                return Tuple.Create(capacity, free);
+            }, space =>
             {
-                if (capacity <= 0 || used == 0) return;
-                tile.Done = used / (double)capacity;
-                tile.Detail = T("of ", "de ") + Size((ulong)capacity);
+                if (space.Item1 <= 0 || used == 0) return;
+                tile.Done = used / (double)space.Item1;
+                tile.Detail = Size((ulong)space.Item2) + T(" free of ", " libres de ") + Size((ulong)space.Item1);
             });
         }
 
@@ -473,6 +557,7 @@ namespace Artemis.Core
             if (captures.Count == 0)
             {
                 tile.Picture = null;
+                tile.Shows = null;
                 tile.Game = null;
                 tile.Detail = null;
                 tile.Headline = T("No screenshots yet", "A\u00fan no hay capturas");
@@ -484,6 +569,7 @@ namespace Artemis.Core
             var pair = captures[capture];
             var path = pair.Item1.Path;
             var at = capture;
+            if (tile.Shows == path && tile.Picture != null) return;
             Later(() => ArtLoader.Decode(path, 640), picture =>
             {
                 if (at != capture) return;
@@ -491,6 +577,7 @@ namespace Artemis.Core
                 tile.Headline = pair.Item2.Name;
                 tile.Detail = pair.Item1.Taken.ToString("d MMM yyyy", Words.Culture);
                 tile.Picture = picture;
+                tile.Shows = path;
             });
         }
 
@@ -521,13 +608,13 @@ namespace Artemis.Core
         private void ShowStory(int index)
         {
             var tile = model.News;
-            var next = model.Following;
             tile.Title = "LATEST";
-            next.Title = T("UP NEXT", "A CONTINUACI\u00d3N");
             var cards = News?.Cards;
             if (cards == null || cards.Count == 0)
             {
-                tile.Story = next.Story = null;
+                Watch(null);
+                tile.Story = null;
+                tile.Picture = null;
                 tile.Headline = T("Loading news\u2026", "Cargando noticias\u2026");
                 return;
             }
@@ -537,11 +624,93 @@ namespace Artemis.Core
             story = ((index % count) + count) % count;
             tile.Headline = null;
             tile.Story = cards[story];
-            next.Story = count > 1 ? cards[(story + 1) % count] : null;
-            next.Badge = cards.Count.ToString(Words.Culture);
+            Watch(tile.Story);
             News.PictureFor(tile.Story);
-            // Read ahead, so the next turn does not show an empty card.
-            News.PictureFor(next.Story);
+        }
+
+        // The card keeps its own hold of the picture: the News page lets go of those far from its front.
+        private void Watch(NewsCard card)
+        {
+            if (card == watched) return;
+            if (watched != null) watched.PropertyChanged -= StoryChanged;
+            watched = card;
+            model.News.Picture = card?.Picture;
+            if (card != null) card.PropertyChanged += StoryChanged;
+        }
+
+        private void StoryChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (watched?.Picture != null) model.News.Picture = watched.Picture;
+        }
+
+        // The recently played games take turns, one review a visit.
+        private void FillReview(List<Game> recent)
+        {
+            var tile = model.Reviews;
+            tile.Title = T("REVIEW", "RESE\u00d1A");
+            reviewable = recent.Take(8).ToList();
+            if (reviewable.Count == 0)
+            {
+                tile.Review = null;
+                tile.Headline = T("Nothing played yet", "A\u00fan no has jugado nada");
+                return;
+            }
+
+            reviewAt %= reviewable.Count;
+            var key = reviewable[reviewAt].Id.ToString();
+            if (reviewAsked || (tile.Shows == key && tile.Review != null) || Review == null || host == null) return;
+            if (tile.Review == null) tile.Headline = T("Loading a review\u2026", "Cargando una rese\u00f1a\u2026");
+            ReadReview(tile);
+        }
+
+        // A game without reviews passes the turn to the next one.
+        private async void ReadReview(HubTile tile)
+        {
+            reviewAsked = true;
+            try
+            {
+                for (var tries = 0; tries < reviewable.Count; tries++)
+                {
+                    var game = reviewable[(reviewAt + tries) % reviewable.Count];
+                    var note = await Task.Run(() => Review(game));
+                    if (note == null) continue;
+                    var author = note.Author ?? T("Steam player", "Jugador de Steam");
+                    ImageSource avatar = null;
+                    if (note.Avatar != null && Avatar != null)
+                    {
+                        try { avatar = await Avatar(note.Avatar); }
+                        catch (Exception error) { ArtemisLog.Info($"Hub: no avatar ({error.GetType().Name})"); }
+                    }
+
+                    reviewAt = (reviewAt + tries) % reviewable.Count;
+                    tile.Shows = game.Id.ToString();
+                    tile.Headline = null;
+                    tile.Detail = game.Name;
+                    tile.Review = new HubReview
+                    {
+                        Author = author,
+                        Initial = TopBar.InitialOf(author),
+                        Avatar = avatar,
+                        Positive = note.Positive,
+                        Verdict = note.Positive ? T("RECOMMENDED", "RECOMENDADO") : T("NOT RECOMMENDED", "NO RECOMENDADO"),
+                        Played = note.Hours > 0 ? note.Hours + T(" H PLAYED", " H JUGADAS") : null,
+                        When = NewsCard.AgoText(note.Written, DateTime.Now, Spanish).ToUpper(Words.Culture),
+                        Text = note.Text,
+                        Url = note.Url
+                    };
+                    return;
+                }
+
+                if (tile.Review == null) tile.Headline = T("No reviews to show", "No hay rese\u00f1as por ahora");
+            }
+            catch (Exception error)
+            {
+                ArtemisLog.Error("Hub: could not read a review", error);
+            }
+            finally
+            {
+                reviewAsked = false;
+            }
         }
 
         private void Select(int index)
@@ -561,7 +730,15 @@ namespace Artemis.Core
                 if (tile.Deal != null) OpenDeal?.Invoke(tile.Deal.Game, tile.Picture);
             }
             else if (tile == model.Storage) Go?.Invoke(ArtemisScreen.Library);
-            else if (tile == model.News || tile == model.Following)
+            else if (tile == model.Reviews)
+            {
+                if (tile.Review != null) OpenReview?.Invoke(tile.Review.Url);
+            }
+            else if (tile == model.Latest)
+            {
+                if (tile.Game is Guid earned) OpenTrophies?.Invoke(earned);
+            }
+            else if (tile == model.News)
             {
                 var card = tile.Story;
                 Go?.Invoke(ArtemisScreen.News);

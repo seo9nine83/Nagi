@@ -384,6 +384,12 @@ namespace Artemis.Core
             hub.OpenGame = OpenSheet;
             hub.Go = Switch;
             hub.OpenFriends = OpenFriends;
+            // The game's trophies page; its sheet while the trophies can't be read.
+            hub.OpenTrophies = id =>
+            {
+                if (trophies?.CanOpenGame == true) OpenAchievements(id, null);
+                else OpenSheet(id);
+            };
             hub.OpenDeal = (game, picture) =>
             {
                 Switch(ArtemisScreen.Store);

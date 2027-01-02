@@ -32,6 +32,21 @@ namespace Artemis.Core
             }
         }
 
+        // One review of the game to read; null when it isn't on Steam, has none or Steam can't be asked.
+        public async Task<ReviewNote> Note(Game game, bool spanish)
+        {
+            try
+            {
+                var app = await apps.Find(game.PluginId, game.GameId, game.Name).ConfigureAwait(false);
+                return app <= 0 ? null : await ReviewNotes.Read(app, spanish).ConfigureAwait(false);
+            }
+            catch (Exception e)
+            {
+                ArtemisLog.Info("Reviews: no text for " + game.Name + " (" + e.GetType().Name + ")");
+                return null;
+            }
+        }
+
         // -1 asks again next time.
         private async Task<int> Ask(Guid plugin, string gameId, string name)
         {
