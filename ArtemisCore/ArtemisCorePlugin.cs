@@ -349,7 +349,17 @@ namespace Artemis.Core
                     TrophiesDue = trophies.RefreshIfOld,
                     Identity = activityScreen.Identity,
                     Reviews = steamReviews == null ? (Func<Playnite.SDK.Models.Game, System.Threading.Tasks.Task<int>>)null : steamReviews.For,
-                    News = newsScreen
+                    News = newsScreen,
+                    Friends = () => steam.SignedIn && steam.Friends.HasList ? steam.Friends.List() : null,
+                    FriendRow = friend => new FriendTile(friend, new FriendFace(friend, steam.Avatars, friend.IsOnline ? FriendRing.Game : FriendRing.None), DateTime.Now),
+                    Deals = async () =>
+                    {
+                        var country = StoreCurrencies.For(Settings.Current.StoreCountry, StoreCurrencies.WindowsRegion()).Country;
+                        var ids = await storeClient.FrontIds("specials", country).ConfigureAwait(false);
+                        var games = ids == null ? null : await storeClient.Items(ids, country).ConfigureAwait(false);
+                        return games?.Where(g => g.Discount > 0 && !g.IsFree).Take(10).ToList();
+                    },
+                    DealArt = async url => await storePictures.Decode(url, 880)
                 };
                 trophies.Changed += hubScreen.Refresh;
                 newsScreen.Delivered += hubScreen.NewsArrived;

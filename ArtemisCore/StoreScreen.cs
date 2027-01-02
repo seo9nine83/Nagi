@@ -556,6 +556,17 @@ namespace Artemis.Core
             Focus();
         }
 
+        // The Hub's offer: its page over the Store.
+        internal void OpenDeal(StoreGame game, ImageSource picture)
+        {
+            AllPrices.Close();
+            Page.Close();
+            Search.Close();
+            BuildOwned();
+            Page.Open(new StoreTile(game, owned.Has(game)) { Picture = picture }, Country, loadOffer: true);
+            Focus();
+        }
+
         internal void CloseFriendPage()
         {
             if (!IsFromFriends) return;

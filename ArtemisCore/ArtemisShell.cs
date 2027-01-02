@@ -383,6 +383,12 @@ namespace Artemis.Core
             hub = screen;
             hub.OpenGame = OpenSheet;
             hub.Go = Switch;
+            hub.OpenFriends = OpenFriends;
+            hub.OpenDeal = (game, picture) =>
+            {
+                Switch(ArtemisScreen.Store);
+                if (Current == ArtemisScreen.Store) store?.OpenDeal(game, picture);
+            };
             hub.FocusEmpty += FocusTopBar;
             hub.CanFocus = () => Current == ArtemisScreen.Hub && ChatInFront && !page.IsOpen && !RunningViewOpen
                 && !sessionCard.IsOpen && !SheetOpen && !FriendsOpen && (chat == null || !chat.IsOpen);

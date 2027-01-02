@@ -506,6 +506,7 @@
     <!-- The Hub, on trial: a board of glass cards, the big one turning through the news. -->
     <Style x:Key="ArtemisHubCardStyle" TargetType="Button">
         <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="#FFFFFFFF" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -539,6 +540,7 @@
     <!-- A card that is all picture: its title lies over it. -->
     <Style x:Key="ArtemisHubPhotoStyle" TargetType="Button">
         <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="#FFFFFFFF" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -641,11 +643,11 @@
                     </Grid>
                 </Button>
                 <Button DataContext="{Binding News}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubPhotoStyle}" Canvas.Left="458" Canvas.Top="0" Width="892" Height="546">
-                    <Grid>
-                        <Border CornerRadius="14" RenderOptions.BitmapScalingMode="HighQuality">
-                            <Border.Background><ImageBrush ImageSource="{Binding Story.Picture}" Stretch="UniformToFill" /></Border.Background>
-                        </Border>
-                        <Border CornerRadius="14"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#B305060A" Offset="0" /><GradientStop Color="#0005060A" Offset="0.25" /><GradientStop Color="#0005060A" Offset="0.4" /><GradientStop Color="#F205060A" Offset="1" /></LinearGradientBrush></Border.Background></Border>
+                    <Grid Width="892" Height="546">
+                        <Grid.Clip><RectangleGeometry Rect="0,0,892,546" RadiusX="14" RadiusY="14" /></Grid.Clip>
+                        <Image Source="{Binding Story.Picture}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.35" />
+                        <Image Source="{Binding Story.Picture}" Stretch="Uniform" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Border><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#B305060A" Offset="0" /><GradientStop Color="#0005060A" Offset="0.22" /><GradientStop Color="#0005060A" Offset="0.45" /><GradientStop Color="#E605060A" Offset="0.72" /><GradientStop Color="#FA05060A" Offset="1" /></LinearGradientBrush></Border.Background></Border>
                         <DockPanel VerticalAlignment="Top" Margin="18,13,18,0">
                             <Border DockPanel.Dock="Right" CornerRadius="10" Background="#99000000" Padding="9,2" Visibility="{Binding BadgeVisibility}">
                                 <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="Bold" />
@@ -708,52 +710,90 @@
                         </ItemsControl>
                     </StackPanel>
                 </Button>
-                <Button DataContext="{Binding Profile}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubCardStyle}" Canvas.Left="1374" Canvas.Top="0" Width="434" Height="239">
-                    <Grid Margin="20,18">
-                        <StackPanel VerticalAlignment="Top" Orientation="Horizontal">
-                            <Grid Width="72" Height="72">
-                                <Ellipse Fill="{Binding Avatar.Background}" />
-                                <TextBlock Text="{Binding Avatar.Letter}" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <Ellipse><Ellipse.Fill><ImageBrush ImageSource="{Binding Avatar.Picture}" Stretch="UniformToFill" /></Ellipse.Fill></Ellipse>
+                <Button DataContext="{Binding Profile}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubCardStyle}" Canvas.Left="1374" Canvas.Top="0" Width="434" Height="283">
+                    <StackPanel Margin="20,16" DataContext="{Binding Header}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Left" Width="84" Height="84" Margin="0,0,18,0">
+                                <ContentControl Content="{Binding Avatar}" ContentTemplate="{DynamicResource ArtemisAvatarTemplate}" Margin="2" Focusable="False" />
+                                <Ellipse Stroke="#40FFFFFF" StrokeThickness="2" />
+                                <Ellipse Width="15" Height="15" Fill="#FF34D399" Stroke="#FF05070B" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,3" Visibility="{Binding OnlineVisibility}" />
                             </Grid>
-                            <StackPanel VerticalAlignment="Center" Margin="16,0,0,0" Width="290">
-                                <TextBlock Text="{Binding Headline}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="24" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Detail}" FontSize="14" Margin="0,4,0,0" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Level}" FontSize="12" FontWeight="ExtraBold" Foreground="{DynamicResource ArtemisAccentBrush}" Visibility="{Binding LevelVisibility}" />
+                                <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="28" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Height="1" Background="#26FFFFFF" Margin="0,16,0,14" />
+                        <StackPanel Visibility="{Binding TrophiesVisibility}">
+                            <TextBlock><Run Text="{Binding Percent, Mode=OneWay}" FontSize="22" FontWeight="ExtraBold" /><Run Text=" " /><Run Text="{Binding Completed, Mode=OneWay}" FontSize="13" /></TextBlock>
+                            <Grid Height="6" Margin="0,8,0,0">
+                                <Border CornerRadius="3" Background="#24FFFFFF" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding BarDone}" /><ColumnDefinition Width="{Binding BarRest}" /></Grid.ColumnDefinitions>
+                                    <Border CornerRadius="3" Background="{Binding BarBrush}" />
+                                </Grid>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <ContentControl Content="Platinum" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="18" Height="18" Margin="0" Focusable="False" />
+                                <TextBlock Text="{Binding Platinums}" FontSize="14" FontWeight="Bold" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                <ContentControl Content="Gold" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="18" Height="18" Margin="22,0,0,0" Focusable="False" />
+                                <TextBlock Text="{Binding Ultra}" FontSize="14" FontWeight="Bold" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                <ContentControl Content="Silver" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="18" Height="18" Margin="22,0,0,0" Focusable="False" />
+                                <TextBlock Text="{Binding Rare}" FontSize="14" FontWeight="Bold" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                <ContentControl Content="Bronze" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="18" Height="18" Margin="22,0,0,0" Focusable="False" />
+                                <TextBlock Text="{Binding Uncommon}" FontSize="14" FontWeight="Bold" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                <ContentControl Content="Common" ContentTemplate="{DynamicResource ArtemisTrophyGradeTemplate}" Width="18" Height="18" Margin="22,0,0,0" Focusable="False" />
+                                <TextBlock Text="{Binding Common}" FontSize="14" FontWeight="Bold" Margin="6,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
                         </StackPanel>
-                        <StackPanel VerticalAlignment="Bottom">
-                            <Grid Height="6" Margin="0,0,0,10" Visibility="{Binding BarVisibility}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding DoneLength}" /><ColumnDefinition Width="{Binding RestLength}" /></Grid.ColumnDefinitions>
-                            <Border Grid.ColumnSpan="2" CornerRadius="3.0" Background="#33FFFFFF" />
-                            <Border CornerRadius="3.0" Background="{DynamicResource ArtemisAccentBrush}" />
-                        </Grid>
-                            <TextBlock Text="{Binding Note}" FontSize="13" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                    </Grid>
+                    </StackPanel>
                 </Button>
-                <Button DataContext="{Binding Added}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubCardStyle}" Canvas.Left="1374" Canvas.Top="263" Width="434" Height="283">
-                    <Grid Margin="20,18,20,4">
-                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                <Button DataContext="{Binding Friends}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubCardStyle}" Canvas.Left="1374" Canvas.Top="307" Width="434" Height="239">
+                    <Grid Margin="20,6,20,0">
+                        <ItemsControl ItemsSource="{Binding Friends}" Focusable="False" VerticalAlignment="Top">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <DockPanel Margin="0,0,0,24">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontSize="14" FontWeight="Bold" Margin="12,0,0,0" />
-                                        <TextBlock Text="{Binding Label}" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                    <DockPanel Height="60">
+                                        <ContentControl x:Name="Avatar" DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,14,0" Content="{Binding Face}" ContentTemplate="{DynamicResource ArtemisFriendFaceTemplate}" Focusable="False" IsTabStop="False" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:Name="Line" Text="{Binding Line}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
                                     </DockPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsOffline}" Value="True">
+                                            <Setter TargetName="Line" Property="Text" Value="{Binding OfflineLine}" />
+                                            <Setter TargetName="Avatar" Property="Opacity" Value="0.55" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <TextBlock Text="{Binding Note}" FontSize="14" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
-                <Button DataContext="{Binding Next}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubCardStyle}" Canvas.Left="1374" Canvas.Top="570" Width="434" Height="314">
-                    <Grid>
-                        <Border CornerRadius="0,0,14,14">
-                            <Border.Background><ImageBrush ImageSource="{Binding Picture}" Stretch="UniformToFill" /></Border.Background>
-                        </Border>
-                        <Border CornerRadius="0,0,14,14"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#0005060A" Offset="0.35" /><GradientStop Color="#F205060A" Offset="1" /></LinearGradientBrush></Border.Background></Border>
-                        <StackPanel VerticalAlignment="Bottom" Margin="20,0,20,18">
-                            <TextBlock Text="{Binding Headline}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="17" FontWeight="ExtraBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="46" />
-                            <TextBlock Text="{Binding Detail}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                <Button DataContext="{Binding Deals}" Command="{Binding Pick}" Style="{StaticResource ArtemisHubPhotoStyle}" Canvas.Left="1374" Canvas.Top="570" Width="434" Height="314">
+                    <Grid Width="434" Height="314">
+                        <Grid.Clip><RectangleGeometry Rect="0,0,434,314" RadiusX="14" RadiusY="14" /></Grid.Clip>
+                        <Image Source="{Binding Picture}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.35" />
+                        <Image Source="{Binding Picture}" Stretch="Uniform" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Border><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#B305060A" Offset="0" /><GradientStop Color="#0005060A" Offset="0.22" /><GradientStop Color="#0005060A" Offset="0.45" /><GradientStop Color="#E605060A" Offset="0.72" /><GradientStop Color="#FA05060A" Offset="1" /></LinearGradientBrush></Border.Background></Border>
+                        <DockPanel VerticalAlignment="Top" Margin="18,13,18,0">
+                            <Border DockPanel.Dock="Right" CornerRadius="10" Background="#99000000" Padding="9,2" Visibility="{Binding BadgeVisibility}">
+                                <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="Bold" />
+                            </Border>
+                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding Headline}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Bottom" Margin="18,0,18,16">
+                            <TextBlock Text="{Binding Deal.Name}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="17" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Border Background="#FFF8FAFC" CornerRadius="4" Padding="8,2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Deal.DiscountText}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="13" FontWeight="Bold" Foreground="#FF06070A" />
+                                </Border>
+                                <TextBlock Text="{Binding Deal.OldPrice}" TextDecorations="Strikethrough" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="13" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Deal.PriceText}" FontFamily="{DynamicResource ArtemisMonoFont}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
                         </StackPanel>
                     </Grid>
                 </Button>

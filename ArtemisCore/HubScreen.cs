@@ -38,6 +38,12 @@ namespace Artemis.Core
         private IReadOnlyList<string> chips = new string[0];
 
         public string Title { get; internal set; }
+        // The profile card shows Activity's own header figures.
+        public ActivityHeader Header { get; } = new ActivityHeader();
+        private IReadOnlyList<FriendTile> friends = new FriendTile[0];
+        public IReadOnlyList<FriendTile> Friends { get => friends; internal set => Set(ref friends, value); }
+        private StoreTile deal;
+        public StoreTile Deal { get => deal; internal set => Set(ref deal, value); }
         public string Badge { get => badge; internal set { Set(ref badge, value); Notify(nameof(BadgeVisibility)); } }
         public Visibility BadgeVisibility => string.IsNullOrEmpty(badge) ? Visibility.Collapsed : Visibility.Visible;
         public string Headline { get => headline; internal set => Set(ref headline, value); }
@@ -73,17 +79,17 @@ namespace Artemis.Core
     public sealed class HubModel
     {
         public HubTile Profile { get; } = new HubTile();
-        public HubTile Added { get; } = new HubTile();
+        public HubTile Friends { get; } = new HubTile();
         public HubTile News { get; } = new HubTile();
         public HubTile Play { get; } = new HubTile();
         public HubTile Latest { get; } = new HubTile();
-        public HubTile Next { get; } = new HubTile();
+        public HubTile Deals { get; } = new HubTile();
         public HubTile Following { get; } = new HubTile();
         public HubTile Storage { get; } = new HubTile();
         public HubTile Media { get; } = new HubTile();
 
         // In the order the focus moves between them.
-        internal HubTile[] All => new[] { Profile, Added, News, Play, Latest, Next, Following, Storage, Media };
+        internal HubTile[] All => new[] { Profile, Friends, News, Play, Latest, Deals, Following, Storage, Media };
     }
 
     // The Hub section, on trial: a board of cards, the big one turning through the news.
@@ -112,6 +118,10 @@ namespace Artemis.Core
         private readonly TrophyPictures icons = new TrophyPictures();
         private IReadOnlyList<Tuple<Capture, CaptureGame>> captures = new Tuple<Capture, CaptureGame>[0];
         private int capture;
+        private IReadOnlyList<StoreGame> deals = new StoreGame[0];
+        private DateTime dealsAt;
+        private bool dealsAsked;
+        private int deal;
 
         public HubScreen(IPlayniteAPI api, LiveState live)
         {
@@ -135,6 +145,14 @@ namespace Artemis.Core
         public Func<IReadOnlyList<TrophySet>> Trophies { get; set; }
         public Action TrophiesDue { get; set; }
         public Func<ProfileIdentity> Identity { get; set; }
+        // Null while Steam is signed out.
+        public Func<List<SteamFriend>> Friends { get; set; }
+        public Func<SteamFriend, FriendTile> FriendRow { get; set; }
+        public Action OpenFriends { get; set; }
+        // Steam's special offers, and the wide picture of one.
+        public Func<Task<List<StoreGame>>> Deals { get; set; }
+        public Func<string, Task<ImageSource>> DealArt { get; set; }
+        public Action<StoreGame, ImageSource> OpenDeal { get; set; }
         // Steam's share of positive reviews of a game.
         public Func<Game, Task<int>> Reviews { get; set; }
         public NewsScreen News { get; set; }
@@ -183,6 +201,8 @@ namespace Artemis.Core
                 {
                     ShowStory(story + 1);
                     ShowCapture(capture + 1);
+                    ShowDeal(deal + 1);
+                    FillFriends();
                 };
             }
 
@@ -210,10 +230,10 @@ namespace Artemis.Core
                 var last = recent.FirstOrDefault();
 
                 FillProfile(sets);
-                FillAdded(games);
+                FillFriends();
                 FillPlay(last, sets);
                 FillLatest(sets);
-                FillNext(recent, sets);
+                FillDeals();
                 FillStorage(games);
                 FillMedia();
                 ShowStory(story);
@@ -228,28 +248,76 @@ namespace Artemis.Core
         {
             var tile = model.Profile;
             var who = Identity?.Invoke() ?? new ProfileIdentity();
-            var total = sets.Sum(s => s.Total);
-            var unlocked = sets.Sum(s => s.Unlocked);
-            var platinums = sets.Count(s => s.Platinum);
             tile.Title = T("PROFILE", "PERFIL");
-            tile.Avatar = who.Avatar;
-            tile.Headline = who.Name;
-            tile.Detail = who.Level > 0 ? T("Level ", "Nivel ") + who.Level : T("Trophies", "Trofeos");
-            tile.Done = total > 0 ? (double)unlocked / total : -1;
-            tile.Note = total == 0 ? null
-                : unlocked.ToString("N0", Words.Culture) + " " + T("trophies", "trofeos") + " \u2022 " + platinums + " " + (platinums == 1 ? T("platinum", "platino") : T("platinums", "platinos"));
+            tile.Header.Update(who, ProfileSummary.Build(null, sets, who.Level, DateTime.Now));
         }
 
-        private void FillAdded(List<Game> games)
+        // Three friends, those online first, as the Friends panel lists them.
+        private void FillFriends()
         {
-            var tile = model.Added;
-            var added = games.Where(g => g.Added != null).OrderByDescending(g => g.Added).ToList();
-            var week = DateTime.Now.AddDays(-7);
-            var fresh = added.Count(g => g.Added >= week);
-            tile.Title = T("RECENTLY ADDED", "A\u00d1ADIDOS");
-            tile.Badge = fresh > 0 ? fresh.ToString(Words.Culture) : null;
-            tile.Rows = added.Take(5).Select(g => new HubRow { Label = g.Name, Value = g.Added.Value.ToString("d MMM", Words.Culture) }).ToList();
-            tile.Game = added.FirstOrDefault()?.Id;
+            var tile = model.Friends;
+            tile.Title = T("FRIENDS", "AMIGOS");
+            var friends = Friends?.Invoke();
+            if (friends == null)
+            {
+                tile.Badge = null;
+                tile.Friends = new FriendTile[0];
+                tile.Note = T("Connect Steam to see them", "Conecta Steam para verlos");
+                return;
+            }
+
+            tile.Badge = friends.Count(f => f.IsOnline).ToString(Words.Culture);
+            tile.Friends = friends.Take(3).Select(f => FriendRow?.Invoke(f)).Where(f => f != null).ToList();
+            tile.Note = friends.Count == 0 ? T("No friends yet", "Sin amigos a\u00fan") : null;
+        }
+
+        // Read again after half an hour; the card keeps what it has meanwhile.
+        private void FillDeals()
+        {
+            var tile = model.Deals;
+            tile.Title = "DEALS";
+            if (deals.Count > 0) ShowDeal(deal);
+            else tile.Headline = T("Loading offers\u2026", "Cargando ofertas\u2026");
+            if (dealsAsked || Deals == null || host == null || (deals.Count > 0 && DateTime.UtcNow - dealsAt < TimeSpan.FromMinutes(30))) return;
+            dealsAsked = true;
+            var dispatcher = host.Dispatcher;
+            Task.Run(Deals).ContinueWith(task => dispatcher.BeginInvoke(new Action(() =>
+            {
+                dealsAsked = false;
+                if (task.IsFaulted) ArtemisLog.Error("Hub: could not read the offers", task.Exception);
+                var found = task.Status == TaskStatus.RanToCompletion ? task.Result : null;
+                if (found == null || found.Count == 0)
+                {
+                    if (deals.Count == 0) tile.Headline = T("No offers right now", "No hay ofertas por ahora");
+                    return;
+                }
+
+                deals = found;
+                dealsAt = DateTime.UtcNow;
+                ShowDeal(0);
+            })));
+        }
+
+        private async void ShowDeal(int index)
+        {
+            var tile = model.Deals;
+            if (deals.Count == 0) return;
+            deal = ((index % deals.Count) + deals.Count) % deals.Count;
+            var game = deals[deal];
+            var at = deal;
+            try
+            {
+                var picture = DealArt == null ? null
+                    : await DealArt(game.Header ?? "https://cdn.cloudflare.steamstatic.com/steam/apps/" + game.AppId + "/header.jpg");
+                if (at != deal) return;
+                tile.Headline = null;
+                tile.Picture = picture;
+                tile.Deal = new StoreTile(game, false);
+            }
+            catch (Exception error)
+            {
+                ArtemisLog.Info($"Hub: no picture for {game.Name} ({error.GetType().Name})");
+            }
         }
 
         private void FillPlay(Game game, IReadOnlyList<TrophySet> sets)
@@ -327,29 +395,6 @@ namespace Artemis.Core
             var row = new TrophyRow(latest.Trophy, true);
             tile.Trophy = row;
             if (host != null) icons.Load(new List<TrophyRow> { row }, host.Dispatcher);
-        }
-
-        // The locked trophy most players have, of the latest game that still has one.
-        private void FillNext(List<Game> recent, IReadOnlyList<TrophySet> sets)
-        {
-            var tile = model.Next;
-            tile.Title = T("NEXT TROPHY", "SIGUIENTE TROFEO");
-            var byGame = sets.GroupBy(s => s.GameId).ToDictionary(g => g.Key, g => g.First());
-            var game = recent.Take(30).FirstOrDefault(g => byGame.TryGetValue(g.Id, out var s) && s.Unlocked < s.Total);
-            tile.Game = game?.Id;
-            if (game == null)
-            {
-                tile.Headline = T("No pending trophies", "Sin trofeos pendientes");
-                tile.Detail = null;
-                tile.Picture = null;
-                return;
-            }
-
-            var trophy = byGame[game.Id].Trophies.Where(t => !t.Unlocked).OrderBy(t => t.Hidden).ThenByDescending(t => t.Rarity ?? 0)
-                .ThenBy(t => t.Order).First();
-            tile.Headline = trophy.Hidden ? T("Hidden trophy", "Trofeo oculto") : trophy.Name;
-            tile.Detail = game.Name;
-            Picture(tile, game.BackgroundImage ?? game.CoverImage, 480);
         }
 
         private void FillStorage(List<Game> games)
@@ -499,6 +544,11 @@ namespace Artemis.Core
         {
             var tile = model.All[at];
             if (tile == model.Profile) Go?.Invoke(ArtemisScreen.Activity);
+            else if (tile == model.Friends) OpenFriends?.Invoke();
+            else if (tile == model.Deals)
+            {
+                if (tile.Deal != null) OpenDeal?.Invoke(tile.Deal.Game, tile.Picture);
+            }
             else if (tile == model.Storage) Go?.Invoke(ArtemisScreen.Library);
             else if (tile == model.News || tile == model.Following)
             {
