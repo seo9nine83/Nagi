@@ -81,7 +81,7 @@ namespace Artemis.Core
         public const string HostName = "ArtemisCollectionsHost";
         private const string FocusName = "ArtemisCollectionsFocus";
         private const int Columns = 4;
-        private const int Rows = 4;
+        private const int Rows = 3;
 
         private const int FanDecodeWidth = 200;
 
@@ -208,7 +208,7 @@ namespace Artemis.Core
             Refresh();
         }
 
-        // Four whole rows show; they move by rows to keep the focused card inside.
+        // Three whole rows show; they move by rows to keep the focused card inside.
         private void Refresh()
         {
             var line = at / Columns;

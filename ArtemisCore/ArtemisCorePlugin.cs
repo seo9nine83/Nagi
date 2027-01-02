@@ -533,7 +533,7 @@ namespace Artemis.Core
             shell.UseStore(store);
 
             var steamApps = new SteamApps(client);
-            var online = new OnlineTrailers(steamApps, client, Path.Combine(DataDir, "online-trailers.txt"));
+            var online = new OnlineTrailers(steamApps, client, Path.Combine(DataDir, "online-trailers-2.txt"));
             page.OnlineTrailers = online;
             var reviews = new SteamReviews(steamApps, client);
             home.Reviews = reviews;

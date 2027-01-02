@@ -1090,7 +1090,7 @@ namespace Artemis.Core
         private void ShowTrailer(GamePageShots shots, Game game)
         {
             var local = GameTrailer.PathFor(api, game);
-            var online = local == null ? OnlineTrailers?.Cached(game.Id) : null;
+            var online = local == null ? OnlineTrailers?.Cached(game) : null;
             LoadTrailerThumbnail(shots, local ?? online?.Url, online?.Thumbnail);
             if (local != null || online != null || OnlineTrailers == null) return;
             OnlineTrailers.Find(game).ContinueWith(task =>

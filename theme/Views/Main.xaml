@@ -523,7 +523,7 @@
                 <ContentControl x:Name="Scrim" Content="." ContentTemplate="{DynamicResource ArtemisSeleneScrimTemplate}" Focusable="False" />
             </Grid>
             <Grid Margin="56,112,56,84">
-                <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,248,0,0">
+                <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,364,0,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding Kicker}" FontSize="12" FontWeight="ExtraBold" Foreground="{DynamicResource ArtemisAccentBrush}" />
                         <Ellipse Width="5" Height="5" Fill="#59FFFFFF" VerticalAlignment="Center" Margin="14,0" />
@@ -532,7 +532,7 @@
                     <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource ArtemisDisplayFont}" FontSize="58" FontWeight="ExtraBold" MaxWidth="1400" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
                 </StackPanel>
                 <!-- The focused collection's covers, as tall as the title beside them, over the counter. -->
-                <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Width="208" Height="140" Margin="0,214,0,0" Visibility="{Binding Fan.FanVisibility, FallbackValue=Collapsed}">
+                <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Width="208" Height="140" Margin="0,330,0,0" Visibility="{Binding Fan.FanVisibility, FallbackValue=Collapsed}">
                     <Border Width="88" Height="132" CornerRadius="8" BorderBrush="#59FFFFFF" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.9" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding Fan.SecondVisibility, FallbackValue=Collapsed}">
                         <Border.Background><ImageBrush ImageSource="{Binding Fan.Second}" Stretch="UniformToFill" /></Border.Background>
                         <Border.RenderTransform><TransformGroup><RotateTransform Angle="-12" /><TranslateTransform X="-39" Y="1" /></TransformGroup></Border.RenderTransform>

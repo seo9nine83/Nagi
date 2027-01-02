@@ -12,7 +12,8 @@ using Playnite.SDK.Models;
 
 namespace Artemis.Core
 {
-    // A trailer for a game with no local video: Steam's when its search knows the name, otherwise YouTube's.
+    // A video for a game with no local one: the YouTube link among the game's own Links; else, for a retro or emulated
+    // game, gameplay from YouTube; else Steam's trailer when its search knows the name, otherwise YouTube's.
     public sealed class OnlineTrailer
     {
         // An https Steam stream, or "youtube:id,id,id" (tried in order).
@@ -65,7 +66,12 @@ namespace Artemis.Core
 
     public sealed class OnlineTrailers
     {
-        private static readonly Regex Video = new Regex("\"videoRenderer\":\\{\"videoId\":\"([A-Za-z0-9_-]{11})\".{0,3000}?\"title\":\\{\"runs\":\\[\\{\"text\":\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.Singleline);
+        private static readonly Regex Video = new Regex("^\"videoId\":\"([A-Za-z0-9_-]{11})\".{0,3000}?\"title\":\\{\"runs\":\\[\\{\"text\":\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.Singleline);
+        private static readonly Regex Length = new Regex("\"lengthText\":\\{.{0,300}?\"simpleText\":\"([0-9:]+)\"", RegexOptions.Singleline);
+        private static readonly Regex Linked = new Regex(@"^https?://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])", RegexOptions.IgnoreCase);
+        // Not the game being played, unless its own name says one of these.
+        private static readonly string[] Unwanted = { "review", "resena", "reaction", "hack", "mod", "remake", "remaster", "remastered", "soundtrack", "ost", "music", "top", "unboxing" };
+        private static readonly HashSet<string> Roman = new HashSet<string> { "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv" };
 
         private readonly SteamApps apps;
         private readonly StoreClient client;
@@ -90,9 +96,36 @@ namespace Artemis.Core
             Read();
         }
 
-        public OnlineTrailer Cached(Guid id)
+        public OnlineTrailer Cached(Game game)
         {
-            lock (found) return found.TryGetValue(id, out var trailer) ? trailer : null;
+            var linked = FromLinks(game);
+            if (linked != null) return linked;
+            lock (found) return found.TryGetValue(game.Id, out var trailer) ? trailer : null;
+        }
+
+        private static OnlineTrailer FromLinks(Game game)
+        {
+            var ids = game.Links?.Select(link => Linked.Match(link?.Url ?? "")).Where(m => m.Success)
+                .Select(m => m.Groups[1].Value).Distinct().Take(3).ToList();
+            return ids == null || ids.Count == 0 ? null : FromIds(ids);
+        }
+
+        private static OnlineTrailer FromIds(List<string> ids) => new OnlineTrailer
+        {
+            Url = "youtube:" + string.Join(",", ids),
+            Thumbnail = "https://i.ytimg.com/vi/" + ids[0] + "/hqdefault.jpg"
+        };
+
+        // Emulated games and consoles, whose namesake on Steam is usually another version.
+        public static bool IsRetro(Game game)
+        {
+            if (game.PluginId == SteamApps.SteamLibrary) return false;
+            if (game.Roms?.Count > 0) return true;
+            var platform = game.Platforms?.FirstOrDefault()?.Name;
+            if (platform == null) return false;
+            return platform.IndexOf("DOS", StringComparison.OrdinalIgnoreCase) >= 0
+                || !new[] { "PC", "Windows", "Mac", "Linux" }.Any(pc => platform.IndexOf(pc, StringComparison.OrdinalIgnoreCase) >= 0
+                    && platform.IndexOf("PC Engine", StringComparison.OrdinalIgnoreCase) < 0 && platform.IndexOf("PC-", StringComparison.OrdinalIgnoreCase) < 0);
         }
 
         // Null when there is none. Misses are remembered until Playnite closes.
@@ -103,17 +136,20 @@ namespace Artemis.Core
             var plugin = game.PluginId;
             var gameId = game.GameId;
             var platform = game.Platforms?.FirstOrDefault()?.Name;
+            var linked = FromLinks(game);
+            if (linked != null) return Task.FromResult(linked);
+            var retro = IsRetro(game);
             lock (found)
             {
                 if (found.TryGetValue(id, out var done)) return Task.FromResult(done);
                 if (running.TryGetValue(id, out var busy)) return busy;
-                var task = Task.Run(() => Look(id, name, plugin, gameId, platform));
+                var task = Task.Run(() => Look(id, name, plugin, gameId, platform, retro));
                 running[id] = task;
                 return task;
             }
         }
 
-        private async Task<OnlineTrailer> Look(Guid id, string name, Guid plugin, string gameId, string platform)
+        private async Task<OnlineTrailer> Look(Guid id, string name, Guid plugin, string gameId, string platform, bool retro)
         {
             OnlineTrailer trailer = null;
             var sure = true;
@@ -121,7 +157,7 @@ namespace Artemis.Core
             {
                 try
                 {
-                    var app = await apps.Find(plugin, gameId, name).ConfigureAwait(false);
+                    var app = retro ? 0 : await apps.Find(plugin, gameId, name).ConfigureAwait(false);
                     if (app > 0)
                     {
                         var details = await client.Details(app, "US").ConfigureAwait(false);
@@ -135,7 +171,7 @@ namespace Artemis.Core
                     ArtemisLog.Info($"Trailer: Steam search failed for {name} ({error.GetType().Name})");
                 }
 
-                if (trailer == null) trailer = await YouTube(name, platform).ConfigureAwait(false);
+                if (trailer == null) trailer = await YouTube(name, platform, retro).ConfigureAwait(false);
                 ArtemisLog.Info($"Trailer: {name}: {trailer?.Url ?? "none online"}");
             }
             catch (Exception error)
@@ -154,34 +190,52 @@ namespace Artemis.Core
             return trailer;
         }
 
-        private async Task<OnlineTrailer> YouTube(string name, string platform)
+        private async Task<OnlineTrailer> YouTube(string name, string platform, bool gameplay)
         {
             var console = platform != null && platform.IndexOf("PC", StringComparison.OrdinalIgnoreCase) < 0 ? " " + platform : "";
-            var html = await web.GetStringAsync("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(name + console + " trailer")).ConfigureAwait(false);
-            var ids = Pick(html, name);
-            return ids.Count == 0 ? null : new OnlineTrailer
-            {
-                Url = "youtube:" + string.Join(",", ids),
-                Thumbnail = "https://i.ytimg.com/vi/" + ids[0] + "/hqdefault.jpg"
-            };
+            var query = Clean(name) + console + (gameplay ? " gameplay" : " trailer");
+            var html = await web.GetStringAsync("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(query)).ConfigureAwait(false);
+            var ids = Pick(html, name, gameplay);
+            return ids.Count == 0 ? null : FromIds(ids);
         }
 
-        // The first videos whose title carries the whole game name, so an unrelated result is never shown.
-        public static List<string> Pick(string html, string name)
+        // Without the region and version tags rom names carry.
+        private static string Clean(string name) => Regex.Replace(name ?? "", @"\s*[\(\[][^\)\]]*[\)\]]", "").Trim();
+
+        // Up to three videos whose title carries the whole game name and isn't its sequel, a review or the like. For
+        // gameplay, three minutes or more, the ones that call themselves gameplay first.
+        public static List<string> Pick(string html, string name, bool gameplay = false)
         {
-            var words = SteamApps.Normalize(name).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            var ids = new List<string>();
-            if (words.Length == 0) return ids;
-            foreach (Match match in Video.Matches(html ?? ""))
+            var words = SteamApps.Normalize(Clean(name)).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length == 0) return new List<string>();
+            var unwanted = Unwanted.Concat(gameplay ? new[] { "trailer" } : new string[0]).Except(words).ToList();
+            var found = new List<Tuple<string, bool>>();
+            foreach (var renderer in (html ?? "").Split(new[] { "\"videoRenderer\":{" }, StringSplitOptions.None).Skip(1))
             {
-                var title = " " + SteamApps.Normalize(Regex.Unescape(match.Groups[2].Value)) + " ";
-                if (!words.All(word => title.Contains(" " + word + " ")) || ids.Contains(match.Groups[1].Value)) continue;
-                ids.Add(match.Groups[1].Value);
-                if (ids.Count == 3) break;
+                var match = Video.Match(renderer);
+                if (!match.Success) continue;
+                var title = SteamApps.Normalize(Regex.Unescape(match.Groups[2].Value)).Split(' ');
+                if (!words.All(title.Contains) || unwanted.Any(title.Contains) || IsSequel(title, words)) continue;
+                var length = Length.Match(renderer);
+                if (gameplay && length.Success && Seconds(length.Groups[1].Value) < 180) continue;
+                var id = match.Groups[1].Value;
+                if (found.All(f => f.Item1 != id))
+                    found.Add(Tuple.Create(id, title.Contains("gameplay") || title.Contains("longplay") || title.Contains("playthrough")));
             }
 
-            return ids;
+            return (gameplay ? found.OrderByDescending(f => f.Item2) : found.AsEnumerable()).Take(3).Select(f => f.Item1).ToList();
         }
+
+        // "Art of Fighting 2" is not "Art of Fighting": a number right after the name that the name doesn't have.
+        private static bool IsSequel(string[] title, string[] words)
+        {
+            var next = Array.LastIndexOf(title, words[words.Length - 1]) + 1;
+            if (next <= 0 || next >= title.Length || words.Contains(title[next])) return false;
+            return Roman.Contains(title[next]) || int.TryParse(title[next], out var number) && number >= 2 && number <= 30;
+        }
+
+        private static int Seconds(string length) =>
+            length.Split(':').Aggregate(0, (sum, part) => sum * 60 + (int.TryParse(part, out var value) ? value : 0));
 
         private void Read()
         {

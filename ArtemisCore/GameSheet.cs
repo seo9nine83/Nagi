@@ -584,7 +584,7 @@ namespace Artemis.Core
             }
 
             if (OnlineTrailers == null) return;
-            var cached = OnlineTrailers.Cached(subject.Id);
+            var cached = OnlineTrailers.Cached(subject);
             if (cached != null) AddTrailer(cached.Url, cached.Thumbnail);
             else OnlineTrailers.Find(subject).ContinueWith(t =>
             {
