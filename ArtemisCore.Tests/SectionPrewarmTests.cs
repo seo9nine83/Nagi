@@ -8,7 +8,7 @@ namespace Artemis.Core.Tests
         public void EachSectionIsTakenOnceInStartupOrder()
         {
             var prewarm = new SectionPrewarm(TopBar.VisibleOrder(new ArtemisSettings()));
-            foreach (var screen in new[] { ArtemisScreen.Collections, ArtemisScreen.Friends, ArtemisScreen.Trophies, ArtemisScreen.News, ArtemisScreen.Store, ArtemisScreen.Activity })
+            foreach (var screen in new[] { ArtemisScreen.Hub, ArtemisScreen.Collections, ArtemisScreen.Friends, ArtemisScreen.Trophies, ArtemisScreen.News, ArtemisScreen.Store, ArtemisScreen.Activity })
                 Assert.Equal(screen, prewarm.TakeNext());
             Assert.False(prewarm.HasNext);
             Assert.Null(prewarm.TakeNext());
@@ -20,6 +20,7 @@ namespace Artemis.Core.Tests
             var order = TopBar.VisibleOrder(new ArtemisSettings { ShowFriendsSection = false, ShowStoreSection = false });
             var prewarm = new SectionPrewarm(order);
 
+            Assert.Equal(ArtemisScreen.Hub, prewarm.TakeNext());
             Assert.Equal(ArtemisScreen.Collections, prewarm.TakeNext());
             Assert.Equal(ArtemisScreen.Trophies, prewarm.TakeNext());
             Assert.Equal(ArtemisScreen.News, prewarm.TakeNext());

@@ -29,7 +29,7 @@ namespace Artemis.Core.Tests
         [Theory]
         [InlineData(ArtemisScreen.Home, 1, ArtemisScreen.Library)]
         [InlineData(ArtemisScreen.Library, -1, ArtemisScreen.Home)]
-        [InlineData(ArtemisScreen.Home, -1, ArtemisScreen.Home)]
+        [InlineData(ArtemisScreen.Home, -1, ArtemisScreen.Hub)]
         [InlineData(ArtemisScreen.Library, 1, ArtemisScreen.Collections)]
         public void SectionsStepInOrderWithoutWrapping(ArtemisScreen from, int by, ArtemisScreen expected)
         {
