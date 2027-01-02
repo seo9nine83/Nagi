@@ -37,7 +37,8 @@ namespace Artemis.Core
         private IReadOnlyList<HubRow> rows = new HubRow[0];
         private IReadOnlyList<string> chips = new string[0];
 
-        public string Title { get; internal set; }
+        private string title;
+        public string Title { get => title; internal set => Set(ref title, value); }
         // The profile card shows Activity's own header figures.
         public ActivityHeader Header { get; } = new ActivityHeader();
         private IReadOnlyList<FriendTile> friends = new FriendTile[0];
@@ -97,7 +98,7 @@ namespace Artemis.Core
     {
         public const string HostName = "ArtemisHubHost";
         private const string FocusName = "ArtemisHubFocus";
-        private static readonly TimeSpan Turn = TimeSpan.FromSeconds(8);
+        private static readonly TimeSpan Turn = TimeSpan.FromSeconds(3);
 
         // Left, up, right, down of each tile, in HubModel.All's order; -1 for none.
         private static readonly int[][] Beside =
@@ -122,6 +123,7 @@ namespace Artemis.Core
         private DateTime dealsAt;
         private bool dealsAsked;
         private int deal;
+        private int turn;
 
         public HubScreen(IPlayniteAPI api, LiveState live)
         {
@@ -197,11 +199,13 @@ namespace Artemis.Core
             if (timer == null)
             {
                 timer = new DispatcherTimer(DispatcherPriority.Background, host.Dispatcher) { Interval = Turn };
+                // One card turns at a time, so the news, the screenshots and the offers never change together.
                 timer.Tick += (s, e) =>
                 {
-                    ShowStory(story + 1);
-                    ShowCapture(capture + 1);
-                    ShowDeal(deal + 1);
+                    turn = (turn + 1) % 3;
+                    if (turn == 0) ShowStory(story + 1);
+                    else if (turn == 1) ShowCapture(capture + 1);
+                    else ShowDeal(deal + 1);
                     FillFriends();
                 };
             }
@@ -531,6 +535,8 @@ namespace Artemis.Core
             next.Story = count > 1 ? cards[(story + 1) % count] : null;
             next.Badge = cards.Count.ToString(Words.Culture);
             News.PictureFor(tile.Story);
+            // Read ahead, so the next turn does not show an empty card.
+            News.PictureFor(next.Story);
         }
 
         private void Select(int index)

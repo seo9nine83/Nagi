@@ -300,18 +300,18 @@ namespace Artemis.Core
             }
         }
 
-        // The note's own picture; else the event's banner or cover; the game's header only when the news has neither.
+        // The note's header as Steam lists it (its cover, which is screen shaped, then its banner); only a note without
+        // one takes a picture from its text, then the game's art.
         private async void LoadPicture(NewsCard card)
         {
             if (card.Picture != null || !loadingPictures.Add(card)) return;
-            var picture = await Picture(card.Post.Image, card, true);
+            var page = await feed.Page(card.Post);
+            var picture = await Picture(page?.Capsule, card, false) ?? await Picture(page?.Banner, card, false);
             if (picture == null)
             {
-                var page = await feed.Page(card.Post);
                 var inNote = NewsFeed.PicturesOf(NewsFeed.Blocks(page?.Body)).Select(b => b.Image).FirstOrDefault();
                 picture = await Picture(inNote, card, true)
-                    ?? await Picture(page?.Banner, card, false)
-                    ?? await Picture(page?.Capsule, card, false)
+                    ?? await Picture(card.Post.Image, card, true)
                     ?? await Picture(card.Post.Art, card, false)
                     ?? await Picture(card.Post.Header, card, false)
                     ?? await Picture(card.Post.Image, card, false);
