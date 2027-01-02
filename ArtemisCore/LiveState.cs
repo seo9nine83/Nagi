@@ -16,6 +16,7 @@ namespace Artemis.Core
         private Visibility activityVisibility = Visibility.Collapsed;
         private Visibility newsVisibility = Visibility.Collapsed;
         private Visibility collectionsVisibility = Visibility.Collapsed;
+        private Visibility hubVisibility = Visibility.Collapsed;
         private Visibility quickMenuVisibility = Visibility.Collapsed;
         private bool quickMenuActive;
         private Visibility settingsVisibility = Visibility.Collapsed;
@@ -121,6 +122,12 @@ namespace Artemis.Core
         {
             get => activityVisibility;
             set => Set(ref activityVisibility, value);
+        }
+
+        public Visibility HubVisibility
+        {
+            get => hubVisibility;
+            set => Set(ref hubVisibility, value);
         }
 
         public Visibility CollectionsVisibility

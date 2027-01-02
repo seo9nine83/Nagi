@@ -10,7 +10,7 @@ namespace Artemis.Core.Tests
         [Fact]
         public void AllSectionsAreVisibleInTheirDefaultOrder()
         {
-            Assert.Equal(new[] { ArtemisScreen.Home, ArtemisScreen.Library, ArtemisScreen.Collections, ArtemisScreen.Friends, ArtemisScreen.Trophies, ArtemisScreen.News, ArtemisScreen.Store, ArtemisScreen.Activity },
+            Assert.Equal(new[] { ArtemisScreen.Hub, ArtemisScreen.Home, ArtemisScreen.Library, ArtemisScreen.Collections, ArtemisScreen.Friends, ArtemisScreen.Trophies, ArtemisScreen.News, ArtemisScreen.Store, ArtemisScreen.Activity },
                 TopBar.VisibleOrder(new ArtemisSettings()));
         }
 
@@ -19,7 +19,7 @@ namespace Artemis.Core.Tests
         {
             var order = TopBar.VisibleOrder(new ArtemisSettings { ShowFriendsSection = false, ShowStoreSection = false });
 
-            Assert.Equal(new[] { ArtemisScreen.Home, ArtemisScreen.Library, ArtemisScreen.Collections, ArtemisScreen.Trophies, ArtemisScreen.News, ArtemisScreen.Activity }, order);
+            Assert.Equal(new[] { ArtemisScreen.Hub, ArtemisScreen.Home, ArtemisScreen.Library, ArtemisScreen.Collections, ArtemisScreen.Trophies, ArtemisScreen.News, ArtemisScreen.Activity }, order);
             Assert.Equal(ArtemisScreen.Trophies, TopBar.StepIn(order, ArtemisScreen.Collections, 1));
             Assert.Equal(ArtemisScreen.News, TopBar.StepIn(order, ArtemisScreen.Trophies, 1));
             Assert.Equal(ArtemisScreen.Trophies, TopBar.StepIn(order, ArtemisScreen.News, -1));
@@ -42,7 +42,7 @@ namespace Artemis.Core.Tests
                 ShowNewsSection = false
             });
 
-            Assert.Equal(new[] { ArtemisScreen.Home, ArtemisScreen.Library, ArtemisScreen.Collections }, order);
+            Assert.Equal(new[] { ArtemisScreen.Hub, ArtemisScreen.Home, ArtemisScreen.Library, ArtemisScreen.Collections }, order);
             Assert.Equal(expected, TopBar.StepIn(order, from, by));
         }
 

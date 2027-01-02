@@ -195,6 +195,20 @@ namespace Artemis.Core
             live.NewsVisibility = shown ? Visibility.Visible : Visibility.Hidden;
         }
 
+        // For the Hub's news card.
+        internal IReadOnlyList<NewsCard> Cards => model.All;
+        internal event Action Delivered;
+        internal void PictureFor(NewsCard card)
+        {
+            if (card != null) LoadPicture(card);
+        }
+
+        internal void Bring(NewsCard card)
+        {
+            var index = model.All.IndexOf(card);
+            if (index >= 0) Select(index, false);
+        }
+
         public void Refresh()
         {
             if (shown) Load();
@@ -239,6 +253,7 @@ namespace Artemis.Core
             if (posts.Count == 0 && HasNews) return;
             var focused = host.IsKeyboardFocusWithin;
             Publish(posts.Select(p => new NewsCard(p, spanish)).ToList());
+            Delivered?.Invoke();
             if ((focused || waiting) && HasNews) Focus();
         }
 

@@ -343,6 +343,26 @@ namespace Artemis.Core
                 trophies.Changed += activityScreen.Refresh;
                 shell.UseActivity(activityScreen);
                 shell.UseCollections(new CollectionsScreen(api, live) { Blur = () => Settings.Current.HomeBlur });
+                var hubScreen = new HubScreen(api, live)
+                {
+                    Trophies = () => trophies.All,
+                    TrophiesDue = trophies.RefreshIfOld,
+                    Identity = activityScreen.Identity,
+                    Friends = () => steam.SignedIn && steam.Friends.HasList ? steam.Friends.List() : null,
+                    Face = friend =>
+                    {
+                        var face = new AvatarView(string.IsNullOrEmpty(friend.Name) ? "?" : friend.Name.Substring(0, 1).ToUpper(Words.Culture),
+                            live.ProfileAvatar?.Background, null);
+                        if (friend.AvatarUrl == null) return face;
+                        var cached = steam.Avatars.Get(friend.AvatarUrl, image => face.Picture = image);
+                        if (cached != null) face.Picture = cached;
+                        return face;
+                    },
+                    News = newsScreen
+                };
+                trophies.Changed += hubScreen.Refresh;
+                newsScreen.Delivered += hubScreen.NewsArrived;
+                shell.UseHub(hubScreen);
                 // The account's level and online state arrive after the page is drawn.
                 var shownAccount = "";
                 steam.Connection.Changed += () =>
@@ -512,6 +532,8 @@ namespace Artemis.Core
         }
 
         // The Store section: Steam's store, its pictures and the last lists kept in the data folder.
+        private NewsScreen newsScreen;
+
         private void StartStore(IPlayniteAPI api, Application app, LiveState live, StoreClient client, StorePictures pictures, PlayerCounts counts)
         {
             store = new StoreScreen(api, live, client, new StoreLists(DataDir),
@@ -539,7 +561,7 @@ namespace Artemis.Core
             home.Reviews = reviews;
             sheet.OnlineTrailers = online;
             sheet.Reviews = reviews;
-            var news = new NewsScreen(api, live, new NewsFeed(steamApps) { Account = steam?.Connection }, pictures)
+            var news = newsScreen = new NewsScreen(api, live, new NewsFeed(steamApps) { Account = steam?.Connection }, pictures)
             {
                 Trailers = online,
                 Cache = new NewsCache(DataDir),

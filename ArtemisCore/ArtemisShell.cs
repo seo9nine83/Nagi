@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 namespace Artemis.Core
 {
-    public enum ArtemisScreen { Home, Library, Friends, Trophies, Store, Activity, News, Collections }
+    public enum ArtemisScreen { Home, Library, Friends, Trophies, Store, Activity, News, Collections, Hub }
 
     // Which screen shows, and the top bar above it. Library uses Playnite's own game list with Artemis's shortcuts.
     public sealed class ArtemisShell
@@ -26,6 +26,7 @@ namespace Artemis.Core
         private static readonly string[] ActivityParts = { ActivityScreen.HostName };
         private static readonly string[] NewsParts = { NewsScreen.HostName };
         private static readonly string[] CollectionsParts = { CollectionsScreen.HostName };
+        private static readonly string[] HubParts = { HubScreen.HostName };
         private static readonly TimeSpan QuietRefresh = TimeSpan.FromMilliseconds(80);
 
         private readonly LiveState live;
@@ -71,6 +72,7 @@ namespace Artemis.Core
         private ActivityScreen activity;
         private NewsScreen news;
         private CollectionsScreen collections;
+        private HubScreen hub;
 
         public ArtemisShell(LiveState live, InputRouter input, HomeScreen home, LibraryScreen library, TopBar topBar, HintBar hints,
             SettingsScreen settings, QuickMenu quickMenu, MotionPublisher motion, GamePage page, RunningView runningView, SessionCard sessionCard, ProfilesScreen profiles,
@@ -376,6 +378,17 @@ namespace Artemis.Core
                 && !sessionCard.IsOpen && !SheetOpen && (chat == null || !chat.IsOpen);
         }
 
+        public void UseHub(HubScreen screen)
+        {
+            hub = screen;
+            hub.OpenGame = OpenSheet;
+            hub.Go = Switch;
+            hub.OpenFriends = OpenFriends;
+            hub.FocusEmpty += FocusTopBar;
+            hub.CanFocus = () => Current == ArtemisScreen.Hub && ChatInFront && !page.IsOpen && !RunningViewOpen
+                && !sessionCard.IsOpen && !SheetOpen && !FriendsOpen && (chat == null || !chat.IsOpen);
+        }
+
         public void UseNews(NewsScreen newsScreen)
         {
             news = newsScreen;
@@ -506,6 +519,7 @@ namespace Artemis.Core
             activity?.Attach(window);
             news?.Attach(window);
             collections?.Attach(window);
+            hub?.Attach(window);
             if (collections != null) collections.IsPlatinum = id => addons?.Achievements?.For(id)?.Platinum == true;
             foreach (ArtemisScreen screen in Enum.GetValues(typeof(ArtemisScreen)))
                 sectionParts[screen] = FindSectionParts(screen).ToArray();
@@ -686,6 +700,7 @@ namespace Artemis.Core
                 case ArtemisScreen.Activity: live.ActivityVisibility = visibility; break;
                 case ArtemisScreen.News: live.NewsVisibility = visibility; break;
                 case ArtemisScreen.Collections: live.CollectionsVisibility = visibility; break;
+                case ArtemisScreen.Hub: live.HubVisibility = visibility; break;
             }
         }
 
@@ -710,7 +725,7 @@ namespace Artemis.Core
             else if (Current == ArtemisScreen.Trophies && trophies != null) hints.Show(trophies.HintPlace);
             else if (Current == ArtemisScreen.Store && store != null) hints.Show(store.HintPlace, false, store.HintAction);
             else if (Current == ArtemisScreen.News) hints.Show(news?.HasNews == true ? news.HintPlace : HintPlace.ActivityEmpty);
-            else if (Current == ArtemisScreen.Collections) hints.Show(HintPlace.Collections);
+            else if (Current == ArtemisScreen.Collections || Current == ArtemisScreen.Hub) hints.Show(HintPlace.Collections);
             else if (Current == ArtemisScreen.Activity && activity?.PopupOpen == true) hints.Show(HintPlace.TrophyDetail);
             else if (Current == ArtemisScreen.Activity) hints.Show(playnite?.CanOpenDetails == true && activity?.CanOpenFocusedGame == true
                 ? HintPlace.Activity : HintPlace.ActivityEmpty);
@@ -787,6 +802,7 @@ namespace Artemis.Core
             else if (Current == ArtemisScreen.Activity) activity?.Focus();
             else if (Current == ArtemisScreen.News) news?.Focus();
             else if (Current == ArtemisScreen.Collections) collections?.Focus();
+            else if (Current == ArtemisScreen.Hub) hub?.Focus();
             else FocusLibrary();
         }
 
@@ -925,6 +941,7 @@ namespace Artemis.Core
             if (Current == ArtemisScreen.Activity) return activity == null || activity.Handle(input);
             if (Current == ArtemisScreen.News) return news == null || news.Handle(input);
             if (Current == ArtemisScreen.Collections) return collections == null || collections.Handle(input);
+            if (Current == ArtemisScreen.Hub) return hub == null || hub.Handle(input);
             return Current == ArtemisScreen.Home ? home.Handle(input) : library.Handle(input);
         }
 
@@ -997,7 +1014,8 @@ namespace Artemis.Core
             : Current == ArtemisScreen.Trophies ? trophies == null || trophies.AtTop : Current == ArtemisScreen.Store ? store == null || store.AtTop
             : Current == ArtemisScreen.Activity ? activity == null || activity.AtTop
             : Current == ArtemisScreen.News ? news == null || news.AtTop
-            : Current == ArtemisScreen.Collections ? collections == null || collections.AtTop : library.AtTop;
+            : Current == ArtemisScreen.Collections ? collections == null || collections.AtTop
+            : Current == ArtemisScreen.Hub ? hub == null || hub.AtTop : library.AtTop;
 
         private Control[] TopBarButtons() =>
             VisualTree.Descendants(topBarElement).OfType<ButtonBase>()
@@ -1052,7 +1070,8 @@ namespace Artemis.Core
             }
             foreach (var name in screen == ArtemisScreen.Home ? HomeParts : screen == ArtemisScreen.Friends ? FriendsParts : screen == ArtemisScreen.Trophies ? TrophiesParts
                 : screen == ArtemisScreen.Store ? StoreParts : screen == ArtemisScreen.Activity ? ActivityParts
-                : screen == ArtemisScreen.News ? NewsParts : screen == ArtemisScreen.Collections ? CollectionsParts : LibraryParts)
+                : screen == ArtemisScreen.News ? NewsParts : screen == ArtemisScreen.Collections ? CollectionsParts
+                : screen == ArtemisScreen.Hub ? HubParts : LibraryParts)
             {
                 var part = VisualTree.Named<FrameworkElement>(window, name);
                 if (part != null) yield return part;
@@ -1074,6 +1093,7 @@ namespace Artemis.Core
             activity?.Show(Current == ArtemisScreen.Activity);
             news?.Show(Current == ArtemisScreen.News);
             collections?.Show(Current == ArtemisScreen.Collections);
+            hub?.Show(Current == ArtemisScreen.Hub);
             topBar.SetCurrent(Current);
         }
 

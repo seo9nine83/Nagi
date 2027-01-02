@@ -64,11 +64,11 @@ namespace Artemis.Core
         private int? friendsOnline;
 
         private static readonly ArtemisScreen[] SectionOrder =
-            { ArtemisScreen.Home, ArtemisScreen.Library, ArtemisScreen.Collections, ArtemisScreen.Friends, ArtemisScreen.Trophies, ArtemisScreen.News, ArtemisScreen.Store, ArtemisScreen.Activity };
+            { ArtemisScreen.Hub, ArtemisScreen.Home, ArtemisScreen.Library, ArtemisScreen.Collections, ArtemisScreen.Friends, ArtemisScreen.Trophies, ArtemisScreen.News, ArtemisScreen.Store, ArtemisScreen.Activity };
 
         // The sections with a tab, Activity last. The others have their own button: the trophy and the friends pill.
         private static bool HasTab(ArtemisScreen screen) =>
-            screen == ArtemisScreen.Home || screen == ArtemisScreen.Library || screen == ArtemisScreen.Collections || screen == ArtemisScreen.News || screen == ArtemisScreen.Store
+            screen == ArtemisScreen.Hub || screen == ArtemisScreen.Home || screen == ArtemisScreen.Library || screen == ArtemisScreen.Collections || screen == ArtemisScreen.News || screen == ArtemisScreen.Store
             || screen == ArtemisScreen.Activity;
 
         public static string Name(ArtemisScreen screen) => Words.Say(SectionKey(screen));
@@ -85,6 +85,7 @@ namespace Artemis.Core
                 case ArtemisScreen.Activity: return "ArtemisCoreTextActivity";
                 case ArtemisScreen.News: return "ArtemisCoreTextNews";
                 case ArtemisScreen.Collections: return "ArtemisCoreTextCollections";
+                case ArtemisScreen.Hub: return "ArtemisCoreTextHub";
                 default: return screen.ToString();
             }
         }

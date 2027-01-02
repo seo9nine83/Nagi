@@ -54,6 +54,7 @@
     <sys:String x:Key="ArtemisCoreTextActivity">Actividad</sys:String>
     <sys:String x:Key="ArtemisCoreTextNews">Noticias</sys:String>
     <sys:String x:Key="ArtemisCoreTextCollections">Colecciones</sys:String>
+    <sys:String x:Key="ArtemisCoreTextHub">Hub</sys:String>
     <sys:String x:Key="ArtemisCoreTextAdd">Agregar</sys:String>
     <sys:String x:Key="ArtemisCoreTextAddASteamGridDBKeyInArtemisSettingsUnderGames">Agrega una clave de SteamGridDB en los ajustes de Artemis, en Juegos.</sys:String>
     <sys:String x:Key="ArtemisCoreTextAddedToYourLibrary0">Agregado a tu biblioteca · {0}</sys:String>
