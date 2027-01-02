@@ -300,13 +300,13 @@ namespace Artemis.Core
             }
         }
 
-        // The note's header as Steam lists it (its cover, which is screen shaped, then its banner); only a note without
-        // one takes a picture from its text, then the game's art.
+        // The note's header as its article shows it: the wide banner, else the cover when it is not a poster. Only a
+        // note without one takes a picture from its text, then the game's art.
         private async void LoadPicture(NewsCard card)
         {
             if (card.Picture != null || !loadingPictures.Add(card)) return;
             var page = await feed.Page(card.Post);
-            var picture = await Picture(page?.Capsule, card, false) ?? await Picture(page?.Banner, card, false);
+            var picture = await Picture(page?.Banner, card, false) ?? await Picture(page?.Capsule, card, true);
             if (picture == null)
             {
                 var inNote = NewsFeed.PicturesOf(NewsFeed.Blocks(page?.Body)).Select(b => b.Image).FirstOrDefault();

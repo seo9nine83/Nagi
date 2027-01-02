@@ -35,7 +35,6 @@ namespace Artemis.Core
         private TrophyRow trophy;
         private double done;
         private IReadOnlyList<HubRow> rows = new HubRow[0];
-        private IReadOnlyList<string> chips = new string[0];
 
         private string title;
         public string Title { get => title; internal set => Set(ref title, value); }
@@ -66,11 +65,14 @@ namespace Artemis.Core
                 Notify(nameof(BarVisibility));
             }
         }
+        private string genres;
+        public string Genres { get => genres; internal set => Set(ref genres, value); }
+        private string summary;
+        public string Summary { get => summary; internal set => Set(ref summary, value); }
         public GridLength DoneLength => new GridLength(Math.Max(0.0001, Math.Min(1, done)), GridUnitType.Star);
         public GridLength RestLength => new GridLength(Math.Max(0.0001, 1 - Math.Max(0, done)), GridUnitType.Star);
         public Visibility BarVisibility => done >= 0 ? Visibility.Visible : Visibility.Hidden;
         public IReadOnlyList<HubRow> Rows { get => rows; internal set => Set(ref rows, value); }
-        public IReadOnlyList<string> Chips { get => chips; internal set => Set(ref chips, value); }
         public bool IsFocused { get => isFocused; set => Set(ref isFocused, value); }
         public ICommand Pick { get; internal set; }
 
@@ -264,13 +266,11 @@ namespace Artemis.Core
             var friends = Friends?.Invoke();
             if (friends == null)
             {
-                tile.Badge = null;
                 tile.Friends = new FriendTile[0];
                 tile.Note = T("Connect Steam to see them", "Conecta Steam para verlos");
                 return;
             }
 
-            tile.Badge = friends.Count(f => f.IsOnline).ToString(Words.Culture);
             tile.Friends = friends.Take(3).Select(f => FriendRow?.Invoke(f)).Where(f => f != null).ToList();
             tile.Note = friends.Count == 0 ? T("No friends yet", "Sin amigos a\u00fan") : null;
         }
@@ -333,8 +333,8 @@ namespace Artemis.Core
             {
                 tile.Headline = T("Nothing played yet", "A\u00fan no has jugado nada");
                 tile.Detail = null;
+                tile.Note = tile.Genres = tile.Summary = null;
                 tile.Picture = null;
-                tile.Chips = new string[0];
                 tile.Rows = new HubRow[0];
                 tile.Done = 0;
                 return;
@@ -342,8 +342,12 @@ namespace Artemis.Core
 
             var set = sets.FirstOrDefault(s => s.GameId == game.Id);
             tile.Headline = game.Name;
-            tile.Detail = string.Join(", ", (game.Platforms ?? new List<Platform>()).Select(p => p.Name).Take(2));
-            tile.Chips = (game.Genres ?? new List<Genre>()).Select(g => g.Name.ToUpper(Words.Culture)).Take(2).ToList();
+            var platforms = string.Join(", ", (game.Platforms ?? new List<Platform>()).Select(p => p.Name).Take(2));
+            tile.Detail = platforms.Length > 0 ? platforms.ToUpper(Words.Culture) : null;
+            var genres = string.Join(", ", (game.Genres ?? new List<Genre>()).Select(g => g.Name).Take(2));
+            tile.Genres = genres.Length > 0 ? T("Genres: ", "G\u00e9neros: ") + genres : null;
+            var summary = PlainDescription.From(game.Description)?.Trim();
+            tile.Summary = string.IsNullOrEmpty(summary) ? null : GameSheet.Brief(summary);
             var share = set != null && set.Total > 0 ? (double)set.Unlocked / set.Total : -1;
             // With no trophies the empty track still parts the card.
             tile.Done = Math.Max(0, share);
@@ -351,13 +355,13 @@ namespace Artemis.Core
             var played = hours >= 1 ? hours + " h" : (game.Playtime / 60) + " min";
             var trophies = share < 0 ? "\u2014" : (int)Math.Round(share * 100) + "%";
             var critic = game.CriticScore > 0 ? game.CriticScore.ToString() : "\u2014";
-            Action<int> rows = reviews => tile.Rows = new[]
+            tile.Rows = new[]
             {
                 new HubRow { Label = T("Play time", "Tiempo de juego"), Value = played },
                 new HubRow { Label = T("Trophies", "Trofeos"), Value = trophies },
-                new HubRow { Label = "Metacritic", Value = critic },
-                new HubRow { Label = T("Reviews", "Rese\u00f1as"), Value = reviews > 0 ? reviews + "%" : "\u2014" }
+                new HubRow { Label = "Metacritic", Value = critic }
             };
+            Action<int> rows = reviews => tile.Note = reviews > 0 ? reviews + T("% reviews", "% rese\u00f1as") : null;
             var community = game.CommunityScore ?? 0;
             rows(community);
             var asked = Reviews?.Invoke(game);
@@ -382,20 +386,21 @@ namespace Artemis.Core
         private void FillLatest(IReadOnlyList<TrophySet> sets)
         {
             var tile = model.Latest;
-            tile.Title = T("LATEST TROPHY", "\u00daLTIMO TROFEO");
+            tile.Title = T("LATEST ACHIEVEMENT", "\u00daLTIMO LOGRO");
             var latest = sets.SelectMany(s => s.Trophies.Where(t => t.Unlocked && t.UnlockedAt != null).Select(t => new { s.GameId, Trophy = t }))
                 .OrderByDescending(t => t.Trophy.UnlockedAt).FirstOrDefault();
             tile.Game = latest?.GameId;
             if (latest == null)
             {
                 tile.Trophy = null;
-                tile.Headline = T("No trophies yet", "A\u00fan no hay trofeos");
-                tile.Detail = null;
+                tile.Headline = T("No achievements yet", "A\u00fan no hay logros");
+                tile.Detail = tile.Note = null;
                 return;
             }
 
             tile.Headline = latest.Trophy.Name;
             tile.Detail = latest.Trophy.Description;
+            tile.Note = TrophyText.Date(latest.Trophy.UnlockedAt.Value);
             var row = new TrophyRow(latest.Trophy, true);
             tile.Trophy = row;
             if (host != null) icons.Load(new List<TrophyRow> { row }, host.Dispatcher);
